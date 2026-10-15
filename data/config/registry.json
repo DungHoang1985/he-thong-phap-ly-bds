@@ -1,0 +1,184 @@
+{
+  "documents": [
+    {
+      "doc_id": "L143-2025",
+      "status": "IN_CORPUS",
+      "type": "LUAT",
+      "path": "luat-dau-tu/L143-2025.html",
+      "number": "143/2025/QH15",
+      "official_number": "143/2025/QH15",
+      "title": "Luật Đầu tư",
+      "effective_date": "2026-03-01",
+      "short_names": [
+        "Luật Đầu tư"
+      ],
+      "aliases": [
+        "Luật Đầu tư 2025",
+        "Luật Đầu tư năm 2025",
+        "Luật Đầu tư số 143/2025/QH15",
+        "143/2025/QH15",
+        "Luật số 143/2025/QH15"
+      ],
+      "supersedes": [
+        "L61-2020"
+      ]
+    },
+    {
+      "doc_id": "ND96-2026",
+      "status": "IN_CORPUS",
+      "type": "NGHI_DINH",
+      "path": "luat-dau-tu/ND96-2026.html",
+      "number": "96/2026/NĐ-CP",
+      "official_number": "96/2026/NĐ-CP",
+      "title": "Nghị định quy định chi tiết và hướng dẫn thi hành một số điều của Luật Đầu tư",
+      "effective_date": "2026-03-31",
+      "short_names": [
+        "Nghị định quy định chi tiết và hướng dẫn thi hành một số điều của Luật Đầu tư"
+      ],
+      "aliases": [
+        "Nghị định số 96/2026/NĐ-CP",
+        "96/2026/NĐ-CP",
+        "Nghị định 96/2026/NĐ-CP",
+        "Nghị định 96/2026"
+      ],
+      "supersedes": [
+        "ND31-2021",
+        "ND19-2025",
+        "ND239-2025"
+      ]
+    },
+    {
+      "doc_id": "TT55-2026",
+      "status": "IN_CORPUS",
+      "type": "THONG_TU",
+      "path": "luat-dau-tu/TT55-2026.html",
+      "number": "55/2026/TT-BTC",
+      "official_number": "55/2026/TT-BTC",
+      "title": "Thông tư quy định mẫu văn bản, báo cáo liên quan đến hoạt động đầu tư tại Việt Nam và xúc tiến đầu tư",
+      "effective_date": "2026-05-15",
+      "short_names": [
+        "Thông tư quy định mẫu văn bản, báo cáo liên quan đến hoạt động đầu tư tại Việt Nam và xúc tiến đầu tư"
+      ],
+      "aliases": [
+        "Thông tư số 55/2026/TT-BTC",
+        "55/2026/TT-BTC",
+        "Thông tư 55/2026/TT-BTC",
+        "Thông tư 55/2026"
+      ],
+      "supersedes": [
+        "TT03-2021",
+        "TT25-2023",
+        "TT06-2025"
+      ]
+    },
+    {
+      "doc_id": "L61-2020",
+      "status": "KNOWN_EXTERNAL",
+      "type": "LUAT",
+      "number": "61/2020/QH14",
+      "official_number": "61/2020/QH14",
+      "title": "Luật Đầu tư 2020",
+      "effective_date": "2021-01-01",
+      "short_names": [],
+      "aliases": [
+        "Luật Đầu tư 2020",
+        "Luật Đầu tư năm 2020",
+        "Luật Đầu tư số 61/2020/QH14",
+        "Luật Đầu tư 61/2020",
+        "61/2020/QH14",
+        "Luật số 61/2020/QH14"
+      ],
+      "superseded_by": "L143-2025",
+      "note": "Bắt buộc có để chặn nhầm với L143-2025 khi dẫn chiếu văn bản cũ"
+    },
+    {
+      "doc_id": "LDTC",
+      "status": "KNOWN_EXTERNAL",
+      "type": "LUAT",
+      "number": "39/2019/QH14",
+      "official_number": "39/2019/QH14",
+      "title": "Luật Đầu tư công",
+      "effective_date": "2020-01-01",
+      "short_names": [
+        "Luật Đầu tư công"
+      ],
+      "aliases": [
+        "Luật Đầu tư công",
+        "Luật Đầu tư công số 39/2019/QH14",
+        "39/2019/QH14"
+      ],
+      "note": "Bắt buộc có để chặn nhầm với L143-2025 khi gặp cụm 'Luật Đầu tư công'"
+    },
+    {
+      "doc_id": "LDN-2020",
+      "status": "KNOWN_EXTERNAL",
+      "type": "LUAT",
+      "number": "59/2020/QH14",
+      "official_number": "59/2020/QH14",
+      "title": "Luật Doanh nghiệp",
+      "short_names": [
+        "Luật Doanh nghiệp"
+      ],
+      "aliases": [
+        "Luật Doanh nghiệp 2020",
+        "Luật Doanh nghiệp số 59/2020/QH14",
+        "59/2020/QH14"
+      ]
+    },
+    {
+      "doc_id": "LKDBDS-2023",
+      "status": "KNOWN_EXTERNAL",
+      "type": "LUAT",
+      "number": "29/2023/QH15",
+      "official_number": "29/2023/QH15",
+      "title": "Luật Kinh doanh bất động sản",
+      "short_names": [
+        "Luật Kinh doanh bất động sản"
+      ],
+      "aliases": [
+        "Luật Kinh doanh bất động sản",
+        "Luật Kinh doanh bất động sản số 29/2023/QH15",
+        "29/2023/QH15"
+      ]
+    },
+    {
+      "doc_id": "ND31-2021",
+      "status": "KNOWN_EXTERNAL",
+      "type": "NGHI_DINH",
+      "number": "31/2021/NĐ-CP",
+      "official_number": "31/2021/NĐ-CP",
+      "title": "Nghị định quy định chi tiết và hướng dẫn thi hành một số điều của Luật Đầu tư",
+      "short_names": [],
+      "aliases": [
+        "Nghị định số 31/2021/NĐ-CP",
+        "31/2021/NĐ-CP"
+      ]
+    },
+    {
+      "doc_id": "ND19-2026",
+      "status": "KNOWN_EXTERNAL",
+      "type": "NGHI_DINH",
+      "number": "19/2026/NĐ-CP",
+      "official_number": "19/2026/NĐ-CP",
+      "title": "Nghị định số 19/2026/NĐ-CP",
+      "short_names": [],
+      "aliases": [
+        "Nghị định số 19/2026/NĐ-CP",
+        "19/2026/NĐ-CP"
+      ]
+    },
+    {
+      "doc_id": "TT03-2021",
+      "status": "KNOWN_EXTERNAL",
+      "type": "THONG_TU",
+      "number": "03/2021/TT-BKHĐT",
+      "official_number": "03/2021/TT-BKHĐT",
+      "title": "Thông tư số 03/2021/TT-BKHĐT",
+      "short_names": [],
+      "aliases": [
+        "Thông tư số 03/2021/TT-BKHĐT",
+        "03/2021/TT-BKHĐT"
+      ]
+    }
+  ]
+}

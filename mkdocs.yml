@@ -1,0 +1,53 @@
+site_name: Cổng Tra cứu Pháp lý
+site_dir: site
+docs_dir: docs
+
+theme:
+  name: material
+  language: vi
+  font: false
+  palette:
+    # Light mode
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: Chuyển sang chế độ tối
+    # Dark mode
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Chuyển sang chế độ sáng
+  features:
+    - search.suggest
+    - search.highlight
+    - navigation.top
+    - toc.follow
+    - content.tooltips
+
+use_directory_urls: false
+
+plugins:
+  - search
+
+markdown_extensions:
+  - toc:
+      permalink: true
+      toc_depth: 3
+  - admonition
+  - pymdownx.details
+  - tables
+  - attr_list
+  - md_in_html
+
+extra_css:
+  - css/legal.css
+
+extra_javascript:
+  - js/search_index.js
+  - js/legal_search.js
+  - js/legal_nav.js
+  - js/legal_ai.js

@@ -1,0 +1,195 @@
+{
+  "context_window": {
+    "include_current_sentence": true,
+    "include_clause_lead": true,
+    "include_article_lead": true,
+    "max_context_chars": 500
+  },
+  "followers_close": [
+    ".", ",", ";", ":", ")", "]", "(",
+    "và", "hoặc", "này", "về", "quy định",
+    "có", "thì", "nếu", "được", "để", "của",
+    "gồm", "trong", "khi", "bao", "thực", "là", "không", "với",
+    "theo", "kể", "nhận", "lập", "nộp", "đã", "áp", "phải", "dẫn"
+  ],
+  "followers_forbidden": [
+    "số", "năm", "ngày"
+  ],
+  "citation_prefixes": {
+    "item_prefixes": [
+      "Điều", "điều",
+      "Khoản", "khoản",
+      "Điểm", "điểm",
+      "Chương", "chương",
+      "Mục", "mục",
+      "Phụ lục", "phụ lục"
+    ],
+    "structural_pronouns": [
+      "Điều này", "điều này",
+      "Khoản này", "khoản này",
+      "Điểm này", "điểm này"
+    ],
+    "document_pronouns": [
+      "Luật này", "luật này",
+      "Nghị định này", "nghị định này",
+      "Thông tư này", "thông tư này"
+    ],
+    "connectors": [
+      "của", "tại", "theo", "quy định tại", "và", "hoặc", "đến"
+    ]
+  },
+  "regex_patterns": {
+    "item_pattern": "(?:(?:điểm|Điểm)\\s+[a-zđ](?:\\s*(?:,|và|hoặc|đến)\\s*[a-zđ])*)?(?:\\s*(?:khoản|Khoản)\\s+\\d+(?:\\s*(?:,|và|hoặc|đến)\\s*\\d+)*)?(?:\\s*(?:Điều|điều)\\s+\\d+[a-z]?(?:\\s*(?:,|và|hoặc|đến)\\s*\\d+[a-z]?)*)?",
+    "structural_pronoun_pattern": "(?:Điều|điều|khoản|Khoản|điểm|Điểm)\\s+này",
+    "docref_pattern": "(?:của\\s+)?(?:Luật\\s+Đầu\\s+tư(?:\\s+(?:số\\s+)?\\d+/\\d+/[A-Z0-9\\-]+|\\s+\\d{4})?|Nghị\\s+định(?:\\s+(?:số\\s+)?\\d+/\\d+/[A-Z0-9\\-]+)?|Thông\\s+tư(?:\\s+(?:số\\s+)?\\d+/\\d+/[A-Z0-9\\-]+)?|Luật\\s+này|Nghị\\s+định\\s+này|Thông\\s+tư\\s+này)"
+  },
+  "disambiguation_decision_table": [
+    {
+      "scenario": "structural_pronoun",
+      "expression": "Điều này | khoản này | điểm này",
+      "condition": "Source node is known and structurally valid",
+      "status": "VALIDATED",
+      "method": "CONTEXT_RULE",
+      "action": "Resolve target to current parent node (Article/Clause)"
+    },
+    {
+      "scenario": "self_doc_pronoun_match",
+      "expression": "Luật này | Nghị định này | Thông tư này",
+      "condition": "Doc type matches current document type",
+      "status": "VALIDATED",
+      "method": "EXACT_RULE",
+      "action": "Resolve to current document doc_id"
+    },
+    {
+      "scenario": "self_doc_pronoun_mismatch",
+      "expression": "Nghị định này (in Circular) | Thông tư này (in Law)",
+      "condition": "Doc type conflicts with current document type",
+      "status": "AMBIGUOUS",
+      "method": "EXACT_RULE",
+      "reason": "wrong_type_this"
+    },
+    {
+      "scenario": "full_doc_in_corpus",
+      "expression": "Full title with official number",
+      "condition": "Alias matches IN_CORPUS and target exists in JSON model",
+      "status": "VALIDATED",
+      "method": "EXACT_RULE",
+      "action": "Create graph edge and active hyperlink"
+    },
+    {
+      "scenario": "full_doc_known_external",
+      "expression": "Full title with official number",
+      "condition": "Alias matches KNOWN_EXTERNAL (e.g. L61-2020, LDTC)",
+      "status": "UNRESOLVED",
+      "method": "EXACT_RULE",
+      "action": "Render italic, no active hyperlink"
+    },
+    {
+      "scenario": "full_doc_unregistered",
+      "expression": "Full title with official number",
+      "condition": "Alias does not match registry",
+      "status": "UNRESOLVED",
+      "method": "EXACT_RULE",
+      "reason": "not_in_registry"
+    },
+    {
+      "scenario": "short_name_valid_follower",
+      "expression": "Short name + follower in FOLLOWERS_CLOSE",
+      "condition": "Matches exactly 1 IN_CORPUS document by effective date",
+      "status": "VALIDATED",
+      "method": "EXACT_RULE",
+      "action": "Resolve to single matched doc_id"
+    },
+    {
+      "scenario": "short_name_alias_collision",
+      "expression": "Short name + follower in FOLLOWERS_CLOSE",
+      "condition": "Matches >= 2 documents in registry",
+      "status": "AMBIGUOUS",
+      "method": "EXACT_RULE",
+      "reason": "alias_collision"
+    },
+    {
+      "scenario": "short_name_unknown_follower",
+      "expression": "Short name + follower NOT in FOLLOWERS_CLOSE",
+      "condition": "Next token is not punctuation or allowed functional word",
+      "status": "AMBIGUOUS",
+      "method": "EXACT_RULE",
+      "reason": "unknown_follower"
+    },
+    {
+      "scenario": "bare_citation_valid",
+      "expression": "Bare citation (e.g. 'khoản 2 Điều 5')",
+      "condition": "Target Article exists in current doc and no competing doc in window",
+      "status": "SAME_DOC_DEFAULT",
+      "method": "SAME_DOC_DEFAULT",
+      "action": "Emit candidate, render text with sup badge, NO active <a> tag"
+    },
+    {
+      "scenario": "bare_citation_missing_target",
+      "expression": "Bare citation",
+      "condition": "Target Article does NOT exist in current document model",
+      "status": "AMBIGUOUS",
+      "method": "SAME_DOC_DEFAULT",
+      "reason": "target_not_found"
+    },
+    {
+      "scenario": "relative_citation_implicit_article",
+      "expression": "Relative citation (e.g. 'điểm a khoản 2' without Article)",
+      "condition": "Inside known Article",
+      "status": "SAME_DOC_DEFAULT",
+      "method": "SAME_DOC_DEFAULT",
+      "reason": "implicit_article"
+    },
+    {
+      "scenario": "private_contract_exclusion",
+      "expression": "Article in contract, corporate charter, agreement",
+      "condition": "Matches exclusion pattern",
+      "status": "NOT_A_CITATION",
+      "method": "EXCLUSION_RULE",
+      "reason": "explicit_exclusion"
+    }
+  ],
+  "exclusion_terms": [
+    "hợp đồng",
+    "điều lệ",
+    "thỏa thuận",
+    "quy chế nội bộ",
+    "hợp đồng thuê",
+    "hợp đồng kinh tế",
+    "dự án",
+    "điều ước quốc tế"
+  ],
+  "negative_word_starters": [
+    "điều kiện",
+    "điều chỉnh",
+    "điều hành",
+    "điều tra",
+    "điều trị",
+    "điều phối",
+    "khoản đầu tư",
+    "khoản vốn",
+    "khoản chi",
+    "khoản thu",
+    "khoản tiền",
+    "khoản nợ",
+    "khoản vay",
+    "khoản đóng góp",
+    "địa điểm",
+    "điểm kinh doanh",
+    "thời điểm",
+    "quan điểm",
+    "điểm du lịch",
+    "điểm giao dịch"
+  ],
+  "reasons": {
+    "target_not_found": "Target node does not exist in Canonical JSON model",
+    "wrong_type_this": "Document type mismatch for pronoun reference (e.g. 'Nghị định này' in a Circular)",
+    "no_docref": "Cannot determine target document",
+    "competing_doc": "Multiple conflicting documents in context window",
+    "alias_collision": "Short name or alias matches multiple documents",
+    "unknown_follower": "Token following short name is not in FOLLOWERS_CLOSE whitelist",
+    "not_in_registry": "Document with official number is not in registry",
+    "implicit_article": "Relative citation lacking explicit Article number",
+    "explicit_exclusion": "Explicit exclusion rule matched (contracts, company charters, etc.)"
+  }
+}

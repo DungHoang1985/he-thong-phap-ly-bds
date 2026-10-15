@@ -1,0 +1,17 @@
+# Sản phẩm dựng ra: sinh lại bằng "python scripts/build_all.py --clean"
+site/
+docs/luat-dau-tu/*.md
+docs/js/search_index.js
+data/documents/*.json
+data/citations/*.json
+!data/citations/review_decisions.json
+data/reports/*.json
+# Môi trường và tệp tạm
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.agents/
+_ban-giao-claude/
+pytest_err.txt

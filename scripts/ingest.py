@@ -1,0 +1,685 @@
+"""scripts/ingest.py
+WordprocessingML Ingest Engine for Legal Portal.
+Traverses word/document.xml body elements (w:p and w:tbl) matching docx_text.py DFS order.
+Generates Canonical JSON files conforming to Implementation Plan v2.1 §5.3 & PROJECT.md.
+"""
+
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import sys
+from typing import Any
+import unicodedata
+import zipfile
+from lxml import etree
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+import scripts.docx_text as docx_text
+import scripts.ids as ids
+
+W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+MC_NS = "http://schemas.openxmlformats.org/markup-compatibility/2006"
+
+
+def _w(tag: str) -> str:
+    return f"{{{W_NS}}}{tag}"
+
+
+# ==============================================================================
+# 1. XML HELPER
+# ==============================================================================
+
+class XmlHelper:
+    """Helper methods for extracting text, properties, and table structures from WordprocessingML."""
+
+    @staticmethod
+    def extract_p_text(p: etree._Element) -> str:
+        """Extract text from paragraph element, matching docx_text.py exactly."""
+        if any(a.tag == f"{{{MC_NS}}}Fallback" for a in p.iterancestors()):
+            return ""
+        parts: list[str] = []
+        for el in p.iter():
+            if el.tag == _w("t") and el.text:
+                parts.append(el.text)
+            elif el.tag in (_w("tab"), _w("br"), _w("cr")):
+                parts.append(" ")
+        return docx_text.norm_text("".join(parts))
+
+    @staticmethod
+    def is_p_bold(p: etree._Element) -> bool:
+        """Checks if a paragraph or its leading text run is bold."""
+        p_b = p.find(f"./{_w('pPr')}/{_w('rPr')}/{_w('b')}")
+        if p_b is not None and p_b.get(_w("val"), "true") not in ("0", "false"):
+            return True
+        p_bCs = p.find(f"./{_w('pPr')}/{_w('rPr')}/{_w('bCs')}")
+        if p_bCs is not None and p_bCs.get(_w("val"), "true") not in ("0", "false"):
+            return True
+        for r in p.findall(f".//{_w('r')}"):
+            t = r.find(f"./{_w('t')}")
+            if t is not None and t.text and t.text.strip():
+                rPr = r.find(f"./{_w('rPr')}")
+                if rPr is not None:
+                    b = rPr.find(f"./{_w('b')}")
+                    if b is not None and b.get(_w("val"), "true") not in ("0", "false"):
+                        return True
+                    bCs = rPr.find(f"./{_w('bCs')}")
+                    if bCs is not None and bCs.get(_w("val"), "true") not in ("0", "false"):
+                        return True
+                return False
+        return False
+
+    @staticmethod
+    def parse_table_xml(tbl_elem: etree._Element, table_id: str, table_counters: dict[str, int]) -> dict[str, Any]:
+        """Extracts Word table element to Canonical Table Block matrix format.
+        Preserves grid_cols, colspan (gridSpan), rowspan (vMerge calculation), and row-major cell paragraphs.
+        """
+        grid = tbl_elem.find(_w("tblGrid"))
+        grid_cols = len(grid.findall(_w("gridCol"))) if grid is not None else 0
+
+        rows_data: list[dict[str, Any]] = []
+        active_vmerge: dict[int, dict[str, Any]] = {}
+
+        for r_idx, tr in enumerate(tbl_elem.findall(_w("tr"))):
+            row_cells: list[dict[str, Any]] = []
+            col_cursor = 0
+
+            for c_idx, tc in enumerate(tr.findall(_w("tc"))):
+                tcPr = tc.find(_w("tcPr"))
+                colspan = 1
+                vmerge_status = "none"
+
+                if tcPr is not None:
+                    gs = tcPr.find(_w("gridSpan"))
+                    if gs is not None:
+                        val = gs.get(_w("val"))
+                        if val and val.isdigit():
+                            colspan = int(val)
+
+                    vm = tcPr.find(_w("vMerge"))
+                    if vm is not None:
+                        val = vm.get(_w("val"))
+                        if val == "restart":
+                            vmerge_status = "restart"
+                        else:
+                            vmerge_status = "continue"
+
+                cell_blocks: list[dict[str, Any]] = []
+                for child in tc:
+                    if child.tag == _w("p"):
+                        if any(a.tag == f"{{{MC_NS}}}Fallback" for a in child.iterancestors()):
+                            continue
+                        t = XmlHelper.extract_p_text(child)
+                        if t:
+                            cell_blocks.append({"kind": "para", "text": t, "bullet": False})
+                    elif child.tag == _w("tbl"):
+                        table_counters[table_id] = table_counters.get(table_id, 0) + 1
+                        nested_id = ids.make_id(table_id, f"T{table_counters[table_id]}")
+                        nested_tbl = XmlHelper.parse_table_xml(child, nested_id, table_counters)
+                        cell_blocks.append(nested_tbl)
+
+                cell_dict: dict[str, Any] = {
+                    "colspan": colspan,
+                    "rowspan": 1,
+                    "vmerge": vmerge_status,
+                    "blocks": cell_blocks,
+                }
+
+                if vmerge_status == "restart":
+                    for c in range(col_cursor, col_cursor + colspan):
+                        active_vmerge[c] = cell_dict
+                elif vmerge_status == "continue":
+                    target = active_vmerge.get(col_cursor)
+                    if target is not None:
+                        target["rowspan"] += 1
+                else:
+                    for c in range(col_cursor, col_cursor + colspan):
+                        active_vmerge.pop(c, None)
+
+                col_cursor += colspan
+                row_cells.append(cell_dict)
+
+            if grid_cols == 0:
+                grid_cols = col_cursor
+
+            assert sum(c["colspan"] for c in row_cells) == grid_cols, (
+                f"Table {table_id} row {r_idx}: sum(colspan) != grid_cols ({grid_cols})"
+            )
+
+            rows_data.append({"cells": row_cells})
+
+        return {
+            "kind": "table",
+            "id": table_id,
+            "grid_cols": grid_cols,
+            "rows": rows_data,
+        }
+
+
+# ==============================================================================
+# 2. QUOTATION TRACKER
+# ==============================================================================
+
+class QuotationTracker:
+    """Tracks multi-paragraph quotation amendment blocks in amending laws (e.g. L143 Điều 50, ND96 Điều 99).
+    Prevents quoted clauses/points/articles from triggering top-level structural node creation.
+    """
+
+    def __init__(self) -> None:
+        self.in_quotation: bool = False
+
+    def feed(self, text: str) -> bool:
+        """Processes paragraph text.
+        Returns True if paragraph is part of a quotation continuation block.
+        """
+        has_close_quote = any(q in text for q in ["”", "»"])
+
+        if self.in_quotation:
+            if has_close_quote:
+                self.in_quotation = False
+            return True
+
+        starts_open_quote = text.startswith("“") or text.startswith('"') or text.startswith("«")
+        if starts_open_quote:
+            if not has_close_quote:
+                self.in_quotation = True
+            return True
+
+        return False
+
+
+# ==============================================================================
+# 3. DOCUMENT STATE MACHINE
+# ==============================================================================
+
+class DocumentStateMachine:
+    """State machine processing paragraphs and tables sequentially according to legal hierarchy."""
+
+    def __init__(self, doc_id: str, doc_type: str, rules: dict[str, Any]):
+        self.doc_id = doc_id
+        self.doc_type = doc_type
+        self.rules = rules
+
+        self.nodes: list[dict[str, Any]] = []
+        self.preamble_node: dict[str, Any] = {
+            "id": ids.make_id(doc_id, "PRE"),
+            "canonical_id": ids.make_id(doc_id, "PRE"),
+            "anchor": ids.to_anchor(ids.make_id(doc_id, "PRE")),
+            "type": "PREAMBLE",
+            "blocks": [],
+            "children": [],
+        }
+        self.nodes.append(self.preamble_node)
+
+        self.current_chapter: dict[str, Any] | None = None
+        self.current_section: dict[str, Any] | None = None
+        self.current_article: dict[str, Any] | None = None
+        self.current_clause: dict[str, Any] | None = None
+        self.current_point: dict[str, Any] | None = None
+        self.current_appendix: dict[str, Any] | None = None
+        self.current_form: dict[str, Any] | None = None
+        self.current_trailer: dict[str, Any] | None = None
+
+        self.in_appendix: bool = False
+        self.in_trailer: bool = False
+        self.pending_chapter_title: bool = False
+        self.quote_tracker = QuotationTracker()
+
+        self.table_counters: dict[str, int] = {}
+        self.unclassified_nodes: list[dict[str, Any]] = []
+
+    def get_current_container_node(self) -> dict[str, Any]:
+        """Returns the deepest active structural node to receive blocks."""
+        if self.current_trailer:
+            return self.current_trailer
+        if self.current_form:
+            return self.current_form
+        if self.current_appendix:
+            return self.current_appendix
+        if self.current_point:
+            return self.current_point
+        if self.current_clause:
+            return self.current_clause
+        if self.current_article:
+            return self.current_article
+        if self.current_section:
+            return self.current_section
+        if self.current_chapter:
+            return self.current_chapter
+        return self.preamble_node
+
+    def feed_table(self, tbl_elem: etree._Element) -> None:
+        """Processes a top-level table element in the document body."""
+        parent = self.get_current_container_node()
+        parent_id = parent["id"]
+        self.table_counters[parent_id] = self.table_counters.get(parent_id, 0) + 1
+        t_id = ids.make_id(parent_id, f"T{self.table_counters[parent_id]}")
+
+        tbl_block = XmlHelper.parse_table_xml(tbl_elem, t_id, self.table_counters)
+        parent["blocks"].append(tbl_block)
+
+    def feed_paragraph(self, p_elem: etree._Element) -> None:
+        """Processes a paragraph element in the document body."""
+        text = XmlHelper.extract_p_text(p_elem)
+        if not text:
+            return
+        bold = XmlHelper.is_p_bold(p_elem)
+
+        # 1. Trailer detection (only before appendices or at end)
+        if not self.in_appendix and not self.in_trailer:
+            is_trailer = False
+            if self.doc_type == "LUAT" and re.match(r"^(Luật này (?:đã )?được Quốc hội|CHỦ TỊCH QUỐC HỘI)", text):
+                is_trailer = True
+            elif self.doc_type == "NGHI_DINH" and re.match(r"^(Nơi nhận:|TM\.\s+CHÍNH PHỦ|THỦ TƯỚNG)", text):
+                is_trailer = True
+            elif self.doc_type == "THONG_TU" and re.match(r"^(Nơi nhận:|BỘ TRƯỞNG|KT\.\s+BỘ TRƯỞNG|THỨ TRƯỞNG)", text):
+                is_trailer = True
+
+            if is_trailer:
+                self.in_trailer = True
+                trl_id = ids.make_id(self.doc_id, "TRL")
+                self.current_trailer = {
+                    "id": trl_id,
+                    "canonical_id": trl_id,
+                    "anchor": ids.to_anchor(trl_id),
+                    "type": "TRAILER",
+                    "blocks": [{"kind": "para", "text": text, "bullet": False}],
+                    "children": [],
+                }
+                self.nodes.append(self.current_trailer)
+                self.current_chapter = None
+                self.current_section = None
+                self.current_article = None
+                self.current_clause = None
+                self.current_point = None
+                return
+
+        if self.in_trailer and not re.match(r"^PHỤ LỤC\s+([IVXLC]+)\b", text):
+            self.current_trailer["blocks"].append({"kind": "para", "text": text, "bullet": False})
+            return
+
+        # 2. Appendix detection (e.g. PHỤ LỤC I)
+        if re.match(r"^PHỤ LỤC\s+([IVXLC]+)\b", text) and text.startswith("PHỤ LỤC"):
+            m_app = re.match(r"^PHỤ LỤC\s+([IVXLC]+)\b", text)
+            rom = m_app.group(1).upper()
+            self.in_appendix = True
+            self.in_trailer = False
+            self.current_trailer = None
+            app_id = ids.make_id(self.doc_id, f"PL-{rom}")
+            self.current_appendix = {
+                "id": app_id,
+                "canonical_id": app_id,
+                "anchor": ids.to_anchor(app_id),
+                "type": "APPENDIX",
+                "number": rom,
+                "blocks": [{"kind": "para", "text": text, "bullet": False}],
+                "children": [],
+            }
+            self.nodes.append(self.current_appendix)
+            self.current_chapter = None
+            self.current_section = None
+            self.current_article = None
+            self.current_clause = None
+            self.current_point = None
+            self.current_form = None
+            return
+
+        # Handle contents inside Appendix
+        if self.in_appendix:
+            # Form detection in Appendix (e.g. for TT55)
+            if self.doc_type == "THONG_TU" and re.match(r"^Mẫu\s+(?:số\s+)?([A-Za-z0-9_\-\.]+)", text):
+                m_fm = re.match(r"^Mẫu\s+(?:số\s+)?([A-Za-z0-9_\-\.]+)", text)
+                fm_raw = m_fm.group(1)
+                fm_slug = fm_raw.replace(".", "_")
+                fm_id = ids.make_id(self.current_appendix["id"], f"FM-{fm_slug}")
+                self.current_form = {
+                    "id": fm_id,
+                    "canonical_id": fm_id,
+                    "anchor": ids.to_anchor(fm_id),
+                    "type": "FORM",
+                    "number": fm_raw,
+                    "title": text,
+                    "blocks": [{"kind": "para", "text": text, "bullet": False}],
+                    "children": [],
+                }
+                self.current_appendix["children"].append(self.current_form)
+                return
+
+            if self.current_form:
+                self.current_form["blocks"].append({"kind": "para", "text": text, "bullet": False})
+            else:
+                self.current_appendix["blocks"].append({"kind": "para", "text": text, "bullet": False})
+            return
+
+        # 3. Chapter title line (immediately following Chương [ROMAN] header)
+        if self.pending_chapter_title and self.current_chapter is not None:
+            self.current_chapter["title"] = text
+            self.current_chapter["blocks"].append({"kind": "para", "text": text, "bullet": False})
+            self.pending_chapter_title = False
+            return
+
+        # 4. Chapter header (Chương [ROMAN])
+        if re.match(r"^Chương\s+([IVXLC]+)\b", text) and bold:
+            m_ch = re.match(r"^Chương\s+([IVXLC]+)\b", text)
+            ch_num = m_ch.group(1).upper()
+            ch_id = ids.make_id(self.doc_id, f"CH-{ch_num}")
+            self.current_chapter = {
+                "id": ch_id,
+                "canonical_id": ch_id,
+                "anchor": ids.to_anchor(ch_id),
+                "type": "CHAPTER",
+                "number": ch_num,
+                "title": "",
+                "blocks": [{"kind": "para", "text": text, "bullet": False}],
+                "children": [],
+            }
+            self.nodes.append(self.current_chapter)
+            self.current_section = None
+            self.current_article = None
+            self.current_clause = None
+            self.current_point = None
+            self.pending_chapter_title = True
+            return
+
+        # 5. Section header (Mục [NUMBER])
+        if re.match(r"^Mục\s+(\d+)\b", text) and bold:
+            m_sec = re.match(r"^Mục\s+(\d+)(?:\.|\b)\s*(.*)", text)
+            sec_num = m_sec.group(1)
+            sec_title = m_sec.group(2).strip()
+            ch_scope = self.current_chapter["id"] if self.current_chapter else self.doc_id
+            sec_id = ids.make_id(ch_scope, f"SEC-{sec_num}")
+            self.current_section = {
+                "id": sec_id,
+                "canonical_id": sec_id,
+                "anchor": ids.to_anchor(sec_id),
+                "type": "SECTION",
+                "number": sec_num,
+                "title": sec_title,
+                "blocks": [{"kind": "para", "text": text, "bullet": False}],
+                "children": [],
+            }
+            if self.current_chapter:
+                self.current_chapter["children"].append(self.current_section)
+            else:
+                self.nodes.append(self.current_section)
+            self.current_article = None
+            self.current_clause = None
+            self.current_point = None
+            return
+
+        # 6. Quotation Tracker feed for amending laws
+        if self.quote_tracker.feed(text):
+            self.get_current_container_node()["blocks"].append({"kind": "para", "text": text, "bullet": False})
+            return
+
+        # 7. Article header (Điều [NUMBER])
+        # In THONG_TU, articles are not bold; in LUAT/NGHI_DINH, they are bold
+        if re.match(r"^Điều\s+(\d+[a-z]?)\.\s*", text) and (bold or self.doc_type == "THONG_TU"):
+            m_art = re.match(r"^Điều\s+(\d+[a-z]?)\.\s*(.*)", text)
+            art_num = m_art.group(1)
+            art_title = text
+            art_id = ids.make_canonical_id(self.doc_id, article=art_num)
+            self.current_article = {
+                "id": art_id,
+                "canonical_id": art_id,
+                "anchor": ids.to_anchor(art_id),
+                "type": "ARTICLE",
+                "number": art_num,
+                "title": art_title,
+                "blocks": [{"kind": "para", "text": text, "bullet": False}],
+                "children": [],
+            }
+            if self.current_section:
+                self.current_section["children"].append(self.current_article)
+            elif self.current_chapter:
+                self.current_chapter["children"].append(self.current_article)
+            else:
+                self.nodes.append(self.current_article)
+            self.current_clause = None
+            self.current_point = None
+            return
+
+        # 8. Clause header (1., 2., ...)
+        if self.current_article is not None and re.match(r"^(\d+)\.\s+", text):
+            m_cl = re.match(r"^(\d+)\.\s+", text)
+            cl_num = m_cl.group(1)
+            cl_id = ids.make_canonical_id(self.doc_id, article=self.current_article["number"], clause=cl_num)
+            self.current_clause = {
+                "id": cl_id,
+                "canonical_id": cl_id,
+                "anchor": ids.to_anchor(cl_id),
+                "type": "CLAUSE",
+                "number": cl_num,
+                "blocks": [{"kind": "para", "text": text, "bullet": False}],
+                "children": [],
+            }
+            self.current_article["children"].append(self.current_clause)
+            self.current_point = None
+            return
+
+        # 9. Point header (a), b), ...)
+        if self.current_clause is not None and re.match(r"^([a-zđ])\)\s+", text):
+            m_pt = re.match(r"^([a-zđ])\)\s+", text)
+            pt_letter = m_pt.group(1)
+            pt_id = ids.make_canonical_id(
+                self.doc_id,
+                article=self.current_article["number"],
+                clause=self.current_clause["number"],
+                point=pt_letter,
+            )
+            self.current_point = {
+                "id": pt_id,
+                "canonical_id": pt_id,
+                "anchor": ids.to_anchor(pt_id),
+                "type": "POINT",
+                "number": pt_letter,
+                "blocks": [{"kind": "para", "text": text, "bullet": False}],
+                "children": [],
+            }
+            self.current_clause["children"].append(self.current_point)
+            return
+
+        # 10. Continuation block
+        self.get_current_container_node()["blocks"].append({"kind": "para", "text": text, "bullet": False})
+
+
+# ==============================================================================
+# 4. INGEST ENGINE
+# ==============================================================================
+
+class IngestEngine:
+    """Main orchestrator for ingesting DOCX to Canonical JSON."""
+
+    def __init__(self, source_dir: Path, output_dir: Path, draft: bool = False):
+        self.source_dir = source_dir
+        self.output_dir = output_dir
+        self.draft = draft
+
+    def flatten_canonical_text(self, nodes: list[dict[str, Any]]) -> list[str]:
+        """DFS traversal extracting all text blocks from Canonical JSON for 1:1 diff verification."""
+        texts: list[str] = []
+
+        def walk_block(b: dict[str, Any]) -> None:
+            if b.get("kind") == "para":
+                t = docx_text.norm_text(b.get("text", ""))
+                if t:
+                    texts.append(t)
+            elif b.get("kind") == "table":
+                for row in b.get("rows", []):
+                    for cell in row.get("cells", []):
+                        for cb in cell.get("blocks", []):
+                            walk_block(cb)
+
+        def walk_node(n: dict[str, Any]) -> None:
+            for b in n.get("blocks", []):
+                walk_block(b)
+            for ch in n.get("children", []):
+                walk_node(ch)
+
+        for n in nodes:
+            walk_node(n)
+
+        return texts
+
+    def ingest_document(self, doc_id: str, meta: dict[str, Any], rules: dict[str, Any]) -> dict[str, Any]:
+        """Ingests a single DOCX document into Canonical JSON."""
+        docx_path = self.source_dir / doc_id / "original.docx"
+        if not docx_path.exists():
+            raise FileNotFoundError(f"Source DOCX not found: {docx_path}")
+
+        # 1. SHA-256 Checksum verification
+        with open(docx_path, "rb") as f:
+            actual_sha = hashlib.sha256(f.read()).hexdigest()
+        expected_sha = meta.get("sha256", "")
+        if actual_sha.lower() != expected_sha.lower():
+            raise ValueError(f"DOCX SHA-256 mismatch for {doc_id}: expected {expected_sha}, got {actual_sha}")
+
+        # 2. Extract baseline paragraphs using docx_text
+        raw_paras, warnings = docx_text.raw_paragraphs(str(docx_path))
+
+        # 3. Parse XML body elements
+        with zipfile.ZipFile(docx_path) as z:
+            xml_bytes = z.read("word/document.xml")
+        root = etree.fromstring(xml_bytes)
+        body = root.find(_w("body"))
+        if body is None:
+            raise ValueError(f"word/document.xml has no <w:body> element in {doc_id}")
+
+        doc_type = meta.get("type") or meta.get("document_type") or "LUAT"
+        sm = DocumentStateMachine(doc_id=doc_id, doc_type=doc_type, rules=rules)
+
+        for child in body:
+            if child.tag == _w("tbl"):
+                sm.feed_table(child)
+            elif child.tag == _w("p"):
+                sm.feed_paragraph(child)
+
+        # 4. Self-verification: 1:1 text diff vs docx_text
+        json_texts = self.flatten_canonical_text(sm.nodes)
+        diff = docx_text.diff_sequences(json_texts, raw_paras)
+        if diff:
+            raise ValueError(
+                f"Gate 1 Invariant Violated for {doc_id}: text differs by {len(diff)} diff lines!\n"
+                f"Sample diff:\n" + "\n".join(diff[:10])
+            )
+
+        # 5. Canonical ID uniqueness verification
+        all_canonical_ids: list[str] = []
+
+        def collect_ids(node: dict[str, Any]) -> None:
+            if "id" in node:
+                all_canonical_ids.append(node["id"])
+            for b in node.get("blocks", []):
+                if b.get("kind") == "table" and "id" in b:
+                    all_canonical_ids.append(b["id"])
+            for child in node.get("children", []):
+                collect_ids(child)
+
+        for n in sm.nodes:
+            collect_ids(n)
+
+        ids.assert_unique(all_canonical_ids)
+
+        # 6. Construct Canonical Document JSON
+        doc_json: dict[str, Any] = {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "document_id": doc_id,
+            "doc_id": doc_id,
+            "field": meta.get("field", "luat-dau-tu"),
+            "type": doc_type,
+            "title": meta.get("title", ""),
+            "official_number": meta.get("official_number") or meta.get("number", ""),
+            "number": meta.get("number", ""),
+            "dates": meta.get("dates", {}),
+            "ingest_stats": {
+                "raw_paragraphs_count": len(raw_paras),
+                "canonical_paragraphs_count": len(json_texts),
+                "diff_lines_count": len(diff),
+                "tables_count": warnings.get("tables_total", 0),
+                "nodes_count": len(all_canonical_ids),
+                "unclassified_count": len(sm.unclassified_nodes),
+            },
+            "nodes": sm.nodes,
+            "body": sm.nodes,
+        }
+
+        # 7. Write to output file
+        self.output_dir.mkdir(parents=True, exist_ok=True)
+        out_path = self.output_dir / f"{doc_id}.json"
+        with open(out_path, "w", encoding="utf-8") as f:
+            json.dump(doc_json, f, ensure_ascii=False, indent=2)
+
+        return doc_json
+
+
+# ==============================================================================
+# 5. CLI & MAIN RUNNER
+# ==============================================================================
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Legal Document Ingest Engine")
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--all", action="store_true", help="Ingest all documents in corpus")
+    group.add_argument("--doc-id", "--doc", dest="doc_id", type=str, help="Ingest a single document ID")
+
+    parser.add_argument("--source-dir", type=Path, default=PROJECT_ROOT / "source" / "luat-dau-tu")
+    parser.add_argument("--output-dir", type=Path, default=PROJECT_ROOT / "data" / "documents")
+    parser.add_argument("--draft", action="store_true", help="Allow unverified human counts")
+
+    args = parser.parse_args()
+
+    metadata_path = PROJECT_ROOT / "data" / "config" / "metadata.json"
+    rules_path = PROJECT_ROOT / "data" / "config" / "ingest_rules.json"
+
+    with open(metadata_path, "r", encoding="utf-8") as f:
+        metadata = json.load(f)
+    with open(rules_path, "r", encoding="utf-8") as f:
+        rules = json.load(f)
+
+    target_docs: list[str] = []
+    if args.all:
+        target_docs = list(metadata.keys())
+    else:
+        if args.doc_id not in metadata:
+            print(f"ERROR: Document '{args.doc_id}' not found in metadata.json", file=sys.stderr)
+            sys.exit(1)
+        target_docs = [args.doc_id]
+
+    engine = IngestEngine(source_dir=args.source_dir, output_dir=args.output_dir, draft=args.draft)
+
+    print("=" * 70)
+    print("WORDPROCESSINGML INGEST ENGINE")
+    print(f"Target Documents: {', '.join(target_docs)}")
+    print(f"Output Directory: {args.output_dir}")
+    print("=" * 70)
+
+    for doc_id in target_docs:
+        meta = metadata[doc_id]
+        if not meta.get("counts_verified_by_human", False) and not args.draft:
+            print(f"ERROR: counts_verified_by_human is False for {doc_id}. Use --draft to bypass.", file=sys.stderr)
+            sys.exit(1)
+
+        try:
+            print(f"Ingesting {doc_id}...", end=" ", flush=True)
+            doc_json = engine.ingest_document(doc_id=doc_id, meta=meta, rules=rules)
+            stats = doc_json["ingest_stats"]
+            print(f"SUCCESS (Paras: {stats['canonical_paragraphs_count']}, Tables: {stats['tables_count']}, Diff: {stats['diff_lines_count']})")
+        except Exception as e:
+            print(f"FAILED!\nError: {e}", file=sys.stderr)
+            sys.exit(1)
+
+    print("=" * 70)
+    print("All documents ingested successfully.")
+    print("=" * 70)
+
+
+if __name__ == "__main__":
+    main()

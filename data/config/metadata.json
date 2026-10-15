@@ -1,0 +1,108 @@
+{
+  "L143-2025": {
+    "document_id": "L143-2025",
+    "field": "luat-dau-tu",
+    "document_type": "LUAT",
+    "type": "LUAT",
+    "title": "Luật Đầu tư",
+    "official_number": "143/2025/QH15",
+    "number": "143/2025/QH15",
+    "issuing_body": "Quốc hội",
+    "source_file": "143_2025_QH15_681550.docx",
+    "sha256": "a80da45926e36d1013fa631c7e62ca3a788a4c816d94477dd7bc669837ecc414",
+    "issue_date": "2025-12-11",
+    "effective_date": "2026-03-01",
+    "dates": {
+      "promulgated": {
+        "value": "2025-12-11",
+        "evidence_node": "L143-2025::PRE"
+      },
+      "effective": {
+        "value": "2026-03-01",
+        "evidence_node": "L143-2025::D51::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 7,
+      "sections": 3,
+      "articles": 52,
+      "clauses": 265,
+      "points": 257,
+      "appendices": 4,
+      "tables_total": 11,
+      "tables": 11
+    },
+    "counts_verified_by_human": true
+  },
+  "ND96-2026": {
+    "document_id": "ND96-2026",
+    "field": "luat-dau-tu",
+    "document_type": "NGHI_DINH",
+    "type": "NGHI_DINH",
+    "title": "Nghị định quy định chi tiết và hướng dẫn thi hành một số điều của Luật Đầu tư",
+    "official_number": "96/2026/NĐ-CP",
+    "number": "96/2026/NĐ-CP",
+    "issuing_body": "Chính phủ",
+    "source_file": "96_2026_ND-CP_690303.docx",
+    "sha256": "1372042ac97e6881057fd26a195bb35fc4bb358d5fa2951f777dc64c3a5041db",
+    "issue_date": "2026-03-31",
+    "effective_date": "2026-03-31",
+    "dates": {
+      "promulgated": {
+        "value": "2026-03-31",
+        "evidence_node": "ND96-2026::PRE"
+      },
+      "effective": {
+        "value": "2026-03-31",
+        "evidence_node": "ND96-2026::D111::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 8,
+      "sections": 14,
+      "articles": 112,
+      "clauses": 523,
+      "points": 615,
+      "appendices": 2,
+      "tables_total": 2,
+      "tables": 2
+    },
+    "counts_verified_by_human": true
+  },
+  "TT55-2026": {
+    "document_id": "TT55-2026",
+    "field": "luat-dau-tu",
+    "document_type": "THONG_TU",
+    "type": "THONG_TU",
+    "title": "Thông tư quy định mẫu văn bản, báo cáo liên quan đến hoạt động đầu tư tại Việt Nam và xúc tiến đầu tư",
+    "official_number": "55/2026/TT-BTC",
+    "number": "55/2026/TT-BTC",
+    "issuing_body": "Bộ Tài chính",
+    "source_file": "55_2026_TT-BTC_705723.docx",
+    "sha256": "e7d0eda99ef1b877122ef22824d0e57276884838ca5bb70241860b4b6c6f86e9",
+    "issue_date": "2026-05-15",
+    "effective_date": "2026-05-15",
+    "dates": {
+      "promulgated": {
+        "value": "2026-05-15",
+        "evidence_node": "TT55-2026::PRE"
+      },
+      "effective": {
+        "value": "2026-05-15",
+        "evidence_node": "TT55-2026::D5::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 0,
+      "sections": 0,
+      "articles": 5,
+      "clauses": 8,
+      "points": 0,
+      "appendices": 2,
+      "forms": 182,
+      "tables_total": 230,
+      "tables": 230
+    },
+    "counts_verified_by_human": true
+  }
+}

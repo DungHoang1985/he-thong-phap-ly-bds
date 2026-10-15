@@ -1,0 +1,1935 @@
+[
+  {
+    "id": "GOLD-POS-001",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D4::K6",
+    "context_sentence": "Đối với hợp đồng trong đó có ít nhất một bên tham gia là nhà đầu tư nước ngoài hoặc tổ chức kinh tế quy định tại khoản 1 Điều 20 của Luật Đầu tư, các bên có thể thỏa thuận trong hợp đồng việc áp dụng pháp luật nước ngoài hoặc tập quán đầu tư quốc tế nếu thỏa thuận đó không trái với quy định của pháp luật Việt Nam.",
+    "span": "khoản 1 Điều 20 của Luật Đầu tư",
+    "mention_text": "khoản 1 Điều 20 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D20::K1"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-002",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D50::K1",
+    "context_sentence": "000 tỷ đồng trong thời hạn 03 năm kể từ ngày được cấp Giấy chứng nhận đăng ký đầu tư hoặc chấp thuận chủ trương đầu tư thì được áp dụng ưu đãi và hỗ trợ đầu tư đặc biệt như đối tượng quy định tại điểm a khoản 2 Điều 17 của Luật Đầu tư, bao gồm:”.",
+    "span": "điểm a khoản 2 Điều 17 của Luật Đầu tư",
+    "mention_text": "điểm a khoản 2 Điều 17 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D17::K2::P-a"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-003",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D50::K2",
+    "context_sentence": "“h) Dự án đầu tư thuộc đối tượng ưu đãi và hỗ trợ đầu tư đặc biệt quy định tại khoản 2 Điều 17 của Luật Đầu tư.",
+    "span": "khoản 2 Điều 17 của Luật Đầu tư",
+    "mention_text": "khoản 2 Điều 17 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D17::K2"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-004",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D1::K1",
+    "context_sentence": "Nghị định này quy định chi tiết Điều 6, Điều 7, Điều 8, khoản 2 Điều 10, Điều 14, Điều 15, Điều 17, Điều 19, Điều 20, Điều 21, Điều 22, Điều 23, Điều 25, Điều 26, Điều 28, Điều 30, Điều 31, Điều 32, Điều 33, Điều 34, Điều 35, Điều 36, Điều 37, Điều 44, Điều 46, Điều 47, Điều 49, Điều 51 và Điều 52 của Luật Đầu tư và biện pháp để tổ chức, hướng dẫn thi hành Luật Đầu tư về điều kiện đầu tư kinh doanh;",
+    "span": "Điều 6, Điều 7, Điều 8, khoản 2 Điều 10, Điều 14, Điều 15, Điều 17, Điều 19, Điều 20, Điều 21, Điều 22, Điều 23, Điều 25, Điều 26, Điều 28, Điều 30, Điều 31, Điều 32, Điều 33, Điều 34, Điều 35, Điều 36, Điều 37, Điều 44, Điều 46, Điều 47, Điều 49, Điều 51 và Điều 52 của Luật Đầu tư",
+    "mention_text": "Điều 6, Điều 7, Điều 8, khoản 2 Điều 10, Điều 14, Điều 15, Điều 17, Điều 19, Điều 20, Điều 21, Điều 22, Điều 23, Điều 25, Điều 26, Điều 28, Điều 30, Điều 31, Điều 32, Điều 33, Điều 34, Điều 35, Điều 36, Điều 37, Điều 44, Điều 46, Điều 47, Điều 49, Điều 51 và Điều 52 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D6",
+      "L143-2025::D7",
+      "L143-2025::D8",
+      "L143-2025::D10::K2",
+      "L143-2025::D14",
+      "L143-2025::D15",
+      "L143-2025::D17",
+      "L143-2025::D19",
+      "L143-2025::D20",
+      "L143-2025::D21",
+      "L143-2025::D22",
+      "L143-2025::D23",
+      "L143-2025::D25",
+      "L143-2025::D26",
+      "L143-2025::D28",
+      "L143-2025::D30",
+      "L143-2025::D31",
+      "L143-2025::D32",
+      "L143-2025::D33",
+      "L143-2025::D34",
+      "L143-2025::D35",
+      "L143-2025::D36",
+      "L143-2025::D37",
+      "L143-2025::D44",
+      "L143-2025::D46",
+      "L143-2025::D47",
+      "L143-2025::D49",
+      "L143-2025::D51",
+      "L143-2025::D52"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-005",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D2::K7",
+    "context_sentence": "Khu vực có ảnh hưởng đến quốc phòng, an ninh quy định tại khoản 9 Điều 24 Luật Đầu tư gồm đảo và xã, phường, đặc khu khu vực biên giới;",
+    "span": "khoản 9 Điều 24 Luật Đầu tư",
+    "mention_text": "khoản 9 Điều 24 Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D24::K9"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-006",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D4::K1",
+    "context_sentence": "Trong trường hợp văn bản quy phạm pháp luật được ban hành có quy định làm thay đổi ưu đãi đầu tư đang áp dụng đối với nhà đầu tư trước thời điểm văn bản đó có hiệu lực, nhà đầu tư được bảo đảm thực hiện ưu đãi đầu tư theo quy định tại Điều 12 của Luật Đầu tư.",
+    "span": "Điều 12 của Luật Đầu tư",
+    "mention_text": "Điều 12 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D12"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-007",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D4::K3",
+    "context_sentence": "Khi có yêu cầu áp dụng các biện pháp bảo đảm đầu tư theo quy định tại khoản 4 Điều 12 Luật Đầu tư, nhà đầu tư gửi văn bản đề nghị cho cơ quan đăng ký đầu tư kèm theo một trong các giấy tờ sau: Giấy phép đầu tư, Giấy phép kinh doanh, Giấy chứng nhận ưu đãi đầu tư, Giấy chứng nhận đầu tư, Giấy chứng nhận đăng ký đầu tư, văn bản quyết định chủ trương đầu tư, Quyết định chấp thuận chủ trương đầu tư hoặc văn bản khác do cơ quan nhà nước có thẩm quyền, người có thẩm quyền cấp có quy định về ưu đãi đầu tư (nếu có).",
+    "span": "khoản 4 Điều 12 Luật Đầu tư",
+    "mention_text": "khoản 4 Điều 12 Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D12::K4"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-008",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D10::K1",
+    "context_sentence": "Nhà đầu tư không được thực hiện hoạt động đầu tư kinh doanh trong các ngành, nghề cấm đầu tư kinh doanh quy định tại Điều 6 Luật Đầu tư.",
+    "span": "Điều 6 Luật Đầu tư",
+    "mention_text": "Điều 6 Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D6"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-009",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D10::K2",
+    "context_sentence": "Việc sản xuất, sử dụng sản phẩm quy định tại các điểm a, b, c khoản 1 Điều 6 của Luật Đầu tư trong phân tích, kiểm nghiệm, nghiên cứu khoa học, y tế, sản xuất dược phẩm, điều tra tội phạm, bảo vệ quốc phòng, an ninh thực hiện như sau:",
+    "span": "các điểm a, b, c khoản 1 Điều 6 của Luật Đầu tư",
+    "mention_text": "các điểm a, b, c khoản 1 Điều 6 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D6::K1::P-a",
+      "L143-2025::D6::K1::P-b",
+      "L143-2025::D6::K1::P-c"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-010",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D11::K2",
+    "context_sentence": "Nhà đầu tư đáp ứng điều kiện đầu tư kinh doanh có quyền được cấp các văn bản theo các hình thức quy định tại các điểm a, b, c, d khoản 5 Điều 7 của Luật Đầu tư (sau đây gọi chung là giấy phép) hoặc được quyền thực hiện hoạt động đầu tư kinh doanh khi đáp ứng điều kiện quy định tại điểm đ khoản 5 Điều 7 của Luật Đầu tư.",
+    "span": "các điểm a, b, c, d khoản 5 Điều 7 của Luật Đầu tư",
+    "mention_text": "các điểm a, b, c, d khoản 5 Điều 7 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D7::K5::P-a",
+      "L143-2025::D7::K5::P-b",
+      "L143-2025::D7::K5::P-c",
+      "L143-2025::D7::K5::P-d"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-011",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D14::K2::P-b",
+    "context_sentence": "b) Phân tích sự cần thiết, mục đích của việc sửa đổi, bổ sung ngành, nghề đầu tư kinh doanh có điều kiện hoặc điều kiện đầu tư kinh doanh phù hợp với quy định tại khoản 1 Điều 7 Luật Đầu tư;",
+    "span": "khoản 1 Điều 7 Luật Đầu tư",
+    "mention_text": "khoản 1 Điều 7 Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D7::K1"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-012",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D15::K2",
+    "context_sentence": "Điều kiện tiếp cận thị trường đối với nhà đầu tư nước ngoài được áp dụng theo các hình thức quy định tại khoản 3 Điều 8 Luật Đầu tư và được đăng tải, cập nhật theo quy định tại Điều 18 Nghị định này.",
+    "span": "khoản 3 Điều 8 Luật Đầu tư",
+    "mention_text": "khoản 3 Điều 8 Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D8::K3"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-013",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D16::K1::P-a",
+    "context_sentence": "a) Nhà đầu tư nước ngoài theo quy định tại khoản 19 Điều 3 Luật Đầu tư;",
+    "span": "khoản 19 Điều 3 Luật Đầu tư",
+    "mention_text": "khoản 19 Điều 3 Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D3::K19"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-014",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D16::K1::P-b",
+    "context_sentence": "b) Tổ chức kinh tế theo quy định tại các điểm a, b và c khoản 1 Điều 20 Luật Đầu tư khi đầu tư thành lập tổ chức kinh tế khác;",
+    "span": "các điểm a, b và c khoản 1 Điều 20 Luật Đầu tư",
+    "mention_text": "các điểm a, b và c khoản 1 Điều 20 Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D20::K1::P-a",
+      "L143-2025::D20::K1::P-b",
+      "L143-2025::D20::K1::P-c"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-015",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D18::K2::P-c",
+    "context_sentence": "c) Điều kiện tiếp cận thị trường đối với nhà đầu tư nước ngoài theo quy định tại khoản 3 Điều 8 của Luật Đầu tư.",
+    "span": "khoản 3 Điều 8 của Luật Đầu tư",
+    "mention_text": "khoản 3 Điều 8 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D8::K3"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-016",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D19",
+    "context_sentence": "Đối tượng được hưởng ưu đãi đầu tư theo quy định tại khoản 1 Điều 14 của Luật Đầu tư bao gồm:",
+    "span": "khoản 1 Điều 14 của Luật Đầu tư",
+    "mention_text": "khoản 1 Điều 14 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D14::K1"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-017",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D19::K2",
+    "context_sentence": "Dự án đầu tư tại địa bàn có điều kiện kinh tế - xã hội khó khăn hoặc địa bàn có điều kiện kinh tế - xã hội đặc biệt khó khăn theo quy định tại điểm a khoản 2 Điều 15 của Luật Đầu tư và Điều 22 của Nghị định này.",
+    "span": "điểm a khoản 2 Điều 15 của Luật Đầu tư",
+    "mention_text": "điểm a khoản 2 Điều 15 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D15::K2::P-a"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-018",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D21::K1",
+    "context_sentence": "Đối tượng áp dụng ưu đãi, hỗ trợ đầu tư đặc biệt quy định tại khoản 1 Điều 17 của Luật Đầu tư bao gồm:",
+    "span": "khoản 1 Điều 17 của Luật Đầu tư",
+    "mention_text": "khoản 1 Điều 17 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D17::K1"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-019",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D26::K1",
+    "context_sentence": "Trừ trường hợp quy định tại các điểm a, b, c, d và đ khoản 1 Điều 30 của Luật Đầu tư, nhà đầu tư phải ký quỹ hoặc phải có bảo lãnh nghĩa vụ ký quỹ của tổ chức tín dụng hoặc chi nhánh ngân hàng nước ngoài được thành lập theo pháp luật Việt Nam (sau đây gọi chung là tổ chức tín dụng) để bảo đảm thực hiện dự án đầu tư được Nhà nước giao đất, cho thuê đất, cho phép chuyển mục đích sử dụng đất.",
+    "span": "các điểm a, b, c, d và đ khoản 1 Điều 30 của Luật Đầu tư",
+    "mention_text": "các điểm a, b, c, d và đ khoản 1 Điều 30 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D30::K1::P-a",
+      "L143-2025::D30::K1::P-b",
+      "L143-2025::D30::K1::P-c",
+      "L143-2025::D30::K1::P-d",
+      "L143-2025::D30::K1::P-dd"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-020",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D27::K4",
+    "context_sentence": "Trừ các dự án không được áp dụng ưu đãi đầu tư theo quy định tại khoản 7 Điều 14 Luật Đầu tư, nhà đầu tư được giảm tiền bảo đảm thực hiện dự án trong các trường hợp sau:",
+    "span": "khoản 7 Điều 14 Luật Đầu tư",
+    "mention_text": "khoản 7 Điều 14 Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D14::K7"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-021",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D27::K5::P-b",
+    "context_sentence": "b) Đối với dự án đầu tư quy định tại Điều 28 của Luật Đầu tư thực hiện theo thủ tục đầu tư đặc biệt, nhà đầu tư thực hiện ký quỹ hoặc nộp cam kết bảo lãnh của tổ chức tín dụng về nghĩa vụ ký quỹ sau khi được cấp Giấy chứng nhận đăng ký đầu tư và trước khi tổ chức thực hiện phương án bồi thường, hỗ trợ, tái định cư đã được cấp có thẩm quyền phê duyệt (đối với trường hợp nhà đầu tư không tạm ứng tiền bồi thường, hỗ trợ, tái định cư) hoặc trước thời điểm ban hành quyết định cho thuê đất, cho phép chuyển mục đích sử dụng đất (đối với trường hợp nhà đầu tư đã tạm ứng tiền bồi thường, hỗ trợ, tái định cư) hoặc trong thời hạn 30 ngày kể từ ngày được cấp Giấy chứng nhận đăng ký đầu tư (đối với trường hợp khu đất thực hiện dự án đã được Nhà nước bồi thường, hỗ trợ, tái định cư và thu hồi đất);",
+    "span": "Điều 28 của Luật Đầu tư",
+    "mention_text": "Điều 28 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D28"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-022",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D27::K11::P-b",
+    "context_sentence": "b) Nhà đầu tư không phải nộp bổ sung số tiền ký quỹ hoặc bổ sung bảo lãnh nghĩa vụ ký quỹ theo quy định tại điểm a khoản này trong trường hợp điều chỉnh tăng vốn đầu tư đối với dự án không thuộc diện ký quỹ theo quy định tại khoản 1 Điều 30 Luật Đầu tư hoặc tại thời điểm đề nghị tăng vốn đầu tư, dự án đã có quyết định giao đất, cho thuê đất, chuyển mục đích sử dụng đất đối với toàn bộ diện tích đất thực hiện dự án đầu tư;",
+    "span": "khoản 1 Điều 30 Luật Đầu tư",
+    "mention_text": "khoản 1 Điều 30 Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D30::K1"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-023",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D27::K12",
+    "context_sentence": "Số tiền bảo đảm thực hiện dự án chưa được hoàn trả được nộp vào ngân sách nhà nước theo quy định của pháp luật (không bao gồm tiền lãi phát sinh nếu có) trong trường hợp dự án bị chấm dứt hoạt động theo quy định tại khoản 2 Điều 36 của Luật Đầu tư, trừ trường hợp quy định tại điểm a khoản 2 Điều 35 Luật Đầu tư.",
+    "span": "khoản 2 Điều 36 của Luật Đầu tư",
+    "mention_text": "khoản 2 Điều 36 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D36::K2"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-024",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D27::K14",
+    "context_sentence": "Đối với dự án đầu tư đồng thời thuộc thẩm quyền chấp thuận chủ trương đầu tư của từ 02 Chủ tịch Ủy ban nhân dân cấp tỉnh mà thuộc trường hợp phải bảo đảm thực hiện dự án đầu tư theo quy định tại Điều 30 của Luật Đầu tư, cơ quan đăng ký đầu tư của địa phương nơi thực hiện thủ tục chấp thuận chủ trương đầu tư và nhà đầu tư thỏa thuận việc bảo đảm thực hiện dự án đầu tư theo quy định tại Điều này.",
+    "span": "Điều 30 của Luật Đầu tư",
+    "mention_text": "Điều 30 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D30"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-025",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D28::K1",
+    "context_sentence": "Tiến độ, thời hạn hoạt động của dự án đầu tư theo quy định tại khoản 1 và khoản 2 Điều 31 Luật Đầu tư được xác định như sau:",
+    "span": "khoản 1 và khoản 2 Điều 31 Luật Đầu tư",
+    "mention_text": "khoản 1 và khoản 2 Điều 31 Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D31::K1",
+      "L143-2025::D31::K2"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-026",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D28::K2",
+    "context_sentence": "Tiến độ thực hiện, thời hạn hoạt động của dự án bị ảnh hưởng trong các trường hợp quy định tại các điểm a, b, c và d khoản 4 Điều 33 của Luật Đầu tư hoặc bị ảnh hưởng bởi quá trình thanh tra, kiểm tra của cơ quan nhà nước có thẩm quyền thì thời gian bị chậm đó không tính vào tiến độ thực hiện, thời hạn hoạt động của dự án đầu tư.",
+    "span": "các điểm a, b, c và d khoản 4 Điều 33 của Luật Đầu tư",
+    "mention_text": "các điểm a, b, c và d khoản 4 Điều 33 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D33::K4::P-a",
+      "L143-2025::D33::K4::P-b",
+      "L143-2025::D33::K4::P-c",
+      "L143-2025::D33::K4::P-d"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-027",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D28::K3",
+    "context_sentence": "Căn cứ nguyên nhân chủ quan, khách quan và mức độ ảnh hưởng đến tiến độ thực hiện, thời hạn hoạt động của dự án đầu tư trong các trường hợp quy định tại khoản 2 Điều này và các điểm đ, e và g khoản 4 Điều 33 của Luật Đầu tư, cơ quan có thẩm quyền chấp thuận chủ trương đầu tư, cơ quan đăng ký đầu tư xem xét, chấp thuận đề xuất của nhà đầu tư về điều chỉnh tiến độ thực hiện, thời hạn hoạt động của dự án trong các trường hợp này.",
+    "span": "khoản 2 Điều này và các điểm đ, e và g khoản 4 Điều 33 của Luật Đầu tư",
+    "mention_text": "khoản 2 Điều này và các điểm đ, e và g khoản 4 Điều 33 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026::D28::K2",
+      "L143-2025::D33::K4::P-dd",
+      "L143-2025::D33::K4::P-e",
+      "L143-2025::D33::K4::P-g"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-028",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D28::K6",
+    "context_sentence": "Thời hạn hoạt động của dự án đầu tư sau khi điều chỉnh không được vượt quá thời hạn quy định tại các khoản 1 và 2 Điều 31 Luật Đầu tư.",
+    "span": "các khoản 1 và 2 Điều 31 Luật Đầu tư",
+    "mention_text": "các khoản 1 và 2 Điều 31 Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D31::K1",
+      "L143-2025::D31::K2"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-029",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D28::K9::P-a",
+    "context_sentence": "a) Dự án đầu tư không thuộc trường hợp quy định tại các điểm a và điểm b khoản 5 Điều 31 của Luật Đầu tư;",
+    "span": "các điểm a và điểm b khoản 5 Điều 31 của Luật Đầu tư",
+    "mention_text": "các điểm a và điểm b khoản 5 Điều 31 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D31::K5::P-a",
+      "L143-2025::D31::K5::P-b"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-030",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D28::K10",
+    "context_sentence": "Thời gian gia hạn hoạt động đối với dự án đầu tư quy định tại khoản 9 Điều này được xem xét trên cơ sở mục tiêu, quy mô, địa điểm, yêu cầu hoạt động của dự án và không vượt quá thời hạn tối đa quy định tại các khoản 1 và 2 Điều 31 của Luật Đầu tư.",
+    "span": "các khoản 1 và 2 Điều 31 của Luật Đầu tư",
+    "mention_text": "các khoản 1 và 2 Điều 31 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D31::K1",
+      "L143-2025::D31::K2"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-031",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D28::K15",
+    "context_sentence": "Dự án đầu tư sử dụng công nghệ lạc hậu, tiềm ẩn nguy cơ gây ô nhiễm môi trường, thâm dụng tài nguyên không được gia hạn thời hạn hoạt động theo quy định tại điểm a khoản 5 Điều 31 của Luật Đầu tư là dự án đầu tư thuộc một trong các trường hợp sau:",
+    "span": "điểm a khoản 5 Điều 31 của Luật Đầu tư",
+    "mention_text": "điểm a khoản 5 Điều 31 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D31::K5::P-a"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-032",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D29::K3",
+    "context_sentence": "Việc giám định độc lập giá trị vốn đầu tư, chất lượng và giá trị của máy móc, thiết bị, dây chuyền công nghệ sau khi dự án đầu tư được đưa vào khai thác, vận hành theo quy định tại khoản 3 Điều 32 của Luật Đầu tư được thực hiện trong các trường hợp sau:",
+    "span": "khoản 3 Điều 32 của Luật Đầu tư",
+    "mention_text": "khoản 3 Điều 32 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D32::K3"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-033",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D30::K1",
+    "context_sentence": "Cơ quan có thẩm quyền chấp thuận chủ trương đầu tư được quy định tại Điều 25 Luật Đầu tư (sau đây gọi là cơ quan chấp thuận chủ trương đầu tư).",
+    "span": "Điều 25 Luật Đầu tư",
+    "mention_text": "Điều 25 Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D25"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-034",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D30::K2",
+    "context_sentence": "Đối với dự án đầu tư thuộc diện chấp thuận chủ trương đầu tư quy định tại Điều 24 của Luật Đầu tư, cơ quan chấp thuận chủ trương đầu tư xem xét chấp thuận chủ trương đầu tư và quyết định hình thức lựa chọn nhà đầu tư thực hiện dự án như sau:",
+    "span": "Điều 24 của Luật Đầu tư",
+    "mention_text": "Điều 24 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D24"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-035",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D30::K4",
+    "context_sentence": "Việc chấp thuận nhà đầu tư theo quy định tại khoản 3 Điều 23 Luật Đầu tư được thực hiện trong các trường hợp sau:",
+    "span": "khoản 3 Điều 23 Luật Đầu tư",
+    "mention_text": "khoản 3 Điều 23 Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D23::K3"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-036",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D31::K3",
+    "context_sentence": "Thủ tục chấp thuận nhà đầu tư đối với dự án đầu tư thực hiện tại khu kinh tế quy định tại khoản 4 Điều 25 của Luật Đầu tư được thực hiện như sau:",
+    "span": "khoản 4 Điều 25 của Luật Đầu tư",
+    "mention_text": "khoản 4 Điều 25 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D25::K4"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-037",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D32::K3::P-c",
+    "context_sentence": "c) Thông tin về tài liệu chứng minh quyền sử dụng đất để cơ quan nhà nước có thẩm quyền tra cứu trên cơ sở dữ liệu hoặc bản sao hợp lệ Quyết định giao đất hoặc bản sao Quyết định cho thuê đất, hợp đồng cho thuê quyền sử dụng đất hoặc bản sao Giấy chứng nhận quyền sử dụng đất, Giấy chứng nhận quyền sở hữu nhà ở và quyền sử dụng đất ở, Giấy chứng nhận quyền sử dụng đất, quyền sở hữu nhà và tài sản khác gắn liền với đất trong trường hợp đề xuất chấp thuận chủ trương đầu tư đồng thời với chấp thuận nhà đầu tư đối với nhà đầu tư có quyền sử dụng đất theo quy định tại điểm a khoản 4 Điều 23 của Luật Đầu tư;",
+    "span": "điểm a khoản 4 Điều 23 của Luật Đầu tư",
+    "mention_text": "điểm a khoản 4 Điều 23 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D23::K4::P-a"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-038",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D32::K3::P-d",
+    "context_sentence": "d) Bản sao hợp lệ văn bản của cơ quan nhà nước có thẩm quyền chấp thuận việc thỏa thuận về nhận quyền sử dụng đất để thực hiện dự án đầu tư trong trường hợp đề xuất chấp thuận chủ trương đầu tư đồng thời với chấp thuận nhà đầu tư đối với nhà đầu tư nhận chuyển nhượng, nhận góp vốn, thuê quyền sử dụng đất nông nghiệp để thực hiện dự án đầu tư sản xuất, kinh doanh phi nông nghiệp theo quy định tại điểm b khoản 4 Điều 23 của Luật Đầu tư.",
+    "span": "điểm b khoản 4 Điều 23 của Luật Đầu tư",
+    "mention_text": "điểm b khoản 4 Điều 23 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D23::K4::P-b"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-039",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D32::K7::P-h",
+    "context_sentence": "h) Căn cứ pháp lý và điều kiện áp dụng hình thức lựa chọn nhà đầu tư theo quy định tại khoản 1 Điều 23 của Luật Đầu tư và Điều 30 của Nghị định này.",
+    "span": "khoản 1 Điều 23 của Luật Đầu tư",
+    "mention_text": "khoản 1 Điều 23 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D23::K1"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-POS-040",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D34::K1",
+    "context_sentence": "Dự án đầu tư thuộc thẩm quyền chấp thuận chủ trương đầu tư của Thủ tướng Chính phủ được quy định tại khoản 2 Điều 25 của Luật Đầu tư.",
+    "span": "khoản 2 Điều 25 của Luật Đầu tư",
+    "mention_text": "khoản 2 Điều 25 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D25::K2"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-SDD-001",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D4::K2",
+    "context_sentence": "Quy định về tên ngành, nghề cấm đầu tư kinh doanh, ngành, nghề đầu tư kinh doanh có điều kiện trong các luật khác phải thống nhất với quy định tại Điều 6, Điều 7 và các Phụ lục ban hành kèm theo Luật Đầu tư.",
+    "span": "Điều 6, Điều 7",
+    "mention_text": "Điều 6, Điều 7",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "L143-2025::D6",
+      "L143-2025::D7"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-SDD-002",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D6::K1::P-c",
+    "context_sentence": "c) Kinh doanh mẫu vật các loài thực vật, động vật hoang dã có nguồn gốc khai thác từ tự nhiên quy định tại Phụ lục I của Công ước về buôn bán quốc tế các loài thực vật, động vật hoang dã nguy cấp;",
+    "span": "Phụ lục I",
+    "mention_text": "Phụ lục I",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "L143-2025::PL-I"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-SDD-003",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "holdout",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D6::K2",
+    "context_sentence": "Việc sản xuất, sử dụng sản phẩm quy định tại các điểm a, b và c khoản 1 Điều này trong phân tích, kiểm nghiệm, nghiên cứu khoa học, y tế, sản xuất dược phẩm, điều tra tội phạm, bảo vệ quốc phòng, an ninh thực hiện theo quy định của Chính phủ.",
+    "span": "các điểm a, b và c khoản 1",
+    "mention_text": "các điểm a, b và c khoản 1",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "L143-2025::D6::K1::P-a",
+      "L143-2025::D6::K1::P-b",
+      "L143-2025::D6::K1::P-c"
+    ],
+    "reason": "implicit_article"
+  },
+  {
+    "id": "GOLD-SDD-004",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D7::K2",
+    "context_sentence": "Điều kiện đầu tư kinh doanh đối với ngành, nghề quy định tại khoản 1 Điều này được quy định tại luật, nghị quyết của Quốc hội, pháp lệnh, nghị quyết của Ủy ban Thường vụ Quốc hội, nghị định của Chính phủ và điều ước quốc tế mà nước Cộng hòa xã hội chủ nghĩa Việt Nam là thành viên.",
+    "span": "khoản 1",
+    "mention_text": "khoản 1",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "L143-2025::D7::K1"
+    ],
+    "reason": "implicit_article"
+  },
+  {
+    "id": "GOLD-SDD-005",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D7::K3",
+    "context_sentence": "Điều kiện đầu tư kinh doanh phải được quy định phù hợp với quy định tại khoản 1 Điều này và phải bảo đảm công khai, minh bạch, khách quan, tiết kiệm thời gian, chi phí tuân thủ của nhà đầu tư.",
+    "span": "khoản 1",
+    "mention_text": "khoản 1",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "L143-2025::D7::K1"
+    ],
+    "reason": "implicit_article"
+  },
+  {
+    "id": "GOLD-SDD-006",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "holdout",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D7::K6::P-a",
+    "context_sentence": "a) Căn cứ điều kiện kinh tế - xã hội và yêu cầu quản lý nhà nước trong từng thời kỳ, Chính phủ rà soát Danh mục ngành, nghề đầu tư kinh doanh có điều kiện tại Phụ lục IV và trình Quốc hội sửa đổi, bổ sung Điều này và Phụ lục IV của Luật này;",
+    "span": "Phụ lục IV",
+    "mention_text": "Phụ lục IV",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "L143-2025::PL-IV"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-SDD-007",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D8::K1",
+    "context_sentence": "Nhà đầu tư nước ngoài được áp dụng điều kiện tiếp cận thị trường như quy định đối với nhà đầu tư trong nước, trừ trường hợp quy định tại khoản 2 Điều này.",
+    "span": "khoản 2",
+    "mention_text": "khoản 2",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "L143-2025::D8::K2"
+    ],
+    "reason": "implicit_article"
+  },
+  {
+    "id": "GOLD-SDD-008",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D10::K3",
+    "context_sentence": "Chính phủ quy định chi tiết khoản 2 Điều này.",
+    "span": "khoản 2",
+    "mention_text": "khoản 2",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "L143-2025::D10::K2"
+    ],
+    "reason": "implicit_article"
+  },
+  {
+    "id": "GOLD-SDD-009",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "holdout",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D12::K3",
+    "context_sentence": "Quy định tại khoản 2 Điều này không áp dụng trong trường hợp thay đổi quy định của văn bản quy phạm pháp luật vì lý do quốc phòng, an ninh quốc gia, trật tự, an toàn xã hội, đạo đức xã hội, sức khỏe của cộng đồng, bảo vệ môi trường.",
+    "span": "khoản 2",
+    "mention_text": "khoản 2",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "L143-2025::D12::K2"
+    ],
+    "reason": "implicit_article"
+  },
+  {
+    "id": "GOLD-SDD-010",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D12::K4",
+    "context_sentence": "Trường hợp nhà đầu tư không được tiếp tục áp dụng ưu đãi đầu tư theo quy định tại khoản 3 Điều này thì được xem xét, giải quyết bằng một hoặc một số biện pháp sau đây:",
+    "span": "khoản 3",
+    "mention_text": "khoản 3",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "L143-2025::D12::K3"
+    ],
+    "reason": "implicit_article"
+  },
+  {
+    "id": "GOLD-SDD-011",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D3::K2",
+    "context_sentence": "Bảo đảm của Nhà nước để thực hiện dự án đầu tư theo quy định tại khoản 1 Điều này được xem xét áp dụng theo các hình thức sau:",
+    "span": "khoản 1",
+    "mention_text": "khoản 1",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "ND96-2026::D3::K1"
+    ],
+    "reason": "implicit_article"
+  },
+  {
+    "id": "GOLD-SDD-012",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "holdout",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D4::K2",
+    "context_sentence": "Ưu đãi đầu tư được bảo đảm theo quy định tại khoản 1 Điều này gồm:",
+    "span": "khoản 1",
+    "mention_text": "khoản 1",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "ND96-2026::D4::K1"
+    ],
+    "reason": "implicit_article"
+  },
+  {
+    "id": "GOLD-SDD-013",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D4::K4",
+    "context_sentence": "Cơ quan đăng ký đầu tư xem xét, quyết định áp dụng biện pháp bảo đảm đầu tư theo đề xuất của nhà đầu tư trong thời hạn 30 ngày kể từ ngày nhận được hồ sơ hợp lệ theo quy định tại khoản 3 Điều này.",
+    "span": "khoản 3",
+    "mention_text": "khoản 3",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "ND96-2026::D4::K3"
+    ],
+    "reason": "implicit_article"
+  },
+  {
+    "id": "GOLD-SDD-014",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D6::K1::P-c",
+    "context_sentence": "c) Đối với hồ sơ đề nghị chấp thuận chủ trương đầu tư của nhà đầu tư theo quy định tại điểm c và d khoản 6 Điều 30 hoặc hồ sơ đăng ký đầu tư theo quy định tại Điều 47 của Nghị định này, trong thời gian 02 ngày làm việc kể từ ngày nhận được hồ sơ hợp lệ của nhà đầu tư đầu tiên, cơ quan đăng ký đầu tư có trách nhiệm thông báo việc tiếp nhận này tại Cổng thông tin điện tử và Bộ phận tiếp nhận, giải quyết thủ tục hành chính của cơ quan đăng ký đầu tư đó.",
+    "span": "điểm c và d khoản 6 Điều 30",
+    "mention_text": "điểm c và d khoản 6 Điều 30",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "ND96-2026::D30::K6::P-c",
+      "ND96-2026::D30::K6::P-d"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-SDD-015",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "holdout",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D8::K2",
+    "context_sentence": "Trường hợp nhà đầu tư có yêu cầu cung cấp thông tin về quy hoạch, danh mục dự án đầu tư và các thông tin khác liên quan đến dự án đầu tư, các cơ quan quy định tại khoản 1 Điều này có trách nhiệm cung cấp thông tin theo thẩm quyền cho nhà đầu tư trong thời hạn 05 ngày làm việc kể từ ngày nhận được văn bản đề nghị của nhà đầu tư.",
+    "span": "khoản 1",
+    "mention_text": "khoản 1",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "ND96-2026::D8::K1"
+    ],
+    "reason": "implicit_article"
+  },
+  {
+    "id": "GOLD-SDD-016",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D8::K3",
+    "context_sentence": "Nhà đầu tư có quyền sử dụng thông tin theo quy định tại các khoản 1 và 2 Điều này để lập hồ sơ và thực hiện dự án đầu tư.",
+    "span": "các khoản 1 và 2",
+    "mention_text": "các khoản 1 và 2",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "ND96-2026::D8::K1",
+      "ND96-2026::D8::K2"
+    ],
+    "reason": "implicit_article"
+  },
+  {
+    "id": "GOLD-SDD-017",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D9::K6",
+    "context_sentence": "Bộ Tài chính hướng dẫn thực hiện chế độ xử lý, cập nhật thông tin và báo cáo về việc phản ánh vướng mắc, kiến nghị quy định tại khoản 1 Điều này.",
+    "span": "khoản 1",
+    "mention_text": "khoản 1",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "ND96-2026::D9::K1"
+    ],
+    "reason": "implicit_article"
+  },
+  {
+    "id": "GOLD-SDD-018",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "holdout",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D12::K2",
+    "context_sentence": "Điều kiện đầu tư kinh doanh được công bố theo quy định tại khoản 1 Điều này gồm những nội dung sau đây:",
+    "span": "khoản 1",
+    "mention_text": "khoản 1",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "ND96-2026::D12::K1"
+    ],
+    "reason": "implicit_article"
+  },
+  {
+    "id": "GOLD-SDD-019",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D12::K3",
+    "context_sentence": "Trong trường hợp điều kiện đầu tư kinh doanh có sự thay đổi theo quy định tại các luật, nghị quyết của Quốc hội, pháp lệnh, nghị quyết của Ủy ban Thường vụ Quốc hội, nghị định của Chính phủ và điều ước quốc tế về đầu tư thì trong thời hạn 05 ngày làm việc kể từ ngày các luật, pháp lệnh, nghị quyết, nghị định được ban hành hoặc điều ước quốc tế về đầu tư được ký kết, bộ, cơ quan ngang bộ cập nhật điều kiện đầu tư kinh doanh hoặc cập nhật nội dung thay đổi về điều kiện đầu tư kinh doanh gồm những nội dung quy định tại khoản 2 Điều này trên Cổng thông tin quốc gia về đăng ký doanh nghiệp và gửi văn bản thông báo đến Bộ Tài chính để theo dõi, tổng hợp.",
+    "span": "khoản 2",
+    "mention_text": "khoản 2",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "ND96-2026::D12::K2"
+    ],
+    "reason": "implicit_article"
+  },
+  {
+    "id": "GOLD-SDD-020",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D15::K3",
+    "context_sentence": "Ngoài điều kiện tiếp cận thị trường đối với các ngành, nghề quy định tại các khoản 1 và 2 Điều này, nhà đầu tư nước ngoài, tổ chức kinh tế có vốn đầu tư nước ngoài khi thực hiện hoạt động đầu tư kinh doanh tại Việt Nam phải đáp ứng các điều kiện (nếu có) sau đây:",
+    "span": "các khoản 1 và 2",
+    "mention_text": "các khoản 1 và 2",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "ND96-2026::D15::K1",
+      "ND96-2026::D15::K2"
+    ],
+    "reason": "implicit_article"
+  },
+  {
+    "id": "GOLD-SDD-021",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "holdout",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D17::K5",
+    "context_sentence": "Trường hợp các luật, nghị quyết của Quốc hội, pháp lệnh, nghị quyết của Ủy ban Thường vụ Quốc hội, nghị định của Chính phủ được ban hành (sau đây gọi chung là văn bản mới ban hành) có quy định về điều kiện tiếp cận thị trường của nhà đầu tư nước ngoài đối với các ngành, nghề Việt Nam chưa cam kết theo quy định tại khoản 4 Điều này thì các điều kiện đó được áp dụng như sau:",
+    "span": "khoản 4",
+    "mention_text": "khoản 4",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "ND96-2026::D17::K4"
+    ],
+    "reason": "implicit_article"
+  },
+  {
+    "id": "GOLD-SDD-022",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D17::K5::P-a",
+    "context_sentence": "a) Nhà đầu tư nước ngoài đã được áp dụng điều kiện tiếp cận thị trường theo quy định tại khoản 4 Điều này trước ngày văn bản mới ban hành có hiệu lực được tiếp tục thực hiện hoạt động đầu tư theo các điều kiện đó.",
+    "span": "khoản 4",
+    "mention_text": "khoản 4",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "ND96-2026::D17::K4"
+    ],
+    "reason": "implicit_article"
+  },
+  {
+    "id": "GOLD-SDD-023",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::D3::K1",
+    "context_sentence": "Mẫu văn bản, báo cáo liên quan đến hoạt động đầu tư tại Việt Nam quy định tại Phụ lục I.",
+    "span": "Phụ lục I",
+    "mention_text": "Phụ lục I",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "TT55-2026::PL-I"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-SDD-024",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "holdout",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::D3::K2",
+    "context_sentence": "Mẫu văn bản, báo cáo liên quan đến hoạt động xúc tiến đầu tư quy định tại Phụ lục II.",
+    "span": "Phụ lục II",
+    "mention_text": "Phụ lục II",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "TT55-2026::PL-II"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-SDD-025",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::D5::K2",
+    "context_sentence": "Đối với các hồ sơ hợp lệ được lập theo các mẫu văn bản quy định tại các Thông tư nêu tại khoản 1 Điều này và đã được cơ quan có thẩm quyền tiếp nhận trước thời điểm Thông tư này có hiệu lực thi hành nhưng chưa trả kết quả thì tiếp tục được xử lý, giải quyết.",
+    "span": "khoản 1",
+    "mention_text": "khoản 1",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "TT55-2026::D5::K1"
+    ],
+    "reason": "implicit_article"
+  },
+  {
+    "id": "GOLD-SDD-026",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::D5::K3",
+    "context_sentence": "PHỤ LỤC 1: MẪU VĂN BẢN, BÁO CÁO LIÊN QUAN ĐẾN HOẠT ĐỘNG ĐẦU TƯ TẠI VIỆT NAM",
+    "span": "PHỤ LỤC 1",
+    "mention_text": "PHỤ LỤC 1",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "TT55-2026::PRE"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-SDD-027",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "holdout",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::D5::K3",
+    "context_sentence": "Mẫu I.1.1",
+    "span": "Mẫu I.1.1",
+    "mention_text": "Mẫu I.1.1",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "TT55-2026::PL-I::FM-I_1_1"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-SDD-028",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::D5::K3",
+    "context_sentence": "Mẫu I.1.2",
+    "span": "Mẫu I.1.2",
+    "mention_text": "Mẫu I.1.2",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "TT55-2026::PL-I::FM-I_1_2"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-SDD-029",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::D5::K3",
+    "context_sentence": "Mẫu I.1.3",
+    "span": "Mẫu I.1.3",
+    "mention_text": "Mẫu I.1.3",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "TT55-2026::PL-I::FM-I_1_3"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-SDD-030",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "holdout",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::D5::K3",
+    "context_sentence": "Mẫu I.1.4",
+    "span": "Mẫu I.1.4",
+    "mention_text": "Mẫu I.1.4",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "TT55-2026::PL-I::FM-I_1_4"
+    ],
+    "reason": null
+  },
+  {
+    "id": "GOLD-AMB-001",
+    "category": "AMBIGUOUS",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D20::K1::P-b",
+    "context_sentence": "b) Có tổ chức kinh tế quy định tại điểm a khoản này nắm giữ trên 50% vốn điều lệ;",
+    "span": "điểm a",
+    "mention_text": "điểm a",
+    "expected_status": "AMBIGUOUS",
+    "expected_targets": [],
+    "reason": "target_not_found"
+  },
+  {
+    "id": "GOLD-AMB-002",
+    "category": "AMBIGUOUS",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D20::K1::P-c",
+    "context_sentence": "c) Có nhà đầu tư nước ngoài và tổ chức kinh tế quy định tại điểm a khoản này nắm giữ trên 50% vốn điều lệ.",
+    "span": "điểm a",
+    "mention_text": "điểm a",
+    "expected_status": "AMBIGUOUS",
+    "expected_targets": [],
+    "reason": "target_not_found"
+  },
+  {
+    "id": "GOLD-AMB-003",
+    "category": "AMBIGUOUS",
+    "split": "holdout",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D34::K2::P-b",
+    "context_sentence": "b) Đối với dự án đầu tư không thuộc trường hợp quy định tại điểm a khoản này, việc chuyển nhượng dự án đầu tư hoặc chuyển quyền sở hữu tài sản cho nhà đầu tư tiếp nhận dự án đầu tư sau khi chuyển nhượng thực hiện theo quy định của pháp luật về dân sự, doanh nghiệp, kinh doanh bất động sản và pháp luật khác có liên quan.",
+    "span": "điểm a",
+    "mention_text": "điểm a",
+    "expected_status": "AMBIGUOUS",
+    "expected_targets": [],
+    "reason": "target_not_found"
+  },
+  {
+    "id": "GOLD-AMB-004",
+    "category": "AMBIGUOUS",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D36::K2::P-b",
+    "context_sentence": "b) Sau 24 tháng kể từ thời điểm kết thúc tiến độ thực hiện các mục tiêu hoạt động của dự án đầu tư hoặc mục tiêu hoạt động của từng giai đoạn (nếu có) quy định tại văn bản chấp thuận chủ trương đầu tư, Giấy chứng nhận đăng ký đầu tư hoặc văn bản chấp thuận điều chỉnh chủ trương đầu tư, Giấy chứng nhận đăng ký đầu tư điều chỉnh mà nhà đầu tư vẫn không hoàn thành mục tiêu hoạt động này và không thuộc trường hợp được điều chỉnh tiến độ theo quy định, trừ trường hợp quy định tại điểm đ khoản này;",
+    "span": "điểm đ",
+    "mention_text": "điểm đ",
+    "expected_status": "AMBIGUOUS",
+    "expected_targets": [],
+    "reason": "target_not_found"
+  },
+  {
+    "id": "GOLD-AMB-005",
+    "category": "AMBIGUOUS",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D36::K2::P-c",
+    "context_sentence": "c) Nhà đầu tư không được tiếp tục sử dụng địa điểm đầu tư và không thực hiện thủ tục điều chỉnh địa điểm đầu tư trong thời hạn 06 tháng kể từ ngày không được tiếp tục sử dụng địa điểm đầu tư, trừ trường hợp quy định tại điểm đ khoản này;",
+    "span": "điểm đ",
+    "mention_text": "điểm đ",
+    "expected_status": "AMBIGUOUS",
+    "expected_targets": [],
+    "reason": "target_not_found"
+  },
+  {
+    "id": "GOLD-AMB-006",
+    "category": "AMBIGUOUS",
+    "split": "holdout",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D48::K3::P-d",
+    "context_sentence": "d) Đối với dự án đầu tư ra nước ngoài có sử dụng vốn nhà nước, ngoài việc thực hiện chế độ báo cáo quy định tại các điểm a, b và c khoản này, nhà đầu tư phải thực hiện chế độ báo cáo đầu tư theo quy định của pháp luật về quản lý và đầu tư vốn nhà nước tại doanh nghiệp.",
+    "span": "các điểm a, b và c",
+    "mention_text": "các điểm a, b và c",
+    "expected_status": "AMBIGUOUS",
+    "expected_targets": [],
+    "reason": "target_not_found"
+  },
+  {
+    "id": "GOLD-AMB-007",
+    "category": "AMBIGUOUS",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D50::K2",
+    "context_sentence": "Chính phủ quy định chi tiết về thời gian thực hiện giải ngân tổng vốn đầu tư đăng ký của các dự án quy định tại điểm này;",
+    "span": "điểm này",
+    "mention_text": "điểm này",
+    "expected_status": "AMBIGUOUS",
+    "expected_targets": [],
+    "reason": "target_not_found"
+  },
+  {
+    "id": "GOLD-AMB-008",
+    "category": "AMBIGUOUS",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D50::K3::P-a",
+    "context_sentence": "a) Sửa đổi, bổ sung điểm c khoản 3 Điều 24 như sau:",
+    "span": "điểm c khoản 3 Điều 24",
+    "mention_text": "điểm c khoản 3 Điều 24",
+    "expected_status": "AMBIGUOUS",
+    "expected_targets": [],
+    "reason": "target_not_found"
+  },
+  {
+    "id": "GOLD-AMB-009",
+    "category": "AMBIGUOUS",
+    "split": "holdout",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D51::K4",
+    "context_sentence": "Luật Đầu tư số 61/2020/QH14 đã được sửa đổi, bổ sung một số điều theo Luật số 72/2020/QH14, Luật số 03/2022/QH15, Luật số 05/2022/QH15, Luật số 08/2022/QH15, Luật số 09/2022/QH15, Luật số 20/2023/QH15, Luật số 26/2023/QH15, Luật số 27/2023/QH15, Luật số 28/2023/QH15, Luật số 31/2024/QH15, Luật số 33/2024/QH15, Luật số 43/2024/QH15, Luật số 57/2024/QH15 và Luật số 90/2025/QH15 (sau đây gọi là Luật Đầu tư năm 2020) hết hiệu lực kể từ ngày Luật này có hiệu lực thi hành, trừ Điều 7 và Danh mục ngành, nghề đầu tư kinh doanh có điều kiện quy định tại Phụ lục IV ban hành kèm theo Luật Đầu tư năm 2020 hết hiệu lực kể từ ngày 01 tháng 7 năm 2026.",
+    "span": "Phụ lục IV ban hành kèm theo Luật Đầu tư năm 2020",
+    "mention_text": "Phụ lục IV ban hành kèm theo Luật Đầu tư năm 2020",
+    "expected_status": "AMBIGUOUS",
+    "expected_targets": [],
+    "reason": "unknown_follower"
+  },
+  {
+    "id": "GOLD-AMB-010",
+    "category": "AMBIGUOUS",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D52::K15",
+    "context_sentence": "Đối với các ngành, nghề đầu tư kinh doanh có điều kiện quy định tại Luật Đầu tư năm 2020 nhưng đã bị bãi bỏ theo quy định của Luật này, tổ chức, cá nhân được tiếp tục sử dụng các loại giấy phép, giấy chứng nhận, chứng chỉ, văn bản xác nhận hoặc hình thức văn bản cho phép đầu tư, kinh doanh khác do cơ quan nhà nước có thẩm quyền đã cấp đến hết thời hạn của văn bản, giấy tờ đó.",
+    "span": "Luật Đầu tư năm 2020",
+    "mention_text": "Luật Đầu tư năm 2020",
+    "expected_status": "AMBIGUOUS",
+    "expected_targets": [],
+    "reason": "unknown_follower"
+  },
+  {
+    "id": "GOLD-AMB-011",
+    "category": "AMBIGUOUS",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D4::K2::P-b",
+    "context_sentence": "b) Ưu đãi đầu tư mà nhà đầu tư được hưởng theo quy định của pháp luật không thuộc trường hợp quy định tại điểm a khoản này.",
+    "span": "điểm a",
+    "mention_text": "điểm a",
+    "expected_status": "AMBIGUOUS",
+    "expected_targets": [],
+    "reason": "target_not_found"
+  },
+  {
+    "id": "GOLD-AMB-012",
+    "category": "AMBIGUOUS",
+    "split": "holdout",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D4::K3::P-c",
+    "context_sentence": "c) Nội dung văn bản quy phạm pháp luật được ban hành hoặc sửa đổi, bổ sung có quy định làm thay đổi ưu đãi đầu tư đã áp dụng đối với nhà đầu tư theo quy định tại điểm b khoản này;",
+    "span": "điểm b",
+    "mention_text": "điểm b",
+    "expected_status": "AMBIGUOUS",
+    "expected_targets": [],
+    "reason": "target_not_found"
+  },
+  {
+    "id": "GOLD-AMB-013",
+    "category": "AMBIGUOUS",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D6::K1::P-e",
+    "context_sentence": "e) Thời gian sửa đổi, bổ sung hồ sơ hoặc giải trình của nhà đầu tư về nội dung có liên quan trong hồ sơ theo quy định tại các điểm d và đ khoản này và thời gian xử lý vi phạm hành chính trong lĩnh vực đầu tư (nếu có) không được tính vào thời gian giải quyết thủ tục theo quy định của Luật Đầu tư và Nghị định này;",
+    "span": "các điểm d và đ",
+    "mention_text": "các điểm d và đ",
+    "expected_status": "AMBIGUOUS",
+    "expected_targets": [],
+    "reason": "target_not_found"
+  },
+  {
+    "id": "GOLD-AMB-014",
+    "category": "AMBIGUOUS",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D6::K6::P-b",
+    "context_sentence": "b) Trong thời hạn quy định tại điểm a khoản này, cơ quan được lấy ý kiến có trách nhiệm trả lời và chịu trách nhiệm về nội dung ý kiến thuộc chức năng, nhiệm vụ của cơ quan đó;",
+    "span": "điểm a",
+    "mention_text": "điểm a",
+    "expected_status": "AMBIGUOUS",
+    "expected_targets": [],
+    "reason": "target_not_found"
+  },
+  {
+    "id": "GOLD-AMB-015",
+    "category": "AMBIGUOUS",
+    "split": "holdout",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D12::K2::P-b",
+    "context_sentence": "b) Căn cứ áp dụng điều kiện đầu tư kinh doanh đối với các ngành, nghề quy định tại điểm a khoản này;",
+    "span": "điểm a",
+    "mention_text": "điểm a",
+    "expected_status": "AMBIGUOUS",
+    "expected_targets": [],
+    "reason": "target_not_found"
+  },
+  {
+    "id": "GOLD-AMB-016",
+    "category": "AMBIGUOUS",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D16::K1::P-b",
+    "context_sentence": "(Trong mục này các đối tượng quy định tại các điểm a và b khoản này, sau đây gọi chung là nhà đầu tư nước ngoài, trừ trường hợp Nghị định này có quy định khác).",
+    "span": "các điểm a và b",
+    "mention_text": "các điểm a và b",
+    "expected_status": "AMBIGUOUS",
+    "expected_targets": [],
+    "reason": "target_not_found"
+  },
+  {
+    "id": "GOLD-AMB-017",
+    "category": "AMBIGUOUS",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D27::K1::P-g",
+    "context_sentence": "g) Các quyền, nghĩa vụ, trách nhiệm khác của các bên liên quan đến nội dung quy định tại các điểm a, b, c, d, đ và e khoản này;",
+    "span": "các điểm a, b, c, d, đ và e",
+    "mention_text": "các điểm a, b, c, d, đ và e",
+    "expected_status": "AMBIGUOUS",
+    "expected_targets": [],
+    "reason": "target_not_found"
+  },
+  {
+    "id": "GOLD-AMB-018",
+    "category": "AMBIGUOUS",
+    "split": "holdout",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D27::K5::P-c",
+    "context_sentence": "c) Thời hạn bảo đảm thực hiện dự án được tính từ thời điểm thực hiện nghĩa vụ theo quy định tại điểm a khoản này đến thời điểm số tiền ký quỹ được hoàn trả cho nhà đầu tư hoặc được nộp vào ngân sách nhà nước hoặc đến thời điểm chấm dứt hiệu lực của bảo lãnh.",
+    "span": "điểm a",
+    "mention_text": "điểm a",
+    "expected_status": "AMBIGUOUS",
+    "expected_targets": [],
+    "reason": "target_not_found"
+  },
+  {
+    "id": "GOLD-AMB-019",
+    "category": "AMBIGUOUS",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D27::K7::P-c",
+    "context_sentence": "c) Nhà đầu tư có tiền ký quỹ hoặc cam kết bảo lãnh của tổ chức tín dụng được nộp trong các trường hợp quy định tại các điểm a và b khoản này phải nộp tiền ký quỹ cho cơ quan đăng ký đầu tư theo quy định tại Điều này khi dự án bị chậm tiến độ theo quy định tại Quyết định chấp thuận chủ trương đầu tư, Quyết định chấp thuận chủ trương đầu tư đồng thời với chấp thuận nhà đầu tư hoặc Giấy chứng nhận đăng ký đầu tư mà không được lựa chọn hình thức nộp bảo lãnh nghĩa vụ ký quỹ, trừ trường hợp dự án bị chậm tiến độ do bất khả kháng hoặc do việc thực hiện thủ tục hành chính của cơ quan nhà nước có thẩm quyền hoặc do dự án phải điều chỉnh theo yêu cầu của cơ quan nhà nước có thẩm quyền trong trường hợp thay đổi quy hoạch.",
+    "span": "các điểm a và b",
+    "mention_text": "các điểm a và b",
+    "expected_status": "AMBIGUOUS",
+    "expected_targets": [],
+    "reason": "target_not_found"
+  },
+  {
+    "id": "GOLD-AMB-020",
+    "category": "AMBIGUOUS",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D27::K11::P-b",
+    "context_sentence": "b) Nhà đầu tư không phải nộp bổ sung số tiền ký quỹ hoặc bổ sung bảo lãnh nghĩa vụ ký quỹ theo quy định tại điểm a khoản này trong trường hợp điều chỉnh tăng vốn đầu tư đối với dự án không thuộc diện ký quỹ theo quy định tại khoản 1 Điều 30 Luật Đầu tư hoặc tại thời điểm đề nghị tăng vốn đầu tư, dự án đã có quyết định giao đất, cho thuê đất, chuyển mục đích sử dụng đất đối với toàn bộ diện tích đất thực hiện dự án đầu tư;",
+    "span": "điểm a",
+    "mention_text": "điểm a",
+    "expected_status": "AMBIGUOUS",
+    "expected_targets": [],
+    "reason": "target_not_found"
+  },
+  {
+    "id": "GOLD-UNR-001",
+    "category": "UNRESOLVED",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D4::K3::P-a",
+    "context_sentence": "a) Thẩm quyền, trình tự, thủ tục đầu tư công và việc quản lý, sử dụng vốn đầu tư công thực hiện theo quy định của Luật Đầu tư công;",
+    "span": "Luật Đầu tư công",
+    "mention_text": "Luật Đầu tư công",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "KNOWN_EXTERNAL"
+  },
+  {
+    "id": "GOLD-UNR-002",
+    "category": "UNRESOLVED",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D4::K3::P-c",
+    "context_sentence": "c) Việc triển khai dự án đầu tư xây dựng, nhà ở, khu đô thị thực hiện theo quy định của Luật Xây dựng, Luật Nhà ở và Luật Kinh doanh bất động sản sau khi đã được cơ quan có thẩm quyền chấp thuận chủ trương đầu tư, chấp thuận điều chỉnh chủ trương đầu tư theo quy định của Luật Đầu tư;",
+    "span": "Luật Xây dựng",
+    "mention_text": "Luật Xây dựng",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry"
+  },
+  {
+    "id": "GOLD-UNR-003",
+    "category": "UNRESOLVED",
+    "split": "holdout",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D4::K3::P-d",
+    "context_sentence": "d) Thẩm quyền, trình tự, thủ tục, điều kiện đầu tư kinh doanh theo quy định của Luật Các tổ chức tín dụng, Luật Kinh doanh bảo hiểm và Luật Dầu khí;",
+    "span": "Luật Các tổ chức tín dụng",
+    "mention_text": "Luật Các tổ chức tín dụng",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry"
+  },
+  {
+    "id": "GOLD-UNR-004",
+    "category": "UNRESOLVED",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D4::K3::P-dd",
+    "context_sentence": "đ) Thẩm quyền, trình tự, thủ tục, điều kiện đầu tư kinh doanh, hoạt động về chứng khoán và thị trường chứng khoán trên thị trường chứng khoán Việt Nam thực hiện theo quy định của Luật Chứng khoán;",
+    "span": "Luật Chứng khoán",
+    "mention_text": "Luật Chứng khoán",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry"
+  },
+  {
+    "id": "GOLD-UNR-005",
+    "category": "UNRESOLVED",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D4::K3::P-e",
+    "context_sentence": "e) Các cơ chế, chính sách đặc thù được quy định tại Luật Thủ đô, nghị quyết của Quốc hội.",
+    "span": "Luật Thủ đô",
+    "mention_text": "Luật Thủ đô",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry"
+  },
+  {
+    "id": "GOLD-UNR-006",
+    "category": "UNRESOLVED",
+    "split": "holdout",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D4::K5",
+    "context_sentence": "Trường hợp luật khác ban hành sau ngày Luật Đầu tư có hiệu lực thi hành cần quy định đặc thù về đầu tư khác với quy định của Luật Đầu tư thì phải xác định cụ thể nội dung thực hiện hoặc không thực hiện theo quy định của Luật Đầu tư, nội dung thực hiện theo quy định của luật khác đó.",
+    "span": "luật khác đó",
+    "mention_text": "luật khác đó",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry"
+  },
+  {
+    "id": "GOLD-UNR-007",
+    "category": "UNRESOLVED",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D14::K7::P-b",
+    "context_sentence": "b) Dự án đầu tư sản xuất, kinh doanh hàng hóa, dịch vụ thuộc đối tượng chịu thuế tiêu thụ đặc biệt theo quy định của Luật Thuế tiêu thụ đặc biệt, trừ dự án sản xuất ô tô, tàu bay, du thuyền;",
+    "span": "Luật Thuế tiêu thụ đặc biệt",
+    "mention_text": "Luật Thuế tiêu thụ đặc biệt",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry"
+  },
+  {
+    "id": "GOLD-UNR-008",
+    "category": "UNRESOLVED",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D17::K3",
+    "context_sentence": "Mức ưu đãi và thời hạn áp dụng ưu đãi đặc biệt thực hiện theo quy định của Luật Thuế thu nhập doanh nghiệp và pháp luật về đất đai.",
+    "span": "Luật Thuế thu nhập doanh nghiệp",
+    "mention_text": "Luật Thuế thu nhập doanh nghiệp",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry"
+  },
+  {
+    "id": "GOLD-UNR-009",
+    "category": "UNRESOLVED",
+    "split": "holdout",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D23::K3::P-a",
+    "context_sentence": "a) Đấu giá quyền sử dụng đất hai lần không thành theo quy định của Luật Đất đai;",
+    "span": "Luật Đất đai",
+    "mention_text": "Luật Đất đai",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry"
+  },
+  {
+    "id": "GOLD-UNR-010",
+    "category": "UNRESOLVED",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D24::K8::P-c",
+    "context_sentence": "dự án khai thác khoáng sản để phục vụ cho các dự án, công trình, hạng mục công trình, thực hiện các biện pháp huy động khẩn cấp theo quy định của Luật Địa chất và khoáng sản;",
+    "span": "Luật Địa chất và khoáng sản",
+    "mention_text": "Luật Địa chất và khoáng sản",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry"
+  },
+  {
+    "id": "GOLD-UNR-011",
+    "category": "UNRESOLVED",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D35::K2::P-a",
+    "context_sentence": "a) Để bảo vệ di tích, di vật, cổ vật, bảo vật quốc gia theo quy định của Luật Di sản văn hóa;",
+    "span": "Luật Di sản văn hóa",
+    "mention_text": "Luật Di sản văn hóa",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry"
+  },
+  {
+    "id": "GOLD-UNR-012",
+    "category": "UNRESOLVED",
+    "split": "holdout",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D50::K1",
+    "context_sentence": "Sửa đổi, bổ sung đoạn đầu của khoản 2 Điều 8 của Luật Dược số 105/2016/QH13 đã được sửa đổi, bổ sung một số điều theo Luật số 28/2018/QH14, Luật số 44/2024/QH15, Luật số 112/2025/QH15 và Luật số 114/2025/QH15 như sau:",
+    "span": "khoản 2 Điều 8 của Luật Dược số 105",
+    "mention_text": "khoản 2 Điều 8 của Luật Dược số 105",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry"
+  },
+  {
+    "id": "GOLD-UNR-013",
+    "category": "UNRESOLVED",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D50::K1",
+    "context_sentence": "Sửa đổi, bổ sung đoạn đầu của khoản 2 Điều 8 của Luật Dược số 105/2016/QH13 đã được sửa đổi, bổ sung một số điều theo Luật số 28/2018/QH14, Luật số 44/2024/QH15, Luật số 112/2025/QH15 và Luật số 114/2025/QH15 như sau:",
+    "span": "Luật số 28/2018/QH14",
+    "mention_text": "Luật số 28/2018/QH14",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry"
+  },
+  {
+    "id": "GOLD-UNR-014",
+    "category": "UNRESOLVED",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D50::K1",
+    "context_sentence": "Sửa đổi, bổ sung đoạn đầu của khoản 2 Điều 8 của Luật Dược số 105/2016/QH13 đã được sửa đổi, bổ sung một số điều theo Luật số 28/2018/QH14, Luật số 44/2024/QH15, Luật số 112/2025/QH15 và Luật số 114/2025/QH15 như sau:",
+    "span": "Luật số 44/2024/QH15",
+    "mention_text": "Luật số 44/2024/QH15",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry"
+  },
+  {
+    "id": "GOLD-UNR-015",
+    "category": "UNRESOLVED",
+    "split": "holdout",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D50::K1",
+    "context_sentence": "Sửa đổi, bổ sung đoạn đầu của khoản 2 Điều 8 của Luật Dược số 105/2016/QH13 đã được sửa đổi, bổ sung một số điều theo Luật số 28/2018/QH14, Luật số 44/2024/QH15, Luật số 112/2025/QH15 và Luật số 114/2025/QH15 như sau:",
+    "span": "Luật số 112/2025/QH15",
+    "mention_text": "Luật số 112/2025/QH15",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry"
+  },
+  {
+    "id": "GOLD-UNR-016",
+    "category": "UNRESOLVED",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D50::K1",
+    "context_sentence": "Sửa đổi, bổ sung đoạn đầu của khoản 2 Điều 8 của Luật Dược số 105/2016/QH13 đã được sửa đổi, bổ sung một số điều theo Luật số 28/2018/QH14, Luật số 44/2024/QH15, Luật số 112/2025/QH15 và Luật số 114/2025/QH15 như sau:",
+    "span": "Luật số 114/2025/QH15",
+    "mention_text": "Luật số 114/2025/QH15",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry"
+  },
+  {
+    "id": "GOLD-UNR-017",
+    "category": "UNRESOLVED",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D50::K2",
+    "context_sentence": "Sửa đổi, bổ sung điểm h khoản 2 Điều 12 của Luật Thuế thu nhập doanh nghiệp số 67/2025/QH15 đã được sửa đổi, bổ sung một số điều theo Luật số 116/2025/QH15, Luật số 127/2025/QH15, Luật số 133/2025/QH15 và Luật số 141/2025/QH15 như sau:",
+    "span": "điểm h khoản 2 Điều 12 của Luật Thuế thu nhập doanh nghiệp số 67/2025/QH15",
+    "mention_text": "điểm h khoản 2 Điều 12 của Luật Thuế thu nhập doanh nghiệp số 67/2025/QH15",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry"
+  },
+  {
+    "id": "GOLD-UNR-018",
+    "category": "UNRESOLVED",
+    "split": "holdout",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D50::K2",
+    "context_sentence": "Sửa đổi, bổ sung điểm h khoản 2 Điều 12 của Luật Thuế thu nhập doanh nghiệp số 67/2025/QH15 đã được sửa đổi, bổ sung một số điều theo Luật số 116/2025/QH15, Luật số 127/2025/QH15, Luật số 133/2025/QH15 và Luật số 141/2025/QH15 như sau:",
+    "span": "Luật số 116/2025/QH15",
+    "mention_text": "Luật số 116/2025/QH15",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry"
+  },
+  {
+    "id": "GOLD-UNR-019",
+    "category": "UNRESOLVED",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D50::K2",
+    "context_sentence": "Sửa đổi, bổ sung điểm h khoản 2 Điều 12 của Luật Thuế thu nhập doanh nghiệp số 67/2025/QH15 đã được sửa đổi, bổ sung một số điều theo Luật số 116/2025/QH15, Luật số 127/2025/QH15, Luật số 133/2025/QH15 và Luật số 141/2025/QH15 như sau:",
+    "span": "Luật số 127/2025/QH15",
+    "mention_text": "Luật số 127/2025/QH15",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry"
+  },
+  {
+    "id": "GOLD-UNR-020",
+    "category": "UNRESOLVED",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D50::K2",
+    "context_sentence": "Sửa đổi, bổ sung điểm h khoản 2 Điều 12 của Luật Thuế thu nhập doanh nghiệp số 67/2025/QH15 đã được sửa đổi, bổ sung một số điều theo Luật số 116/2025/QH15, Luật số 127/2025/QH15, Luật số 133/2025/QH15 và Luật số 141/2025/QH15 như sau:",
+    "span": "Luật số 133/2025/QH15",
+    "mention_text": "Luật số 133/2025/QH15",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry"
+  },
+  {
+    "id": "GOLD-NEG-001",
+    "category": "NEGATIVE",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D3::K9",
+    "context_sentence": "9. Điều kiện đầu tư kinh doanh là điều kiện mà tổ chức, cá nhân phải đáp ứng khi thực hiện hoạt động đầu tư kinh doanh.",
+    "span": "Điều kiện đầu tư kinh doanh",
+    "mention_text": "Điều kiện đầu tư kinh doanh",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term"
+  },
+  {
+    "id": "GOLD-NEG-002",
+    "category": "NEGATIVE",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D3::K10",
+    "context_sentence": "10. Điều kiện tiếp cận thị trường đối với nhà đầu tư nước ngoài là điều kiện nhà đầu tư nước ngoài phải đáp ứng để đầu tư trong ngành nghề có điều kiện.",
+    "span": "Điều kiện tiếp cận thị trường",
+    "mention_text": "Điều kiện tiếp cận thị trường",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term"
+  },
+  {
+    "id": "GOLD-NEG-003",
+    "category": "NEGATIVE",
+    "split": "holdout",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D1",
+    "context_sentence": "Điều 1. Phạm vi điều chỉnh.",
+    "span": "Phạm vi điều chỉnh",
+    "mention_text": "Phạm vi điều chỉnh",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term"
+  },
+  {
+    "id": "GOLD-NEG-004",
+    "category": "NEGATIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D41::K1",
+    "context_sentence": "1. Trong quá trình thực hiện dự án đầu tư, nhà đầu tư có quyền điều chỉnh dự án đầu tư theo quy định của pháp luật.",
+    "span": "điều chỉnh dự án đầu tư",
+    "mention_text": "điều chỉnh dự án đầu tư",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term"
+  },
+  {
+    "id": "GOLD-NEG-005",
+    "category": "NEGATIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D43::K1",
+    "context_sentence": "1. Cơ quan nhà nước có thẩm quyền chấp thuận điều chỉnh chủ trương đầu tư trong các trường hợp thay đổi địa điểm, mục tiêu dự án.",
+    "span": "điều chỉnh chủ trương đầu tư",
+    "mention_text": "điều chỉnh chủ trương đầu tư",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term"
+  },
+  {
+    "id": "GOLD-NEG-006",
+    "category": "NEGATIVE",
+    "split": "holdout",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D3::K1",
+    "context_sentence": "1. Chấp thuận chủ trương đầu tư là việc cơ quan nhà nước có thẩm quyền chấp thuận về mục tiêu, địa điểm, quy mô, tiến độ, thời hạn thực hiện dự án.",
+    "span": "địa điểm",
+    "mention_text": "địa điểm",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term"
+  },
+  {
+    "id": "GOLD-NEG-007",
+    "category": "NEGATIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D65::K1",
+    "context_sentence": "1. Dự án đầu tư bị tạm ngừng hoạt động theo quyết định hoặc yêu cầu của cơ quan điều tra, cơ quan thanh tra.",
+    "span": "cơ quan điều tra",
+    "mention_text": "cơ quan điều tra",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term"
+  },
+  {
+    "id": "GOLD-NEG-008",
+    "category": "NEGATIVE",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D3::K23",
+    "context_sentence": "23. Vốn đầu tư là tiền, tài sản khác theo quy định của pháp luật về dân sự và điều ước quốc tế mà nước Cộng hòa xã hội chủ nghĩa Việt Nam là thành viên.",
+    "span": "điều ước quốc tế",
+    "mention_text": "điều ước quốc tế",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term"
+  },
+  {
+    "id": "GOLD-NEG-009",
+    "category": "NEGATIVE",
+    "split": "holdout",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D27::K2",
+    "context_sentence": "2. Nhà đầu tư có trách nhiệm nộp khoản tiền bảo đảm thực hiện dự án vào tài khoản phong tỏa của cơ quan đăng ký đầu tư.",
+    "span": "khoản tiền bảo đảm",
+    "mention_text": "khoản tiền bảo đảm",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term"
+  },
+  {
+    "id": "GOLD-NEG-010",
+    "category": "NEGATIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D72::K3",
+    "context_sentence": "3. Nhà đầu tư có nghĩa vụ nộp khoản tiền nộp phạt vi phạm hành chính trong thời hạn quy định.",
+    "span": "khoản tiền nộp phạt",
+    "mention_text": "khoản tiền nộp phạt",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term"
+  },
+  {
+    "id": "GOLD-NEG-011",
+    "category": "NEGATIVE",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D3::K23",
+    "context_sentence": "23. Vốn đầu tư là tiền, tài sản khác theo quy định của pháp luật về dân sự và điều ước quốc tế.",
+    "span": "Vốn đầu tư",
+    "mention_text": "Vốn đầu tư",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term"
+  },
+  {
+    "id": "GOLD-NEG-012",
+    "category": "NEGATIVE",
+    "split": "holdout",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D94::K3",
+    "context_sentence": "3. Báo cáo năm được thực hiện trước ngày 31 tháng 3 năm sau của năm báo cáo, gồm các khoản chi và nguồn lực thực hiện.",
+    "span": "khoản chi",
+    "mention_text": "khoản chi",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term"
+  },
+  {
+    "id": "GOLD-NEG-013",
+    "category": "NEGATIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D15::K2",
+    "context_sentence": "2. Doanh nghiệp có vốn đầu tư nước ngoài đăng ký khoản vay nước ngoài theo quy định của Ngân hàng Nhà nước.",
+    "span": "khoản vay nước ngoài",
+    "mention_text": "khoản vay nước ngoài",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term"
+  },
+  {
+    "id": "GOLD-NEG-014",
+    "category": "NEGATIVE",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D33::K1",
+    "context_sentence": "1. Hồ sơ đề nghị chấp thuận chủ trương đầu tư phải xác định rõ địa điểm thực hiện dự án và nhu cầu sử dụng đất.",
+    "span": "địa điểm thực hiện dự án",
+    "mention_text": "địa điểm thực hiện dự án",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term"
+  },
+  {
+    "id": "GOLD-NEG-015",
+    "category": "NEGATIVE",
+    "split": "holdout",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D18::K2",
+    "context_sentence": "2. Nhà đầu tư lập văn phòng giao dịch hoặc địa điểm kinh doanh theo quy định của pháp luật về doanh nghiệp.",
+    "span": "địa điểm kinh doanh",
+    "mention_text": "địa điểm kinh doanh",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term"
+  },
+  {
+    "id": "GOLD-NEG-016",
+    "category": "NEGATIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D6::K1",
+    "context_sentence": "1. Thời hạn giải quyết thủ tục đầu tư được tính từ thời điểm nhận đủ hồ sơ hợp lệ trên Hệ thống thông tin quốc gia.",
+    "span": "thời điểm",
+    "mention_text": "thời điểm",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term"
+  },
+  {
+    "id": "GOLD-NEG-017",
+    "category": "NEGATIVE",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D5::K1",
+    "context_sentence": "1. Nhà nước bảo đảm quyền tự do kinh doanh phù hợp với quan điểm phát triển kinh tế - xã hội của đất nước.",
+    "span": "quan điểm phát triển",
+    "mention_text": "quan điểm phát triển",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term"
+  },
+  {
+    "id": "GOLD-NEG-018",
+    "category": "NEGATIVE",
+    "split": "holdout",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D16::K1",
+    "context_sentence": "1. Ưu đãi đầu tư được áp dụng đối với dự án phát triển khu du lịch quốc gia, điểm du lịch sinh thái.",
+    "span": "điểm du lịch",
+    "mention_text": "điểm du lịch",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term"
+  },
+  {
+    "id": "GOLD-NEG-019",
+    "category": "NEGATIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D20::K2",
+    "context_sentence": "2. Thẩm quyền thông qua quyết định đầu tư thực hiện theo quy định tại Điều 15 Điều lệ công ty và pháp luật có liên quan.",
+    "span": "Điều lệ công ty",
+    "mention_text": "Điều lệ công ty",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "explicit_exclusion"
+  },
+  {
+    "id": "GOLD-NEG-020",
+    "category": "NEGATIVE",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D3::K14",
+    "context_sentence": "14. Hợp đồng hợp tác kinh doanh (sau đây gọi là hợp đồng BCC) là hợp đồng được ký giữa các nhà đầu tư nhằm hợp tác kinh doanh mà không thành lập tổ chức kinh tế.",
+    "span": "Hợp đồng hợp tác kinh doanh",
+    "mention_text": "Hợp đồng hợp tác kinh doanh",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "explicit_exclusion"
+  },
+  {
+    "id": "GOLD-SDD-031",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D7::K2",
+    "context_sentence": "Điều kiện đầu tư kinh doanh đối với ngành, nghề quy định tại khoản 1 Điều này được quy định tại luật, nghị quyết của Quốc hội, pháp lệnh, nghị quyết của Ủy ban Thường vụ Quốc hội, nghị định của Chính phủ và điều ước quốc tế mà nước Cộng hòa xã hội chủ nghĩa Việt Nam là thành viên.",
+    "span": "khoản 1 Điều này",
+    "mention_text": "khoản 1 Điều này",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "L143-2025::D7::K1"
+    ],
+    "reason": "implicit_article"
+  },
+  {
+    "id": "GOLD-SDD-032",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D6::K2",
+    "context_sentence": "Việc sản xuất, sử dụng sản phẩm quy định tại các điểm a, b và c khoản 1 Điều này trong phân tích, kiểm nghiệm, nghiên cứu khoa học, y tế, sản xuất dược phẩm, hợp tác quốc tế thực hiện theo quy định của Chính phủ.",
+    "span": "các điểm a, b và c khoản 1 Điều này",
+    "mention_text": "các điểm a, b và c khoản 1 Điều này",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "L143-2025::D6::K1::P-a",
+      "L143-2025::D6::K1::P-b",
+      "L143-2025::D6::K1::P-c"
+    ],
+    "reason": "implicit_article"
+  },
+  {
+    "id": "GOLD-POS-041",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D1",
+    "context_sentence": "Thực hiện theo quy định tại khoản 1 Điều này và khoản 2 Điều 10 của Luật Đầu tư.",
+    "span": "khoản 1 Điều này và khoản 2 Điều 10 của Luật Đầu tư",
+    "mention_text": "khoản 1 Điều này và khoản 2 Điều 10 của Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026::D1::K1",
+      "L143-2025::D10::K2"
+    ],
+    "reason": null
+  }
+]

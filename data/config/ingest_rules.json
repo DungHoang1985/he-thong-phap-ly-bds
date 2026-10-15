@@ -1,0 +1,84 @@
+{
+  "common": {
+    "chapter_pattern": "^Chương\\s+([IVXLC]+)\\b",
+    "section_pattern": "^Mục\\s+(\\d+)\\b",
+    "article_pattern": "^Điều\\s+(\\d+[a-z]?)\\.\\s*",
+    "clause_pattern": "^(\\d+)\\.\\s+",
+    "point_pattern": "^([a-zđ])\\)\\s+",
+    "appendix_pattern": "^PHỤ LỤC\\s+([IVXLC]+)?\\b",
+    "point_alphabet": "abcdđeghiklmnopqrstuvxy"
+  },
+  "table_rules": {
+    "traverse_mode": "dfs",
+    "detect_grid_span": true,
+    "detect_vmerge": true,
+    "grid_span_attr": "w:gridSpan",
+    "vmerge_attr": "w:vMerge",
+    "table_id_format": "{parent_id}::T{index}",
+    "grid_cols_validation": "sum(colspan) == grid_cols",
+    "allow_nested_tables": true,
+    "table_wrapper_html": "<div class=\"table-wrap\" style=\"overflow-x:auto\">"
+  },
+  "quotation_rules": {
+    "quote_open_chars": ["“", "\"", "«"],
+    "quote_close_chars": ["”", "\"", "»"],
+    "amendment_clause_behavior": "continuation_block",
+    "track_in_quotation": true,
+    "rules": [
+      "If a paragraph starts with an open quotation mark followed by a clause pattern (e.g. '“4. Chậm nhất...'), it is an amendment quote and MUST NOT create a new top-level clause node.",
+      "If in_quotation state is active, subsequent paragraphs until the closing quotation mark (e.g. ';”') MUST remain continuation blocks of the current clause.",
+      "Quotation blocks never trigger UNCLASSIFIED status due to clause/point sequence jumps."
+    ]
+  },
+  "by_type": {
+    "LUAT": {
+      "has_chapters": true,
+      "chapter_has_title_line": true,
+      "has_sections": true,
+      "has_articles": true,
+      "has_clauses": true,
+      "has_points": true,
+      "has_appendices": true,
+      "has_forms": false,
+      "appendix_mode": "disable_article_detection",
+      "trailer_starters": [
+        "^Luật này đã được Quốc hội",
+        "^CHỦ TỊCH QUỐC HỘI",
+        "^(Hà Nội, ngày\\s+\\d+\\s+tháng\\s+\\d+\\s+năm\\s+\\d+)"
+      ]
+    },
+    "NGHI_DINH": {
+      "has_chapters": true,
+      "chapter_has_title_line": true,
+      "has_sections": true,
+      "has_articles": true,
+      "has_clauses": true,
+      "has_points": true,
+      "has_appendices": true,
+      "has_forms": false,
+      "appendix_mode": "disable_article_detection",
+      "trailer_starters": [
+        "^Nơi nhận:",
+        "^TM\\.\\s+CHÍNH PHỦ",
+        "^THỦ TƯỚNG"
+      ]
+    },
+    "THONG_TU": {
+      "has_chapters": false,
+      "has_sections": false,
+      "has_articles": true,
+      "has_clauses": true,
+      "has_points": false,
+      "has_appendices": true,
+      "has_forms": true,
+      "form_pattern": "^Mẫu\\s+(?:số\\s+)?([A-Za-z0-9_\\-\\.]+)",
+      "appendix_mode": "disable_article_detection",
+      "trailer_starters": [
+        "^Nơi nhận:",
+        "^BỘ TRƯỞNG",
+        "^KT\\.\\s+BỘ TRƯỞNG",
+        "^THỨ TRƯỞNG"
+      ]
+    }
+  }
+}

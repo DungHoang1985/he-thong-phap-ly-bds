@@ -1,0 +1,265 @@
+/* docs/assets/legal.css
+ * Offline Legal Portal Custom Stylesheet conforming to Plan v2.1 §12, §13.
+ * Supports Light & Dark (Slate) Material theme palettes and print layouts.
+ */
+
+/* ==========================================================================
+   1. Anchor Scroll Margins (Sticky Header Offset Compensation)
+   ========================================================================== */
+
+[id] {
+  scroll-margin-top: 4.5rem;
+}
+
+span[id] {
+  display: inline-block;
+  scroll-margin-top: 4.5rem;
+}
+
+/* ==========================================================================
+   2. Citation Status Badges & Styling (Enforcing Plan v2.1 §12)
+   ========================================================================== */
+
+/* SAME_DOC_DEFAULT: Candidate intra-doc citation (STRICTLY NO ACTIVE <a> TAG) */
+sup.cite-default {
+  color: var(--md-default-fg-color--light, #6c757d);
+  font-weight: 600;
+  font-size: 0.75em;
+  cursor: help;
+  padding: 0 2px;
+  user-select: none;
+}
+
+sup.cite-default:hover {
+  color: var(--md-default-fg-color, #212529);
+}
+
+/* AMBIGUOUS: Needs human verification / alias collision (STRICTLY NO ACTIVE <a> TAG) */
+span.cite-ambiguous {
+  background-color: rgba(255, 193, 7, 0.18);
+  color: #856404;
+  border-bottom: 1px dashed #d39e00;
+  padding: 1px 4px;
+  border-radius: 3px;
+  cursor: help;
+  font-weight: 500;
+}
+
+span.cite-ambiguous:hover {
+  background-color: rgba(255, 193, 7, 0.32);
+}
+
+[data-md-color-scheme="slate"] span.cite-ambiguous {
+  background-color: rgba(255, 193, 7, 0.22);
+  color: #ffeeba;
+  border-bottom-color: #ffeeba;
+}
+
+[data-md-color-scheme="slate"] span.cite-ambiguous:hover {
+  background-color: rgba(255, 193, 7, 0.35);
+}
+
+/* UNRESOLVED: External document outside corpus (STRICTLY NO ACTIVE <a> TAG) */
+em.cite-external {
+  font-style: italic;
+  color: var(--md-default-fg-color--light, #495057);
+  border-bottom: 1px dotted var(--md-default-fg-color--lighter, #adb5bd);
+  cursor: help;
+}
+
+em.cite-external:hover {
+  color: var(--md-default-fg-color, #212529);
+}
+
+/* ==========================================================================
+   3. Backlinks Details Section (Plan v2.1 §12 & PROJECT.md F20)
+   ========================================================================== */
+
+details.backlinks {
+  margin: 0.6em 0 1.2em 0.5em;
+  padding: 0.5em 0.9em;
+  background-color: var(--md-code-bg-color, #f8f9fa);
+  border-left: 3.5px solid var(--md-primary-fg-color, #1976d2);
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  font-size: 0.88em;
+}
+
+details.backlinks summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--md-primary-fg-color, #1976d2);
+  outline: none;
+  user-select: none;
+}
+
+details.backlinks summary:hover {
+  text-decoration: underline;
+}
+
+details.backlinks ul {
+  margin: 0.5em 0 0.2em 1.2em;
+  padding: 0;
+}
+
+details.backlinks li {
+  margin-bottom: 0.25em;
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   4. Table Matrix Wrapper and Responsive Styling (F11, F20)
+   ========================================================================== */
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 1.2em 0;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  background-color: var(--md-default-bg-color, #ffffff);
+}
+
+.table-wrap table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0;
+  font-size: 0.88em;
+}
+
+.table-wrap th,
+.table-wrap td {
+  border: 1px solid var(--md-typeset-table-color, #e0e0e0);
+  padding: 8px 12px;
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+.table-wrap th {
+  background-color: var(--md-typeset-table-color, #f1f3f5);
+  font-weight: 600;
+  text-align: left;
+}
+
+.table-wrap tr:nth-child(even) {
+  background-color: var(--md-typeset-table-row--even, rgba(0, 0, 0, 0.02));
+}
+
+.table-wrap tr:hover {
+  background-color: var(--md-typeset-table-row--hover, rgba(25, 118, 210, 0.04));
+}
+
+[data-md-color-scheme="slate"] .table-wrap {
+  background-color: var(--md-default-bg-color, #1e2129);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+[data-md-color-scheme="slate"] .table-wrap th {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* ==========================================================================
+   5. Portal Landing Page Components (Badges, Cards, Legend Table)
+   ========================================================================== */
+
+.badge-luat {
+  background-color: #0d6efd;
+  color: #ffffff !important;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-size: 0.75em;
+  font-weight: 700;
+  display: inline-block;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.badge-nghidinh {
+  background-color: #198754;
+  color: #ffffff !important;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-size: 0.75em;
+  font-weight: 700;
+  display: inline-block;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.badge-thongtu {
+  background-color: #6f42c1;
+  color: #ffffff !important;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-size: 0.75em;
+  font-weight: 700;
+  display: inline-block;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.portal-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.2rem;
+  margin: 1.5rem 0;
+}
+
+.portal-card {
+  border: 1px solid var(--md-typeset-table-color, #e0e0e0);
+  border-radius: 6px;
+  padding: 1.2rem;
+  background-color: var(--md-default-bg-color, #ffffff);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.portal-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.portal-card h4 {
+  margin-top: 0;
+  margin-bottom: 0.8rem;
+  font-size: 1.05rem;
+}
+
+.portal-card p {
+  margin: 0.35rem 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.portal-card .md-button {
+  margin-top: 0.8rem;
+  align-self: flex-start;
+}
+
+[data-md-color-scheme="slate"] .portal-card {
+  background-color: var(--md-default-bg-color, #1e2129);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+/* ==========================================================================
+   6. Print Stylesheet
+   ========================================================================== */
+
+@media print {
+  [id] {
+    scroll-margin-top: 0;
+  }
+  details.backlinks {
+    border-left: 2px solid #000;
+    box-shadow: none;
+    background-color: transparent;
+  }
+  .table-wrap {
+    overflow: visible;
+    box-shadow: none;
+  }
+}

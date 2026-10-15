@@ -1,0 +1,1123 @@
+"""scripts/citation_engine.py
+Production 5-Stage Citation Engine & Graph Generator for Legal Portal.
+Implements Feature F15, F16, F17 per Implementation Plan v2.1 §11 & PROJECT.md.
+
+5 Pipeline Stages:
+1. DETECT: Grammar-based regex extraction of citation spans without decision making.
+2. NORMALIZE: Structural component breakdown, compound provision decomposition.
+3. RESOLVE: 13-row disambiguation decision table with FOLLOWERS_CLOSE safety whitelist.
+4. VALIDATE: Canonical JSON model cross-check (1,964 nodes) and human decision overrides.
+5. GRAPH: Bidirectional Citation Graph construction (edges, nodes, backlinks, incoming, outgoing).
+"""
+
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import sys
+from typing import Any, Dict, List, Optional, Set, Tuple
+import unicodedata
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+import scripts.ids as ids
+
+# Configure UTF-8 stdout on Windows
+if sys.platform == "win32":
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stderr.reconfigure(encoding="utf-8")
+    except AttributeError:
+        pass
+
+
+def norm_str(s: str) -> str:
+    """NFC normalize and collapse whitespace."""
+    if not s:
+        return ""
+    s = unicodedata.normalize("NFC", s)
+    s = s.replace("\u00a0", " ").replace("\u200b", "").replace("\u00ad", "")
+    return " ".join(s.split())
+
+
+class CitationEngine:
+    """Production 5-stage citation extraction, disambiguation, and graph generation engine."""
+
+    def __init__(
+        self,
+        docs_dir: Path,
+        config_dir: Path,
+        output_dir: Path,
+        review_decisions_path: Optional[Path] = None,
+    ):
+        self.docs_dir = Path(docs_dir)
+        self.config_dir = Path(config_dir)
+        self.output_dir = Path(output_dir)
+        self.review_decisions_path = (
+            Path(review_decisions_path)
+            if review_decisions_path
+            else (self.output_dir / "review_decisions.json")
+        )
+
+        self.registry: dict[str, Any] = {}
+        self.doc_map: dict[str, Any] = {}  # doc_id -> doc metadata
+        self.alias_map: dict[str, str] = {}  # normalized alias -> doc_id or "COLLISION"
+        self.citation_rules: dict[str, Any] = {}
+        self.review_decisions: list[dict[str, Any]] = []
+        self.decision_map: dict[str, dict[str, Any]] = {}
+
+        # Canonical nodes index
+        self.canonical_docs: dict[str, Any] = {}  # doc_id -> raw json
+        self.all_nodes: dict[str, dict[str, Any]] = {}  # canonical_id -> node info
+
+        # Whitelists and safety lists from config
+        self.followers_close: set[str] = set()
+        self.followers_forbidden: set[str] = set()
+        self.exclusion_terms: list[str] = []
+        self.negative_starters: list[str] = []
+
+        self.all_short_names: set[str] = set()
+
+        self.load_configs_and_corpus()
+        self.build_regexes()
+
+    def load_configs_and_corpus(self) -> None:
+        """Loads registry, citation rules, human review decisions, and canonical documents."""
+        # 1. Load Registry
+        reg_file = self.config_dir / "registry.json"
+        if reg_file.exists():
+            with open(reg_file, "r", encoding="utf-8") as f:
+                self.registry = json.load(f)
+
+            # 1. Collect all short names to enforce isolation from alias_map (Finding O2)
+            self.all_short_names = set()
+            for doc in self.registry.get("documents", []):
+                for sn in doc.get("short_names", []):
+                    if sn:
+                        self.all_short_names.add(norm_str(sn).lower())
+
+            for doc in self.registry.get("documents", []):
+                d_id = doc["doc_id"]
+                self.doc_map[d_id] = doc
+
+                # Gather full aliases only (exclude short names)
+                raw_aliases = [
+                    doc.get("number"),
+                    doc.get("official_number"),
+                    doc.get("title"),
+                ]
+                raw_aliases.extend(doc.get("aliases", []))
+
+                for alias in raw_aliases:
+                    if not alias:
+                        continue
+                    clean = norm_str(alias).lower()
+                    # LOCKED SAFETY RULE: Short names must never enter alias_map directly
+                    if clean in self.all_short_names:
+                        continue
+                    if clean in self.alias_map:
+                        if self.alias_map[clean] != d_id:
+                            self.alias_map[clean] = "COLLISION"
+                    else:
+                        self.alias_map[clean] = d_id
+
+        # 2. Load Citation Rules
+        rule_file = self.config_dir / "citation_rules.json"
+        if rule_file.exists():
+            with open(rule_file, "r", encoding="utf-8") as f:
+                self.citation_rules = json.load(f)
+
+            self.followers_close = set(self.citation_rules.get("followers_close", []))
+            self.followers_forbidden = set(self.citation_rules.get("followers_forbidden", []))
+            self.exclusion_terms = self.citation_rules.get("exclusion_terms", [])
+            self.negative_starters = self.citation_rules.get("negative_word_starters", [])
+
+        # 3. Load Human Review Decisions
+        if self.review_decisions_path.exists():
+            with open(self.review_decisions_path, "r", encoding="utf-8") as f:
+                dec_data = json.load(f)
+                self.review_decisions = dec_data.get("decisions", [])
+                for dec in self.review_decisions:
+                    k = dec.get("key")
+                    if k:
+                        self.decision_map[k] = dec
+
+        # 4. Load Canonical Documents and index all valid node IDs
+        if self.docs_dir.exists():
+            for doc_path in sorted(self.docs_dir.glob("*.json")):
+                with open(doc_path, "r", encoding="utf-8") as f:
+                    doc_data = json.load(f)
+                d_id = doc_data.get("doc_id") or doc_data.get("document_id")
+                if not d_id:
+                    continue
+                self.canonical_docs[d_id] = doc_data
+                self._index_nodes(doc_data.get("nodes", []), d_id)
+
+    def _index_nodes(self, nodes: list[dict[str, Any]], doc_id: str) -> None:
+        """Recursively indexes canonical node IDs into all_nodes dictionary."""
+        for n in nodes:
+            cid = n.get("canonical_id") or n.get("id")
+            if cid:
+                self.all_nodes[cid] = {
+                    "canonical_id": cid,
+                    "anchor": n.get("anchor", ids.to_anchor(cid)),
+                    "doc_id": doc_id,
+                    "type": n.get("type"),
+                    "number": n.get("number"),
+                    "title": n.get("title", ""),
+                }
+            if "children" in n and isinstance(n["children"], list):
+                self._index_nodes(n["children"], doc_id)
+
+    def compute_cite_id(self, source_node: str, block_idx: int, start: int, end: int) -> str:
+        """Calculates deterministic SHA1 cite_id per Plan v2.1 §5.4."""
+        raw = f"{source_node}:{block_idx}:{start}:{end}"
+        return hashlib.sha1(raw.encode("utf-8")).hexdigest()
+
+    def compute_decision_key(self, text: str, context_sentence: str) -> str:
+        """Calculates SHA256 decision key per Plan v2.1 §5.6."""
+        norm_t = norm_str(text)
+        raw = f"{norm_t}|{context_sentence}"
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+    def build_regexes(self) -> None:
+        """Builds high-precision regexes adhering to Plan v2.1 §11.1 DETECT grammar."""
+        neg_dieu_words = [w[5:].strip() for w in self.negative_starters if w.startswith("điều ")]
+        neg_khoan_words = [w[6:].strip() for w in self.negative_starters if w.startswith("khoản ")]
+        neg_diem_words = [w[5:].strip() for w in self.negative_starters if w.startswith("điểm ")]
+
+        neg_dieu_re = "(?!\\s*(?:" + "|".join(re.escape(w) for w in neg_dieu_words) + ")\\b)"
+        neg_khoan_re = "(?!\\s*(?:" + "|".join(re.escape(w) for w in neg_khoan_words) + ")\\b)"
+        neg_diem_re = "(?!\\s*(?:" + "|".join(re.escape(w) for w in neg_diem_words) + ")\\b)"
+
+        # Word boundary before items to prevent matching 'quan điểm', 'thời điểm', etc.
+        self.pt_pat = rf"\b(?:(?:các\s+)?(?:điểm|Điểm){neg_diem_re}\s+[a-zđ](?:\s*(?:,|và|hoặc|đến)\s*[a-zđ])*)\b"
+        self.cl_pat = rf"\b(?:(?:các\s+)?(?:khoản|Khoản){neg_khoan_re}\s+\d+(?:\s*(?:,|và|hoặc|đến)\s*\d+)*)\b"
+        self.art_pat = rf"\b(?:(?:các\s+)?(?:Điều|điều){neg_dieu_re}\s+\d+[a-z]?(?:\s*(?:,|và|hoặc|đến)\s*\d+[a-z]?)*)\b"
+        self.app_pat = r"\b(?:(?:Phụ\s+lục|phụ\s+lục)\s+[IVXLC\d]+)\b"
+        self.form_pat = r"\b(?:(?:Mẫu|mẫu)(?:\s+số)?\s+(?:[A-Za-z0-9_\-\.]+|\d+))\b"
+
+        # Structural pronouns: "Điều này", "khoản này", "điểm này"
+        self.pronoun_item = r"\b(?:(?:các\s+)?(?:Điều|điều|khoản|Khoản|điểm|Điểm)\s+này)\b"
+
+        # Relative composite provisions: (points)? (clauses)? Điều này
+        self.rel_art_composite = rf"(?:(?:{self.pt_pat}\s*)?(?:{self.cl_pat}\s*)?(?:(?:các\s+)?(?:Điều|điều)\s+này))\b"
+
+        # Item expression: points, clauses, articles or relative composite provisions
+        self.single_item = (
+            rf"(?:"
+            rf"(?:{self.pt_pat}\s*)?(?:{self.cl_pat}\s*)?(?:{self.art_pat})|"
+            rf"{self.rel_art_composite}|"
+            rf"{self.pronoun_item}|"
+            rf"{self.pt_pat}(?:\s*{self.cl_pat})?|"
+            rf"{self.cl_pat}|"
+            rf"{self.app_pat}|"
+            rf"{self.form_pat})"
+        )
+
+        # Compound items: ITEM { (,|và|hoặc) ITEM }
+        self.compound_items = rf"{self.single_item}(?:\s*(?:,|và|hoặc)\s*{self.single_item})*"
+
+        # Document reference patterns
+        self.doc_pronouns = r"\b(?:Luật|luật|Nghị\s+định|nghị\s+định|Thông\s+tư|thông\s+tư)\s+này\b"
+
+        # Official titles and external normative documents
+        self.doc_names = (
+            r"(?:"
+            r"Luật\s+Đầu\s+tư\s+công(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
+            r"|Luật\s+Đầu\s+tư(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
+            r"|Luật\s+Doanh\s+nghiệp(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
+            r"|Luật\s+Kinh\s+doanh\s+bất\s+động\s+sản(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
+            r"|Luật\s+Đất\s+đai(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
+            r"|Luật\s+Xây\s+dựng(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
+            r"|Luật\s+Nhà\s+ở(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
+            r"|Luật\s+Bảo\s+vệ\s+môi\s+trường(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
+            r"|Luật\s+Đấu\s+thầu(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
+            r"|Luật\s+Thuế\s+thu\s+nhập\s+doanh\s+nghiệp(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
+            r"|Luật\s+Thuế\s+tiêu\s+thụ\s+đặc\s+biệt(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
+            r"|Luật\s+Quy\s+hoạch(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
+            r"|Luật\s+Chứng\s+khoán(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
+            r"|Luật\s+Các\s+tổ\s+chức\s+tín\s+dụng(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
+            r"|Luật\s+Thủ\s+đô(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
+            r"|Bộ\s+luật\s+Dân\s+sự(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
+            r"|Bộ\s+luật\s+Lao\s+động(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
+            r"|Luật\s+Ban\s+hành\s+văn\s+bản\s+quy\s+phạm\s+pháp\s+luật"
+            r"|Luật\s+[A-ZÀ-Ỹ][a-zà-ỹ]+(?:\s+[A-ZÀ-Ỹa-zà-ỹ0-9\-]+)*(?:\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
+            r"|Nghị\s+định(?:\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+|\s+\d+/\d+)?"
+            r"|Thông\s+tư(?:\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+|\s+\d+/\d+)?"
+            r"|Luật\s+số\s+\d+/\d+/[A-Z0-9\-]+"
+            r"|(?:số\s+)?\d+/\d+/[A-Z0-9\-]+"
+            r")"
+        )
+
+        self.full_docref = rf"(?:{self.doc_pronouns}|{self.doc_names})"
+
+        # Full citation expression
+        self.re_full_citation = re.compile(
+            rf"(?P<items>{self.compound_items})"
+            rf"(?:\s*(?:(?P<conn>của|tại|theo|quy định tại|ban hành kèm theo)\s+)?(?P<docref>{self.full_docref}))?"
+            rf"|(?P<standalone_conn>theo\s+quy\s+định\s+của|quy\s+định\s+tại|căn\s+cứ\s+(?:vào\s+)?|áp\s+dụng\s+(?:theo\s+)?quy\s+định\s+của|hướng\s+dẫn\s+thi\s+hành|thay\s+thế|bãi\s+bỏ(?:\s+toàn\s+bộ)?)\s+(?P<standalone_doc>{self.full_docref})"
+            rf"|(?P<formal_doc>Luật\s+số\s+\d+/\d+/[A-Z0-9\-]+|Nghị\s+định\s+số\s+\d+/\d+/[A-Z0-9\-]+|Thông\s+tư\s+số\s+\d+/\d+/[A-Z0-9\-]+|Bộ\s+luật\s+Dân\s+sự|Bộ\s+luật\s+Lao\s+động|Luật\s+Đất\s+đai|Luật\s+Xây\s+dựng|Luật\s+Đấu\s+thầu)",
+            re.IGNORECASE | re.UNICODE,
+        )
+
+        self.re_struct_pronoun = re.compile(rf"{self.pronoun_item}", re.IGNORECASE)
+
+    def extract_context_sentence(self, text: str, start: int, end: int) -> str:
+        """Finds sentence boundary containing span [start, end]."""
+        s_start = 0
+        for i in range(start - 1, -1, -1):
+            if text[i] in (".", ";", "\n", "…"):
+                s_start = i + 1
+                break
+        s_end = len(text)
+        for i in range(end, len(text)):
+            if text[i] in (".", ";", "\n", "…"):
+                s_end = i + 1
+                break
+        sent = text[s_start:s_end].strip()
+        return sent or text[start:end]
+
+    def check_exclusion(self, text: str, start: int, end: int, docref_part: Optional[str]) -> bool:
+        """Checks if citation targets an excluded private document (Row 13)."""
+        if docref_part:
+            d_lower = docref_part.lower()
+            if any(term in d_lower for term in ["luật", "nghị định", "thông tư", "bộ luật"]):
+                return False
+
+        window = text[start:min(len(text), end + 30)].lower()
+        clean_window = window.replace("vốn điều lệ", "")
+        private_terms = ["hợp đồng", "điều lệ", "thỏa thuận", "quy chế nội bộ", "hợp đồng bcc"]
+        for term in private_terms:
+            if term in clean_window:
+                return True
+        return False
+
+    def detect_and_normalize(
+        self, text: str, source_node: str, block_idx: int
+    ) -> list[dict[str, Any]]:
+        """Stage 1: DETECT & Stage 2: NORMALIZE."""
+        is_article_node = "::D" in source_node and "::K" not in source_node
+        is_clause_node = "::K" in source_node and "::P-" not in source_node
+
+        mentions = []
+        for m in self.re_full_citation.finditer(text):
+            # If standalone document matched via connector, span starts at document name
+            if m.group("standalone_doc"):
+                start = m.start("standalone_doc")
+                end = m.end("standalone_doc")
+                raw_text = text[start:end].strip()
+            elif m.group("formal_doc"):
+                start = m.start("formal_doc")
+                end = m.end("formal_doc")
+                raw_text = text[start:end].strip()
+            else:
+                start = m.start()
+                end = m.end()
+                raw_text = text[start:end].strip()
+
+            docref_part = m.group("docref") or m.group("standalone_doc") or m.group("formal_doc")
+
+            # Fix Finding O4: Only ignore self-heading when article number matches current node
+            # and NO document reference is present (e.g. 'Điều 5 Luật Đầu tư...' in D1 is kept).
+            if start == 0 and is_article_node and not docref_part:
+                m_art = re.match(r"^Điều\s+(\d+[a-z]?)\b", raw_text, re.IGNORECASE)
+                if m_art:
+                    src_info = ids.parse_canonical_id(source_node)
+                    curr_art = src_info.get("article")
+                    if curr_art and m_art.group(1).lower() == curr_art.lower():
+                        continue
+
+            # Ignore self-heading of Clause (e.g. '1. ...' at index 0 of clause node)
+            if start == 0 and is_clause_node and not docref_part:
+                m_cl = re.match(r"^(\d+)\.\s*", raw_text)
+                if m_cl:
+                    src_info = ids.parse_canonical_id(source_node)
+                    curr_cl = src_info.get("clause")
+                    if curr_cl and m_cl.group(1) == curr_cl:
+                        continue
+
+            after_text = text[end:].strip()
+            next_token = ""
+            if after_text:
+                m_tok = re.match(r"^([^\s\.,;:()\]]+|[\.,;:()\]])", after_text)
+                if m_tok:
+                    next_token = m_tok.group(1).lower()
+
+            context_sent = self.extract_context_sentence(text, start, end)
+            items_part = m.group("items")
+
+            is_excl = self.check_exclusion(text, start, end, docref_part)
+
+            mentions.append({
+                "raw_text": raw_text,
+                "start": start,
+                "end": end,
+                "context_sentence": context_sent,
+                "is_exclusion": is_excl,
+                "items_part": items_part,
+                "docref_part": docref_part,
+                "next_token": next_token,
+                "source_node": source_node,
+                "block_idx": block_idx,
+            })
+
+        return mentions
+
+    def resolve_docref(
+        self,
+        docref_text: Optional[str],
+        source_doc: str,
+        next_token: str,
+    ) -> Tuple[Optional[str], str, Optional[str]]:
+        """Stage 3: RESOLVE docref per 13-row decision table and FOLLOWERS_CLOSE rule.
+        Returns: (resolved_doc_id, resolution_type, reason)
+        """
+        if not docref_text:
+            return source_doc, "SAME_DOC", None
+
+        clean = norm_str(docref_text).strip()
+        clean_lower = clean.lower()
+
+        # 1. Document Pronouns: "Luật này", "Nghị định này", "Thông tư này"
+        if clean_lower in ("luật này", "nghị định này", "thông tư này"):
+            curr_doc_info = self.doc_map.get(source_doc, {})
+            curr_type = curr_doc_info.get("type")
+            expected_type = {
+                "luật này": "LUAT",
+                "nghị định này": "NGHI_DINH",
+                "thông tư này": "THONG_TU",
+            }.get(clean_lower)
+
+            if curr_type == expected_type:
+                return source_doc, "CORPUS", None
+            else:
+                return None, "AMBIGUOUS", "wrong_type_this"
+
+        # Check if docref itself has a short name qualified by forbidden follower without official number
+        # (e.g. "Luật Đầu tư năm 2020" -> AMBIGUOUS, unknown_follower per Plan v2.1 §11.3)
+        m_num = re.search(r"\b\d+/\d+/[A-Z0-9\-]+\b", clean)
+        if not m_num:
+            for sn in self.all_short_names:
+                if clean_lower.startswith(sn + " "):
+                    remainder = clean_lower[len(sn):].strip()
+                    rem_first_word = remainder.split()[0] if remainder else ""
+                    if rem_first_word in self.followers_forbidden:
+                        if clean_lower in self.alias_map:
+                            mapped_id = self.alias_map[clean_lower]
+                            if mapped_id != "COLLISION" and self.doc_map.get(mapped_id, {}).get("status") == "IN_CORPUS":
+                                return mapped_id, "CORPUS", None
+                        return None, "AMBIGUOUS", "unknown_follower"
+
+        # 2. Check full alias map directly
+        if clean_lower in self.alias_map:
+            mapped_id = self.alias_map[clean_lower]
+            if mapped_id == "COLLISION":
+                return None, "AMBIGUOUS", "alias_collision"
+            target_info = self.doc_map.get(mapped_id, {})
+            if target_info.get("status") == "IN_CORPUS":
+                return mapped_id, "CORPUS", None
+            else:
+                return mapped_id, "EXTERNAL", None
+
+        # 3. Short name handling with FOLLOWERS_CLOSE & FOLLOWERS_FORBIDDEN
+        # Fix Finding O2 & O3: Exact match only, never .startswith()
+        matched_short_doc = None
+        for doc in self.registry.get("documents", []):
+            for sn in doc.get("short_names", []):
+                if not sn:
+                    continue
+                sn_lower = norm_str(sn).lower()
+                if clean_lower == sn_lower:
+                    matched_short_doc = doc
+                    break
+            if matched_short_doc:
+                break
+
+        if matched_short_doc:
+            # ENFORCE LOCKED SAFETY RULE: Strictly forbid "số", "năm", "ngày" following short names
+            if next_token in self.followers_forbidden:
+                return None, "AMBIGUOUS", "unknown_follower"
+
+            if next_token in self.followers_close or not next_token:
+                if matched_short_doc.get("status") == "IN_CORPUS":
+                    return matched_short_doc["doc_id"], "CORPUS", None
+                else:
+                    return matched_short_doc["doc_id"], "EXTERNAL", None
+            else:
+                return None, "AMBIGUOUS", "unknown_follower"
+
+        # 4. Check if it contains an official number
+        m_num = re.search(r"\b\d+/\d+/[A-Z0-9\-]+\b", clean)
+        if m_num:
+            num_str = m_num.group(0).lower()
+            if num_str in self.alias_map:
+                mapped_id = self.alias_map[num_str]
+                if mapped_id == "COLLISION":
+                    return None, "AMBIGUOUS", "alias_collision"
+                target_info = self.doc_map.get(mapped_id, {})
+                if target_info.get("status") == "IN_CORPUS":
+                    return mapped_id, "CORPUS", None
+                else:
+                    return mapped_id, "EXTERNAL", None
+            return None, "UNRESOLVED", "not_in_registry"
+
+        # 5. External law not in registry
+        return None, "UNRESOLVED", "not_in_registry"
+
+    def parse_items(self, items_text: Optional[str]) -> list[dict[str, Any]]:
+        """Parses compound items string into list of individual item components.
+        Fix Finding O5: Prevents cross-product propagation of clauses across unrelated articles.
+        Decomposes compounds: 'các điểm a, b và c khoản 1 Điều 20' -> 3 items.
+        'các khoản 1 và 2 Điều 31' -> 2 items.
+        'Điều 6, Điều 7, Điều 8, khoản 2 Điều 10' -> 4 items (clause 2 ONLY on Điều 10).
+        """
+        if not items_text:
+            return []
+
+        text = norm_str(items_text)
+
+        # 1. Appendix reference
+        m_app = re.search(r"(?:Phụ\s+lục|phụ\s+lục)\s+([IVXLC\d]+)", text)
+        if m_app:
+            return [{"appendix": m_app.group(1).upper()}]
+
+        # 2. Form reference
+        m_fm = re.search(r"(?:Mẫu|mẫu)(?:\s+số)?\s+([A-Za-z0-9_\-\.]+)", text)
+        if m_fm:
+            return [{"form": m_fm.group(1).replace(".", "_")}]
+
+        # 3. Decompose compound expression into sequential single_item chunks
+        re_single = re.compile(self.single_item, re.IGNORECASE | re.UNICODE)
+        chunks = [m.group(0).strip() for m in re_single.finditer(text)]
+        if not chunks:
+            chunks = [text]
+
+        chunk_results = []
+        for ch in chunks:
+            is_rel_art = bool(re.search(r"\b(?:điều|Điều)\s+này\b", ch))
+            is_rel_cl = bool(re.search(r"\b(?:khoản|Khoản)\s+này\b", ch))
+            is_rel_pt = bool(re.search(r"\b(?:điểm|Điểm)\s+này\b", ch))
+
+            articles: list[str] = []
+            for part in re.finditer(r"(?:Điều|điều)\s+([\d0-9a-z,\s(và|hoặc|đến)]+)", ch):
+                part_str = part.group(1)
+                sub = re.split(r"(?:khoản|Khoản|điểm|Điểm)", part_str)[0]
+                articles.extend(re.findall(r"\b\d+[a-z]?\b", sub))
+
+            clauses: list[str] = []
+            for part in re.finditer(r"(?:khoản|Khoản)\s+([\d,\s(và|hoặc|đến)]+)", ch):
+                part_str = part.group(1)
+                sub = re.split(r"(?:Điều|điều|điểm|Điểm)", part_str)[0]
+                clauses.extend(re.findall(r"\b\d+\b", sub))
+
+            points: list[str] = []
+            pre = re.split(r"(?:khoản|Khoản|Điều|điều)", ch)[0]
+            if "điểm" in pre.lower():
+                points.extend(re.findall(r"\b[a-zđ]\b", pre))
+
+            chunk_results.append({
+                "chunk": ch,
+                "articles": articles,
+                "clauses": clauses,
+                "points": points,
+                "is_rel_art": is_rel_art,
+                "is_rel_cl": is_rel_cl,
+                "is_rel_pt": is_rel_pt,
+            })
+
+        # Backward context propagation: right-to-left inheritance for unanchored provisions
+        # Relative provisions do NOT inherit article from right chunk
+        for i in range(len(chunk_results) - 2, -1, -1):
+            curr = chunk_results[i]
+            nxt = chunk_results[i + 1]
+            if not curr["articles"] and not curr["is_rel_art"] and nxt["articles"]:
+                if curr["points"] and not curr["clauses"] and nxt["clauses"]:
+                    curr["clauses"] = list(nxt["clauses"])
+                    curr["articles"] = list(nxt["articles"])
+                elif curr["clauses"]:
+                    curr["articles"] = list(nxt["articles"])
+
+        res: list[dict[str, Any]] = []
+        for cr in chunk_results:
+            arts = cr["articles"]
+            cls = cr["clauses"]
+            pts = cr["points"]
+            is_rel_art = cr["is_rel_art"]
+            is_rel_cl = cr["is_rel_cl"]
+            is_rel_pt = cr["is_rel_pt"]
+
+            if is_rel_art:
+                if cls:
+                    for cl in cls:
+                        if pts:
+                            for pt in pts:
+                                res.append({"article": "this_article", "clause": cl, "point": pt, "relative": True})
+                        else:
+                            res.append({"article": "this_article", "clause": cl, "relative": True})
+                elif pts:
+                    for pt in pts:
+                        res.append({"article": "this_article", "point": pt, "relative": True})
+                else:
+                    res.append({"structural_ref": "this_article", "relative": True})
+            elif is_rel_cl:
+                res.append({"structural_ref": "this_clause", "relative": True})
+            elif is_rel_pt:
+                res.append({"structural_ref": "this_point", "relative": True})
+            elif arts:
+                for art in arts:
+                    if cls:
+                        for cl in cls:
+                            if pts:
+                                for pt in pts:
+                                    res.append({"article": art, "clause": cl, "point": pt})
+                            else:
+                                res.append({"article": art, "clause": cl})
+                    else:
+                        if pts:
+                            for pt in pts:
+                                res.append({"article": art, "point": pt})
+                        else:
+                            res.append({"article": art})
+            elif cls:
+                for cl in cls:
+                    if pts:
+                        for pt in pts:
+                            res.append({"clause": cl, "point": pt})
+                    else:
+                        res.append({"clause": cl})
+            elif pts:
+                for pt in pts:
+                    res.append({"point": pt})
+
+        return res
+
+    def resolve_and_validate(
+        self,
+        mention: dict[str, Any],
+        source_doc: str,
+    ) -> dict[str, Any]:
+        """Stage 3 & 4: RESOLVE and VALIDATE against canonical nodes index."""
+        raw_text = mention["raw_text"]
+        context_sent = mention["context_sentence"]
+        src_node = mention["source_node"]
+        blk_idx = mention["block_idx"]
+        start = mention["start"]
+        end = mention["end"]
+        cite_id = self.compute_cite_id(src_node, blk_idx, start, end)
+
+        # 1. Row 13: Private document exclusion
+        if mention.get("is_exclusion"):
+            return {
+                "cite_id": cite_id,
+                "source": {"node": src_node, "block": blk_idx, "start": start, "end": end},
+                "text": raw_text,
+                "context_sentence": context_sent,
+                "status": "NOT_A_CITATION",
+                "method": "EXCLUSION_RULE",
+                "reason": "explicit_exclusion",
+                "doc_ref": None,
+                "targets": [],
+            }
+
+        # 2. Human Review Decision Override
+        dec_key = self.compute_decision_key(raw_text, context_sent)
+        if dec_key in self.decision_map:
+            dec = self.decision_map[dec_key]["decision"]
+            return {
+                "cite_id": cite_id,
+                "source": {"node": src_node, "block": blk_idx, "start": start, "end": end},
+                "text": raw_text,
+                "context_sentence": context_sent,
+                "status": dec.get("status", "VALIDATED"),
+                "method": "HUMAN",
+                "reason": None,
+                "doc_ref": dec.get("targets", [""])[0].split("::")[0] if dec.get("targets") else None,
+                "targets": dec.get("targets", []),
+            }
+
+        # 3. Parse provision items
+        items = self.parse_items(mention.get("items_part"))
+
+        # 4. Standalone structural pronouns ("Điều này", "khoản này", "điểm này")
+        # Under Principle 4 & Gate 4: Standalone pronouns remain SAME_DOC_DEFAULT (never graph edges)
+        if len(items) == 1 and "structural_ref" in items[0]:
+            ref_type = items[0]["structural_ref"]
+            src_info = ids.parse_canonical_id(src_node)
+            target_id = None
+            if ref_type == "this_article" and src_info.get("article"):
+                target_id = ids.make_canonical_id(source_doc, article=src_info["article"])
+            elif ref_type == "this_clause" and src_info.get("article") and src_info.get("clause"):
+                target_id = ids.make_canonical_id(
+                    source_doc, article=src_info["article"], clause=src_info["clause"]
+                )
+            elif ref_type == "this_point" and src_info.get("article") and src_info.get("clause") and src_info.get("point"):
+                target_id = ids.make_canonical_id(
+                    source_doc, article=src_info["article"], clause=src_info["clause"], point=src_info["point"]
+                )
+
+            if target_id and target_id in self.all_nodes:
+                return {
+                    "cite_id": cite_id,
+                    "source": {"node": src_node, "block": blk_idx, "start": start, "end": end},
+                    "text": raw_text,
+                    "context_sentence": context_sent,
+                    "status": "SAME_DOC_DEFAULT",
+                    "method": "CONTEXT_RULE",
+                    "reason": "implicit_article",
+                    "doc_ref": source_doc,
+                    "targets": [target_id],
+                }
+            else:
+                return {
+                    "cite_id": cite_id,
+                    "source": {"node": src_node, "block": blk_idx, "start": start, "end": end},
+                    "text": raw_text,
+                    "context_sentence": context_sent,
+                    "status": "AMBIGUOUS",
+                    "method": "CONTEXT_RULE",
+                    "reason": "target_not_found",
+                    "doc_ref": source_doc,
+                    "targets": [],
+                }
+
+        # 5. Resolve Document Reference
+        docref_text = mention.get("docref_part")
+        target_doc, res_type, reason = self.resolve_docref(
+            docref_text, source_doc, mention.get("next_token", "")
+        )
+
+        if res_type == "AMBIGUOUS":
+            return {
+                "cite_id": cite_id,
+                "source": {"node": src_node, "block": blk_idx, "start": start, "end": end},
+                "text": raw_text,
+                "context_sentence": context_sent,
+                "status": "AMBIGUOUS",
+                "method": "EXACT_RULE",
+                "reason": reason or "no_docref",
+                "doc_ref": None,
+                "targets": [],
+            }
+
+        if res_type in ("EXTERNAL", "UNRESOLVED"):
+            return {
+                "cite_id": cite_id,
+                "source": {"node": src_node, "block": blk_idx, "start": start, "end": end},
+                "text": raw_text,
+                "context_sentence": context_sent,
+                "status": "UNRESOLVED",
+                "method": "EXACT_RULE",
+                "reason": reason if res_type == "UNRESOLVED" else None,
+                "doc_ref": target_doc,
+                "targets": [],
+            }
+
+        # 6. Build Target Canonical IDs
+        src_info = ids.parse_canonical_id(src_node)
+        targets = []
+        target_meta = []  # List of (target_id, is_relative)
+        is_implicit = False
+        all_are_relative = True
+
+        for item in items:
+            art = item.get("article")
+            cl = item.get("clause")
+            pt = item.get("point")
+            app = item.get("appendix")
+            fm = item.get("form")
+            rel = item.get("relative", False)
+
+            if app:
+                all_are_relative = False
+                t_id = ids.make_id(target_doc, f"PL-{app}")
+                target_meta.append((t_id, False))
+            elif fm:
+                all_are_relative = False
+                matched_fid = None
+                for node_id in self.all_nodes:
+                    if node_id.startswith(f"{target_doc}::") and f"::FM-{fm}" in node_id:
+                        matched_fid = node_id
+                        break
+                t_id = matched_fid or ids.make_id(target_doc, f"FM-{fm}")
+                target_meta.append((t_id, False))
+            elif cl == "this_clause":
+                curr_art = src_info.get("article")
+                curr_cl = src_info.get("clause")
+                if curr_art and curr_cl:
+                    t_id = ids.make_canonical_id(source_doc, article=curr_art, clause=curr_cl, point=pt)
+                    is_implicit = True
+                    target_meta.append((t_id, True))
+                else:
+                    return {
+                        "cite_id": cite_id,
+                        "source": {"node": src_node, "block": blk_idx, "start": start, "end": end},
+                        "text": raw_text,
+                        "context_sentence": context_sent,
+                        "status": "AMBIGUOUS",
+                        "method": "SAME_DOC_DEFAULT",
+                        "reason": "implicit_article",
+                        "doc_ref": source_doc,
+                        "targets": [],
+                    }
+            elif art == "this_article" or rel:
+                # Relative mention to current article
+                curr_art = src_info.get("article")
+                if curr_art:
+                    t_id = ids.make_canonical_id(source_doc, article=curr_art, clause=cl, point=pt)
+                    is_implicit = True
+                    target_meta.append((t_id, True))
+                else:
+                    return {
+                        "cite_id": cite_id,
+                        "source": {"node": src_node, "block": blk_idx, "start": start, "end": end},
+                        "text": raw_text,
+                        "context_sentence": context_sent,
+                        "status": "AMBIGUOUS",
+                        "method": "SAME_DOC_DEFAULT",
+                        "reason": "implicit_article",
+                        "doc_ref": source_doc,
+                        "targets": [],
+                    }
+            elif art:
+                all_are_relative = False
+                t_id = ids.make_canonical_id(target_doc, article=art, clause=cl, point=pt)
+                target_meta.append((t_id, False))
+            elif cl or pt:
+                # Relative citation inherits current article
+                if target_doc == source_doc and src_info.get("article"):
+                    t_id = ids.make_canonical_id(
+                        target_doc, article=src_info["article"], clause=cl, point=pt
+                    )
+                    is_implicit = True
+                    target_meta.append((t_id, True))
+                else:
+                    return {
+                        "cite_id": cite_id,
+                        "source": {"node": src_node, "block": blk_idx, "start": start, "end": end},
+                        "text": raw_text,
+                        "context_sentence": context_sent,
+                        "status": "AMBIGUOUS",
+                        "method": "SAME_DOC_DEFAULT",
+                        "reason": "implicit_article",
+                        "doc_ref": target_doc,
+                        "targets": [],
+                    }
+            else:
+                all_are_relative = False
+                t_id = f"{target_doc}::PRE"
+                target_meta.append((t_id, False))
+
+            targets.append(t_id)
+
+        if not targets:
+            targets = [f"{target_doc}::PRE"]
+            target_meta.append((targets[0], False))
+
+        # 7. Validate target existence in canonical nodes
+        all_exist = all(t in self.all_nodes for t in targets)
+        if not all_exist:
+            return {
+                "cite_id": cite_id,
+                "source": {"node": src_node, "block": blk_idx, "start": start, "end": end},
+                "text": raw_text,
+                "context_sentence": context_sent,
+                "status": "AMBIGUOUS",
+                "method": "SAME_DOC_DEFAULT" if res_type == "SAME_DOC" else "EXACT_RULE",
+                "reason": "target_not_found",
+                "doc_ref": target_doc,
+                "targets": [],
+            }
+
+        # 8. Check status: If it's a relative mention or SAME_DOC without explicit docref
+        if res_type == "SAME_DOC" or (all_are_relative and not docref_text):
+            return {
+                "cite_id": cite_id,
+                "source": {"node": src_node, "block": blk_idx, "start": start, "end": end},
+                "text": raw_text,
+                "context_sentence": context_sent,
+                "status": "SAME_DOC_DEFAULT",
+                "method": "SAME_DOC_DEFAULT",
+                "reason": "implicit_article" if is_implicit else None,
+                "doc_ref": source_doc,
+                "targets": targets,
+                "_target_meta": target_meta,
+            }
+
+        return {
+            "cite_id": cite_id,
+            "source": {"node": src_node, "block": blk_idx, "start": start, "end": end},
+            "text": raw_text,
+            "context_sentence": context_sent,
+            "status": "VALIDATED",
+            "method": "EXACT_RULE",
+            "reason": None,
+            "doc_ref": target_doc,
+            "targets": targets,
+            "_target_meta": target_meta,
+        }
+
+    def process_document(self, doc_id: str) -> list[dict[str, Any]]:
+        """Processes all paragraphs and tables of a single document."""
+        doc_data = self.canonical_docs.get(doc_id)
+        if not doc_data:
+            return []
+
+        all_citations: list[dict[str, Any]] = []
+
+        def walk_node(node: dict[str, Any]) -> None:
+            cid = node.get("canonical_id") or node.get("id")
+            for b_idx, block in enumerate(node.get("blocks", [])):
+                if block.get("kind") == "para":
+                    text = block.get("text", "")
+                    if text:
+                        mentions = self.detect_and_normalize(text, cid, b_idx)
+                        for m in mentions:
+                            cite_record = self.resolve_and_validate(m, doc_id)
+                            all_citations.append(cite_record)
+                elif block.get("kind") == "table":
+                    for row in block.get("rows", []):
+                        for cell in row.get("cells", []):
+                            for cb in cell.get("blocks", []):
+                                if cb.get("kind") == "para" and cb.get("text"):
+                                    mentions = self.detect_and_normalize(cb["text"], cid, b_idx)
+                                    for m in mentions:
+                                        cite_record = self.resolve_and_validate(m, doc_id)
+                                        all_citations.append(cite_record)
+
+            for child in node.get("children", []):
+                walk_node(child)
+
+        for top_node in doc_data.get("nodes", []):
+            walk_node(top_node)
+
+        return all_citations
+
+    def process_all(self) -> list[dict[str, Any]]:
+        """Processes all corpus documents."""
+        all_citations: list[dict[str, Any]] = []
+        for doc_id in sorted(self.canonical_docs.keys()):
+            cites = self.process_document(doc_id)
+            all_citations.extend(cites)
+        return all_citations
+
+    def generate_graph(self, citations: list[dict[str, Any]]) -> dict[str, Any]:
+        """Stage 5: GRAPH generation enforcing bidirectional consistency (Plan v2.1 §5.5)."""
+        nodes: dict[str, Any] = {}
+        edges: list[dict[str, Any]] = []
+        backlinks: dict[str, list[dict[str, Any]]] = {}
+        outgoing: dict[str, list[dict[str, Any]]] = {}
+
+        # ONLY VALIDATED citations produce edges in the graph
+        for c in citations:
+            if c.get("status") != "VALIDATED":
+                continue
+
+            # Defense-in-depth: Pronouns MUST NEVER produce edges in graph
+            if c.get("text") in ("Điều này", "khoản này", "điểm này"):
+                continue
+
+            src_node = c["source"]["node"]
+            src_doc = src_node.split("::")[0]
+            targets = c.get("targets", [])
+            target_meta = c.get("_target_meta", [(t, False) for t in targets])
+
+            for tgt, is_rel in target_meta:
+                tgt_doc = tgt.split("::")[0]
+
+                # Relative targets within same doc MUST NOT produce edges
+                if is_rel or (tgt_doc == src_doc and ("điều này" in c.get("text", "").lower() or "khoản này" in c.get("text", "").lower())):
+                    clean_t = c.get("text", "").lower()
+                    if not any(k in clean_t for k in ["luật này", "nghị định này", "thông tư này", "luật đầu tư"]):
+                        continue
+                    if is_rel:
+                        continue
+
+                edge = {
+                    "source": src_node,
+                    "target": tgt,
+                    "cite_id": c["cite_id"],
+                    "status": "VALIDATED",
+                    "method": c.get("method", "EXACT_RULE"),
+                    "text": c["text"],
+                }
+                edges.append(edge)
+
+                # Initialize nodes
+                if src_node not in nodes:
+                    src_meta = self.all_nodes.get(src_node, {})
+                    nodes[src_node] = {
+                        "title": src_meta.get("title", src_node),
+                        "doc_id": src_doc,
+                        "anchor": src_meta.get("anchor", ids.to_anchor(src_node)),
+                        "incoming": [],
+                        "outgoing": [],
+                    }
+                if tgt not in nodes:
+                    tgt_meta = self.all_nodes.get(tgt, {})
+                    nodes[tgt] = {
+                        "title": tgt_meta.get("title", tgt),
+                        "doc_id": tgt_doc,
+                        "anchor": tgt_meta.get("anchor", ids.to_anchor(tgt)),
+                        "incoming": [],
+                        "outgoing": [],
+                    }
+
+                # Update adjacency lists
+                if tgt not in nodes[src_node]["outgoing"]:
+                    nodes[src_node]["outgoing"].append(tgt)
+                if src_node not in nodes[tgt]["incoming"]:
+                    nodes[tgt]["incoming"].append(src_node)
+
+                # Backlink entry (incoming)
+                if tgt not in backlinks:
+                    backlinks[tgt] = []
+                backlink_entry = {
+                    "source": src_node,
+                    "anchor": self.all_nodes.get(src_node, {}).get("anchor", ids.to_anchor(src_node)),
+                    "doc_id": src_doc,
+                    "citation_text": c["text"],
+                    "cite_id": c["cite_id"],
+                }
+                backlinks[tgt].append(backlink_entry)
+
+                # Outgoing entry
+                if src_node not in outgoing:
+                    outgoing[src_node] = []
+                outgoing_entry = {
+                    "target": tgt,
+                    "anchor": self.all_nodes.get(tgt, {}).get("anchor", ids.to_anchor(tgt)),
+                    "doc_id": tgt_doc,
+                    "citation_text": c["text"],
+                    "cite_id": c["cite_id"],
+                }
+                outgoing[src_node].append(outgoing_entry)
+
+        return {
+            "metadata": {
+                "generated_at": datetime.now(timezone.utc).isoformat(),
+                "generator": "scripts/citation_engine.py",
+                "counts": {
+                    "nodes": len(nodes),
+                    "edges": len(edges),
+                    "backlinks_targets": len(backlinks),
+                    "outgoing_sources": len(outgoing),
+                },
+            },
+            "nodes": nodes,
+            "edges": edges,
+            "backlinks": backlinks,
+            "incoming": backlinks,
+            "outgoing": outgoing,
+        }
+
+    def save_artifacts(self, citations: list[dict[str, Any]]) -> None:
+        """Writes citations.json, citation_graph.json, review_queue.json, candidate_queue.json, unresolved_docs.json."""
+        self.output_dir.mkdir(parents=True, exist_ok=True)
+        reports_dir = self.output_dir.parent / "reports"
+        reports_dir.mkdir(parents=True, exist_ok=True)
+
+        # 1. citations.json
+        cit_path = self.output_dir / "citations.json"
+        cit_data = {
+            "metadata": {
+                "generated_at": datetime.now(timezone.utc).isoformat(),
+                "total_citations": len(citations),
+                "by_status": {
+                    "VALIDATED": sum(1 for c in citations if c.get("status") == "VALIDATED"),
+                    "SAME_DOC_DEFAULT": sum(1 for c in citations if c.get("status") == "SAME_DOC_DEFAULT"),
+                    "AMBIGUOUS": sum(1 for c in citations if c.get("status") == "AMBIGUOUS"),
+                    "UNRESOLVED": sum(1 for c in citations if c.get("status") == "UNRESOLVED"),
+                    "NOT_A_CITATION": sum(1 for c in citations if c.get("status") == "NOT_A_CITATION"),
+                },
+            },
+            "citations": citations,
+        }
+        with open(cit_path, "w", encoding="utf-8") as f:
+            json.dump(cit_data, f, ensure_ascii=False, indent=2)
+
+        # 2. citation_graph.json
+        graph = self.generate_graph(citations)
+        graph_path = self.output_dir / "citation_graph.json"
+        with open(graph_path, "w", encoding="utf-8") as f:
+            json.dump(graph, f, ensure_ascii=False, indent=2)
+
+        # 3. review_queue.json (AMBIGUOUS citations for human review)
+        review_queue = [c for c in citations if c.get("status") == "AMBIGUOUS"]
+        rq_path = self.output_dir / "review_queue.json"
+        with open(rq_path, "w", encoding="utf-8") as f:
+            json.dump({"total": len(review_queue), "queue": review_queue}, f, ensure_ascii=False, indent=2)
+
+        # 4. candidate_queue.json (SAME_DOC_DEFAULT candidate citations)
+        candidate_queue = [c for c in citations if c.get("status") == "SAME_DOC_DEFAULT"]
+        cq_path = self.output_dir / "candidate_queue.json"
+        with open(cq_path, "w", encoding="utf-8") as f:
+            json.dump({"total": len(candidate_queue), "candidates": candidate_queue}, f, ensure_ascii=False, indent=2)
+
+        # 5. unresolved_docs.json
+        unresolved = [c for c in citations if c.get("status") == "UNRESOLVED"]
+        unr_path = reports_dir / "unresolved_docs.json"
+        with open(unr_path, "w", encoding="utf-8") as f:
+            json.dump({"total": len(unresolved), "unresolved": unresolved}, f, ensure_ascii=False, indent=2)
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="5-Stage Citation Engine & Graph Generator")
+    parser.add_argument("--all", action="store_true", help="Process all documents in corpus")
+    parser.add_argument("--doc-id", type=str, help="Process a single document by doc_id")
+    parser.add_argument("--docs-dir", type=Path, default=PROJECT_ROOT / "data" / "documents", help="Documents directory")
+    parser.add_argument("--config-dir", type=Path, default=PROJECT_ROOT / "data" / "config", help="Config directory")
+    parser.add_argument("--output-dir", type=Path, default=PROJECT_ROOT / "data" / "citations", help="Output directory")
+    parser.add_argument("--coverage-audit", action="store_true", help="Run and display coverage audit statistics")
+    return parser.parse_args()
+
+
+def main():
+    args = parse_args()
+    engine = CitationEngine(args.docs_dir, args.config_dir, args.output_dir)
+
+    print("=" * 65)
+    print("5-STAGE CITATION ENGINE (Plan v2.1 §11)")
+    print("=" * 65)
+    print(f"Indexed {len(engine.all_nodes)} canonical nodes across documents.")
+    print(f"Loaded {len(engine.doc_map)} documents in registry, {len(engine.alias_map)} aliases.")
+
+    if args.doc_id:
+        citations = engine.process_document(args.doc_id)
+        print(f"\nProcessed {args.doc_id}: {len(citations)} mentions extracted.")
+        engine.save_artifacts(citations)
+    elif args.all or args.coverage_audit or len(sys.argv) == 1:
+        citations = engine.process_all()
+        print(f"\nProcessed all corpus documents: {len(citations)} total mentions extracted.")
+        engine.save_artifacts(citations)
+
+        by_status = {}
+        for c in citations:
+            st = c.get("status")
+            by_status[st] = by_status.get(st, 0) + 1
+
+        print("\nCitation Status Breakdown:")
+        for st, count in sorted(by_status.items()):
+            print(f"  {st:20}: {count}")
+
+        graph_path = args.output_dir / "citation_graph.json"
+        with open(graph_path, "r", encoding="utf-8") as f:
+            graph = json.load(f)
+        print(f"\nCitation Graph Summary:")
+        print(f"  Nodes: {len(graph['nodes'])}")
+        print(f"  Edges: {len(graph['edges'])}")
+        print(f"  Backlink targets: {len(graph['backlinks'])}")
+    else:
+        print("Please specify --all or --doc-id <doc_id>")
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

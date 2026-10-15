@@ -1,0 +1,438 @@
+"""
+render_md.py — Legal Portal Markdown Renderer (v3 - final)
+
+The ingest.py canonical JSON uses a TREE structure:
+  CHAPTER → children: [ARTICLE → children: [CLAUSE → children: [POINT]]]
+
+Every node at every level has:
+  - id:     e.g. L143-2025::D8::K2
+  - anchor: e.g. L143-2025-D8-K2   (already correct!)
+  - blocks: list of {kind, text} or {kind, rows}
+  - children: list of sub-nodes (same structure, recursive)
+
+The citation_map keys are (doc_id, node_id, block_idx).
+"""
+import json
+import os
+import re
+from pathlib import Path
+from collections import defaultdict
+
+BASE_DIR = Path(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+DATA_DOCS_DIR = BASE_DIR / "data" / "documents"
+CITATIONS_FILE = BASE_DIR / "data" / "citations" / "citations.json"
+GRAPH_FILE = BASE_DIR / "data" / "citations" / "citation_graph.json"
+REGISTRY_FILE = BASE_DIR / "data" / "config" / "registry.json"
+DOCS_DIR = BASE_DIR / "docs"
+
+
+def load_json(path):
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def node_to_anchor(node_id: str) -> str:
+    return node_id.replace("::", "-")
+
+
+def build_maps(citations_data, graph_data):
+    """
+    citation_map: {(doc_id, node_id, block_idx): [sorted citations]}
+    backlink_map: {node_id: [incoming_node_ids]}
+    """
+    citation_map = defaultdict(list)
+    for c in citations_data.get("citations", []):
+        doc_id = c.get("doc_ref")
+        node_id = c["source"]["node"]
+        block_idx = c["source"]["block"]
+        citation_map[(doc_id, node_id, block_idx)].append(c)
+
+    for key in citation_map:
+        citation_map[key].sort(key=lambda x: x["source"]["start"], reverse=True)
+
+    backlink_map = {}
+    for node_id, node_data in graph_data.get("nodes", {}).items():
+        incoming = node_data.get("incoming", [])
+        if incoming:
+            backlink_map[node_id] = incoming
+
+    return citation_map, backlink_map
+
+
+def inject_citations(text: str, citations: list, doc_id: str) -> str:
+    for c in citations:
+        start = c["source"]["start"]
+        end = c["source"]["end"]
+        orig = text[start:end]
+        status = c.get("status", "")
+
+        if status == "VALIDATED" and c.get("targets"):
+            target_id = c["targets"][0]
+            target_doc = target_id.split("::")[0]
+            target_anchor = node_to_anchor(target_id)
+            href = f"#{target_anchor}" if target_doc == doc_id else f"{target_doc}.md#{target_anchor}"
+            replacement = f'<a href="{href}" class="legal-link">{orig}</a>'
+        elif status == "SAME_DOC_DEFAULT":
+            replacement = f'<span class="cite-candidate" title="Ứng viên dẫn chiếu – chưa xác nhận">{orig}<sup class="cite-badge">[~]</sup></span>'
+        elif status == "AMBIGUOUS":
+            replacement = f'<span class="cite-ambiguous" title="Dẫn chiếu mơ hồ">{orig}<sup class="cite-badge">[⚠]</sup></span>'
+        else:
+            replacement = orig
+
+        text = text[:start] + replacement + text[end:]
+    return text
+
+
+def render_table(block: dict) -> list:
+    lines = []
+    rows = block.get("rows", [])
+    if not rows:
+        return lines
+    for i, row in enumerate(rows):
+        cells = []
+        for cell in row.get("cells", []):
+            cell_text = " ".join(
+                b.get("text", "") for b in cell.get("blocks", [])
+            ).replace("\n", " ").replace("|", "\\|").strip()
+            cells.append(cell_text or " ")
+        lines.append("| " + " | ".join(cells) + " |")
+        if i == 0:
+            lines.append("| " + " | ".join(["---"] * len(cells)) + " |")
+    lines.append("")
+    return lines
+
+
+def render_node_recursive(node: dict, doc_id: str, citation_map, backlink_map, registry_map,
+                           depth: int = 0) -> list:
+    """
+    Recursively render a node and all its children to a list of Markdown lines.
+    depth=0: CHAPTER/PREAMBLE/APPENDIX/TRAILER
+    depth=1: ARTICLE (Điều)
+    depth=2: CLAUSE (Khoản)
+    depth=3: POINT (Điểm)
+    """
+    lines = []
+    node_id = node.get("id", "")
+    anchor = node.get("anchor", "")
+    t = node.get("type", "")
+    title = node.get("title", "")
+    children = node.get("children", [])
+
+    # ── Heading ─────────────────────────────────────────────────────────────
+    heading_text = title.strip() if title else ""
+
+    # For nodes without a title field, try first text block
+    if not heading_text and node.get("blocks"):
+        for b in node["blocks"][:2]:
+            if b.get("kind") == "para" and b.get("text", "").strip():
+                heading_text = b["text"].strip()
+                break
+
+    heading_line = None
+    if t == "CHAPTER":
+        # Prefix with chapter number from first block (e.g. "Chương I")
+        ch_prefix = ""
+        for b in node.get("blocks", [])[:1]:
+            if b.get("kind") == "para":
+                ch_prefix = b.get("text", "").strip()
+        display = f"{ch_prefix} — {heading_text}" if ch_prefix and heading_text else (heading_text or ch_prefix)
+        if display:
+            heading_line = f"## {display}"
+    elif t == "APPENDIX":
+        # Use first block text for appendix label
+        display = heading_text
+        if not display and node.get("blocks"):
+            for b in node["blocks"][:1]:
+                display = b.get("text", "").strip()
+        heading_line = f"## 📎 {display or node_id}"
+    elif t == "TRAILER":
+        lines.append("---")
+        if heading_text:
+            lines.append(f"*{heading_text}*")
+    elif t == "SECTION":  # Mục
+        if heading_text:
+            heading_line = f"### 〔Mục〕 {heading_text}"
+    elif t == "ARTICLE":  # Điều — dùng h3 để hiển thị trong TOC
+        if heading_text:
+            heading_line = f"### {heading_text}"
+
+    if heading_line:
+        if anchor:
+            heading_line += f" {{: #{anchor} }}"
+        lines.append(heading_line)
+    elif anchor:
+        # Fallback for nodes without headings (CLAUSE, POINT, etc.)
+        lines.append(f'<a id="{anchor}"></a>')
+
+    # ── Blocks ──────────────────────────────────────────────────────────────
+    # For nodes that have a proper heading rendered above, skip the first
+    # block(s) that duplicate the heading text to avoid redundancy.
+    skip_heading_blocks = set()
+    if t in ("ARTICLE", "SECTION") and heading_text:
+        # The first block of ARTICLE/SECTION nodes duplicates the title text
+        for bidx, b in enumerate(node.get("blocks", [])[:2]):
+            if b.get("kind") == "para" and b.get("text", "").strip() == heading_text.strip():
+                skip_heading_blocks.add(bidx)
+                break
+    if t == "CHAPTER":
+        # Skip the "Chương I" label block (first block) — already in heading
+        skip_heading_blocks.add(0)
+
+    for block_idx, block in enumerate(node.get("blocks", [])):
+        if block_idx in skip_heading_blocks:
+            continue
+        cites = citation_map.get((doc_id, node_id, block_idx), [])
+        if block["kind"] == "para":
+            text = block.get("text", "")
+            if text.strip():
+                text = inject_citations(text, cites, doc_id)
+                lines.append(text)
+                lines.append("")
+        elif block["kind"] == "table":
+            lines.extend(render_table(block))
+
+    # ── Backlinks ────────────────────────────────────────────────────────────
+    incoming = backlink_map.get(node_id, [])
+    if incoming:
+        amendments = []
+        normal_bls = []
+        for bl in incoming:
+            bl_doc = bl.split("::")[0]
+            bl_doc_title = registry_map.get(bl_doc, {}).get("title", "").lower()
+            if "sửa đổi, bổ sung" in bl_doc_title or "sửa đổi" in bl_doc_title:
+                amendments.append(bl)
+            else:
+                normal_bls.append(bl)
+
+        if amendments:
+            lines.append('!!! danger "CẢNH BÁO: ĐÃ BỊ SỬA ĐỔI, BỔ SUNG"')
+            lines.append('    Điều khoản này đã bị sửa đổi, bổ sung bởi:')
+            for bl in amendments:
+                bl_doc = bl.split("::")[0]
+                bl_anchor = node_to_anchor(bl)
+                link = (f"[{bl}](#{bl_anchor})" if bl_doc == doc_id
+                        else f"[{bl}]({bl_doc}.md#{bl_anchor})")
+                lines.append(f"    - {link}")
+            lines.append("")
+
+        if normal_bls:
+            lines.append('??? note "🔗 Được dẫn chiếu bởi"')
+            for bl in normal_bls:
+                bl_doc = bl.split("::")[0]
+                bl_anchor = node_to_anchor(bl)
+                link = (f"[{bl}](#{bl_anchor})" if bl_doc == doc_id
+                        else f"[{bl}]({bl_doc}.md#{bl_anchor})")
+                lines.append(f"    - {link}")
+            lines.append("")
+
+    # ── Children ─────────────────────────────────────────────────────────────
+    for child in children:
+        child_lines = render_node_recursive(child, doc_id, citation_map,
+                                            backlink_map, registry_map, depth + 1)
+        lines.extend(child_lines)
+
+    return lines
+
+
+def render_doc(doc_data: dict, citation_map, backlink_map, registry_map) -> str:
+    doc_id = doc_data["doc_id"]
+    title = doc_data.get("title", doc_id)
+    doc_type = doc_data.get("type", "")
+    number = doc_data.get("official_number", "")
+
+    lines = [
+        f'<meta name="doc-id" content="{doc_id}">',
+        f'<meta name="doc-title" content="{title}">',
+        f"# {title}",
+        "",
+        f"> **Số:** {number} &nbsp;|&nbsp; **Loại:** {doc_type}",
+        "",
+        "---",
+        "",
+    ]
+
+    for node in doc_data.get("nodes", []):
+        node_lines = render_node_recursive(node, doc_id, citation_map, backlink_map, registry_map)
+        lines.extend(node_lines)
+        lines.append("")
+
+    return "\n".join(lines)
+
+
+def clean_plain_text(text: str) -> str:
+    if not text:
+        return ""
+    t = re.sub(r"<[^>]+>", " ", text)
+    t = re.sub(r"\s+", " ", t).strip()
+    return t
+
+
+def collect_node_plain_text(node: dict) -> list:
+    texts = []
+    for b in node.get("blocks", []):
+        kind = b.get("kind")
+        if kind == "para":
+            t = clean_plain_text(b.get("text", ""))
+            if t:
+                texts.append(t)
+        elif kind == "table":
+            for r in b.get("rows", []):
+                for cell in r.get("cells", []):
+                    for cb in cell.get("blocks", []):
+                        t = clean_plain_text(cb.get("text", ""))
+                        if t:
+                            texts.append(t)
+    for child in node.get("children", []):
+        texts.extend(collect_node_plain_text(child))
+    return texts
+
+
+def generate_search_index(data_docs_dir: Path, output_file: Path):
+    """
+    Generate docs/js/search_index.js with window.__SEARCH_INDEX__ = { "docs": [...] }
+    containing all 3 documents for genuine offline full-text search on file:// protocol.
+    """
+    search_docs = []
+
+    # 1. Portal index entry
+    search_docs.append({
+        "location": "index.html",
+        "doc_id": "PORTAL",
+        "title": "Cổng Tra cứu Pháp lý Offline",
+        "text": "Hệ thống tra cứu nội tuyến các văn bản pháp luật đầu tư. Luật Đầu tư số 143/2025/QH15, Nghị định số 96/2026/NĐ-CP, Thông tư số 55/2026/TT-BKHĐT."
+    })
+
+    for doc_file in sorted(data_docs_dir.glob("*.json")):
+        doc_data = load_json(doc_file)
+        doc_id = doc_data["doc_id"]
+        field = doc_data.get("field", "luat-dau-tu")
+        title = doc_data.get("title", doc_id)
+        doc_type = doc_data.get("type", "")
+        number = doc_data.get("official_number", "")
+
+        # Document root entry
+        search_docs.append({
+            "location": f"{field}/{doc_id}.html",
+            "doc_id": doc_id,
+            "title": f"{title} ({number})" if number else title,
+            "text": f"{doc_type} số {number}: {title}"
+        })
+
+        def process_node(node):
+            t = node.get("type")
+            anchor = node.get("anchor", "")
+            node_title = node.get("title", "").strip()
+
+            if t == "ARTICLE":
+                art_text = " ".join(collect_node_plain_text(node))
+                search_docs.append({
+                    "location": f"{field}/{doc_id}.html#{anchor}",
+                    "doc_id": doc_id,
+                    "title": node_title,
+                    "text": art_text
+                })
+            elif t == "CHAPTER":
+                ch_prefix = ""
+                for b in node.get("blocks", [])[:1]:
+                    if b.get("kind") == "para":
+                        ch_prefix = b.get("text", "").strip()
+                display = f"{ch_prefix} — {node_title}" if ch_prefix and node_title else (node_title or ch_prefix)
+                ch_text = " ".join(collect_node_plain_text(node))[:1500]
+                search_docs.append({
+                    "location": f"{field}/{doc_id}.html#{anchor}",
+                    "doc_id": doc_id,
+                    "title": display,
+                    "text": ch_text
+                })
+            elif t == "SECTION":
+                sec_title = f"Mục {node_title}" if not node_title.startswith("Mục") else node_title
+                sec_text = " ".join(collect_node_plain_text(node))[:1500]
+                search_docs.append({
+                    "location": f"{field}/{doc_id}.html#{anchor}",
+                    "doc_id": doc_id,
+                    "title": sec_title,
+                    "text": sec_text
+                })
+            elif t == "APPENDIX":
+                disp = node_title
+                if not disp and node.get("blocks"):
+                    for b in node["blocks"][:1]:
+                        disp = b.get("text", "").strip()
+                app_text = " ".join(collect_node_plain_text(node))
+                search_docs.append({
+                    "location": f"{field}/{doc_id}.html#{anchor}",
+                    "doc_id": doc_id,
+                    "title": f"Phụ lục: {disp or anchor}",
+                    "text": app_text
+                })
+
+            for child in node.get("children", []):
+                process_node(child)
+
+        for n in doc_data.get("nodes", []):
+            process_node(n)
+
+    output_file.parent.mkdir(parents=True, exist_ok=True)
+    payload = {"docs": search_docs}
+    js_content = f"window.__SEARCH_INDEX__ = {json.dumps(payload, ensure_ascii=False)};\n"
+    output_file.write_text(js_content, encoding="utf-8")
+    print(f"Generated search index with {len(search_docs)} entries at {output_file}")
+
+    # Mirror to site/js if site/js exists
+    site_js = BASE_DIR / "site" / "js" / "search_index.js"
+    if site_js.parent.exists():
+        site_js.write_text(js_content, encoding="utf-8")
+        print(f"Mirrored search index to {site_js}")
+
+
+def main():
+    print("Loading data...")
+    citations_data = load_json(CITATIONS_FILE)
+    graph_data = load_json(GRAPH_FILE)
+    registry_data = load_json(REGISTRY_FILE)
+    registry_map = {doc["doc_id"]: doc for doc in registry_data.get("documents", [])}
+    citation_map, backlink_map = build_maps(citations_data, graph_data)
+
+    DOCS_DIR.mkdir(parents=True, exist_ok=True)
+
+    index_lines = [
+        "# Cổng Tra cứu Pháp lý Offline",
+        "",
+        "Hệ thống tra cứu nội tuyến các văn bản pháp luật đầu tư.",
+        "Các **liên kết xanh** đã được xác thực. Huy hiệu **[~]** là ứng viên chờ xác nhận. Huy hiệu **[⚠]** là dẫn chiếu mơ hồ.",
+        "",
+        "## Danh sách văn bản",
+        "",
+    ]
+
+    for doc_file in sorted(DATA_DOCS_DIR.glob("*.json")):
+        doc_data = load_json(doc_file)
+        doc_id = doc_data["doc_id"]
+        field = doc_data.get("field", "luat")
+        title = doc_data.get("title", doc_id)
+        doc_type = doc_data.get("type", "")
+        number = doc_data.get("official_number", "")
+        stats = doc_data.get("ingest_stats", {})
+
+        field_dir = DOCS_DIR / field
+        field_dir.mkdir(parents=True, exist_ok=True)
+
+        out_file = field_dir / f"{doc_id}.md"
+        print(f"  Rendering {doc_id} ({stats.get('nodes_count', '?')} logical nodes)...")
+
+        content = render_doc(doc_data, citation_map, backlink_map, registry_map)
+        out_file.write_text(content, encoding="utf-8")
+
+        index_lines.append(f"- **[{title}]({field}/{doc_id}.md)** — {doc_type} số {number}")
+
+    (DOCS_DIR / "index.md").write_text("\n".join(index_lines), encoding="utf-8")
+
+    search_index_js = DOCS_DIR / "js" / "search_index.js"
+    print("Generating search index...")
+    generate_search_index(DATA_DOCS_DIR, search_index_js)
+
+    print("Done. Now run: .venv\\Scripts\\mkdocs.exe build")
+
+
+if __name__ == "__main__":
+    main()
