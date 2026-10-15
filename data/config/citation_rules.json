@@ -41,7 +41,7 @@
   "regex_patterns": {
     "item_pattern": "(?:(?:điểm|Điểm)\\s+[a-zđ](?:\\s*(?:,|và|hoặc|đến)\\s*[a-zđ])*)?(?:\\s*(?:khoản|Khoản)\\s+\\d+(?:\\s*(?:,|và|hoặc|đến)\\s*\\d+)*)?(?:\\s*(?:Điều|điều)\\s+\\d+[a-z]?(?:\\s*(?:,|và|hoặc|đến)\\s*\\d+[a-z]?)*)?",
     "structural_pronoun_pattern": "(?:Điều|điều|khoản|Khoản|điểm|Điểm)\\s+này",
-    "docref_pattern": "(?:của\\s+)?(?:Luật\\s+Đầu\\s+tư(?:\\s+(?:số\\s+)?\\d+/\\d+/[A-Z0-9\\-]+|\\s+\\d{4})?|Nghị\\s+định(?:\\s+(?:số\\s+)?\\d+/\\d+/[A-Z0-9\\-]+)?|Thông\\s+tư(?:\\s+(?:số\\s+)?\\d+/\\d+/[A-Z0-9\\-]+)?|Luật\\s+này|Nghị\\s+định\\s+này|Thông\\s+tư\\s+này)"
+    "docref_pattern": "(?:của\\s+)?(?:Luật\\s+Đầu\\s+tư(?:\\s+(?:số\\s+)?\\d+/\\d+/[A-Z0-9Đ\\-]+|\\s+\\d{4})?|Nghị\\s+định(?:\\s+(?:số\\s+)?\\d+/\\d+/[A-Z0-9Đ\\-]+)?|Thông\\s+tư(?:\\s+(?:số\\s+)?\\d+/\\d+/[A-Z0-9Đ\\-]+)?|Luật\\s+này|Nghị\\s+định\\s+này|Thông\\s+tư\\s+này)"
   },
   "disambiguation_decision_table": [
     {

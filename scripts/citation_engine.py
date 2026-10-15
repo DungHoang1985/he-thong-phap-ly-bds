@@ -231,29 +231,29 @@ class CitationEngine:
         # Official titles and external normative documents
         self.doc_names = (
             r"(?:"
-            r"Luật\s+Đầu\s+tư\s+công(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
-            r"|Luật\s+Đầu\s+tư(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
-            r"|Luật\s+Doanh\s+nghiệp(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
-            r"|Luật\s+Kinh\s+doanh\s+bất\s+động\s+sản(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
-            r"|Luật\s+Đất\s+đai(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
-            r"|Luật\s+Xây\s+dựng(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
-            r"|Luật\s+Nhà\s+ở(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
-            r"|Luật\s+Bảo\s+vệ\s+môi\s+trường(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
-            r"|Luật\s+Đấu\s+thầu(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
-            r"|Luật\s+Thuế\s+thu\s+nhập\s+doanh\s+nghiệp(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
-            r"|Luật\s+Thuế\s+tiêu\s+thụ\s+đặc\s+biệt(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
-            r"|Luật\s+Quy\s+hoạch(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
-            r"|Luật\s+Chứng\s+khoán(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
-            r"|Luật\s+Các\s+tổ\s+chức\s+tín\s+dụng(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
-            r"|Luật\s+Thủ\s+đô(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
-            r"|Bộ\s+luật\s+Dân\s+sự(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
-            r"|Bộ\s+luật\s+Lao\s+động(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
+            r"Luật\s+Đầu\s+tư\s+công(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
+            r"|Luật\s+Đầu\s+tư(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
+            r"|Luật\s+Doanh\s+nghiệp(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
+            r"|Luật\s+Kinh\s+doanh\s+bất\s+động\s+sản(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
+            r"|Luật\s+Đất\s+đai(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
+            r"|Luật\s+Xây\s+dựng(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
+            r"|Luật\s+Nhà\s+ở(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
+            r"|Luật\s+Bảo\s+vệ\s+môi\s+trường(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
+            r"|Luật\s+Đấu\s+thầu(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
+            r"|Luật\s+Thuế\s+thu\s+nhập\s+doanh\s+nghiệp(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
+            r"|Luật\s+Thuế\s+tiêu\s+thụ\s+đặc\s+biệt(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
+            r"|Luật\s+Quy\s+hoạch(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
+            r"|Luật\s+Chứng\s+khoán(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
+            r"|Luật\s+Các\s+tổ\s+chức\s+tín\s+dụng(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
+            r"|Luật\s+Thủ\s+đô(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
+            r"|Bộ\s+luật\s+Dân\s+sự(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
+            r"|Bộ\s+luật\s+Lao\s+động(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
             r"|Luật\s+Ban\s+hành\s+văn\s+bản\s+quy\s+phạm\s+pháp\s+luật"
-            r"|Luật\s+[A-ZÀ-Ỹ][a-zà-ỹ]+(?:\s+[A-ZÀ-Ỹa-zà-ỹ0-9\-]+)*(?:\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+)?"
-            r"|Nghị\s+định(?:\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+|\s+\d+/\d+)?"
-            r"|Thông\s+tư(?:\s+(?:số\s+)?\d+/\d+/[A-Z0-9\-]+|\s+\d+/\d+)?"
-            r"|Luật\s+số\s+\d+/\d+/[A-Z0-9\-]+"
-            r"|(?:số\s+)?\d+/\d+/[A-Z0-9\-]+"
+            r"|Luật\s+[A-ZÀ-Ỹ][a-zà-ỹ]+(?:\s+[A-ZÀ-Ỹa-zà-ỹ0-9\-]+)*(?:\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
+            r"|Nghị\s+định(?:\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+|\s+\d+/\d+)?"
+            r"|Thông\s+tư(?:\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+|\s+\d+/\d+)?"
+            r"|Luật\s+số\s+\d+/\d+/[A-Z0-9Đ\-]+"
+            r"|(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+"
             r")"
         )
 
@@ -264,7 +264,7 @@ class CitationEngine:
             rf"(?P<items>{self.compound_items})"
             rf"(?:\s*(?:(?P<conn>của|tại|theo|quy định tại|ban hành kèm theo)\s+)?(?P<docref>{self.full_docref}))?"
             rf"|(?P<standalone_conn>theo\s+quy\s+định\s+của|quy\s+định\s+tại|căn\s+cứ\s+(?:vào\s+)?|áp\s+dụng\s+(?:theo\s+)?quy\s+định\s+của|hướng\s+dẫn\s+thi\s+hành|thay\s+thế|bãi\s+bỏ(?:\s+toàn\s+bộ)?)\s+(?P<standalone_doc>{self.full_docref})"
-            rf"|(?P<formal_doc>Luật\s+số\s+\d+/\d+/[A-Z0-9\-]+|Nghị\s+định\s+số\s+\d+/\d+/[A-Z0-9\-]+|Thông\s+tư\s+số\s+\d+/\d+/[A-Z0-9\-]+|Bộ\s+luật\s+Dân\s+sự|Bộ\s+luật\s+Lao\s+động|Luật\s+Đất\s+đai|Luật\s+Xây\s+dựng|Luật\s+Đấu\s+thầu)",
+            rf"|(?P<formal_doc>Luật\s+số\s+\d+/\d+/[A-Z0-9Đ\-]+|Nghị\s+định\s+số\s+\d+/\d+/[A-Z0-9Đ\-]+|Thông\s+tư\s+số\s+\d+/\d+/[A-Z0-9Đ\-]+|Bộ\s+luật\s+Dân\s+sự|Bộ\s+luật\s+Lao\s+động|Luật\s+Đất\s+đai|Luật\s+Xây\s+dựng|Luật\s+Đấu\s+thầu)",
             re.IGNORECASE | re.UNICODE,
         )
 
@@ -403,7 +403,7 @@ class CitationEngine:
 
         # Check if docref itself has a short name qualified by forbidden follower without official number
         # (e.g. "Luật Đầu tư năm 2020" -> AMBIGUOUS, unknown_follower per Plan v2.1 §11.3)
-        m_num = re.search(r"\b\d+/\d+/[A-Z0-9\-]+\b", clean)
+        m_num = re.search(r"\b\d+/\d+/[A-Z0-9Đ\-]+\b", clean)
         if not m_num:
             for sn in self.all_short_names:
                 if clean_lower.startswith(sn + " "):
@@ -455,7 +455,7 @@ class CitationEngine:
                 return None, "AMBIGUOUS", "unknown_follower"
 
         # 4. Check if it contains an official number
-        m_num = re.search(r"\b\d+/\d+/[A-Z0-9\-]+\b", clean)
+        m_num = re.search(r"\b\d+/\d+/[A-Z0-9Đ\-]+\b", clean)
         if m_num:
             num_str = m_num.group(0).lower()
             if num_str in self.alias_map:
@@ -883,13 +883,15 @@ class CitationEngine:
                             cite_record = self.resolve_and_validate(m, doc_id)
                             all_citations.append(cite_record)
                 elif block.get("kind") == "table":
-                    for row in block.get("rows", []):
-                        for cell in row.get("cells", []):
-                            for cb in cell.get("blocks", []):
+                    for r_idx, row in enumerate(block.get("rows", [])):
+                        for c_idx, cell in enumerate(row.get("cells", [])):
+                            for cb_idx, cb in enumerate(cell.get("blocks", [])):
                                 if cb.get("kind") == "para" and cb.get("text"):
                                     mentions = self.detect_and_normalize(cb["text"], cid, b_idx)
                                     for m in mentions:
                                         cite_record = self.resolve_and_validate(m, doc_id)
+                                        # FIX: record the cell so the renderer can place the link
+                                        cite_record["source"]["cell"] = [r_idx, c_idx, cb_idx]
                                         all_citations.append(cite_record)
 
             for child in node.get("children", []):

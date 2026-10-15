@@ -15,6 +15,9 @@ The citation_map keys are (doc_id, node_id, block_idx).
 import json
 import os
 import re
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ids  # FIX: single source for anchors/URLs (Plan v2.1 principle 9)
 from pathlib import Path
 from collections import defaultdict
 
@@ -42,10 +45,12 @@ def build_maps(citations_data, graph_data):
     """
     citation_map = defaultdict(list)
     for c in citations_data.get("citations", []):
-        doc_id = c.get("doc_ref")
         node_id = c["source"]["node"]
+        doc_id = node_id.split("::")[0]  # FIX: source document, not doc_ref (target)
         block_idx = c["source"]["block"]
-        citation_map[(doc_id, node_id, block_idx)].append(c)
+        cell = c["source"].get("cell")
+        key = (doc_id, node_id, block_idx) if cell is None else (doc_id, node_id, block_idx, tuple(cell))
+        citation_map[key].append(c)
 
     for key in citation_map:
         citation_map[key].sort(key=lambda x: x["source"]["start"], reverse=True)
@@ -59,6 +64,11 @@ def build_maps(citations_data, graph_data):
     return citation_map, backlink_map
 
 
+REGISTRY = None
+
+def _href(target_id, doc_id):
+    return ids.url_for(target_id, from_doc_id=doc_id, registry=REGISTRY)
+
 def inject_citations(text: str, citations: list, doc_id: str) -> str:
     for c in citations:
         start = c["source"]["start"]
@@ -68,12 +78,13 @@ def inject_citations(text: str, citations: list, doc_id: str) -> str:
 
         if status == "VALIDATED" and c.get("targets"):
             target_id = c["targets"][0]
-            target_doc = target_id.split("::")[0]
-            target_anchor = node_to_anchor(target_id)
-            href = f"#{target_anchor}" if target_doc == doc_id else f"{target_doc}.md#{target_anchor}"
-            replacement = f'<a href="{href}" class="legal-link">{orig}</a>'
+            replacement = f'<a href="{_href(target_id, doc_id)}" class="legal-link">{orig}</a>'
+            if len(c["targets"]) > 1:  # FIX: one mention, several targets -> link every target
+                extra = " ".join(f'<a href="{_href(t, doc_id)}" class="legal-link legal-link-extra" title="{t}">[{i}]</a>'
+                                 for i, t in enumerate(c["targets"][1:], start=2))
+                replacement += f'<sup class="cite-more">{extra}</sup>'
         elif status == "SAME_DOC_DEFAULT":
-            replacement = f'<span class="cite-candidate" title="Ứng viên dẫn chiếu – chưa xác nhận">{orig}<sup class="cite-badge">[~]</sup></span>'
+            replacement = f'<span class="cite-candidate cite-default" title="Ứng viên dẫn chiếu – chưa xác nhận">{orig}<sup class="cite-badge">[~]</sup></span>'
         elif status == "AMBIGUOUS":
             replacement = f'<span class="cite-ambiguous" title="Dẫn chiếu mơ hồ">{orig}<sup class="cite-badge">[⚠]</sup></span>'
         else:
@@ -83,21 +94,33 @@ def inject_citations(text: str, citations: list, doc_id: str) -> str:
     return text
 
 
-def render_table(block: dict) -> list:
+def render_table(block: dict, cell_cites=None, doc_id: str = "") -> list:
     lines = []
     rows = block.get("rows", [])
     if not rows:
         return lines
+    if block.get("id"):
+        lines.append(f'<a id="{node_to_anchor(block["id"])}"></a>')
+        lines.append("")
+    lines.append('<div class="table-wrap" style="overflow-x:auto" markdown>')
+    lines.append("")
     for i, row in enumerate(rows):
         cells = []
-        for cell in row.get("cells", []):
-            cell_text = " ".join(
-                b.get("text", "") for b in cell.get("blocks", [])
-            ).replace("\n", " ").replace("|", "\\|").strip()
+        for j, cell in enumerate(row.get("cells", [])):
+            parts = []
+            for k, b in enumerate(cell.get("blocks", [])):
+                t = b.get("text", "")
+                cc = (cell_cites or {}).get((i, j, k), [])
+                if t and cc:
+                    t = inject_citations(t, cc, doc_id)  # FIX: links inside table cells
+                parts.append(t)
+            cell_text = " ".join(parts).replace("\n", " ").replace("|", "\\|").strip()
             cells.append(cell_text or " ")
         lines.append("| " + " | ".join(cells) + " |")
         if i == 0:
             lines.append("| " + " | ".join(["---"] * len(cells)) + " |")
+    lines.append("")
+    lines.append("</div>")
     lines.append("")
     return lines
 
@@ -189,7 +212,9 @@ def render_node_recursive(node: dict, doc_id: str, citation_map, backlink_map, r
                 lines.append(text)
                 lines.append("")
         elif block["kind"] == "table":
-            lines.extend(render_table(block))
+            cell_cites = {k[3]: v for k, v in citation_map.items()
+                          if len(k) == 4 and k[0] == doc_id and k[1] == node_id and k[2] == block_idx}
+            lines.extend(render_table(block, cell_cites, doc_id))
 
     # ── Backlinks ────────────────────────────────────────────────────────────
     incoming = backlink_map.get(node_id, [])
@@ -216,7 +241,7 @@ def render_node_recursive(node: dict, doc_id: str, citation_map, backlink_map, r
             lines.append("")
 
         if normal_bls:
-            lines.append('??? note "🔗 Được dẫn chiếu bởi"')
+            lines.append('??? backlinks "🔗 Được dẫn chiếu bởi"')
             for bl in normal_bls:
                 bl_doc = bl.split("::")[0]
                 bl_anchor = node_to_anchor(bl)
@@ -391,6 +416,8 @@ def main():
     graph_data = load_json(GRAPH_FILE)
     registry_data = load_json(REGISTRY_FILE)
     registry_map = {doc["doc_id"]: doc for doc in registry_data.get("documents", [])}
+    global REGISTRY
+    REGISTRY = registry_data
     citation_map, backlink_map = build_maps(citations_data, graph_data)
 
     DOCS_DIR.mkdir(parents=True, exist_ok=True)

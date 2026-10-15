@@ -520,7 +520,8 @@ class Gate4Verifier:
         )
 
         edges_total = graph_symmetry_result.get("edges_evaluated", 0)
-        edges_failed = len(graph_symmetry_result.get("mismatches", []))
+        # FIX: count every failing edge, not the 20-item sample kept in "mismatches"
+        edges_failed = graph_symmetry_result.get("edges_failed", len(graph_symmetry_result.get("mismatches", [])))
         roundtrip_pct = 100.0 if edges_total == 0 else round((edges_total - edges_failed) / edges_total * 100.0, 2)
 
         report = {
@@ -966,6 +967,7 @@ class Gate4Verifier:
             "source_anchors_missing": sum(1 for m in mismatches if "Source anchor" in m["reason"]),
             "forward_links_missing": sum(1 for m in mismatches if "Forward link" in m["reason"]),
             "backlinks_missing": sum(1 for m in mismatches if "Backlink" in m["reason"]),
+            "edges_failed": len({(m["source"], m["target"]) for m in mismatches}),
             "mismatches": mismatches[:20],
         }
 
