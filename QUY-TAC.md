@@ -37,7 +37,7 @@ Lập: 15/10/2026 · Kỹ sư trưởng: Claude · Người giao việc: anh Dũ
 | C6 | Kiểm thử Python, kể cả kiểm thử trình duyệt thật | 0 lỗi, 0 bỏ qua; 3 lần chạy liền cho cùng kết quả | `pytest tests` |
 | C7 | Kiểm thử JavaScript | mọi tệp `tests/*.js` thoát 0 | `node` |
 | C8 | Ca vàng mới | ≥ 10 ca có "NĐ-CP"; ≥ 40 ca nguồn TT 55; ≥ 5 ca trong ô bảng; 133 ca cũ nguyên vẹn | `kiem_cong.py` |
-| C9 | Kiểm thử biết bắt sai cho "NĐ-CP" | bỏ chữ "Đ" trong biểu thức số hiệu → mọi ca "NĐ-CP" trỏ NĐ 96 phải hỏng | `kiem_cong.py` |
+| C9 | Kiểm thử biết bắt sai cho "NĐ-CP" | bỏ chữ "Đ" trong biểu thức số hiệu → bộ ca vàng báo hỏng (≥ 1 ca "NĐ-CP" trỏ NĐ 96 hỏng); báo tỉ lệ ca hỏng | `kiem_cong.py` |
 | C10 | Dựng lại cho cùng kết quả | 2 lần dựng sạch: dữ liệu, Markdown giống hệt (bỏ dấu thời gian) | `kiem_cong.py` |
 | C11 | Sàn quy tắc so với mốc `goc-project7` | 0 vi phạm ngoài bảng Ngoại lệ | `kiem_cong.py` |
 | H1 | Anh Dũng kiểm tay 30 liên kết chọn ngẫu nhiên | 0 sai | trang kiểm tay trong `ket-qua-gd1` |

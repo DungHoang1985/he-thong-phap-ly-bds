@@ -1,0 +1,546 @@
+#!/usr/bin/env python3
+"""
+scripts/kiem_cong.py — Máy kiểm cổng giai đoạn 1 (GĐ1) theo QUY-TAC.md mục 3.
+
+Chạy từ thư mục gốc mã nguồn:
+    python scripts/kiem_cong.py                 # cổng đầy đủ (dựng 2 lần, pytest 3 lần)
+    python scripts/kiem_cong.py --nhanh         # dựng 1 lần, pytest 1 lần, bỏ C10
+    python scripts/kiem_cong.py --ra duong/dan/ket-qua.json
+
+Mã thoát: 0 = mọi tiêu chí máy đạt; 1 = có tiêu chí không đạt; 2 = không chạy được.
+
+Nguyên tắc: máy này không tin số liệu tự báo. Mẫu số (tổng nút, tổng cạnh) được đếm lại
+từ dữ liệu gốc rồi so với báo cáo cổng; kiểm thử chạy lại nhiều lần để bắt kiểm thử chập chờn;
+bộ kiểm thử so với mốc Git để bắt việc làm yếu kiểm thử.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+from pathlib import Path
+
+if sys.stdout and hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception as exc:  # môi trường không cho đổi mã hóa: in cảnh báo, chạy tiếp
+        print(f"[CẢNH BÁO] không đặt được UTF-8 cho stdout: {exc}", file=sys.stderr)
+
+ROOT = Path(__file__).resolve().parent.parent
+PY = sys.executable
+DAT, KHONG_DAT, CHUA_KIEM = "ĐẠT", "KHÔNG ĐẠT", "CHƯA KIỂM"
+TIMESTAMP_KEYS = {"timestamp", "generated_at", "created_at", "build_time", "generated"}
+STAGES = ["INGEST", "GATE1", "CITE", "AUDIT", "GATE3", "RENDER", "BUILD", "GATE2_4"]
+
+
+class KhongChayDuoc(Exception):
+    """Lỗi hạ tầng: không thể kiểm (mã thoát 2)."""
+
+
+# ------------------------------------------------------------------ tiện ích
+
+def chay(cmd: list[str], timeout: int = 1800, env: dict | None = None, cwd: Path | None = None):
+    e = {**os.environ, "PYTHONUTF8": "1", **(env or {})}
+    t0 = time.time()
+    p = subprocess.run(cmd, cwd=str(cwd or ROOT), env=e, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=timeout)
+    return p.returncode, (p.stdout or "") + (p.stderr or ""), round(time.time() - t0, 2)
+
+
+def doc_json(p: Path):
+    with open(p, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def bo_dau_thoi_gian(o):
+    if isinstance(o, dict):
+        return {k: bo_dau_thoi_gian(v) for k, v in o.items()
+                if k not in TIMESTAMP_KEYS and not k.startswith("elapsed") and not k.startswith("duration")}
+    if isinstance(o, list):
+        return [bo_dau_thoi_gian(x) for x in o]
+    return o
+
+
+def bam(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def git(*args: str) -> str:
+    rc, out, _ = chay(["git", *args], timeout=120)
+    if rc != 0:
+        raise KhongChayDuoc(f"git {' '.join(args)} lỗi: {out.strip()[:300]}")
+    return out
+
+
+def tieu_chi(ma, ten, nguong, ket_qua, bang_chung):
+    return {"ma": ma, "ten": ten, "nguong": nguong, "ket_qua": ket_qua, "bang_chung": bang_chung}
+
+
+# ------------------------------------------------------------------ C1–C5
+
+def dung(lan: int) -> tuple[dict, str]:
+    rc, out, giay = chay([PY, "scripts/build_all.py", "--clean"], timeout=1800)
+    dat = [s for s in STAGES if f"[{s}: PASS]" in out]
+    bc = {"lan": lan, "ma_thoat": rc, "cong_doan_dat": len(dat), "cong_doan_tong": len(STAGES),
+          "cong_doan_khong_dat": [s for s in STAGES if s not in dat], "giay": giay}
+    return bc, out
+
+
+def dem_nut_chuan() -> int:
+    """Đếm lại mẫu số Gate 2 từ dữ liệu: số mã chuẩn (dạng 'VB::...') trong canonical JSON."""
+    tong = 0
+    for p in sorted((ROOT / "data" / "documents").glob("*.json")):
+        d = doc_json(p)
+        ids: set[str] = set()
+
+        def duyet(o):
+            if isinstance(o, dict):
+                for k in ("id", "canonical_id"):
+                    v = o.get(k)
+                    if isinstance(v, str) and "::" in v:
+                        ids.add(v)
+                for x in o.values():
+                    duyet(x)
+            elif isinstance(o, list):
+                for x in o:
+                    duyet(x)
+        duyet(d.get("nodes") or d.get("body") or [])
+        tong += len(ids)
+    return tong
+
+
+def kiem_bao_cao_cong() -> list[dict]:
+    rp = ROOT / "data" / "reports"
+    kq = []
+    try:
+        g1, g2, g3, g4 = (doc_json(rp / f"gate{i}_report.json") for i in (1, 2, 3, 4))
+    except FileNotFoundError as exc:
+        raise KhongChayDuoc(f"thiếu báo cáo cổng: {exc}") from exc
+
+    kq.append(tieu_chi("C2", "Gate 1 cấu trúc", "đạt",
+                       DAT if g1.get("passed") is True else KHONG_DAT,
+                       {"passed": g1.get("passed")}))
+
+    s2 = g2.get("summary", {})
+    tong_nut_bc = s2.get("total_canonical_nodes")
+    tong_nut_dem_lai = dem_nut_chuan()
+    ok2 = (g2.get("passed") is True and s2.get("canonical_anchors_missing") == 0
+           and tong_nut_bc == tong_nut_dem_lai
+           and s2.get("unwrapped_tables_count") == 0 and s2.get("external_resource_violations") == 0
+           and s2.get("absolute_asset_violations") == 0)
+    kq.append(tieu_chi("C3", "Gate 2 neo mã chuẩn, khung bảng, offline",
+                       "100% neo; 0 bảng thiếu khung; 0 tài nguyên ngoài",
+                       DAT if ok2 else KHONG_DAT,
+                       {"tong_ma_chuan_bao_cao": tong_nut_bc,
+                        "tong_ma_chuan_dem_lai": tong_nut_dem_lai,
+                        "neo_thieu": s2.get("canonical_anchors_missing"),
+                        "bang_thieu_khung": s2.get("unwrapped_tables_count"),
+                        "tai_nguyen_ngoai": s2.get("external_resource_violations"),
+                        "duong_dan_tuyet_doi": s2.get("absolute_asset_violations")}))
+
+    s3 = g3.get("summary", {})
+    ok3 = (g3.get("passed") is True and s3.get("gold_set_failed") == 0
+           and s3.get("gold_set_passed") == s3.get("gold_set_total")
+           and s3.get("orphan_mentions_count") == 0 and s3.get("orphan_targets_count") == 0
+           and s3.get("backlink_inconsistencies_count") == 0
+           and s3.get("mutation_tests_caught") == s3.get("mutation_tests_total"))
+    kq.append(tieu_chi("C4", "Gate 3 ca vàng", "100% ca đạt; 0 ca mồ côi",
+                       DAT if ok3 else KHONG_DAT,
+                       {k: s3.get(k) for k in ("gold_set_total", "gold_set_passed", "gold_set_failed",
+                                               "orphan_mentions_count", "orphan_targets_count",
+                                               "mutation_tests_total", "mutation_tests_caught",
+                                               "total_citations_detected", "validated_edges_count")}))
+
+    s4 = g4.get("summary", {})
+    graph = doc_json(ROOT / "data" / "citations" / "citation_graph.json")
+    so_canh_that = len(graph.get("edges", []))
+    ok4 = (g4.get("passed") is True and s4.get("graph_roundtrip_failed") == 0
+           and s4.get("graph_roundtrip_passed") == s4.get("graph_edges_total")
+           and s4.get("graph_edges_total") == so_canh_that
+           and s4.get("broken_links_count") == 0 and s4.get("forbidden_a_violations_count") == 0)
+    kq.append(tieu_chi("C5", "Gate 4 liên kết hai chiều", "100% trên toàn bộ cạnh; 0 liên kết hỏng",
+                       DAT if ok4 else KHONG_DAT,
+                       {"canh_trong_do_thi_dem_lai": so_canh_that,
+                        "canh_bao_cao": s4.get("graph_edges_total"),
+                        "canh_dat": s4.get("graph_roundtrip_passed"),
+                        "canh_khong_dat": s4.get("graph_roundtrip_failed"),
+                        "lien_ket_da_kiem": s4.get("total_links_checked"),
+                        "lien_ket_hong": s4.get("broken_links_count"),
+                        "the_a_cam": s4.get("forbidden_a_violations_count")}))
+    return kq
+
+
+# ------------------------------------------------------------------ C10
+
+def anh_san_pham() -> dict[str, str]:
+    """Mã băm sản phẩm dựng (JSON bỏ dấu thời gian; Markdown, JS, HTML giữ nguyên byte)."""
+    out: dict[str, str] = {}
+    for p in sorted((ROOT / "data" / "documents").glob("*.json")) + \
+            sorted((ROOT / "data" / "citations").glob("*.json")) + \
+            [ROOT / "data" / "reports" / "unresolved_docs.json"]:
+        if p.exists():
+            out[p.relative_to(ROOT).as_posix()] = bam(json.dumps(bo_dau_thoi_gian(doc_json(p)),
+                                                                 sort_keys=True, ensure_ascii=False).encode())
+    for p in sorted((ROOT / "docs" / "luat-dau-tu").glob("*.md")) + [ROOT / "docs" / "js" / "search_index.js"] + \
+            sorted((ROOT / "site" / "luat-dau-tu").glob("*.html")):
+        if p.exists():
+            out[p.relative_to(ROOT).as_posix()] = bam(p.read_bytes())
+    return out
+
+
+# ------------------------------------------------------------------ C6, C7
+
+def chay_pytest(lan: int, thu_muc_tam: Path) -> dict:
+    xml = thu_muc_tam / f"junit-{lan}.xml"
+    rc, out, giay = chay([PY, "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider",
+                          f"--junitxml={xml}"], timeout=3600)
+    if not xml.exists():
+        raise KhongChayDuoc(f"pytest không sinh {xml.name}: {out[-800:]}")
+    goc = ET.parse(xml).getroot()
+    suites = [goc] if goc.tag == "testsuite" else list(goc.iter("testsuite"))
+    ket_qua: dict[str, str] = {}
+    bo_qua: dict[str, str] = {}
+    for tc in goc.iter("testcase"):
+        ten = f"{tc.get('classname')}::{tc.get('name')}"
+        if tc.find("failure") is not None:
+            ket_qua[ten] = "failed"
+        elif tc.find("error") is not None:
+            ket_qua[ten] = "error"
+        elif tc.find("skipped") is not None:
+            ket_qua[ten] = "skipped"
+            bo_qua[ten] = (tc.find("skipped").get("message") or "")[:200]
+        else:
+            ket_qua[ten] = "passed"
+    dem = {k: sum(int(s.get(k, 0)) for s in suites) for k in ("tests", "failures", "errors", "skipped")}
+    return {"lan": lan, "ma_thoat": rc, "giay": giay, **dem,
+            "khong_dat": sorted(t for t, v in ket_qua.items() if v in ("failed", "error")),
+            "bo_qua": bo_qua, "_ket_qua": ket_qua}
+
+
+def chay_node() -> dict:
+    tep = sorted((ROOT / "tests").glob("*.js"))
+    kq = {}
+    for t in tep:
+        rc, out, giay = chay(["node", str(t)], timeout=900)
+        kq[t.name] = {"ma_thoat": rc, "giay": giay, "cuoi": out.strip().splitlines()[-1:] if out.strip() else []}
+    return kq
+
+
+# ------------------------------------------------------------------ C8, C9
+
+def tai_ca_vang() -> list[dict]:
+    return doc_json(ROOT / "tests" / "gold_set_citations.json")
+
+
+def la_ca_trong_bang(ca: dict) -> bool:
+    return any(re.fullmatch(r"T\d+", phan) for phan in (ca.get("source_node") or "").split("::"))
+
+
+def kiem_ca_vang(moc: str) -> dict:
+    ca = tai_ca_vang()
+    goc = json.loads(git("show", f"{moc}:tests/gold_set_citations.json"))
+    theo_id = {c.get("id"): c for c in ca}
+    mat_hoac_doi = [c.get("id") for c in goc if theo_id.get(c.get("id")) != c]
+    ndcp = [c for c in ca if "NĐ-CP" in (c.get("span") or c.get("mention_text") or "")]
+    ndcp_nd96 = [c for c in ndcp if c.get("expected_status") == "VALIDATED"
+                 and any(str(t).startswith("ND96-2026") for t in c.get("expected_targets") or [])]
+    ndcp_ngoai = [c for c in ndcp if c.get("expected_status") == "UNRESOLVED"]
+    tt55 = [c for c in ca if c.get("source_doc") == "TT55-2026"]
+    bang = [c for c in ca if la_ca_trong_bang(c)]
+    ok = (len(ndcp) >= 10 and len(ndcp_nd96) >= 6 and len(ndcp_ngoai) >= 2 and len(tt55) >= 40
+          and len(bang) >= 5 and not mat_hoac_doi and len(goc) == 133)
+    return {"ok": ok, "tong_ca": len(ca), "ca_goc": len(goc), "ca_goc_mat_hoac_doi": mat_hoac_doi,
+            "ca_ndcp": len(ndcp), "ca_ndcp_tro_nd96": len(ndcp_nd96), "ca_ndcp_ngoai_kho": len(ndcp_ngoai),
+            "ca_nguon_tt55": len(tt55), "ca_trong_o_bang": len(bang),
+            "_ids_ndcp_nd96": [c.get("id") for c in ndcp_nd96]}
+
+
+def kiem_do_nhay_ndcp(ids_ndcp_nd96: list[str]) -> dict:
+    """C9: bỏ chữ Đ trong biểu thức số hiệu ở bản sao tạm, chạy lại máy dẫn chiếu, các ca NĐ-CP phải hỏng."""
+    if not ids_ndcp_nd96:
+        return {"ok": False, "ly_do": "không có ca NĐ-CP trỏ NĐ 96 để thử"}
+    tam = Path(tempfile.mkdtemp(prefix="kiem-cong-c9-"))
+    try:
+        for ten in ("scripts", "tests", "data"):
+            shutil.copytree(ROOT / ten, tam / ten, ignore=shutil.ignore_patterns("__pycache__"))
+        for ten in ("PROJECT.md", "mkdocs.yml"):
+            if (ROOT / ten).exists():
+                shutil.copy2(ROOT / ten, tam / ten)
+        so_cho = 0
+        for rel in ("scripts/citation_engine.py", "data/config/citation_rules.json"):
+            p = tam / rel
+            s = p.read_text(encoding="utf-8")
+            s2, n = re.subn(r"A-Z0-9Đ", "A-Z0-9", s)
+            so_cho += n
+            p.write_text(s2, encoding="utf-8")
+        if so_cho == 0:
+            return {"ok": False, "ly_do": "không tìm thấy chỗ 'A-Z0-9Đ' để gây đột biến"}
+        rc, out, _ = chay([PY, "scripts/citation_engine.py", "--all"], cwd=tam, timeout=900)
+        if rc != 0:
+            return {"ok": False, "ly_do": f"máy dẫn chiếu đột biến không chạy được: {out[-400:]}"}
+        ma = (
+            "import json,sys\n"
+            "sys.path.insert(0,'tests')\n"
+            "import test_citation_cases as t\n"
+            "ids=set(json.loads(sys.argv[1]))\n"
+            "gold=[c for c in json.load(open('tests/gold_set_citations.json',encoding='utf-8')) if c.get('id') in ids]\n"
+            "cit=json.load(open('data/citations/citations.json',encoding='utf-8'))\n"
+            "cit=cit['citations'] if isinstance(cit,dict) else cit\n"
+            "ok,loi=t.TestGoldSetVerification()._evaluate_cases(gold,cit)\n"
+            "print(json.dumps({'dat':ok,'hong':[l.split(':')[0] for l in loi]}))\n"
+        )
+        rc, out, _ = chay([PY, "-c", ma, json.dumps(ids_ndcp_nd96)], cwd=tam, timeout=900)
+        if rc != 0:
+            return {"ok": False, "ly_do": f"không chấm được ca: {out[-400:]}"}
+        kq = json.loads(out.strip().splitlines()[-1])
+        hong = sorted(set(kq["hong"]))
+        return {"ok": len(hong) >= 1, "so_cho_dot_bien": so_cho, "ca_thu": len(ids_ndcp_nd96),
+                "ca_hong_khi_dot_bien": len(hong), "ti_le_hong": round(len(hong) / len(ids_ndcp_nd96), 3),
+                "ca_khong_bat_duoc": sorted(set(ids_ndcp_nd96) - set(hong))}
+    finally:
+        shutil.rmtree(tam, ignore_errors=True)
+
+
+# ------------------------------------------------------------------ C11
+
+RE_SKIP = re.compile(r"pytest\.skip\(|@pytest\.mark\.(skip|skipif|xfail)|pytest\.xfail\(|\b(it|describe|test)\.skip\(|\bxit\(|\bxdescribe\(")
+RE_TAT = re.compile(r"#\s*noqa|#\s*type:\s*ignore|pragma:\s*no cover|eslint-disable|@ts-ignore|istanbul ignore")
+RE_DO_DANG = re.compile(r"\bTODO\b|\bFIXME\b|NotImplementedError|except[^:\n]*:\s*pass\b")
+RE_ASSERT_PY = re.compile(r"^\s*assert\b|pytest\.raises\(|\.assert\w*\(|self\.fail\(", re.M)
+RE_ASSERT_JS = re.compile(r"\bassert(\.\w+)?\s*\(")
+RE_TEST_PY = re.compile(r"^\s*def (test_\w+)", re.M)
+NOI_DUOC_BO_QUA = {"tests/browser_helper.py"}  # chỗ duy nhất được gọi pytest.skip (không có trình duyệt)
+
+
+def ngoai_le_da_duyet() -> list[dict]:
+    s = (ROOT / "QUY-TAC.md").read_text(encoding="utf-8")
+    m = re.search(r"## 4\..*?\n(.*?)(\n## |\Z)", s, re.S)
+    hang = []
+    for dong in (m.group(1) if m else "").splitlines():
+        o = [x.strip() for x in dong.strip().strip("|").split("|")]
+        if len(o) >= 7 and o[0] and not o[0].startswith("Mã") and not set(o[0]) <= set("-: "):
+            hang.append({"ma": o[0], "tep": o[1], "nguoi_duyet": o[5],
+                         "da_duyet": bool(o[5]) and "chờ" not in o[5].lower()})
+    return hang
+
+
+def kiem_san(moc: str) -> dict:
+    ngoai_le = ngoai_le_da_duyet()
+
+    def duoc_mien(tep: str) -> str | None:
+        for h in ngoai_le:
+            if h["da_duyet"] and tep in h["tep"]:
+                return h["ma"]
+        return None
+
+    vi_pham, canh_bao, mien = [], [], []
+
+    def ghi(loai, tep, chi_tiet):
+        m = duoc_mien(tep)
+        (mien if m else vi_pham).append({"loai": loai, "tep": tep, "chi_tiet": chi_tiet[:160],
+                                         **({"ngoai_le": m} if m else {})})
+
+    # 1) tệp kiểm thử bị xóa; số kiểm thử và số câu kiểm tra không được giảm
+    tep_moc = [t for t in git("ls-tree", "-r", "--name-only", moc, "tests/").splitlines() if t]
+    for t in tep_moc:
+        p = ROOT / t
+        if not p.exists():
+            ghi("xoa-tep-kiem-thu", t, "tệp kiểm thử bị xóa")
+            continue
+        cu = git("show", f"{moc}:{t}")
+        moi = p.read_text(encoding="utf-8", errors="replace")
+        if t.endswith(".py"):
+            cu_ham, moi_ham = set(RE_TEST_PY.findall(cu)), set(RE_TEST_PY.findall(moi))
+            if cu_ham - moi_ham:
+                ghi("mat-ham-kiem-thu", t, f"mất: {sorted(cu_ham - moi_ham)}")
+            a_cu, a_moi = len(RE_ASSERT_PY.findall(cu)), len(RE_ASSERT_PY.findall(moi))
+        elif t.endswith(".js"):
+            a_cu, a_moi = len(RE_ASSERT_JS.findall(cu)), len(RE_ASSERT_JS.findall(moi))
+        else:
+            continue
+        if a_moi < a_cu:
+            ghi("giam-cau-kiem-tra", t, f"{a_cu} → {a_moi}")
+
+    # 2) dòng thêm mới: bỏ qua, tắt kiểm tra, mã dở
+    diff = git("diff", "--unified=0", "--no-color", moc, "--", "scripts", "tests", "docs/js", "mkdocs.yml")
+    tep_hien = ""
+    them: list[tuple[str, str]] = []
+    for dong in diff.splitlines():
+        if dong.startswith("+++ "):
+            tep_hien = dong[6:] if dong.startswith("+++ b/") else ""
+        elif dong.startswith("+") and not dong.startswith("+++") and tep_hien:
+            them.append((tep_hien, dong[1:]))
+    chua_theo_doi = [t for t in git("ls-files", "--others", "--exclude-standard",
+                                    "scripts", "tests", "docs/js").splitlines() if t]
+    for t in chua_theo_doi:
+        canh_bao.append({"loai": "tep-chua-luu-git", "tep": t})
+        for d in (ROOT / t).read_text(encoding="utf-8", errors="replace").splitlines():
+            them.append((t, d))
+    for tep, d in them:
+        if tep == "scripts/kiem_cong.py":  # chính máy kiểm chứa các mẫu tìm kiếm
+            continue
+        if tep.startswith("tests/") and RE_SKIP.search(d) and tep not in NOI_DUOC_BO_QUA:
+            ghi("them-bo-qua", tep, d.strip())
+        if RE_TAT.search(d):
+            ghi("tat-kiem-tra", tep, d.strip())
+        if RE_DO_DANG.search(d):
+            ghi("ma-do-dang", tep, d.strip())
+
+    # 3) bảng ngưỡng của QUY-TAC.md không được mất dòng nào so với mốc quy tắc
+    try:
+        qt_cu = git("show", "quy-tac-gd1:QUY-TAC.md")
+        def hang_c(s):
+            return {m.group(1): m.group(0) for m in re.finditer(r"^\| (C\d+|H\d+) \|.*$", s, re.M)}
+        cu, moi = hang_c(qt_cu), hang_c((ROOT / "QUY-TAC.md").read_text(encoding="utf-8"))
+        for ma in cu:
+            if ma not in moi:
+                vi_pham.append({"loai": "xoa-tieu-chi", "tep": "QUY-TAC.md", "chi_tiet": ma})
+            elif cu[ma] != moi[ma]:
+                canh_bao.append({"loai": "doi-tieu-chi-can-xem", "tep": "QUY-TAC.md", "chi_tiet": moi[ma][:160]})
+    except KhongChayDuoc:
+        canh_bao.append({"loai": "chua-co-moc-quy-tac", "tep": "QUY-TAC.md"})
+
+    return {"ok": not vi_pham, "vi_pham": vi_pham, "duoc_mien_theo_ngoai_le": mien,
+            "canh_bao": canh_bao, "ngoai_le": ngoai_le}
+
+
+# ------------------------------------------------------------------ H1
+
+def kiem_tay() -> dict:
+    p = ROOT / "kiem-tay" / "gd1-30-lien-ket.json"
+    if not p.exists():
+        return {"ket_qua": CHUA_KIEM, "ly_do": f"chưa có {p.relative_to(ROOT).as_posix()}"}
+    d = doc_json(p)
+    ds = d.get("ket_qua", [])
+    sai = [x for x in ds if not x.get("dung")]
+    ok = len(ds) == 30 and not sai
+    return {"ket_qua": DAT if ok else KHONG_DAT, "so_lien_ket": len(ds), "so_sai": len(sai),
+            "nguoi_kiem": d.get("nguoi_kiem"), "ngay": d.get("ngay")}
+
+
+# ------------------------------------------------------------------ chính
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Máy kiểm cổng GĐ1 (QUY-TAC.md mục 3)")
+    ap.add_argument("--nhanh", action="store_true", help="dựng 1 lần, pytest 1 lần, bỏ C10")
+    ap.add_argument("--so-lan-pytest", type=int, default=3)
+    ap.add_argument("--moc", default="goc-project7", help="mốc Git để so kiểm thử (mặc định goc-project7)")
+    ap.add_argument("--ra", default=str(ROOT / "data" / "reports" / "cong_gd1.json"))
+    a = ap.parse_args()
+    so_lan = 1 if a.nhanh else max(1, a.so_lan_pytest)
+    bat_dau = time.time()
+    tc: list[dict] = []
+    moi_truong = {"python": sys.version.split()[0], "nen_tang": sys.platform,
+                  "commit": git("rev-parse", "HEAD").strip(),
+                  "co_thay_doi_chua_luu": bool(git("status", "--porcelain", "--untracked-files=no").strip()),
+                  "trinh_duyet": os.environ.get("LEGAL_PORTAL_BROWSER", "(tự dò)")}
+
+    # C1 + C10
+    b1, log1 = dung(1)
+    print(f"C1 dựng lần 1: {b1['cong_doan_dat']}/8, mã thoát {b1['ma_thoat']}", flush=True)
+    if b1["ma_thoat"] != 0 or b1["cong_doan_dat"] != 8:
+        print(log1[-3000:], flush=True)
+    tc.append(tieu_chi("C1", "Đường ống 8 công đoạn từ 3 tệp Word", "8/8 đạt, mã thoát 0",
+                       DAT if b1["ma_thoat"] == 0 and b1["cong_doan_dat"] == 8 else KHONG_DAT, b1))
+    if b1["ma_thoat"] == 0:
+        tc.extend(kiem_bao_cao_cong())
+    else:
+        for ma, ten in (("C2", "Gate 1"), ("C3", "Gate 2"), ("C4", "Gate 3"), ("C5", "Gate 4")):
+            tc.append(tieu_chi(ma, ten, "xem QUY-TAC", KHONG_DAT, {"ly_do": "đường ống không chạy hết"}))
+    if not a.nhanh:
+        anh1 = anh_san_pham()
+        b2, _ = dung(2)
+        anh2 = anh_san_pham()
+        khac = sorted(k for k in set(anh1) | set(anh2) if anh1.get(k) != anh2.get(k))
+        tc.append(tieu_chi("C10", "Dựng lại cho cùng kết quả", "2 lần dựng sạch giống hệt (bỏ dấu thời gian)",
+                           DAT if (b2["ma_thoat"] == 0 and not khac and anh1) else KHONG_DAT,
+                           {"so_tep_so_sanh": len(anh1), "tep_khac": khac, "lan_2": b2}))
+        print(f"C10 dựng lần 2: {len(anh1)} tệp so sánh, {len(khac)} tệp khác", flush=True)
+    else:
+        tc.append(tieu_chi("C10", "Dựng lại cho cùng kết quả", "2 lần dựng sạch giống hệt", CHUA_KIEM,
+                           {"ly_do": "--nhanh"}))
+
+    # C6
+    with tempfile.TemporaryDirectory(prefix="kiem-cong-") as tmp:
+        lan_chay = []
+        for i in range(1, so_lan + 1):
+            r = chay_pytest(i, Path(tmp))
+            print(f"C6 pytest lần {i}: {r['tests']} kiểm thử, {r['failures']} hỏng, {r['errors']} lỗi, "
+                  f"{r['skipped']} bỏ qua ({r['giay']} giây)", flush=True)
+            lan_chay.append(r)
+    ket_qua_cac_lan = [r.pop("_ket_qua") for r in lan_chay]
+    chap_chon = sorted(t for t in set().union(*ket_qua_cac_lan)
+                       if len({kq.get(t) for kq in ket_qua_cac_lan}) > 1)
+    ok6 = all(r["failures"] == 0 and r["errors"] == 0 and r["skipped"] == 0 and r["tests"] > 0
+              for r in lan_chay) and not chap_chon
+    tc.append(tieu_chi("C6", "Kiểm thử Python, kể cả trình duyệt thật",
+                       f"0 lỗi, 0 bỏ qua; {so_lan} lần chạy cùng kết quả",
+                       DAT if ok6 else KHONG_DAT, {"cac_lan": lan_chay, "chap_chon": chap_chon}))
+
+    # C7
+    js = chay_node()
+    hong_js = [t for t, v in js.items() if v["ma_thoat"] != 0]
+    tc.append(tieu_chi("C7", "Kiểm thử JavaScript", "mọi tệp tests/*.js thoát 0",
+                       DAT if js and not hong_js else KHONG_DAT, {"so_tep": len(js), "hong": hong_js, "chi_tiet": js}))
+    print(f"C7 JS: {len(js) - len(hong_js)}/{len(js)} tệp đạt", flush=True)
+
+    # C8, C9
+    cv = kiem_ca_vang(a.moc)
+    ids = cv.pop("_ids_ndcp_nd96")
+    tc.append(tieu_chi("C8", "Ca vàng mới",
+                       "≥10 ca NĐ-CP (≥6 trỏ NĐ 96, ≥2 ngoài kho); ≥40 ca nguồn TT 55; ≥5 ca trong ô bảng; 133 ca cũ nguyên vẹn",
+                       DAT if cv.pop("ok") else KHONG_DAT, cv))
+    c9 = kiem_do_nhay_ndcp(ids)
+    tc.append(tieu_chi("C9", "Kiểm thử biết bắt sai cho NĐ-CP",
+                       "bỏ chữ Đ → bộ ca vàng báo hỏng (≥1 ca NĐ-CP); báo tỉ lệ",
+                       DAT if c9.pop("ok") else KHONG_DAT, c9))
+    print(f"C8 ca vàng: {cv}", flush=True)
+    print(f"C9 độ nhạy NĐ-CP: {c9}", flush=True)
+
+    # C11
+    san = kiem_san(a.moc)
+    tc.append(tieu_chi("C11", "Sàn quy tắc so với mốc", "0 vi phạm ngoài bảng Ngoại lệ",
+                       DAT if san.pop("ok") else KHONG_DAT, san))
+    print(f"C11 sàn: {len(san['vi_pham'])} vi phạm, {len(san['duoc_mien_theo_ngoai_le'])} được miễn, "
+          f"{len(san['canh_bao'])} cảnh báo", flush=True)
+
+    h1 = kiem_tay()
+    tc.append(tieu_chi("H1", "Anh Dũng kiểm tay 30 liên kết", "0 sai", h1.pop("ket_qua"), h1))
+
+    tc.sort(key=lambda x: (x["ma"][0] != "C", int(x["ma"][1:])))
+    may = [x for x in tc if x["ma"].startswith("C")]
+    dat_may = all(x["ket_qua"] == DAT for x in may)
+    bao_cao = {"cong": "GĐ1", "thoi_diem": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+               "moi_truong": moi_truong, "ket_luan_may": DAT if dat_may else KHONG_DAT,
+               "tong_giay": round(time.time() - bat_dau, 1), "tieu_chi": tc}
+    ra = Path(a.ra)
+    ra.parent.mkdir(parents=True, exist_ok=True)
+    ra.write_text(json.dumps(bao_cao, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    print("\n" + "=" * 72)
+    print(f"CỔNG GĐ1 — commit {moi_truong['commit'][:7]}"
+          + (" (có thay đổi chưa lưu)" if moi_truong["co_thay_doi_chua_luu"] else ""))
+    print("=" * 72)
+    for x in tc:
+        print(f"  {x['ma']:<4} {x['ket_qua']:<10} {x['ten']}")
+    print("-" * 72)
+    print(f"Kết luận phần máy: {bao_cao['ket_luan_may']} · báo cáo: {ra}")
+    return 0 if dat_may else 1
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except KhongChayDuoc as exc:
+        print(f"KHÔNG CHẠY ĐƯỢC: {exc}", file=sys.stderr)
+        sys.exit(2)
