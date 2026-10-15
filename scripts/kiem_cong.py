@@ -243,7 +243,9 @@ def tai_ca_vang() -> list[dict]:
 
 
 def la_ca_trong_bang(ca: dict) -> bool:
-    return any(re.fullmatch(r"T\d+", phan) for phan in (ca.get("source_node") or "").split("::"))
+    """Ca trong ô bảng mang trường "o_bang" (block, row, col, cell_block); source_node là nút chứa bảng."""
+    o = ca.get("o_bang")
+    return isinstance(o, dict) and all(isinstance(o.get(k), int) for k in ("block", "row", "col", "cell_block"))
 
 
 def kiem_ca_vang(moc: str) -> dict:
