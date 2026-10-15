@@ -12,6 +12,7 @@ Every node at every level has:
 
 The citation_map keys are (doc_id, node_id, block_idx).
 """
+import html
 import json
 import os
 import re
@@ -69,11 +70,32 @@ REGISTRY = None
 def _href(target_id, doc_id):
     return ids.url_for(target_id, from_doc_id=doc_id, registry=REGISTRY)
 
-def inject_citations(text: str, citations: list, doc_id: str) -> str:
-    for c in citations:
+def _keep_text(s: str) -> str:
+    """Paragraph text goes to Markdown unchanged (existing behaviour)."""
+    return s
+
+
+def _html_text(s: str) -> str:
+    """Text inside a raw-HTML block is not processed by Markdown: escape it."""
+    return html.escape(s, quote=False)
+
+
+def inject_citations(text: str, citations: list, doc_id: str, escape=_keep_text) -> str:
+    """Wrap each citation span of `text` in its v2.1 §12 markup.
+
+    Spans are applied left to right on the original text, so the offsets
+    recorded in citations.json stay valid; `escape` is applied only to the
+    text pieces (identity for Markdown paragraphs, HTML escaping in tables).
+    """
+    out = []
+    pos = 0
+    for c in sorted(citations, key=lambda x: x["source"]["start"]):
         start = c["source"]["start"]
         end = c["source"]["end"]
-        orig = text[start:end]
+        if start < pos:
+            raise ValueError(f"Overlapping citation spans at {c['source']}")
+        out.append(escape(text[pos:start]))
+        orig = escape(text[start:end])
         status = c.get("status", "")
 
         if status == "VALIDATED" and c.get("targets"):
@@ -91,39 +113,56 @@ def inject_citations(text: str, citations: list, doc_id: str) -> str:
         else:
             replacement = orig
 
-        text = text[:start] + replacement + text[end:]
-    return text
+        out.append(replacement)
+        pos = end
+    out.append(escape(text[pos:]))
+    return "".join(out)
+
+
+def _table_html(block: dict, cell_cites: dict, doc_id: str) -> list:
+    """HTML lines of one canonical table block (v2.1 §5.3 grid, §12 render).
+
+    colspan/rowspan come from the JSON (ingest computes rowspan from
+    w:vMerge). A cell with vmerge == "continue" is covered by the rowspan of
+    the "restart" cell above it, so it is not emitted. Cell citations are
+    keyed (row, index in row["cells"], block) as citation_engine records them.
+    """
+    tid = block.get("id")
+    id_attr = f' id="{ids.to_anchor(tid)}"' if tid else ""
+    out = ['<div class="table-wrap" style="overflow-x:auto;">', f"<table{id_attr}>", "<tbody>"]
+    for i, row in enumerate(block.get("rows", [])):
+        tds = []
+        for j, cell in enumerate(row.get("cells", [])):
+            if cell.get("vmerge") == "continue":
+                if cell.get("blocks"):
+                    raise ValueError(f"{tid} row {i} cell {j}: vMerge-continue cell has content")
+                continue
+            attrs = ""
+            colspan = int(cell.get("colspan", 1))
+            rowspan = int(cell.get("rowspan", 1))
+            if colspan > 1:
+                attrs += f' colspan="{colspan}"'
+            if rowspan > 1:
+                attrs += f' rowspan="{rowspan}"'
+            parts = []
+            for k, b in enumerate(cell.get("blocks", [])):
+                if b.get("kind") == "table":  # nested table (v2.1 §5.3)
+                    parts.append("".join(_table_html(b, {}, doc_id)))
+                else:
+                    parts.append(inject_citations(b.get("text", ""), cell_cites.get((i, j, k), []),
+                                                  doc_id, escape=_html_text))
+            tds.append(f"<td{attrs}>{'<br>'.join(parts)}</td>")
+        out.append("<tr>" + "".join(tds) + "</tr>")
+    out.extend(["</tbody>", "</table>", "</div>"])
+    return out
 
 
 def render_table(block: dict, cell_cites=None, doc_id: str = "") -> list:
-    lines = []
-    rows = block.get("rows", [])
-    if not rows:
-        return lines
-    if block.get("id"):
-        lines.append(f'<a id="{node_to_anchor(block["id"])}"></a>')
-        lines.append("")
-    lines.append('<div class="table-wrap" style="overflow-x:auto;" markdown>')
-    lines.append("")
-    for i, row in enumerate(rows):
-        cells = []
-        for j, cell in enumerate(row.get("cells", [])):
-            parts = []
-            for k, b in enumerate(cell.get("blocks", [])):
-                t = b.get("text", "")
-                cc = (cell_cites or {}).get((i, j, k), [])
-                if t and cc:
-                    t = inject_citations(t, cc, doc_id)  # FIX: links inside table cells
-                parts.append(t)
-            cell_text = " ".join(parts).replace("\n", " ").replace("|", "\\|").strip()
-            cells.append(cell_text or " ")
-        lines.append("| " + " | ".join(cells) + " |")
-        if i == 0:
-            lines.append("| " + " | ".join(["---"] * len(cells)) + " |")
-    lines.append("")
-    lines.append("</div>")
-    lines.append("")
-    return lines
+    """v2.1 §12: one raw-HTML block per table, no blank line inside it,
+    separated from the surrounding Markdown by blank lines."""
+    if not block.get("rows"):
+        return []
+    return ["", *_table_html(block, cell_cites or {}, doc_id), ""]
 
 
 def render_node_recursive(node: dict, doc_id: str, citation_map, backlink_map, registry_map,
