@@ -84,7 +84,8 @@ def inject_citations(text: str, citations: list, doc_id: str) -> str:
                                  for i, t in enumerate(c["targets"][1:], start=2))
                 replacement += f'<sup class="cite-more">{extra}</sup>'
         elif status == "SAME_DOC_DEFAULT":
-            replacement = f'<span class="cite-candidate cite-default" title="Ứng viên dẫn chiếu – chưa xác nhận">{orig}<sup class="cite-badge">[~]</sup></span>'
+            # v2.1 §12 (literal form): candidate only, never inside/around an <a>
+            replacement = f'{orig}<sup class="cite-default" title="Dẫn chiếu chưa xác nhận">[~]</sup>'
         elif status == "AMBIGUOUS":
             replacement = f'<span class="cite-ambiguous" title="Dẫn chiếu mơ hồ">{orig}<sup class="cite-badge">[⚠]</sup></span>'
         else:

@@ -25,6 +25,15 @@ sup.cite-badge {
   opacity: 0.8;
 }
 span.cite-candidate sup { color: #8d6e63; }
+/* SAME_DOC_DEFAULT marker as rendered per Plan v2.1 §12:
+   text<sup class="cite-default" title="Dẫn chiếu chưa xác nhận">[~]</sup> */
+sup.cite-default {
+  font-size: 0.68em;
+  font-weight: 600;
+  margin-left: 1px;
+  color: #8d6e63;
+  cursor: help;
+}
 
 /* Ambiguous */
 span.cite-ambiguous { color: #bf360c; }
@@ -513,6 +522,9 @@ mark.legal-search-highlight {
   color: #d7ccc8;
 }
 [data-md-color-scheme="slate"] span.cite-candidate sup {
+  color: #b0bec5;
+}
+[data-md-color-scheme="slate"] sup.cite-default {
   color: #b0bec5;
 }
 [data-md-color-scheme="slate"] span.cite-ambiguous {
