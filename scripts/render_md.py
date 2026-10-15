@@ -268,7 +268,8 @@ def render_doc(doc_data: dict, citation_map, backlink_map, registry_map) -> str:
     lines = [
         f'<meta name="doc-id" content="{doc_id}">',
         f'<meta name="doc-title" content="{title}">',
-        f"# {title}",
+        # v2.1 §12: VB = heading "#", anchor via attr_list; id = ids.to_anchor(doc_id)
+        f"# {title} {{: #{ids.to_anchor(doc_id)} }}",
         "",
         f"> **Số:** {number} &nbsp;|&nbsp; **Loại:** {doc_type}",
         "",
