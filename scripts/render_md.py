@@ -103,7 +103,7 @@ def render_table(block: dict, cell_cites=None, doc_id: str = "") -> list:
     if block.get("id"):
         lines.append(f'<a id="{node_to_anchor(block["id"])}"></a>')
         lines.append("")
-    lines.append('<div class="table-wrap" style="overflow-x:auto" markdown>')
+    lines.append('<div class="table-wrap" style="overflow-x:auto;" markdown>')
     lines.append("")
     for i, row in enumerate(rows):
         cells = []
