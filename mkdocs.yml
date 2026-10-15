@@ -29,6 +29,12 @@ theme:
     - content.tooltips
 
 use_directory_urls: false
+strict: true
+
+validation:
+  links:
+    anchors: warn
+    not_found: ignore
 
 plugins:
   - search
