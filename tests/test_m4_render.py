@@ -12,6 +12,7 @@ Enforces:
 
 from __future__ import annotations
 
+import copy
 import json
 import os
 from pathlib import Path
@@ -465,3 +466,143 @@ class TestTableMatrixRendering:
 
         assert table_active_links > 0, "Expected active <a> links inside table cells"
         assert table_cite_default > 0, "Expected cite-default elements inside table cells"
+
+    # ------------------------------------------------------------------
+    # Grid consistency: rendered HTML grid == canonical JSON grid (v2.1 §5.3, §12)
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _canonical_tables(doc_json: dict[str, Any]) -> dict[str, dict[str, Any]]:
+        """All table blocks of a canonical document (nested ones included), keyed by DOM id."""
+        found: dict[str, dict[str, Any]] = {}
+
+        def walk_blocks(blocks: list[dict[str, Any]]) -> None:
+            for b in blocks:
+                if b.get("kind") == "table":
+                    assert b.get("id"), f"Canonical table block without id: {str(b)[:120]}"
+                    found[ids.to_anchor(b["id"])] = b
+                    for row in b.get("rows", []):
+                        for cell in row.get("cells", []):
+                            walk_blocks(cell.get("blocks", []))
+
+        def walk_node(node: dict[str, Any]) -> None:
+            walk_blocks(node.get("blocks", []))
+            for child in node.get("children", []):
+                walk_node(child)
+
+        for node in doc_json.get("nodes", []):
+            walk_node(node)
+        return found
+
+    @staticmethod
+    def _rendered_cell_text(td: bs4.Tag) -> str:
+        """Visible text of a cell without citation markers (<sup>) and nested tables."""
+        cell = copy.copy(td)
+        for nested in cell.find_all("div", class_="table-wrap"):
+            nested.decompose()
+        for sup in cell.find_all("sup"):  # [~], [⚠], [2] [3] ... are markers, not source text
+            sup.decompose()
+        for br in cell.find_all("br"):
+            br.replace_with(" ")
+        return " ".join(cell.get_text().split())
+
+    @staticmethod
+    def _canonical_cell_text(cell: dict[str, Any]) -> str:
+        paras = [b.get("text", "") for b in cell.get("blocks", []) if b.get("kind") == "para"]
+        return " ".join(" ".join(paras).split())
+
+    def _grid_problems(self, tbl: bs4.Tag, block: dict[str, Any]) -> list[str]:
+        """Lays the rendered cells out like a browser and compares with the JSON grid."""
+        tid = block["id"]
+        json_rows = block.get("rows", [])
+        width = block.get("grid_cols") or max(
+            (sum(c.get("colspan", 1) for c in r.get("cells", [])) for r in json_rows), default=0
+        )
+        html_rows = [tr for tr in tbl.find_all("tr") if tr.find_parent("table") is tbl]
+        if len(html_rows) != len(json_rows):
+            return [f"{tid}: {len(html_rows)} rendered rows, canonical JSON has {len(json_rows)}"]
+
+        problems: list[str] = []
+        covered = [0] * width  # per grid column: rows still covered by a rowspan from earlier rows
+        for r, (tr, jrow) in enumerate(zip(html_rows, json_rows)):
+            expected = []  # canonical cells that must be emitted, with their grid start column
+            col = 0
+            for cell in jrow.get("cells", []):
+                if cell.get("vmerge") != "continue":
+                    expected.append((col, cell))
+                col += cell.get("colspan", 1)
+            tds = tr.find_all(["td", "th"], recursive=False)
+            if len(tds) != len(expected):
+                problems.append(f"{tid} row {r}: {len(tds)} cells rendered, {len(expected)} expected")
+                return problems
+
+            carried = sum(1 for x in covered if x > 0)
+            emitted = 0
+            pos = 0
+            for td, (exp_col, cell) in zip(tds, expected):
+                cs = int(td.get("colspan", 1))
+                rs = int(td.get("rowspan", 1))
+                emitted += cs
+                while pos < width and covered[pos] > 0:
+                    pos += 1
+                if pos != exp_col:
+                    problems.append(f"{tid} row {r}: cell lands in column {pos}, canonical column {exp_col}")
+                if pos + cs > width or any(covered[c] > 0 for c in range(pos, min(pos + cs, width))):
+                    problems.append(f"{tid} row {r}: cell at column {pos} (colspan {cs}) overlaps or overflows the grid")
+                for c in range(pos, min(pos + cs, width)):
+                    covered[c] = rs
+                pos += cs
+                want_spans = (cell.get("colspan", 1), cell.get("rowspan", 1))
+                if (cs, rs) != want_spans:
+                    problems.append(f"{tid} row {r} col {exp_col}: (colspan, rowspan) {(cs, rs)} != canonical {want_spans}")
+                got, want = self._rendered_cell_text(td), self._canonical_cell_text(cell)
+                if got != want:
+                    problems.append(f"{tid} row {r} col {exp_col}: text {got[:40]!r} != canonical {want[:40]!r}")
+            if emitted + carried != width:
+                problems.append(
+                    f"{tid} row {r}: colspans of emitted cells {emitted} + columns covered by "
+                    f"earlier rowspans {carried} != grid width {width}"
+                )
+            covered = [max(x - 1, 0) for x in covered]
+        if any(covered):
+            problems.append(f"{tid}: a rowspan runs past the last row")
+        return problems
+
+    def test_table_grid_consistency_matches_canonical_json(
+        self, site_dir: Path, canonical_documents: dict[str, dict[str, Any]]
+    ):
+        """Every rendered table reproduces its canonical JSON grid (Plan v2.1 §5.3, §12).
+
+        For each row: sum(colspan of emitted cells) + columns still covered by rowspans
+        from earlier rows == grid_cols (max row width when grid_cols is absent); no cell
+        overlaps a covered column and no rowspan runs past the last row. The emitted cells
+        are exactly the JSON cells whose vmerge is not "continue": same order, same grid
+        column, same colspan/rowspan, same text. Rendered tables and canonical tables
+        correspond one-to-one by id (ids.to_anchor).
+        """
+        problems: list[str] = []
+        tables_checked = 0
+        for doc_id in CORPUS_DOCS:
+            expected_tables = self._canonical_tables(canonical_documents[doc_id])
+            soup = bs4.BeautifulSoup(get_doc_html_path(site_dir, doc_id).read_bytes(), "html.parser")
+            html_tables = soup.find_all("table")
+            html_ids = [t.get("id") or "<no id>" for t in html_tables]
+            if sorted(html_ids) != sorted(expected_tables):
+                problems.append(
+                    f"{doc_id}: rendered tables do not match canonical tables one-to-one "
+                    f"(missing {sorted(set(expected_tables) - set(html_ids))[:5]}, "
+                    f"unexpected {sorted(set(html_ids) - set(expected_tables))[:5]}, "
+                    f"{len(html_ids)} rendered vs {len(expected_tables)} canonical)"
+                )
+            for tbl in html_tables:
+                block = expected_tables.get(tbl.get("id"))
+                if block is not None:
+                    tables_checked += 1
+                    problems.extend(self._grid_problems(tbl, block))
+
+        assert not problems, (
+            f"{len(problems)} table grid problems. First ones:\n" + "\n".join(problems[:10])
+        )
+        assert tables_checked == TOTAL_EXPECTED_TABLES, (
+            f"Grid-checked {tables_checked} tables, expected {TOTAL_EXPECTED_TABLES}"
+        )
