@@ -1,0 +1,368 @@
+#!/usr/bin/env python3
+"""
+scripts/chon_lien_ket_kiem_tay.py — Chọn ngẫu nhiên có phân tầng các liên kết dẫn chiếu để người
+dùng kiểm tay (cổng H1 trong QUY-TAC.md), sinh trang HTML kiểm tay và tệp JSON danh sách.
+
+Hạt giống cố định nên chạy lại trên cùng dữ liệu cho đúng danh sách cũ.
+
+    python scripts/chon_lien_ket_kiem_tay.py --ra ../ket-qua-gd1 --site site --so 30
+
+Đầu vào (sau khi dựng): data/citations/citation_graph.json, data/citations/citations.json,
+data/documents/*.json, data/config/registry.json, site/ (để xác nhận mọi neo có thật).
+"""
+
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import random
+import re
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import ids  # ids.py là nguồn duy nhất của neo HTML; nhập sau khi thêm đường dẫn scripts
+
+TEN_NGAN = {"L143-2025": "Luật Đầu tư 143/2025", "ND96-2026": "Nghị định 96/2026",
+            "TT55-2026": "Thông tư 55/2026"}
+
+
+def doc_json(p: Path):
+    with open(p, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def nhan_nut(node_id: str) -> str:
+    """Đổi mã chuẩn sang lời thường: 'ND96-2026::D25::K2::P-a' → 'Nghị định 96/2026 — Điều 25 khoản 2 điểm a'."""
+    phan = node_id.split("::")
+    van_ban = TEN_NGAN.get(phan[0], phan[0])
+    loi = []
+    for p in phan[1:]:
+        if re.fullmatch(r"D\d+[a-z]?", p):
+            loi.append(f"Điều {p[1:]}")
+        elif re.fullmatch(r"K\d+[a-z]?", p):
+            loi.append(f"khoản {p[1:]}")
+        elif p.startswith("P-"):
+            loi.append(f"điểm {'đ' if p[2:] == 'dd' else p[2:]}")
+        elif p.startswith("CH-"):
+            loi.append(f"Chương {p[3:]}")
+        elif p.startswith("SEC-"):
+            loi.append(f"Mục {p[4:]}")
+        elif p.startswith("PL-"):
+            loi.append(f"Phụ lục {p[3:]}")
+        elif p.startswith("FM-"):
+            loi.append(f"Mẫu {p[3:].replace('_', '.')}")
+        elif re.fullmatch(r"T\d+", p):
+            loi.append(f"bảng {p[1:]}")
+        elif p == "PRE":
+            loi.append("phần mở đầu")
+        elif p == "TRL":
+            loi.append("phần cuối")
+        else:
+            loi.append(p)
+    return van_ban + (" — " + " ".join(loi) if loi else "")
+
+
+def chi_muc_nut(docs: dict[str, dict]) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+
+    def duyet(o):
+        if isinstance(o, dict):
+            cid = o.get("canonical_id") or o.get("id")
+            if isinstance(cid, str) and "::" in cid and cid not in out:
+                out[cid] = o
+            for v in o.values():
+                duyet(v)
+        elif isinstance(o, list):
+            for v in o:
+                duyet(v)
+    for d in docs.values():
+        duyet(d.get("nodes") or d.get("body") or [])
+    return out
+
+
+def van_ban_nut(nut: dict, toi_da: int = 220) -> str:
+    chu: list[str] = []
+
+    def gom(o):
+        if isinstance(o, dict):
+            if o.get("kind") == "para" and o.get("text"):
+                chu.append(o["text"])
+            for k in ("blocks", "rows", "cells"):
+                for v in o.get(k, []) or []:
+                    gom(v)
+        elif isinstance(o, list):
+            for v in o:
+                gom(v)
+    gom(nut.get("blocks", []))
+    s = " ".join(chu).strip()
+    return s if len(s) <= toi_da else s[:toi_da].rsplit(" ", 1)[0] + " …"
+
+
+def neo_trong_site(site: Path) -> dict[str, set[str]]:
+    out: dict[str, set[str]] = {}
+    for p in (site / "luat-dau-tu").glob("*.html"):
+        out[p.name] = set(re.findall(r'\sid="([^"]+)"', p.read_text(encoding="utf-8", errors="replace")))
+    return out
+
+
+def chon(so: int, hat: int) -> tuple[list[dict], dict]:
+    graph = doc_json(ROOT / "data" / "citations" / "citation_graph.json")
+    cits = doc_json(ROOT / "data" / "citations" / "citations.json")
+    cits = cits["citations"] if isinstance(cits, dict) else cits
+    # Ghép cạnh với dẫn chiếu theo (cite_id, chữ, đích): không dựa riêng vào cite_id
+    theo_id: dict[tuple[str, str], list[dict]] = defaultdict(list)
+    for c in cits:
+        theo_id[(c["cite_id"], c.get("text", ""))].append(c)
+    reg = doc_json(ROOT / "data" / "config" / "registry.json")
+    duong = {d["doc_id"]: d["path"] for d in reg["documents"] if d.get("status") == "IN_CORPUS"}
+    docs = {p.stem: doc_json(p) for p in sorted((ROOT / "data" / "documents").glob("*.json"))}
+    nut = chi_muc_nut(docs)
+
+    tang: dict[tuple[str, str], list[dict]] = defaultdict(list)
+    for e in graph["edges"]:
+        khop = [c for c in theo_id.get((e.get("cite_id"), e.get("text", "")), [])
+                if c.get("status") == "VALIDATED" and e["target"] in (c.get("targets") or [])
+                and c["source"]["node"] == e["source"]]
+        if len(khop) != 1:
+            continue  # cạnh không ghép được duy nhất một dẫn chiếu: không đưa vào mẫu kiểm tay
+        tang[(e["source"].split("::")[0], e["target"].split("::")[0])].append({"canh": e, "cit": khop[0]})
+    cap = sorted(tang)
+    rng = random.Random(hat)
+    chi_tieu = {k: so // len(cap) for k in cap}
+    for k in cap[: so - sum(chi_tieu.values())]:
+        chi_tieu[k] += 1
+
+    da_chon: list[dict] = []
+    dung_cit: set[tuple] = set()
+
+    def ca_van_ban(x) -> bool:
+        """Đích là cả văn bản (phần mở đầu), ví dụ 'Thông tư này': tối đa 1 dòng mỗi cặp."""
+        return x["canh"]["target"].split("::")[-1] == "PRE"
+
+    def khoa(x) -> tuple:
+        c = x["cit"]
+        return (c["cite_id"], c.get("text", ""), json.dumps(c["source"], sort_keys=True))
+
+    for k in cap:
+        ung = sorted(tang[k], key=lambda x: (x["canh"]["cite_id"], x["canh"]["target"],
+                                             json.dumps(x["cit"]["source"], sort_keys=True)))
+        rng.shuffle(ung)
+        mot_ca_vb = [x for x in ung if ca_van_ban(x)][:1]
+        ung = [x for x in ung if not ca_van_ban(x)] + mot_ca_vb
+        uu_tien = [lambda x: bool(x["cit"]["source"].get("cell")),
+                   lambda x: len(x["cit"].get("targets", [])) > 1,
+                   lambda x: "NĐ-CP" in x["cit"].get("text", "")]
+        lay: list[dict] = []
+        dich_da_co: set[str] = set()
+        chu_da_co: set[str] = set()
+
+        def lay_mot(x) -> None:
+            lay.append(x)
+            dung_cit.add(khoa(x))
+            dich_da_co.add(x["canh"]["target"])
+            chu_da_co.add(x["cit"].get("text", ""))
+
+        for dk in uu_tien:
+            for x in ung:
+                if (dk(x) and khoa(x) not in dung_cit and x["canh"]["target"] not in dich_da_co
+                        and len(lay) < chi_tieu[k]):
+                    lay_mot(x)
+                    break
+        # Ưu tiên đa dạng: đích khác nhau và cụm chữ khác nhau; thiếu mới lấy trùng
+        for vong in (0, 1, 2):
+            for x in ung:
+                if len(lay) >= chi_tieu[k]:
+                    break
+                if khoa(x) in dung_cit:
+                    continue
+                if vong == 0 and (x["canh"]["target"] in dich_da_co or x["cit"].get("text", "") in chu_da_co):
+                    continue
+                if vong == 1 and x["canh"]["target"] in dich_da_co:
+                    continue
+                lay_mot(x)
+        da_chon.extend(lay)
+
+    ds = []
+    for i, x in enumerate(da_chon, 1):
+        e, c = x["canh"], x["cit"]
+        src_doc, tgt_doc = e["source"].split("::")[0], e["target"].split("::")[0]
+        o = c["source"].get("cell")
+        neo_nguon = ids.to_anchor(e["source"])
+        vi_tri_bang = None
+        if o:
+            khoi = (nut.get(e["source"], {}).get("blocks") or [])
+            b = c["source"].get("block")
+            if isinstance(b, int) and b < len(khoi) and khoi[b].get("id"):
+                neo_nguon = ids.to_anchor(khoi[b]["id"])
+            vi_tri_bang = {"dong": o[0] + 1, "cot": o[1] + 1}
+        ds.append({
+            "stt": i,
+            "nhom": f"{TEN_NGAN[src_doc]} → {TEN_NGAN[tgt_doc]}",
+            "cite_id": c["cite_id"],
+            "cum_dan_chieu": c.get("text", ""),
+            "cau": c.get("context_sentence", ""),
+            "trong_o_bang": vi_tri_bang,
+            "so_dich_cua_cum": len(c.get("targets", [])),
+            "nguon": {"ma": e["source"], "nhan": nhan_nut(e["source"]),
+                      "url": f"{duong[src_doc]}#{neo_nguon}"},
+            "dich": {"ma": e["target"], "nhan": nhan_nut(e["target"]),
+                     "url": f"{duong[tgt_doc]}#{ids.to_anchor(e['target'])}",
+                     "trich": van_ban_nut(nut.get(e["target"], {}))},
+        })
+    thong_ke = {"tong_canh": len(graph["edges"]), "so_chon": len(ds), "hat": hat,
+                "theo_cap": {f"{a}→{b}": chi_tieu[(a, b)] for a, b in cap},
+                "trong_o_bang": sum(1 for d in ds if d["trong_o_bang"]),
+                "cum_nhieu_dich": sum(1 for d in ds if d["so_dich_cua_cum"] > 1),
+                "co_ndcp": sum(1 for d in ds if "NĐ-CP" in d["cum_dan_chieu"])}
+    return ds, thong_ke
+
+
+def to_dam(cau: str, cum: str) -> str:
+    i = cau.find(cum)
+    if i < 0:
+        return html.escape(cau)
+    return html.escape(cau[:i]) + "<mark>" + html.escape(cum) + "</mark>" + html.escape(cau[i + len(cum):])
+
+
+def trang_html(ds: list[dict], thong_ke: dict, site: str) -> str:
+    the = []
+    for d in ds:
+        bang = (f'<p class="phu">Cụm này nằm trong bảng: dòng {d["trong_o_bang"]["dong"]}, '
+                f'cột {d["trong_o_bang"]["cot"]}.</p>') if d["trong_o_bang"] else ""
+        nhieu = (f'<p class="phu">Cụm này dẫn tới {d["so_dich_cua_cum"]} chỗ; dòng này chỉ kiểm chỗ ghi ở '
+                 f'"Phải tới". Các chỗ còn lại hiện thành [2], [3] cạnh cụm chữ.</p>') if d["so_dich_cua_cum"] > 1 else ""
+        the.append(f"""
+<article class="the" data-stt="{d['stt']}">
+  <header><span class="so">{d['stt']}</span><span class="nhom">{html.escape(d['nhom'])}</span></header>
+  <p class="nhan">Chỗ dẫn chiếu: <b>{html.escape(d['nguon']['nhan'])}</b></p>
+  <blockquote>{to_dam(d['cau'], d['cum_dan_chieu'])}</blockquote>
+  {bang}{nhieu}
+  <p class="nhan">Phải tới: <b>{html.escape(d['dich']['nhan'])}</b></p>
+  <p class="trich">{html.escape(d['dich']['trich'])}</p>
+  <p class="nut">
+    <a href="{html.escape(site + '/' + d['nguon']['url'])}" target="_blank" rel="noopener">1. Mở chỗ dẫn chiếu</a>
+    <a href="{html.escape(site + '/' + d['dich']['url'])}" target="_blank" rel="noopener">2. Mở đích (để so)</a>
+  </p>
+  <fieldset>
+    <legend>Kết quả</legend>
+    <label><input type="radio" name="kq{d['stt']}" value="dung"> Đúng</label>
+    <label><input type="radio" name="kq{d['stt']}" value="sai"> Sai</label>
+    <input type="text" class="ghichu" placeholder="Sai ở đâu (ngắn)" aria-label="Ghi chú dòng {d['stt']}">
+  </fieldset>
+</article>""")
+    return f"""<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm tay 30 liên kết</title>
+<style>
+:root {{ --nen:#f7f7f5; --the:#ffffff; --chu:#1d1d1b; --phu:#5d5d58; --vien:#d9d8d2; --nhan:#2f5b8a; --mark:#fff1a8; }}
+@media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{ --nen:#161615; --the:#22221f; --chu:#ecebe6; --phu:#a9a8a0; --vien:#3a3a35; --nhan:#8db8e8; --mark:#5c5220; }} }}
+* {{ box-sizing:border-box; }}
+body {{ margin:0; background:var(--nen); color:var(--chu); font:16px/1.55 system-ui, "Segoe UI", Roboto, sans-serif; }}
+main {{ max-width:880px; margin:0 auto; padding:24px 16px 80px; }}
+h1 {{ font-size:1.5rem; margin:0 0 8px; }}
+.huongdan {{ background:var(--the); border:1px solid var(--vien); border-radius:10px; padding:14px 18px; }}
+.huongdan ol {{ margin:6px 0 0 18px; padding:0; }}
+.the {{ background:var(--the); border:1px solid var(--vien); border-radius:10px; padding:14px 18px; margin:14px 0; }}
+.the header {{ display:flex; gap:10px; align-items:center; margin-bottom:6px; }}
+.so {{ font-weight:700; min-width:2.2em; height:2.2em; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--vien); }}
+.nhom {{ color:var(--phu); font-size:.92rem; }}
+.nhan {{ margin:6px 0; }} .phu, .trich {{ color:var(--phu); font-size:.92rem; margin:4px 0; }}
+blockquote {{ margin:6px 0; padding:8px 12px; border-left:3px solid var(--nhan); background:color-mix(in srgb, var(--nen) 60%, transparent); }}
+mark {{ background:var(--mark); color:inherit; padding:0 2px; font-weight:600; }}
+.nut a {{ display:inline-block; margin:4px 10px 4px 0; padding:6px 12px; border:1px solid var(--nhan); border-radius:8px; color:var(--nhan); text-decoration:none; }}
+.nut a:hover {{ background:color-mix(in srgb, var(--nhan) 12%, transparent); }}
+fieldset {{ border:1px dashed var(--vien); border-radius:8px; margin-top:8px; display:flex; flex-wrap:wrap; gap:14px; align-items:center; }}
+.ghichu {{ flex:1 1 220px; min-width:0; padding:6px 8px; border:1px solid var(--vien); border-radius:6px; background:var(--nen); color:var(--chu); }}
+#tong {{ position:sticky; bottom:0; background:var(--the); border-top:1px solid var(--vien); padding:12px 16px; }}
+#tong .hang {{ max-width:880px; margin:0 auto; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }}
+#tong button {{ padding:8px 14px; border-radius:8px; border:1px solid var(--nhan); background:var(--nhan); color:var(--the); font-weight:600; cursor:pointer; }}
+#vanban {{ width:100%; max-width:880px; display:none; margin:8px auto 0; min-height:5em; }}
+</style></head>
+<body><main>
+<h1>Kiểm tay 30 liên kết dẫn chiếu — cổng GĐ1</h1>
+<div class="huongdan">
+<p>Máy chọn ngẫu nhiên {thong_ke['so_chon']} trong {thong_ke['tong_canh']} liên kết, chia đều cho các cặp văn bản (hạt giống {thong_ke['hat']}). Với mỗi dòng:</p>
+<ol>
+<li>Bấm <b>1. Mở chỗ dẫn chiếu</b>. Trang mở đúng đoạn có câu được trích ở dòng đó.</li>
+<li>Trong câu đó, bấm vào cụm chữ được tô vàng. Trang phải tới đúng chỗ ghi ở <b>Phải tới</b>, và nội dung ở đó phải là điều khoản câu kia nói tới (theo hiểu biết pháp lý của anh).</li>
+<li>Tại chỗ đến, mở ô <b>"Được dẫn chiếu từ"</b>. Trong đó phải có một dòng trỏ ngược về chỗ dẫn chiếu.</li>
+<li>Chọn Đúng hoặc Sai. Nếu Sai, ghi ngắn sai ở đâu.</li>
+</ol>
+<p>Xong cả 30 dòng thì bấm <b>Chép kết quả</b> ở cuối trang và dán vào cuộc trò chuyện với Claude. Lựa chọn của anh được giữ trên trình duyệt này nếu anh đóng trang giữa chừng.</p>
+</div>
+{''.join(the)}
+</main>
+<div id="tong"><div class="hang"><span id="dem">Đã kiểm 0/{len(ds)}</span><button id="chep" type="button">Chép kết quả</button></div>
+<textarea id="vanban" readonly aria-label="Kết quả để dán"></textarea></div>
+<script>
+(function() {{
+  var KHOA = 'kiem-tay-gd1-30';
+  var tong = {len(ds)};
+  function luu(d) {{ try {{ localStorage.setItem(KHOA, JSON.stringify(d)); }} catch (e) {{}} }}
+  function doc() {{ try {{ return JSON.parse(localStorage.getItem(KHOA) || '{{}}'); }} catch (e) {{ return {{}}; }} }}
+  var d = doc();
+  document.querySelectorAll('.the').forEach(function(t) {{
+    var s = t.getAttribute('data-stt'), g = d[s] || {{}};
+    t.querySelectorAll('input[type=radio]').forEach(function(r) {{
+      if (g.kq === r.value) r.checked = true;
+      r.addEventListener('change', function() {{ d[s] = d[s] || {{}}; d[s].kq = r.value; luu(d); capNhat(); }});
+    }});
+    var gc = t.querySelector('.ghichu'); gc.value = g.gc || '';
+    gc.addEventListener('input', function() {{ d[s] = d[s] || {{}}; d[s].gc = gc.value; luu(d); }});
+  }});
+  function capNhat() {{
+    var n = 0; for (var k in d) if (d[k] && d[k].kq) n++;
+    document.getElementById('dem').textContent = 'Đã kiểm ' + n + '/' + tong;
+  }}
+  capNhat();
+  document.getElementById('chep').addEventListener('click', function() {{
+    var dung = 0, sai = [], chua = [];
+    for (var i = 1; i <= tong; i++) {{
+      var g = d[i] || {{}};
+      if (g.kq === 'dung') dung++; else if (g.kq === 'sai') sai.push(i + (g.gc ? ' (' + g.gc + ')' : '')); else chua.push(i);
+    }}
+    var s = 'Kết quả kiểm tay 30 liên kết GĐ1: đúng ' + dung + '/' + tong + '; sai: ' + (sai.length ? sai.join('; ') : 'không') +
+            (chua.length ? '; chưa kiểm: ' + chua.join(', ') : '') + '.';
+    var ta = document.getElementById('vanban'); ta.value = s; ta.style.display = 'block'; ta.select();
+    try {{ navigator.clipboard.writeText(s); }} catch (e) {{}}
+    try {{ document.execCommand('copy'); }} catch (e) {{}}
+  }});
+}})();
+</script>
+</body></html>
+"""
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Chọn liên kết kiểm tay (cổng H1)")
+    ap.add_argument("--ra", required=True, help="thư mục ghi trang HTML và JSON")
+    ap.add_argument("--site", default="site", help="đường dẫn tương đối từ trang kiểm tay tới thư mục site")
+    ap.add_argument("--so", type=int, default=30)
+    ap.add_argument("--hat", type=int, default=20261015)
+    a = ap.parse_args()
+    ds, tk = chon(a.so, a.hat)
+    neo = neo_trong_site(ROOT / "site")
+    thieu = []
+    for d in ds:
+        for phia in ("nguon", "dich"):
+            trang, _, n = d[phia]["url"].partition("#")
+            if n not in neo.get(Path(trang).name, set()):
+                thieu.append(d[phia]["url"])
+    if thieu:
+        print(f"LỖI: {len(thieu)} neo không có trong site: {thieu[:5]}", file=sys.stderr)
+        return 1
+    ra = Path(a.ra)
+    ra.mkdir(parents=True, exist_ok=True)
+    (ra / "kiem-tay-30-lien-ket.json").write_text(json.dumps({"thong_ke": tk, "danh_sach": ds},
+                                                             ensure_ascii=False, indent=2), encoding="utf-8")
+    (ra / "kiem-tay-30-lien-ket.html").write_text(trang_html(ds, tk, a.site), encoding="utf-8")
+    print(json.dumps(tk, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
