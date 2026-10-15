@@ -1931,5 +1931,742 @@
       "L143-2025::D10::K2"
     ],
     "reason": null
+  },
+  {
+    "id": "GOLD-GD1-001",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::D5::K3",
+    "context_sentence": "Khoản 3 Điều 4 Nghị định số 96/2026/NĐ-CP",
+    "span": "Khoản 3 Điều 4 Nghị định số 96/2026/NĐ-CP",
+    "mention_text": "Khoản 3 Điều 4 Nghị định số 96/2026/NĐ-CP",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026::D4::K3"
+    ],
+    "reason": null,
+    "can_cu": "Ô cột căn cứ (dòng Mẫu I.1.21) của bảng Danh mục mẫu nêu đủ số hiệu Nghị định số 96/2026/NĐ-CP, văn bản IN_CORPUS ND96-2026; khoản 3 Điều 4 Nghị định 96 có trong JSON nên VALIDATED. Bảng thuộc khối của TT55-2026::D5::K3 (ingest gắn Danh mục vào khoản 3 Điều 5) nên source_node là node này.",
+    "o_bang": {
+      "block": 4,
+      "row": 30,
+      "col": 1,
+      "cell_block": 1
+    }
+  },
+  {
+    "id": "GOLD-GD1-002",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-I::FM-I_1_8_d",
+    "context_sentence": "Điểm a khoản 2 Điều 60 Nghị định số 96/2026/NĐ-CP",
+    "span": "Điểm a khoản 2 Điều 60 Nghị định số 96/2026/NĐ-CP",
+    "mention_text": "Điểm a khoản 2 Điều 60 Nghị định số 96/2026/NĐ-CP",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026::D60::K2::P-a"
+    ],
+    "reason": null,
+    "can_cu": "Ô bảng đầu Mẫu I.1.8.d dẫn chiếu điểm a khoản 2 Điều 60 Nghị định số 96/2026/NĐ-CP (IN_CORPUS ND96-2026); điểm này có trong JSON nên VALIDATED.",
+    "o_bang": {
+      "block": 3,
+      "row": 0,
+      "col": 0,
+      "cell_block": 0
+    }
+  },
+  {
+    "id": "GOLD-GD1-003",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-I::FM-I_2_4",
+    "context_sentence": "- Điểm đ khoản 1 và điểm d khoản 3 Điều 31 Nghị định số 96/2026/NĐ-CP",
+    "span": "Điểm đ khoản 1 và điểm d khoản 3 Điều 31 Nghị định số 96/2026/NĐ-CP",
+    "mention_text": "Điểm đ khoản 1 và điểm d khoản 3 Điều 31 Nghị định số 96/2026/NĐ-CP",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026::D31::K1::P-dd",
+      "ND96-2026::D31::K3::P-d"
+    ],
+    "reason": null,
+    "can_cu": "Hai mục dùng chung \"Điều 31\" và DOCREF cuối \"Nghị định số 96/2026/NĐ-CP\" (IN_CORPUS): điểm đ khoản 1 và điểm d khoản 3 Điều 31 Nghị định 96, cả hai có trong JSON (đ → P-dd) nên VALIDATED với 2 đích."
+  },
+  {
+    "id": "GOLD-GD1-004",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-I::FM-I_1_3",
+    "context_sentence": "- Khoản 1 và 5 Điều 47 Nghị định số 96/2026/NĐ-CP (Cấp Giấy chứng nhận đăng ký đầu tư đối với dự án theo thủ tục đầu tư đặc biệt)",
+    "span": "Khoản 1 và 5 Điều 47 Nghị định số 96/2026/NĐ-CP",
+    "mention_text": "Khoản 1 và 5 Điều 47 Nghị định số 96/2026/NĐ-CP",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026::D47::K1",
+      "ND96-2026::D47::K5"
+    ],
+    "reason": null,
+    "can_cu": "\"Khoản 1 và 5 Điều 47\" là danh sách khoản của cùng Điều 47 Nghị định số 96/2026/NĐ-CP (IN_CORPUS); khoản 1 và khoản 5 Điều 47 đều có trong JSON nên VALIDATED với 2 đích."
+  },
+  {
+    "id": "GOLD-GD1-005",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-I::FM-I_2_6",
+    "context_sentence": "Điều 38, Điều 39, Điều 43, Điều 47 Nghị định số 96/2026/NĐ-CP",
+    "span": "Điều 38, Điều 39, Điều 43, Điều 47 Nghị định số 96/2026/NĐ-CP",
+    "mention_text": "Điều 38, Điều 39, Điều 43, Điều 47 Nghị định số 96/2026/NĐ-CP",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026::D38",
+      "ND96-2026::D39",
+      "ND96-2026::D43",
+      "ND96-2026::D47"
+    ],
+    "reason": null,
+    "can_cu": "Theo ngữ pháp v2.1 §11.1, DOCREF ở cuối áp dụng cho mọi ITEM chưa có DOCREF riêng: Điều 38, 39, 43, 47 đều của Nghị định số 96/2026/NĐ-CP (IN_CORPUS) và đều có trong JSON nên VALIDATED với 4 đích."
+  },
+  {
+    "id": "GOLD-GD1-006",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-I::FM-I_2_8",
+    "context_sentence": "Điều 44 và Điều 109 Nghị định số 96/2026/NĐ-CP",
+    "span": "Điều 44 và Điều 109 Nghị định số 96/2026/NĐ-CP",
+    "mention_text": "Điều 44 và Điều 109 Nghị định số 96/2026/NĐ-CP",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026::D44",
+      "ND96-2026::D109"
+    ],
+    "reason": null,
+    "can_cu": "\"Điều 44 và Điều 109\" dùng chung DOCREF Nghị định số 96/2026/NĐ-CP (IN_CORPUS); cả hai Điều có trong JSON nên VALIDATED với 2 đích."
+  },
+  {
+    "id": "GOLD-GD1-007",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-I::FM-I_1_19",
+    "context_sentence": "Điều 45 Nghị định số 96/2026/NĐ-CP",
+    "span": "Điều 45 Nghị định số 96/2026/NĐ-CP",
+    "mention_text": "Điều 45 Nghị định số 96/2026/NĐ-CP",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026::D45"
+    ],
+    "reason": null,
+    "can_cu": "Dẫn chiếu cấp Điều tới Nghị định số 96/2026/NĐ-CP (IN_CORPUS); Điều 45 Nghị định 96 không chia khoản và có trong JSON nên đích là ND96-2026::D45, VALIDATED."
+  },
+  {
+    "id": "GOLD-GD1-008",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-I::FM-I_2_2",
+    "context_sentence": "- Điểm c khoản 3 Điều 53 Nghị định số 96/2026/NĐ-CP (Dự án thuộc trường hợp điều chỉnh tiến độ thực hiện, thời hạn hoạt động của dự án đầu tư theo quy định tại khoản 5 Điều 28 của Nghị định số 96/2026/NĐ-CP hoặc nhà đầu tư có nhu cầu cập nhật thông tin về địa điểm thực hiện dự án đầu tư trên cơ sở sắp xếp đơn vị hành chính và tổ chức chính quyền địa phương hai cấp)",
+    "span": "khoản 5 Điều 28 của Nghị định số 96/2026/NĐ-CP",
+    "mention_text": "khoản 5 Điều 28 của Nghị định số 96/2026/NĐ-CP",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026::D28::K5"
+    ],
+    "reason": null,
+    "can_cu": "Có liên từ \"của\" trước tên văn bản đủ số hiệu Nghị định số 96/2026/NĐ-CP (IN_CORPUS); khoản 5 Điều 28 Nghị định 96 có trong JSON nên VALIDATED."
+  },
+  {
+    "id": "GOLD-GD1-009",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-II::FM-II_4_1",
+    "context_sentence": "Căn cứ quy định tại khoản 3 Điều 89 số 96/2026/NĐ-CP ngày 31 tháng 3 năm 2026 của Chính phủ quy định chi tiết và hướng dẫn thi hành một số điều của Luật Đầu tư, …………. (Tên đơn vị tổ chức/Cá nhân) xin thông báo kết quả hoạt động xúc tiến đầu tư đã thông báo tại văn bản số………. ngày…………. như sau:",
+    "span": "khoản 3 Điều 89 số 96/2026/NĐ-CP",
+    "mention_text": "khoản 3 Điều 89 số 96/2026/NĐ-CP",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026::D89::K3"
+    ],
+    "reason": null,
+    "can_cu": "Văn bản sót chữ \"Nghị định\" nhưng số hiệu \"96/2026/NĐ-CP\" khớp đầy đủ alias số hiệu của ND96-2026 trong registry (dòng dẫn của chính mẫu ghi \"Khoản 3 Điều 89 Nghị định số 96/2026/NĐ-CP\"); khoản 3 Điều 89 có trong JSON nên VALIDATED."
+  },
+  {
+    "id": "GOLD-GD1-010",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-I::FM-I_2_5_b",
+    "context_sentence": "- Điểm đ khoản 8 Điều 57 Nghị định số 96/2026/NĐ-CP (Trường hợp nhà đầu tư chuyển nhượng một phần hoặc toàn bộ dự án)",
+    "span": "Điểm đ khoản 8 Điều 57 Nghị định số 96/2026/NĐ-CP",
+    "mention_text": "Điểm đ khoản 8 Điều 57 Nghị định số 96/2026/NĐ-CP",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026::D57::K8::P-dd"
+    ],
+    "reason": null,
+    "can_cu": "Dẫn chiếu điểm đ khoản 8 Điều 57 Nghị định số 96/2026/NĐ-CP (IN_CORPUS); điểm đ (slug P-dd) có trong JSON nên VALIDATED."
+  },
+  {
+    "id": "GOLD-GD1-011",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-I::FM-I_1_12",
+    "context_sentence": "Các điểm a, b khoản 2 Điều 66 Nghị định số 96/2026/NĐ-CP",
+    "span": "Các điểm a, b khoản 2 Điều 66 Nghị định số 96/2026/NĐ-CP",
+    "mention_text": "Các điểm a, b khoản 2 Điều 66 Nghị định số 96/2026/NĐ-CP",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026::D66::K2::P-a",
+      "ND96-2026::D66::K2::P-b"
+    ],
+    "reason": null,
+    "can_cu": "\"Các điểm a, b khoản 2 Điều 66\" là 2 điểm của cùng khoản 2 Điều 66 Nghị định số 96/2026/NĐ-CP (IN_CORPUS); cả hai có trong JSON nên VALIDATED với 2 đích."
+  },
+  {
+    "id": "GOLD-GD1-012",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-II::FM-II_1_5",
+    "context_sentence": "(Áp dụng đối với trường hợp điều chỉnh hoạt động xúc tiến đầu tư thuộc chương trình xúc tiến đầu tư quốc gia quy định tại điểm d khoản 2 và điểm a khoản 3 Điều 85 Nghị định số 96/2026/NĐ-CP)",
+    "span": "điểm d khoản 2 và điểm a khoản 3 Điều 85 Nghị định số 96/2026/NĐ-CP",
+    "mention_text": "điểm d khoản 2 và điểm a khoản 3 Điều 85 Nghị định số 96/2026/NĐ-CP",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026::D85::K2::P-d",
+      "ND96-2026::D85::K3::P-a"
+    ],
+    "reason": null,
+    "can_cu": "Hai mục \"điểm d khoản 2\" và \"điểm a khoản 3\" cùng thuộc Điều 85 và DOCREF cuối Nghị định số 96/2026/NĐ-CP (IN_CORPUS); cả hai điểm có trong JSON nên VALIDATED với 2 đích."
+  },
+  {
+    "id": "GOLD-GD1-013",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-I::FM-I_3_1",
+    "context_sentence": "Điểm a khoản 2 Điều 47 Luật Đầu tư, khoản 2 Điều 94 và điểm a khoản 1 Điều 96 Nghị định số 96/2026/NĐ-CP",
+    "span": "khoản 2 Điều 94 và điểm a khoản 1 Điều 96 Nghị định số 96/2026/NĐ-CP",
+    "mention_text": "khoản 2 Điều 94 và điểm a khoản 1 Điều 96 Nghị định số 96/2026/NĐ-CP",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026::D94::K2",
+      "ND96-2026::D96::K1::P-a"
+    ],
+    "reason": null,
+    "can_cu": "Cụm sau dấu phẩy có DOCREF riêng ở cuối là Nghị định số 96/2026/NĐ-CP, không thuộc \"Luật Đầu tư\" đứng trước (Luật 143 chỉ có 52 Điều); khoản 2 Điều 94 và điểm a khoản 1 Điều 96 Nghị định 96 có trong JSON nên VALIDATED với 2 đích."
+  },
+  {
+    "id": "GOLD-GD1-014",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-I::FM-I_1_20",
+    "context_sentence": "- Khoản 3 Điều 100 Nghị định số 96/2026/NĐ-CP (trường hợp cấp đổi Giấy chứng nhận đăng ký đầu tư)",
+    "span": "Khoản 3 Điều 100 Nghị định số 96/2026/NĐ-CP",
+    "mention_text": "Khoản 3 Điều 100 Nghị định số 96/2026/NĐ-CP",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026::D100::K3"
+    ],
+    "reason": null,
+    "can_cu": "Dẫn chiếu khoản 3 Điều 100 Nghị định số 96/2026/NĐ-CP (IN_CORPUS), quy định về cấp đổi Giấy chứng nhận; khoản này có trong JSON nên VALIDATED."
+  },
+  {
+    "id": "GOLD-GD1-015",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-I::FM-I_2_22",
+    "context_sentence": "Điểm g khoản 1 Điều 6 Nghị định số 96/2026/NĐ-CP",
+    "span": "Điểm g khoản 1 Điều 6 Nghị định số 96/2026/NĐ-CP",
+    "mention_text": "Điểm g khoản 1 Điều 6 Nghị định số 96/2026/NĐ-CP",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026::D6::K1::P-g"
+    ],
+    "reason": null,
+    "can_cu": "Dẫn chiếu điểm g khoản 1 Điều 6 Nghị định số 96/2026/NĐ-CP (IN_CORPUS), trường hợp từ chối cấp, điều chỉnh văn bản về đầu tư; điểm g có trong JSON nên VALIDATED."
+  },
+  {
+    "id": "GOLD-GD1-016",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::D5::K3",
+    "context_sentence": "Khoản 5 Điều 47 Luật Đầu tư và điểm a khoản 1 Điều 96 Nghị định số 96/2026/NĐ-CP",
+    "span": "điểm a khoản 1 Điều 96 Nghị định số 96/2026/NĐ-CP",
+    "mention_text": "điểm a khoản 1 Điều 96 Nghị định số 96/2026/NĐ-CP",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026::D96::K1::P-a"
+    ],
+    "reason": null,
+    "can_cu": "Ô bảng Danh mục mẫu (dòng Mẫu I.3.3) có hai dẫn chiếu, mỗi cái có DOCREF riêng; cụm thứ hai thuộc Nghị định số 96/2026/NĐ-CP (IN_CORPUS), điểm a khoản 1 Điều 96 có trong JSON nên VALIDATED.",
+    "o_bang": {
+      "block": 4,
+      "row": 61,
+      "col": 1,
+      "cell_block": 1
+    }
+  },
+  {
+    "id": "GOLD-GD1-017",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-II::FM-II_1_1",
+    "context_sentence": "Căn cứ quy định tại Điều 49 Luật Đầu tư, Điều 85 Nghị định số 96/2026/NĐ-CP ngày 31 tháng 3 năm 2026 của Chính phủ quy định chi tiết và hướng dẫn thi hành một số điều của Luật Đầu tư",
+    "span": "Điều 49 Luật Đầu tư",
+    "mention_text": "Điều 49 Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D49"
+    ],
+    "reason": null,
+    "can_cu": "Tên ngắn \"Luật Đầu tư\" theo sau là dấu phẩy (thuộc FOLLOWERS_CLOSE), chỉ khớp một VB IN_CORPUS là L143-2025, luật hiện hành mà TT55 căn cứ (tiền văn TT55: Luật Đầu tư số 143/2025/QH15); Điều 49 có trong JSON nên VALIDATED."
+  },
+  {
+    "id": "GOLD-GD1-018",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::D5::K3",
+    "context_sentence": "Quyết định chấm dứt toàn bộ hoạt động của dự án đầu tư (Trường hợp theo quy định tại khoản 2 Điều 36 Luật Đầu tư)",
+    "span": "khoản 2 Điều 36 Luật Đầu tư",
+    "mention_text": "khoản 2 Điều 36 Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D36::K2"
+    ],
+    "reason": null,
+    "can_cu": "Tên ngắn \"Luật Đầu tư\" theo sau là \")\" (FOLLOWERS_CLOSE) chỉ khớp L143-2025, luật hiện hành TT55 căn cứ; khoản 2 Điều 36 (cơ quan đăng ký đầu tư chấm dứt hoạt động dự án) có trong JSON nên VALIDATED.",
+    "o_bang": {
+      "block": 4,
+      "row": 50,
+      "col": 1,
+      "cell_block": 0
+    }
+  },
+  {
+    "id": "GOLD-GD1-019",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-I::FM-I_1_5",
+    "context_sentence": "Khoản 2 Điều 38 Nghị định số 96/2026/NĐ-CP (Dự án đầu tư đã được chấp thuận chủ trương đầu tư và nhà đầu tư đã trúng đấu giá, trúng thầu; dự án đầu tư thuộc diện chấp thuận nhà đầu tư theo quy định tại khoản 3 Điều 23 Luật Đầu tư và thuộc diện cấp Giấy chứng nhận đăng ký đầu tư)",
+    "span": "khoản 3 Điều 23 Luật Đầu tư",
+    "mention_text": "khoản 3 Điều 23 Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D23::K3"
+    ],
+    "reason": null,
+    "can_cu": "Tên ngắn \"Luật Đầu tư\" theo sau là \"và\" (FOLLOWERS_CLOSE) chỉ khớp L143-2025; khoản 3 Điều 23 (các trường hợp chấp thuận nhà đầu tư) có trong JSON nên VALIDATED."
+  },
+  {
+    "id": "GOLD-GD1-020",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-I::FM-I_4_8_a",
+    "context_sentence": "Điểm đ khoản 2 Điều 47 Luật Đầu tư và điểm a khoản 3 Điều 93 Nghị định số 96/2026/NĐ-CP (Thời hạn báo cáo: trước ngày 31 tháng 5 năm sau năm báo cáo)",
+    "span": "Điểm đ khoản 2 Điều 47 Luật Đầu tư",
+    "mention_text": "Điểm đ khoản 2 Điều 47 Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D47::K2::P-dd"
+    ],
+    "reason": null,
+    "can_cu": "Tên ngắn \"Luật Đầu tư\" theo sau là \"và\" (FOLLOWERS_CLOSE) chỉ khớp L143-2025; điểm đ khoản 2 Điều 47 (Bộ Tài chính báo cáo hằng năm) có trong JSON với slug P-dd nên VALIDATED."
+  },
+  {
+    "id": "GOLD-GD1-021",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::D5::K3",
+    "context_sentence": "Khoản 5 Điều 47 Luật Đầu tư và điểm a khoản 1 Điều 96 Nghị định số 96/2026/NĐ-CP",
+    "span": "Khoản 5 Điều 47 Luật Đầu tư",
+    "mention_text": "Khoản 5 Điều 47 Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D47::K5"
+    ],
+    "reason": null,
+    "can_cu": "Cụm đầu trong ô bảng Danh mục mẫu (dòng Mẫu I.3.3): \"Luật Đầu tư\" theo sau là \"và\" (FOLLOWERS_CLOSE) chỉ khớp L143-2025; khoản 5 Điều 47 có trong JSON nên VALIDATED.",
+    "o_bang": {
+      "block": 4,
+      "row": 61,
+      "col": 1,
+      "cell_block": 1
+    }
+  },
+  {
+    "id": "GOLD-GD1-022",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-I::FM-I_4_1",
+    "context_sentence": "Áp dụng đối với Ủy ban nhân dân cấp tỉnh theo quy định tại điểm c khoản 2 Điều 47 Luật Đầu tư và khoản 2 Điều 93 Nghị định số 96/2026/NĐ-CP)",
+    "span": "điểm c khoản 2 Điều 47 Luật Đầu tư",
+    "mention_text": "điểm c khoản 2 Điều 47 Luật Đầu tư",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025::D47::K2::P-c"
+    ],
+    "reason": null,
+    "can_cu": "Tên ngắn \"Luật Đầu tư\" theo sau là \"và\" (FOLLOWERS_CLOSE) chỉ khớp L143-2025; điểm c khoản 2 Điều 47 (Ủy ban nhân dân cấp tỉnh báo cáo) có trong JSON nên VALIDATED."
+  },
+  {
+    "id": "GOLD-GD1-023",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::D5::K2",
+    "context_sentence": "Đối với các hồ sơ hợp lệ được lập theo các mẫu văn bản quy định tại các Thông tư nêu tại khoản 1 Điều này và đã được cơ quan có thẩm quyền tiếp nhận trước thời điểm Thông tư này có hiệu lực thi hành nhưng chưa trả kết quả thì tiếp tục được xử lý, giải quyết.",
+    "span": "khoản 1 Điều này",
+    "mention_text": "khoản 1 Điều này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "TT55-2026::D5::K1"
+    ],
+    "reason": null,
+    "can_cu": "\"khoản 1 Điều này\" là tham chiếu cấu trúc rõ ràng tới Điều hiện tại (Điều 5 TT55); theo v2.1 §6 (CAUTION) và §11.3, \"Điều này/khoản này/điểm này\" là VALIDATED chứ không phải SAME_DOC_DEFAULT; đích TT55-2026::D5::K1 có trong JSON."
+  },
+  {
+    "id": "GOLD-GD1-024",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-II::FM-II_1_5",
+    "context_sentence": "(i) Biểu tổng hợp đề xuất thực hiện chương trình xúc tiến đầu tư quốc gia sau điều chỉnh/bổ sung (áp dụng mẫu II.1.2);",
+    "span": "mẫu II.1.2",
+    "mention_text": "mẫu II.1.2",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "TT55-2026::PL-II::FM-II_1_2"
+    ],
+    "reason": null,
+    "can_cu": "Dẫn chiếu trần \"mẫu II.1.2\" không nêu tên văn bản, cửa sổ không có VB khác; Mẫu II.1.2 có trong chính TT55 (TT55-2026::PL-II::FM-II_1_2) nên SAME_DOC_DEFAULT."
+  },
+  {
+    "id": "GOLD-GD1-025",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "holdout",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-II::FM-II_1_3",
+    "context_sentence": "5 Dự toán xây dựng theo mẫu II.1.4.",
+    "span": "mẫu II.1.4",
+    "mention_text": "mẫu II.1.4",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "TT55-2026::PL-II::FM-II_1_4"
+    ],
+    "reason": null,
+    "can_cu": "Dẫn chiếu trần tới Mẫu II.1.4 của chính TT55; dấu chấm cuối câu không thuộc ký hiệu mẫu; đích TT55-2026::PL-II::FM-II_1_4 có trong JSON nên SAME_DOC_DEFAULT."
+  },
+  {
+    "id": "GOLD-GD1-026",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-II::FM-II_2_1",
+    "context_sentence": "(ii) Danh mục dự án đầu tư đang có nhà đầu tư quan tâm (Mẫu I.4.4).",
+    "span": "Mẫu I.4.4",
+    "mention_text": "Mẫu I.4.4",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "TT55-2026::PL-I::FM-I_4_4"
+    ],
+    "reason": null,
+    "can_cu": "Dẫn chiếu trần từ Mẫu II.2.1 (Phụ lục II) tới Mẫu I.4.4 (Phụ lục I) của cùng TT55, không có VB khác trong cửa sổ; đích có trong JSON nên SAME_DOC_DEFAULT."
+  },
+  {
+    "id": "GOLD-GD1-027",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "holdout",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-II::FM-II_4_2",
+    "context_sentence": "(i) Biểu tổng hợp tình hình thực hiện chương trình xúc tiến đầu tư năm …… (Mẫu II.4.3);",
+    "span": "Mẫu II.4.3",
+    "mention_text": "Mẫu II.4.3",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "TT55-2026::PL-II::FM-II_4_3"
+    ],
+    "reason": null,
+    "can_cu": "Dẫn chiếu trần tới Mẫu II.4.3 của chính TT55, không có VB khác trong cửa sổ; đích TT55-2026::PL-II::FM-II_4_3 có trong JSON nên SAME_DOC_DEFAULT."
+  },
+  {
+    "id": "GOLD-GD1-028",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::D5::K3",
+    "context_sentence": "Mẫu I.1.8.a",
+    "span": "Mẫu I.1.8.a",
+    "mention_text": "Mẫu I.1.8.a",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "TT55-2026::PL-I::FM-I_1_8_a"
+    ],
+    "reason": null,
+    "can_cu": "Ô cột \"Ký hiệu\" của bảng Danh mục mẫu là dẫn chiếu trần tới Mẫu I.1.8.a của chính TT55 (cùng cách xử lý như GOLD-SDD-027); đích có hậu tố chữ TT55-2026::PL-I::FM-I_1_8_a có trong JSON nên SAME_DOC_DEFAULT.",
+    "o_bang": {
+      "block": 4,
+      "row": 11,
+      "col": 2,
+      "cell_block": 0
+    }
+  },
+  {
+    "id": "GOLD-GD1-029",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "holdout",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::D5::K3",
+    "context_sentence": "Mẫu II.3.2",
+    "span": "Mẫu II.3.2",
+    "mention_text": "Mẫu II.3.2",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "TT55-2026::PL-II::FM-II_3_2"
+    ],
+    "reason": null,
+    "can_cu": "Ô cột \"Ký hiệu\" của bảng Danh mục mẫu, dẫn chiếu trần tới Mẫu II.3.2 thuộc Phụ lục II của chính TT55; đích có trong JSON nên SAME_DOC_DEFAULT.",
+    "o_bang": {
+      "block": 4,
+      "row": 95,
+      "col": 2,
+      "cell_block": 0
+    }
+  },
+  {
+    "id": "GOLD-GD1-030",
+    "category": "UNRESOLVED",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PRE",
+    "context_sentence": "Căn cứ Nghị định số 166/2025/NĐ-CP ngày 30 tháng 6 năm 2025 của Chính phủ sửa đổi, bổ sung một số điều của Nghị định số 29/2025/NĐ-CP ngày 24 tháng 02 năm 2025 của Chính phủ quy định chức năng, nhiệm vụ, quyền hạn và cơ cấu tổ chức của Bộ Tài chính;",
+    "span": "Nghị định số 166/2025/NĐ-CP",
+    "mention_text": "Nghị định số 166/2025/NĐ-CP",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry",
+    "can_cu": "Nêu tên văn bản có số hiệu Nghị định số 166/2025/NĐ-CP (sửa Nghị định 29/2025 về tổ chức Bộ Tài chính); không có trong registry, ngoài corpus nên UNRESOLVED."
+  },
+  {
+    "id": "GOLD-GD1-031",
+    "category": "UNRESOLVED",
+    "split": "holdout",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::D5::K1",
+    "context_sentence": "1. Thông tư này có hiệu lực thi hành kể từ ngày ký và thay thế Thông tư số 03/2021/TT-BKHĐT ngày 09 tháng 4 năm 2021 của Bộ trưởng Bộ Kế hoạch và Đầu tư quy định mẫu văn bản, báo cáo liên quan đến hoạt động đầu tư tại Việt Nam, đầu tư từ Việt Nam ra nước ngoài và xúc tiến đầu tư, Thông tư số 25/2023/TT-BKHĐT ngày 31 tháng 12 năm 2023 của Bộ trưởng Bộ Kế hoạch và Đầu tư sửa đổi, bổ sung một số Điều của Thông tư số 03/2021/TT-BKHĐT ngày 09 tháng 4 năm 2021 của Bộ trưởng Bộ Kế hoạch và Đầu tư quy định mẫu văn bản, báo cáo liên quan đến hoạt động đầu tư tại Việt Nam, đầu tư từ Việt Nam ra nước ngoài và xúc tiến đầu tư và Thông tư số 06/2025/TT-BKHĐT ngày 12 tháng 02 năm 2025 của Bộ trưởng Bộ Kế hoạch và Đầu tư quy định mẫu văn bản liên quan đến thủ tục đầu tư đặc biệt.",
+    "span": "Thông tư số 25/2023/TT-BKHĐT",
+    "mention_text": "Thông tư số 25/2023/TT-BKHĐT",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry",
+    "can_cu": "Thông tư số 25/2023/TT-BKHĐT là văn bản bị TT55 thay thế, không có mục trong registry (ngoài corpus) nên UNRESOLVED."
+  },
+  {
+    "id": "GOLD-GD1-032",
+    "category": "UNRESOLVED",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::D5::K1",
+    "context_sentence": "1. Thông tư này có hiệu lực thi hành kể từ ngày ký và thay thế Thông tư số 03/2021/TT-BKHĐT ngày 09 tháng 4 năm 2021 của Bộ trưởng Bộ Kế hoạch và Đầu tư quy định mẫu văn bản, báo cáo liên quan đến hoạt động đầu tư tại Việt Nam, đầu tư từ Việt Nam ra nước ngoài và xúc tiến đầu tư, Thông tư số 25/2023/TT-BKHĐT ngày 31 tháng 12 năm 2023 của Bộ trưởng Bộ Kế hoạch và Đầu tư sửa đổi, bổ sung một số Điều của Thông tư số 03/2021/TT-BKHĐT ngày 09 tháng 4 năm 2021 của Bộ trưởng Bộ Kế hoạch và Đầu tư quy định mẫu văn bản, báo cáo liên quan đến hoạt động đầu tư tại Việt Nam, đầu tư từ Việt Nam ra nước ngoài và xúc tiến đầu tư và Thông tư số 06/2025/TT-BKHĐT ngày 12 tháng 02 năm 2025 của Bộ trưởng Bộ Kế hoạch và Đầu tư quy định mẫu văn bản liên quan đến thủ tục đầu tư đặc biệt.",
+    "span": "Thông tư số 06/2025/TT-BKHĐT",
+    "mention_text": "Thông tư số 06/2025/TT-BKHĐT",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry",
+    "can_cu": "Thông tư số 06/2025/TT-BKHĐT (mẫu văn bản thủ tục đầu tư đặc biệt) bị TT55 thay thế, không có trong registry nên UNRESOLVED."
+  },
+  {
+    "id": "GOLD-GD1-033",
+    "category": "UNRESOLVED",
+    "split": "holdout",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-I::FM-I_4_4",
+    "context_sentence": "- Cột 6 ngành cấp 1 theo quy định tại Quyết định số 36/2025/QĐ-TTg ngày 29/9/2025 của Thủ tướng Chính phủ",
+    "span": "Quyết định số 36/2025/QĐ-TTg",
+    "mention_text": "Quyết định số 36/2025/QĐ-TTg",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry",
+    "can_cu": "Quyết định số 36/2025/QĐ-TTg của Thủ tướng Chính phủ là văn bản có số hiệu nhưng không có trong registry (ngoài corpus) nên UNRESOLVED."
+  },
+  {
+    "id": "GOLD-GD1-034",
+    "category": "UNRESOLVED",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-II::FM-II_1_6",
+    "context_sentence": "Căn cứ Bộ Luật Dân sự số 91/2015/QH13 ngày 24 tháng 11 năm 2015;",
+    "span": "Bộ Luật Dân sự số 91/2015/QH13",
+    "mention_text": "Bộ Luật Dân sự số 91/2015/QH13",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry",
+    "can_cu": "Bộ luật Dân sự số 91/2015/QH13 (văn bản viết \"Bộ Luật\") là văn bản có số hiệu, không có trong registry nên UNRESOLVED; đây là căn cứ pháp lý của mẫu hợp đồng chứ không phải dẫn chiếu tới hợp đồng nên không thuộc loại trừ."
+  },
+  {
+    "id": "GOLD-GD1-035",
+    "category": "NEGATIVE",
+    "split": "holdout",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-II::FM-II_1_6",
+    "context_sentence": "Điều 4. Quyền và nghĩa vụ của các bên",
+    "span": "Điều 4",
+    "mention_text": "Điều 4",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "explicit_exclusion",
+    "can_cu": "Đây là tiêu đề Điều 4 của chính mẫu Hợp đồng giao nhiệm vụ (Mẫu II.1.6), không phải dẫn chiếu tới Điều 4 TT55; điều khoản của hợp đồng thuộc quy tắc loại trừ VB tư (v2.1 §5.4, §18 NEGATIVE) nên NOT_A_CITATION."
+  },
+  {
+    "id": "GOLD-GD1-036",
+    "category": "NEGATIVE",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-II::FM-II_1_6",
+    "context_sentence": "Điều 6. Lưu giữ hồ sơ, chứng từ",
+    "span": "Điều 6",
+    "mention_text": "Điều 6",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "explicit_exclusion",
+    "can_cu": "Tiêu đề Điều 6 của mẫu Hợp đồng giao nhiệm vụ (Mẫu II.1.6) là điều khoản nội bộ của hợp đồng, không phải dẫn chiếu pháp lý (TT55 cũng không có Điều 6) nên NOT_A_CITATION theo loại trừ VB tư."
+  },
+  {
+    "id": "GOLD-GD1-037",
+    "category": "NEGATIVE",
+    "split": "holdout",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-I::FM-I_2_9",
+    "context_sentence": "Điều 5: Các quyền, nghĩa vụ và trách nhiệm của các bên:",
+    "span": "Điều 5",
+    "mention_text": "Điều 5",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "explicit_exclusion",
+    "can_cu": "Tiêu đề Điều 5 của mẫu Văn bản thỏa thuận bảo đảm thực hiện dự án đầu tư (Mẫu I.2.9) là điều khoản của văn bản thỏa thuận, không phải dẫn chiếu tới Điều 5 TT55; thuộc nhóm loại trừ (hợp đồng, thỏa thuận) nên NOT_A_CITATION."
+  },
+  {
+    "id": "GOLD-GD1-038",
+    "category": "NEGATIVE",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PRE",
+    "context_sentence": "Số: 55/2026/TT-BTC",
+    "span": "55/2026/TT-BTC",
+    "mention_text": "55/2026/TT-BTC",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term",
+    "can_cu": "\"55/2026/TT-BTC\" trong ô \"Số:\" của bảng quốc hiệu là số, ký hiệu của chính Thông tư 55, không phải dẫn chiếu tới văn bản hay điều khoản nào nên NOT_A_CITATION.",
+    "o_bang": {
+      "block": 0,
+      "row": 1,
+      "col": 0,
+      "cell_block": 0
+    }
+  },
+  {
+    "id": "GOLD-GD1-039",
+    "category": "AMBIGUOUS",
+    "split": "holdout",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-I::FM-I_1_2",
+    "context_sentence": "b) Đối với các dự án đầu tư xây dựng không thuộc trường hợp quy định tại điểm a khoản này: bổ sung dự kiến phân chia dự án thành phần (nếu có).",
+    "span": "điểm a khoản này",
+    "mention_text": "điểm a khoản này",
+    "expected_status": "AMBIGUOUS",
+    "expected_targets": [],
+    "reason": "target_not_found",
+    "can_cu": "\"điểm a khoản này\" trỏ tới mục 14.a của chính mẫu Đề xuất dự án (Mẫu I.1.2); node hiện tại là FORM, không có khoản/điểm con nên không xác định được đích trong JSON, theo v2.1 §11.4 là AMBIGUOUS (target_not_found)."
+  },
+  {
+    "id": "GOLD-GD1-040",
+    "category": "UNRESOLVED",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D100::K1::P-c",
+    "context_sentence": "c) Đối với hồ sơ đang được giải quyết theo quy định tại khoản 7 Điều 29 Nghị định số 31/2021/NĐ-CP thì được tiếp tục thực hiện theo quy định tại Nghị định số 31/2021/NĐ-CP.",
+    "span": "khoản 7 Điều 29 Nghị định số 31/2021/NĐ-CP",
+    "mention_text": "khoản 7 Điều 29 Nghị định số 31/2021/NĐ-CP",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "KNOWN_EXTERNAL",
+    "can_cu": "Nghị định số 31/2021/NĐ-CP là mục KNOWN_EXTERNAL trong registry (ND31-2021, đã bị Nghị định 96 thay thế); khoản 7 Điều 29 thuộc Nghị định 31 chứ không phải Nghị định 96 nên UNRESOLVED."
+  },
+  {
+    "id": "GOLD-GD1-041",
+    "category": "UNRESOLVED",
+    "split": "holdout",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D111::K3::P-b",
+    "context_sentence": "b) Nghị định số 19/2025/NĐ-CP ngày 10 tháng 02 năm 2025 quy định chi tiết Luật Đầu tư về thủ tục đầu tư đặc biệt;",
+    "span": "Nghị định số 19/2025/NĐ-CP",
+    "mention_text": "Nghị định số 19/2025/NĐ-CP",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry",
+    "can_cu": "Nghị định số 19/2025/NĐ-CP (thủ tục đầu tư đặc biệt) không có trong registry; số hiệu phải khớp đầy đủ (v2.1 §11.1) nên không được nhầm với 19/2026/NĐ-CP, trả UNRESOLVED."
+  },
+  {
+    "id": "GOLD-GD1-042",
+    "category": "UNRESOLVED",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D99",
+    "context_sentence": "Điều 99. Sửa đổi, bổ sung, bãi bỏ một số điều của Nghị định số 19/2026/NĐ-CP ngày 14 tháng 01 năm 2026 của Chính phủ về trình tự, thủ tục thẩm định dự án quan trọng quốc gia và giám sát, đánh giá đầu tư",
+    "span": "Nghị định số 19/2026/NĐ-CP",
+    "mention_text": "Nghị định số 19/2026/NĐ-CP",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "KNOWN_EXTERNAL",
+    "can_cu": "Tiêu đề Điều 99 nêu Nghị định số 19/2026/NĐ-CP, khớp mục KNOWN_EXTERNAL ND19-2026 trong registry, ngoài corpus nên UNRESOLVED."
+  },
+  {
+    "id": "GOLD-GD1-043",
+    "category": "UNRESOLVED",
+    "split": "holdout",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::D108::K1::P-c",
+    "context_sentence": "c) Công ty cổ phần có vốn đầu tư nước ngoài được thành lập theo Nghị định số 38/2003/NĐ-CP ngày 15 tháng 4 năm 2003 của Chính phủ về việc chuyển đổi một số doanh nghiệp có vốn đầu tư nước ngoài sang hoạt động theo hình thức công ty cổ phần thực hiện quy định tương ứng đối với công ty cổ phần.",
+    "span": "Nghị định số 38/2003/NĐ-CP",
+    "mention_text": "Nghị định số 38/2003/NĐ-CP",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry",
+    "can_cu": "Nghị định số 38/2003/NĐ-CP không có trong registry, ngoài corpus nên UNRESOLVED."
+  },
+  {
+    "id": "GOLD-GD1-044",
+    "category": "NEGATIVE",
+    "split": "dev",
+    "source_doc": "ND96-2026",
+    "source_node": "ND96-2026::PRE",
+    "context_sentence": "Số: 96/2026/NĐ-CP",
+    "span": "96/2026/NĐ-CP",
+    "mention_text": "96/2026/NĐ-CP",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term",
+    "can_cu": "\"96/2026/NĐ-CP\" trong ô \"Số:\" của bảng quốc hiệu là số, ký hiệu của chính Nghị định 96, không phải dẫn chiếu nên NOT_A_CITATION.",
+    "o_bang": {
+      "block": 0,
+      "row": 1,
+      "col": 0,
+      "cell_block": 0
+    }
   }
 ]
