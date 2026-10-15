@@ -35,10 +35,6 @@ def load_json(path):
         return json.load(f)
 
 
-def node_to_anchor(node_id: str) -> str:
-    return node_id.replace("::", "-")
-
-
 def build_maps(citations_data, graph_data):
     """
     citation_map: {(doc_id, node_id, block_idx): [sorted citations]}
@@ -165,6 +161,60 @@ def render_table(block: dict, cell_cites=None, doc_id: str = "") -> list:
     return ["", *_table_html(block, cell_cites or {}, doc_id), ""]
 
 
+def _md_text(text: str) -> str:
+    """Escape Markdown inline specials in generated link text (v2.1 §12: \\ * _ [ ] < > |)."""
+    return re.sub(r"([\\*_\[\]<>|`])", r"\\\1", text)
+
+
+def render_backlinks(doc_id: str, incoming: list, registry_map: dict) -> list:
+    """Backlinks of one node, derived only from the citation graph (v2.1 §5.5, §12).
+
+    <details class="backlinks" markdown="1"><summary>Được dẫn chiếu từ (n)</summary>
+    then one group per source document (registry order), each source node linked
+    through ids.url_for. n = number of distinct source nodes.
+    """
+    if not incoming:
+        return []
+    lines = [""]
+
+    # Warning kept from the existing renderer (v2.1 is silent on it, QUY-TAC 1.2).
+    # Flagged sources are still listed in the backlinks block below, which must
+    # contain every incoming edge of the graph.
+    amendments = []
+    for bl in incoming:
+        bl_doc_title = registry_map.get(bl.split("::")[0], {}).get("title", "").lower()
+        if "sửa đổi, bổ sung" in bl_doc_title or "sửa đổi" in bl_doc_title:
+            amendments.append(bl)
+    if amendments:
+        lines.append('!!! danger "CẢNH BÁO: ĐÃ BỊ SỬA ĐỔI, BỔ SUNG"')
+        lines.append('    Điều khoản này đã bị sửa đổi, bổ sung bởi:')
+        for bl in amendments:
+            lines.append(f"    - [{_md_text(bl)}]({_href(bl, doc_id)})")
+        lines.append("")
+
+    by_doc: dict = {}
+    for bl in incoming:
+        by_doc.setdefault(bl.split("::")[0], []).append(bl)
+    order = [d for d in registry_map if d in by_doc] + sorted(d for d in by_doc if d not in registry_map)
+
+    lines.append('<details class="backlinks" markdown="1">')
+    lines.append(f"<summary>Được dẫn chiếu từ ({len(incoming)})</summary>")
+    lines.append("")
+    for src_doc in order:
+        entry = registry_map.get(src_doc, {})
+        label = entry.get("title") or src_doc
+        if entry.get("number"):
+            label = f"{label} ({entry['number']})"
+        lines.append(f"**{_md_text(label)}**")
+        lines.append("")
+        for bl in by_doc[src_doc]:
+            lines.append(f"- [{_md_text(bl)}]({_href(bl, doc_id)})")
+        lines.append("")
+    lines.append("</details>")
+    lines.append("")
+    return lines
+
+
 def render_node_recursive(node: dict, doc_id: str, citation_map, backlink_map, registry_map,
                            depth: int = 0) -> list:
     """
@@ -257,38 +307,7 @@ def render_node_recursive(node: dict, doc_id: str, citation_map, backlink_map, r
             lines.extend(render_table(block, cell_cites, doc_id))
 
     # ── Backlinks ────────────────────────────────────────────────────────────
-    incoming = backlink_map.get(node_id, [])
-    if incoming:
-        amendments = []
-        normal_bls = []
-        for bl in incoming:
-            bl_doc = bl.split("::")[0]
-            bl_doc_title = registry_map.get(bl_doc, {}).get("title", "").lower()
-            if "sửa đổi, bổ sung" in bl_doc_title or "sửa đổi" in bl_doc_title:
-                amendments.append(bl)
-            else:
-                normal_bls.append(bl)
-
-        if amendments:
-            lines.append('!!! danger "CẢNH BÁO: ĐÃ BỊ SỬA ĐỔI, BỔ SUNG"')
-            lines.append('    Điều khoản này đã bị sửa đổi, bổ sung bởi:')
-            for bl in amendments:
-                bl_doc = bl.split("::")[0]
-                bl_anchor = node_to_anchor(bl)
-                link = (f"[{bl}](#{bl_anchor})" if bl_doc == doc_id
-                        else f"[{bl}]({bl_doc}.md#{bl_anchor})")
-                lines.append(f"    - {link}")
-            lines.append("")
-
-        if normal_bls:
-            lines.append('??? backlinks "🔗 Được dẫn chiếu bởi"')
-            for bl in normal_bls:
-                bl_doc = bl.split("::")[0]
-                bl_anchor = node_to_anchor(bl)
-                link = (f"[{bl}](#{bl_anchor})" if bl_doc == doc_id
-                        else f"[{bl}]({bl_doc}.md#{bl_anchor})")
-                lines.append(f"    - {link}")
-            lines.append("")
+    lines.extend(render_backlinks(doc_id, backlink_map.get(node_id, []), registry_map))
 
     # ── Children ─────────────────────────────────────────────────────────────
     for child in children:
