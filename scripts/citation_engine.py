@@ -176,9 +176,26 @@ class CitationEngine:
             if "children" in n and isinstance(n["children"], list):
                 self._index_nodes(n["children"], doc_id)
 
-    def compute_cite_id(self, source_node: str, block_idx: int, start: int, end: int) -> str:
-        """Calculates deterministic SHA1 cite_id per Plan v2.1 §5.4."""
-        raw = f"{source_node}:{block_idx}:{start}:{end}"
+    def compute_cite_id(
+        self,
+        source_node: str,
+        block_idx: int,
+        start: int,
+        end: int,
+        cell: tuple[int, int, int] | list[int] | None = None,
+    ) -> str:
+        """Calculates deterministic SHA1 cite_id per Plan v2.1 §5.4.
+
+        Mention outside tables: sha1("node:block:start:end") exactly as v2.1 §5.4.
+        Mention inside a table cell: the cell position (row, col, cell block) is added, because
+        start/end restart in every cell and the v2.1 formula gave the same id to different mentions
+        of the same table (GĐ1, 15/10/2026: 14 ids shared by 218 records).
+        """
+        if cell is None:
+            raw = f"{source_node}:{block_idx}:{start}:{end}"
+        else:
+            r_idx, c_idx, cb_idx = cell
+            raw = f"{source_node}:{block_idx}:{r_idx}:{c_idx}:{cb_idx}:{start}:{end}"
         return hashlib.sha1(raw.encode("utf-8")).hexdigest()
 
     def compute_decision_key(self, text: str, context_sentence: str) -> str:
@@ -892,6 +909,11 @@ class CitationEngine:
                                         cite_record = self.resolve_and_validate(m, doc_id)
                                         # FIX: record the cell so the renderer can place the link
                                         cite_record["source"]["cell"] = [r_idx, c_idx, cb_idx]
+                                        # cite_id must identify the mention uniquely: include the cell
+                                        cite_record["cite_id"] = self.compute_cite_id(
+                                            cid, b_idx, cite_record["source"]["start"],
+                                            cite_record["source"]["end"], cell=(r_idx, c_idx, cb_idx),
+                                        )
                                         all_citations.append(cite_record)
 
             for child in node.get("children", []):
