@@ -781,6 +781,26 @@ class Gate4Verifier:
             "violations": violations[:20],
         }
 
+    _DOC_PREFIX_RE = re.compile(r"^[A-Z]+\d+-\d{4}-")
+
+    @classmethod
+    def _other_node_ids(cls, tag: Any, own_anchor: str) -> List[str]:
+        """Canonical anchors of OTHER nodes carried by `tag` or its descendants (any element type).
+
+        GĐ1 fix (K1 finding B1): the walk used to stop only at <span id>, but clause/point anchors are
+        rendered as <a id>, so the search ran on to the end of the article and could credit a link or
+        backlink of a neighbouring node to the wrong node. Own table anchors (own-T1...) do not count.
+        """
+        found = []
+        cands = [tag] + list(tag.find_all(id=True)) if getattr(tag, "find_all", None) else []
+        for el in cands:
+            i = el.get("id") if hasattr(el, "get") else None
+            if not i or i == own_anchor or i.startswith(f"{own_anchor}-T"):
+                continue
+            if cls._DOC_PREFIX_RE.match(i):
+                found.append(i)
+        return found
+
     def _check_graph_roundtrip_symmetry(self, html_docs: Dict[Path, HTMLDocument]) -> Dict[str, Any]:
         """
         Validates graph round-trip symmetry for every edge A -> B:
@@ -876,9 +896,7 @@ class Gate4Verifier:
                         if curr.name in ("h1", "h2", "h3", "h4", "h5", "h6"):
                             break
                         # Stop if another node's anchor is encountered (excluding internal table blocks)
-                        span_ids = [s.get("id") for s in curr.find_all("span", id=True)]
-                        other_ids = [sid for sid in span_ids if sid != src_anchor and not sid.startswith(f"{src_anchor}-T")]
-                        if other_ids:
+                        if self._other_node_ids(curr, src_anchor):
                             break
 
                         for a in curr.find_all("a", href=True):
@@ -930,6 +948,9 @@ class Gate4Verifier:
                     if getattr(curr, "name", None):
                         if curr.name in ("h1", "h2", "h3", "h4", "h5", "h6"):
                             break
+                        # Boundary first: never credit a backlink that sits in another node
+                        if self._other_node_ids(curr, tgt_anchor):
+                            break
                         if curr.name == "details" and "backlinks" in curr.get("class", []):
                             for a in curr.find_all("a", href=True):
                                 if a["href"].endswith(f"#{src_anchor}"):
@@ -945,10 +966,6 @@ class Gate4Verifier:
                             if found_bl:
                                 break
                         if found_bl:
-                            break
-                        span_ids = [s.get("id") for s in curr.find_all("span", id=True)]
-                        other_ids = [sid for sid in span_ids if sid != tgt_anchor and not sid.startswith(f"{tgt_anchor}-T")]
-                        if other_ids:
                             break
                     curr = curr.next_sibling
 

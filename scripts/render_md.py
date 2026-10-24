@@ -262,12 +262,19 @@ def render_node_recursive(node: dict, doc_id: str, citation_map, backlink_map, r
         lines.append("---")
         if heading_text:
             lines.append(f"*{heading_text}*")
-    elif t == "SECTION":  # Mục
+    elif t in ("SECTION", "ARTICLE"):
+        # Tên Điều/Mục có thể chứa dẫn chiếu (ví dụ ND96 Điều 103 "... theo quy định tại khoản 5
+        # Điều 52 của Luật Đầu tư"): khối đầu trùng tên bị bỏ ở phần thân, nên dẫn chiếu của nó phải
+        # được gắn vào chính dòng tiêu đề, nếu không liên kết đi bị mất (K1, GĐ1).
+        shown = heading_text
+        for bidx, b in enumerate(node.get("blocks", [])[:2]):
+            if b.get("kind") == "para" and b.get("text", "").strip() == heading_text.strip():
+                hcites = citation_map.get((doc_id, node_id, bidx), [])
+                if hcites:
+                    shown = inject_citations(b["text"], hcites, doc_id).strip()
+                break
         if heading_text:
-            heading_line = f"### 〔Mục〕 {heading_text}"
-    elif t == "ARTICLE":  # Điều — dùng h3 để hiển thị trong TOC
-        if heading_text:
-            heading_line = f"### {heading_text}"
+            heading_line = (f"### 〔Mục〕 {shown}" if t == "SECTION" else f"### {shown}")
 
     if heading_line:
         if anchor:
