@@ -62,6 +62,8 @@ Mỗi dòng: kiểm thử hoặc quy tắc bị nới, lý do, điều kiện th
 | E-GD1-05 | QUY-TAC §2.6 · `docs/js/legal_ai.js` | Trợ lý chat của cổng được gọi dịch vụ AI qua mạng | Quyết định 4 của phương án (12/10/2026): giữ trợ lý cho hỏi đáp văn bản công khai, có cảnh báo không nhập thông tin dự án, bật chặn huấn luyện trên OpenRouter | Phần tra cứu, liên kết, tìm kiếm vẫn chạy offline (Gate 2 đếm 0 tài nguyên ngoài); trợ lý không gửi gì khi chưa có khóa do người dùng nhập | anh Dũng (quyết định phương án 12/10/2026) | 25/10/2026 |
 | E-GD1-06 | `tests/test_toc_scroll.py` · `test_mkdocs_clean_build` | Bỏ `assert os.path.exists(MKDOCS_BIN)` (đường dẫn `.venv/Scripts/mkdocs.exe` chỉ có trên Windows) | Phụ thuộc máy cụ thể (QUY-TAC 1.3c) | Chạy mkdocs bằng chính Python đang chạy kiểm thử, vẫn đòi dựng thành công | K1 (k1/ket-qua-k1.md), 25/10/2026 | 25/10/2026 |
 
+Anh Dũng xác nhận cả 6 ngoại lệ E-GD1-01 … 06 ngày 25/10/2026.
+
 ## 5. Mốc so sánh
 
 - `goc-project7`: mã gốc chép nguyên trạng ngày 15/10/2026.
