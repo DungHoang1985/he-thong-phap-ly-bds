@@ -694,7 +694,7 @@
       "L143-2025::D6::K1::P-b",
       "L143-2025::D6::K1::P-c"
     ],
-    "reason": "implicit_article",
+    "reason": null,
     "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
@@ -710,7 +710,7 @@
     "expected_targets": [
       "L143-2025::D7::K1"
     ],
-    "reason": "implicit_article",
+    "reason": null,
     "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
@@ -726,7 +726,7 @@
     "expected_targets": [
       "L143-2025::D7::K1"
     ],
-    "reason": "implicit_article",
+    "reason": null,
     "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
@@ -757,7 +757,7 @@
     "expected_targets": [
       "L143-2025::D8::K2"
     ],
-    "reason": "implicit_article",
+    "reason": null,
     "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
@@ -773,7 +773,7 @@
     "expected_targets": [
       "L143-2025::D10::K2"
     ],
-    "reason": "implicit_article",
+    "reason": null,
     "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
@@ -789,7 +789,7 @@
     "expected_targets": [
       "L143-2025::D12::K2"
     ],
-    "reason": "implicit_article",
+    "reason": null,
     "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
@@ -805,7 +805,7 @@
     "expected_targets": [
       "L143-2025::D12::K3"
     ],
-    "reason": "implicit_article",
+    "reason": null,
     "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
@@ -821,7 +821,7 @@
     "expected_targets": [
       "ND96-2026::D3::K1"
     ],
-    "reason": "implicit_article",
+    "reason": null,
     "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
@@ -837,7 +837,7 @@
     "expected_targets": [
       "ND96-2026::D4::K1"
     ],
-    "reason": "implicit_article",
+    "reason": null,
     "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
@@ -853,7 +853,7 @@
     "expected_targets": [
       "ND96-2026::D4::K3"
     ],
-    "reason": "implicit_article",
+    "reason": null,
     "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
@@ -885,7 +885,7 @@
     "expected_targets": [
       "ND96-2026::D8::K1"
     ],
-    "reason": "implicit_article",
+    "reason": null,
     "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
@@ -902,7 +902,7 @@
       "ND96-2026::D8::K1",
       "ND96-2026::D8::K2"
     ],
-    "reason": "implicit_article",
+    "reason": null,
     "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
@@ -918,7 +918,7 @@
     "expected_targets": [
       "ND96-2026::D9::K1"
     ],
-    "reason": "implicit_article",
+    "reason": null,
     "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
@@ -934,7 +934,7 @@
     "expected_targets": [
       "ND96-2026::D12::K1"
     ],
-    "reason": "implicit_article",
+    "reason": null,
     "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
@@ -950,7 +950,7 @@
     "expected_targets": [
       "ND96-2026::D12::K2"
     ],
-    "reason": "implicit_article",
+    "reason": null,
     "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
@@ -967,7 +967,7 @@
       "ND96-2026::D15::K1",
       "ND96-2026::D15::K2"
     ],
-    "reason": "implicit_article",
+    "reason": null,
     "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
@@ -983,7 +983,7 @@
     "expected_targets": [
       "ND96-2026::D17::K4"
     ],
-    "reason": "implicit_article",
+    "reason": null,
     "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
@@ -999,7 +999,7 @@
     "expected_targets": [
       "ND96-2026::D17::K4"
     ],
-    "reason": "implicit_article",
+    "reason": null,
     "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
@@ -1045,7 +1045,7 @@
     "expected_targets": [
       "TT55-2026::D5::K1"
     ],
-    "reason": "implicit_article",
+    "reason": null,
     "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
@@ -1915,7 +1915,7 @@
     "expected_targets": [
       "L143-2025::D7::K1"
     ],
-    "reason": "implicit_article",
+    "reason": null,
     "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
@@ -1933,7 +1933,7 @@
       "L143-2025::D6::K1::P-b",
       "L143-2025::D6::K1::P-c"
     ],
-    "reason": "implicit_article",
+    "reason": null,
     "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
@@ -2688,7 +2688,7 @@
     "expected_targets": [
       "TT55-2026::PL-II::FM-II_2_2"
     ],
-    "reason": "implicit_article",
+    "reason": null,
     "can_cu": "'Mẫu II.2.2' nêu trần, không kèm tên văn bản; biểu mẫu này có trong chính Thông tư 55 (TT55-2026::PL-II::FM-II_2_2) và cửa sổ không có văn bản khác → SAME_DOC_DEFAULT theo v2.1 §6."
   },
   {
@@ -2704,24 +2704,8 @@
     "expected_targets": [
       "TT55-2026::PL-II::FM-II_2_2"
     ],
-    "reason": "implicit_article",
+    "reason": null,
     "can_cu": "'Mẫu II.2.2' nêu trần, không kèm tên văn bản; biểu mẫu này có trong chính Thông tư 55 (TT55-2026::PL-II::FM-II_2_2) và cửa sổ không có văn bản khác → SAME_DOC_DEFAULT theo v2.1 §6."
-  },
-  {
-    "id": "GOLD-GD1-047",
-    "category": "SAME_DOC_DEFAULT",
-    "split": "dev",
-    "source_doc": "TT55-2026",
-    "source_node": "TT55-2026::PL-II::FM-II_4_2",
-    "context_sentence": "(i) Biểu tổng hợp tình hình thực hiện chương trình xúc tiến đầu tư năm …… (Mẫu II.4.3);",
-    "span": "Mẫu II.4.3",
-    "mention_text": "Mẫu II.4.3",
-    "expected_status": "SAME_DOC_DEFAULT",
-    "expected_targets": [
-      "TT55-2026::PL-II::FM-II_4_3"
-    ],
-    "reason": "implicit_article",
-    "can_cu": "'Mẫu II.4.3' nêu trần, không kèm tên văn bản; biểu mẫu này có trong chính Thông tư 55 (TT55-2026::PL-II::FM-II_4_3) và cửa sổ không có văn bản khác → SAME_DOC_DEFAULT theo v2.1 §6."
   },
   {
     "id": "GOLD-GD1-048",
@@ -2736,23 +2720,39 @@
     "expected_targets": [
       "TT55-2026::PL-II::FM-II_4_4"
     ],
-    "reason": "implicit_article",
+    "reason": null,
     "can_cu": "'Mẫu II.4.4' nêu trần, không kèm tên văn bản; biểu mẫu này có trong chính Thông tư 55 (TT55-2026::PL-II::FM-II_4_4) và cửa sổ không có văn bản khác → SAME_DOC_DEFAULT theo v2.1 §6."
   },
   {
-    "id": "GOLD-GD1-049",
+    "id": "GOLD-GD1-050",
     "category": "SAME_DOC_DEFAULT",
     "split": "dev",
-    "source_doc": "TT55-2026",
-    "source_node": "TT55-2026::PL-II::FM-II_2_1",
-    "context_sentence": "(ii) Danh mục dự án đầu tư đang có nhà đầu tư quan tâm (Mẫu I.4.4).",
-    "span": "Mẫu I.4.4",
-    "mention_text": "Mẫu I.4.4",
+    "source_doc": "L143-2025",
+    "source_node": "L143-2025::D51::K2",
+    "context_sentence": "2. Điều 7 và Danh mục ngành, nghề đầu tư kinh doanh có điều kiện quy định tại Phụ lục IV ban hành kèm theo Luật này có hiệu lực thi hành từ ngày 01 tháng 7 năm 2026.",
+    "span": "Điều 7",
+    "mention_text": "Điều 7",
     "expected_status": "SAME_DOC_DEFAULT",
     "expected_targets": [
-      "TT55-2026::PL-I::FM-I_4_4"
+      "L143-2025::D7"
     ],
-    "reason": "implicit_article",
-    "can_cu": "'Mẫu I.4.4' nêu trần, không kèm tên văn bản; biểu mẫu này có trong chính Thông tư 55 (TT55-2026::PL-I::FM-I_4_4) và cửa sổ không có văn bản khác → SAME_DOC_DEFAULT theo v2.1 §6."
+    "reason": null,
+    "can_cu": "'Điều 7' nêu trần, không kèm tên văn bản; 'Luật này' đứng sau 'Phụ lục IV', không nối với 'Điều 7' theo ngữ pháp EXPR (v2.1 §11.1, 'Danh mục…' không phải ITEM) nên không làm DOCREF của 'Điều 7'. Cửa sổ không có văn bản khác; L143-2025::D7 tồn tại → SAME_DOC_DEFAULT theo v2.1 §6. Đối chứng: cùng cụm ở D51 K4 đi kèm 'Luật Đầu tư năm 2020' (văn bản khác) nên không phải SAME_DOC_DEFAULT. (Ca do đội kiểm soát K2 viết độc lập, chưa xem kết quả máy; 25/10/2026.)"
+  },
+  {
+    "id": "GOLD-GD1-051",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "holdout",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-I::FM-I_1_10",
+    "context_sentence": "Nhà đầu tư kê khai theo hướng dẫn tại Mẫu văn bản đề nghị điều chỉnh dự án đầu tư I.1.8.",
+    "span": "Mẫu văn bản đề nghị điều chỉnh dự án đầu tư I.1.8",
+    "mention_text": "Mẫu văn bản đề nghị điều chỉnh dự án đầu tư I.1.8",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "TT55-2026::PL-I::FM-I_1_8"
+    ],
+    "reason": null,
+    "can_cu": "Dẫn chiếu trần tới Mẫu I.1.8 (Văn bản đề nghị điều chỉnh dự án đầu tư) của chính Thông tư 55, tên mẫu chen giữa chữ 'Mẫu' và ký hiệu; câu không nêu tên văn bản nào, cửa sổ không có văn bản khác; TT55-2026::PL-I::FM-I_1_8 tồn tại → SAME_DOC_DEFAULT theo v2.1 §6. (Ca do đội kiểm soát K2 viết độc lập, chưa xem kết quả máy; 25/10/2026.)"
   }
 ]

@@ -334,3 +334,32 @@ class TestGD1CaseIntegrity:
             # Siết thêm: span duy nhất trong cả node để phép tra (source_node, span) của Gate 3 không lẫn sang ô khác.
             node_count = sum(t.count(c["span"]) for t in node_all_texts(node))
             assert node_count == 1, f"{cid}: span xuất hiện {node_count} lần trong node, phải đúng 1 lần"
+
+
+# ==============================================================================
+# 4. CA CŨ CÓ NGỮ CẢNH KHÔNG LẤY TỪ VĂN BẢN (K3, 25/10/2026) — CHỈ ĐƯỢC GIẢM
+# ==============================================================================
+# 22 ca của Project 7 dùng câu ngữ cảnh tự đặt (không có nguyên văn trong nút nguồn). Phần lớn là ca
+# NEGATIVE, đạt chỉ vì không có gì để xếp sai. Danh sách bị khóa: không ca nào khác được như vậy;
+# khi viết lại một ca trên văn bản thật thì bỏ ca đó khỏi danh sách (vấn đề mở GĐ2).
+CA_NGU_CANH_TU_DAT = {
+    "GOLD-NEG-001", "GOLD-NEG-002", "GOLD-NEG-003", "GOLD-NEG-004", "GOLD-NEG-005", "GOLD-NEG-006",
+    "GOLD-NEG-007", "GOLD-NEG-008", "GOLD-NEG-009", "GOLD-NEG-010", "GOLD-NEG-011", "GOLD-NEG-012",
+    "GOLD-NEG-013", "GOLD-NEG-014", "GOLD-NEG-015", "GOLD-NEG-016", "GOLD-NEG-017", "GOLD-NEG-018",
+    "GOLD-NEG-019", "GOLD-NEG-020", "GOLD-POS-041", "GOLD-SDD-032",
+}
+
+
+def test_moi_ca_ngoai_bang_co_ngu_canh_nguyen_van_tru_danh_sach_khoa(
+    gold_cases: list[dict[str, Any]], canonical_nodes: dict[str, dict[str, Any]]
+):
+    tu_dat = []
+    for c in gold_cases:
+        if "o_bang" in c:
+            continue
+        node = canonical_nodes.get(c["source_node"])
+        texts = node_all_texts(node) if node else []
+        if not any(c["context_sentence"] in t for t in texts) and c["context_sentence"] not in "\n".join(texts):
+            tu_dat.append(c["id"])
+    ngoai = sorted(set(tu_dat) - CA_NGU_CANH_TU_DAT)
+    assert not ngoai, f"Ca có ngữ cảnh không lấy nguyên văn từ văn bản, ngoài danh sách khóa: {ngoai}"
