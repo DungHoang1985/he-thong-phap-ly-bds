@@ -219,7 +219,12 @@ class CitationEngine:
         self.cl_pat = rf"\b(?:(?:các\s+)?(?:khoản|Khoản){neg_khoan_re}\s+\d+(?:\s*(?:,|và|hoặc|đến)\s*\d+)*)\b"
         self.art_pat = rf"\b(?:(?:các\s+)?(?:Điều|điều){neg_dieu_re}\s+\d+[a-z]?(?:\s*(?:,|và|hoặc|đến)\s*\d+[a-z]?)*)\b"
         self.app_pat = r"\b(?:(?:Phụ\s+lục|phụ\s+lục)\s+[IVXLC\d]+)\b"
-        self.form_pat = r"\b(?:(?:Mẫu|mẫu)(?:\s+số)?\s+(?:[A-Za-z0-9_\-\.]+|\d+))\b"
+        # Mẫu có tên chen giữa chữ "Mẫu" và mã ("Mẫu văn bản đề nghị điều chỉnh dự án đầu tư I.1.8"):
+        # chỉ nhận khi mã có dạng La Mã.số (I.1.8, II.4.3) và tên không quá 12 từ (ca GOLD-GD1-051).
+        self.form_pat = (
+            r"\b(?:(?:Mẫu|mẫu)(?:\s+[^\s,;:()\[\]]+){1,12}?\s+[IVX]+\.\d+(?:\.\d+)*[a-z]?\b"
+            r"|(?:Mẫu|mẫu)(?:\s+số)?\s+(?:[A-Za-z0-9_\-\.]+|\d+))\b"
+        )
 
         # Structural pronouns: "Điều này", "khoản này", "điểm này"
         self.pronoun_item = r"\b(?:(?:các\s+)?(?:Điều|điều|khoản|Khoản|điểm|Điểm)\s+này)\b"
@@ -517,8 +522,11 @@ class CitationEngine:
 
         # 2. Form reference
         m_fm = re.search(r"Mẫu(?:\s+số)?\s+([A-Za-z0-9_\-\.]+)", text, re.IGNORECASE)  # cả "MẪU" viết hoa
+        m_fm_ten = re.search(r"Mẫu(?:\s+\S+){1,12}?\s+([IVX]+\.\d+(?:\.\d+)*[a-z]?)\b", text, re.IGNORECASE)
+        if m_fm and not re.fullmatch(r"[IVX]+\.\d+(?:\.\d+)*[a-z]?|\d+", m_fm.group(1).rstrip(".")) and m_fm_ten:
+            return [{"form": m_fm_ten.group(1).replace(".", "_")}]
         if m_fm:
-            return [{"form": m_fm.group(1).replace(".", "_")}]
+            return [{"form": m_fm.group(1).rstrip(".").replace(".", "_")}]
 
         # 3. Decompose compound expression into sequential single_item chunks
         re_single = re.compile(self.single_item, re.IGNORECASE | re.UNICODE)
@@ -690,16 +698,20 @@ class CitationEngine:
                 )
 
             if target_id and target_id in self.all_nodes:
+                # Đại từ đứng một mình trỏ về chính Điều/khoản/điểm người đọc đang ở: không liên kết,
+                # không gắn [~] "chưa xác nhận". Quyết định của anh Dũng ngày 25/10/2026 (lệch v2.1 §6,
+                # ghi ở QUY-TAC.md mục 1). reason "self_reference" bổ sung cho bảng reason v2.1 §5.4.
                 return {
                     "cite_id": cite_id,
                     "source": {"node": src_node, "block": blk_idx, "start": start, "end": end},
                     "text": raw_text,
                     "context_sentence": context_sent,
-                    "status": "SAME_DOC_DEFAULT",
+                    "status": "NOT_A_CITATION",
                     "method": "CONTEXT_RULE",
-                    "reason": "implicit_article",
+                    "reason": "self_reference",
                     "doc_ref": source_doc,
-                    "targets": [target_id],
+                    "targets": [],
+                    "self_target": target_id,
                 }
             else:
                 return {
