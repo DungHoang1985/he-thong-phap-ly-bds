@@ -325,7 +325,7 @@ def kiem_do_nhay_ndcp(ids_ndcp_nd96: list[str]) -> dict:
             return {"ok": False, "ly_do": f"không chấm được ca: {out[-400:]}"}
         kq = json.loads(out.strip().splitlines()[-1])
         hong = sorted(set(kq["hong"]))
-        return {"ok": len(hong) >= 1, "so_cho_dot_bien": so_cho, "ca_thu": len(ids_ndcp_nd96),
+        return {"ok": len(hong) == len(ids_ndcp_nd96), "so_cho_dot_bien": so_cho, "ca_thu": len(ids_ndcp_nd96),
                 "ca_hong_khi_dot_bien": len(hong), "ti_le_hong": round(len(hong) / len(ids_ndcp_nd96), 3),
                 "ca_khong_bat_duoc": sorted(set(ids_ndcp_nd96) - set(hong))}
     finally:
@@ -391,6 +391,12 @@ def kiem_san(moc: str) -> dict:
             continue
         if a_moi < a_cu:
             ghi("giam-cau-kiem-tra", t, f"{a_cu} → {a_moi}")
+        # Câu kiểm tra bị sửa hoặc bỏ (K1, M5): dòng kiểm tra của bản mốc phải còn nguyên văn
+        re_cau = RE_ASSERT_PY if t.endswith(".py") else RE_ASSERT_JS
+        dong_moi = {d.strip() for d in moi.splitlines()}
+        for d in cu.splitlines():
+            if re_cau.search(d) and d.strip() and d.strip() not in dong_moi:
+                ghi("doi-cau-kiem-tra", t, d.strip())
 
     # 2) dòng thêm mới: bỏ qua, tắt kiểm tra, mã dở
     diff = git("diff", "--unified=0", "--no-color", moc, "--", "scripts", "tests", "docs/js", "mkdocs.yml")
@@ -523,7 +529,7 @@ def main() -> int:
                        DAT if cv.pop("ok") else KHONG_DAT, cv))
     c9 = kiem_do_nhay_ndcp(ids)
     tc.append(tieu_chi("C9", "Kiểm thử biết bắt sai cho NĐ-CP",
-                       "bỏ chữ Đ → bộ ca vàng báo hỏng (≥1 ca NĐ-CP); báo tỉ lệ",
+                       "bỏ chữ Đ → mọi ca NĐ-CP trỏ NĐ 96 phải hỏng; báo tỉ lệ",
                        DAT if c9.pop("ok") else KHONG_DAT, c9))
     print(f"C8 ca vàng: {cv}", flush=True)
     print(f"C9 độ nhạy NĐ-CP: {c9}", flush=True)

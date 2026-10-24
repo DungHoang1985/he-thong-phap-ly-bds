@@ -11,6 +11,11 @@ Lập: 15/10/2026 · Kỹ sư trưởng: Claude · Người giao việc: anh Dũ
 2. Kiểm thử và v2.1 khác nhau thì theo v2.1. v2.1 không nói thì giữ hành vi hiện có và ghi lý do trong thông điệp lưu Git.
 3. Ưu tiên sửa mã cho mọi kiểm thử hiện có đều đạt mà không phải sửa kiểm thử. Chỉ sửa kiểm thử khi (a) hai kiểm thử đòi hai điều trái nhau, (b) kiểm thử trái v2.1, hoặc (c) kiểm thử phụ thuộc máy cụ thể (đường dẫn Windows, trình duyệt cố định). Mọi lần sửa kiểm thử theo (a), (b) phải có dòng trong bảng Ngoại lệ (mục 4).
 4. Mục tiêu và lộ trình: phương án hệ thống bản 1.2 (Claude Doc), sổ theo dõi `D:\he-thong-phap-ly-bds\SO-THEO-DOI.md`.
+5. Quyết định làm rõ hoặc lệch v2.1 (người quyết định ghi trong ngoặc):
+   - "khoản N Điều này", "điểm a khoản này": VALIDATED, có liên kết và dẫn chiếu ngược — đúng v2.1 §6 (anh Dũng, 24/10/2026).
+   - "Điều này", "khoản này", "điểm này" đứng một mình: không liên kết, không gắn [~]; ghi NOT_A_CITATION với reason `self_reference` — lệch v2.1 §6 vì liên kết trỏ về chính chỗ đang đọc (anh Dũng, 25/10/2026).
+   - Mã biểu mẫu nêu trần ("Mẫu II.2.2") trong cùng văn bản: SAME_DOC_DEFAULT (kỹ sư trưởng phân xử, đội kiểm soát K2 đồng ý).
+   - Tiêu đề điều của mẫu hợp đồng, quyết định trong biểu mẫu ("Điều 4. Quyền và nghĩa vụ…"): NOT_A_CITATION, explicit_exclusion (kỹ sư trưởng, theo tinh thần loại trừ văn bản tư của v2.1).
 
 ## 2. Sàn — luôn áp dụng, không ngoại lệ trừ khi có dòng ở mục 4
 
@@ -19,7 +24,7 @@ Lập: 15/10/2026 · Kỹ sư trưởng: Claude · Người giao việc: anh Dũ
 3. Ca vàng mới: ngữ cảnh và đoạn dẫn chiếu chép nguyên văn từ văn bản (canonical JSON); đáp án viết từ việc đọc văn bản **trước khi** chạy máy; người viết đáp án không đọc `data/citations/`, `data/reports/` hay kết quả máy cho tới khi đáp án đã lưu Git. Mỗi ca ghi căn cứ ở trường `can_cu`.
 4. Không thêm chú thích tắt kiểm tra (`# noqa`, `# type: ignore`, `pragma: no cover`, `eslint-disable`), không để mã dở (`TODO`, `NotImplementedError`, `except: pass`, `except Exception: pass` mới).
 5. Không hạ ngưỡng nào trong tệp này, trong kiểm thử, trong báo cáo cổng. Không đổi cách đếm để số đẹp hơn (bài học Gate 4: 97,69% báo cáo, thực tế 32/865).
-6. Không dùng mạng ngoài trong mã và trong cổng tra cứu (chạy offline). Không đưa khóa API, mật khẩu vào mã.
+6. Không dùng mạng ngoài trong mã và trong cổng tra cứu (chạy offline). Không đưa khóa API, mật khẩu vào mã. Ngoại lệ duy nhất: trợ lý chat của cổng (`docs/js/legal_ai.js`) theo quyết định 4 của phương án (xem E-GD1-05).
 7. Không đưa dữ liệu dự án thật vào mã, kiểm thử, ca vàng. Chỉ dùng văn bản pháp luật công khai.
 8. Mã gốc tại `D:\ANTIGRAVITY\project 7\legal-portal` chỉ đọc.
 9. Mỗi thay đổi một lần lưu Git. Thông điệp tiếng Việt nêu: sửa gì, vì sao, căn cứ (mục v2.1, tên kiểm thử).
@@ -37,7 +42,7 @@ Lập: 15/10/2026 · Kỹ sư trưởng: Claude · Người giao việc: anh Dũ
 | C6 | Kiểm thử Python, kể cả kiểm thử trình duyệt thật | 0 lỗi, 0 bỏ qua; 3 lần chạy liền cho cùng kết quả | `pytest tests` |
 | C7 | Kiểm thử JavaScript | mọi tệp `tests/*.js` thoát 0 | `node` |
 | C8 | Ca vàng mới | ≥ 10 ca có "NĐ-CP"; ≥ 40 ca nguồn TT 55; ≥ 5 ca trong ô bảng; 133 ca cũ nguyên vẹn | `kiem_cong.py` |
-| C9 | Kiểm thử biết bắt sai cho "NĐ-CP" | bỏ chữ "Đ" trong biểu thức số hiệu → bộ ca vàng báo hỏng (≥ 1 ca "NĐ-CP" trỏ NĐ 96 hỏng); báo tỉ lệ ca hỏng | `kiem_cong.py` |
+| C9 | Kiểm thử biết bắt sai cho "NĐ-CP" | bỏ chữ "Đ" trong biểu thức số hiệu → mọi ca "NĐ-CP" trỏ NĐ 96 phải hỏng; báo tỉ lệ ca hỏng | `kiem_cong.py` |
 | C10 | Dựng lại cho cùng kết quả | 2 lần dựng sạch: dữ liệu, Markdown giống hệt (bỏ dấu thời gian) | `kiem_cong.py` |
 | C11 | Sàn quy tắc so với mốc `goc-project7` | 0 vi phạm ngoài bảng Ngoại lệ | `kiem_cong.py` |
 | H1 | Anh Dũng kiểm tay 30 liên kết chọn ngẫu nhiên | 0 sai | trang kiểm tay trong `ket-qua-gd1` |
@@ -50,9 +55,12 @@ Mỗi dòng: kiểm thử hoặc quy tắc bị nới, lý do, điều kiện th
 
 | Mã | Tệp · kiểm thử | Thay đổi | Lý do | Điều kiện thay thế | Người duyệt | Ngày |
 |---|---|---|---|---|---|---|
-| E-GD1-01 | `tests/test_citation_cases.py` · `TestGoldSetIntegrity::test_gold_set_minimum_100_cases` | `len in (130, 133)` → `len >= 133` (giữ nguyên `>= 100`) | Thêm ca vàng GĐ1 (GOLD-GD1-*); chỉ thêm, không sửa ca cũ | 133 ca cũ được khóa bằng mã băm SHA-256 trong `tests/test_gold_set_gd1.py` (danh sách mã băm: `tests/gold_set_baseline_sha256.json`), kèm kiểm giữ thứ tự và định dạng tệp | chờ đội kiểm soát | 15/10/2026 |
-| E-GD1-02 | `tests/gold_set_citations.json` (22 ca gốc: GOLD-SDD-003…032, liệt kê ở `tests/gold_set_sua_doi.json`); `tests/test_citation_stress.py` · `test_relative_mention_tai_khoan_1_dieu_nay`; `tests/test_gold_set_gd1.py` · `test_all_133_ids_exist_once_and_hashes_unchanged` | 21 ca "khoản N Điều này" SAME_DOC_DEFAULT → VALIDATED; GOLD-SDD-026 → AMBIGUOUS; kiểm thử ứng suất đòi VALIDATED và đúng một cạnh thay vì "không cạnh"; kiểm thử khóa chấp nhận ca có trong sổ sửa đổi | Đáp án cũ trái v2.1 §6 (CAUTION); anh Dũng chọn "bấm được" ngày 24/10/2026; GOLD-SDD-026 trỏ sai đích ("PHỤ LỤC 1" không tồn tại) | Mỗi ca sửa ghi mã băm cũ và mới; mọi sửa khác vẫn bị kiểm thử khóa bắt; kiểm thử ứng suất kiểm cả trạng thái, đích và số cạnh | chờ đội kiểm soát | 24/10/2026 |
-| E-GD1-03 | `tests/test_live_cdp_m7.py` · kiểm vị trí nút tìm kiếm (3 kiểm thử) | Đòi `position: fixed` của chính nút → đòi nút cố định HOẶC nằm trong thanh đầu trang `fixed`/`sticky`, và còn hiện sau khi cuộn xuống cuối trang | Hai kiểm thử trái nhau (QUY-TAC 1.3a): `test_live_cdp_m8` (đợt M8, sau) đòi nút nằm trong `.md-header__inner` | Thêm kiểm tra thực tế: nút vẫn trong khung nhìn sau khi cuộn hết trang | chờ đội kiểm soát | 24/10/2026 |
+| E-GD1-01 | `tests/test_citation_cases.py` · `TestGoldSetIntegrity::test_gold_set_minimum_100_cases` | `len in (130, 133)` → `len >= 133` (giữ nguyên `>= 100`) | Thêm ca vàng GĐ1 (GOLD-GD1-*); chỉ thêm, không sửa ca cũ | 133 ca cũ được khóa bằng mã băm SHA-256 trong `tests/test_gold_set_gd1.py` (danh sách mã băm: `tests/gold_set_baseline_sha256.json`), kèm kiểm giữ thứ tự và định dạng tệp | Đội kiểm soát K1, 25/10/2026 | 15/10/2026 |
+| E-GD1-02 | `tests/gold_set_citations.json` (22 ca gốc: GOLD-SDD-003…032, liệt kê ở `tests/gold_set_sua_doi.json`); `tests/test_citation_stress.py` · `test_relative_mention_tai_khoan_1_dieu_nay`; `tests/test_gold_set_gd1.py` · `test_all_133_ids_exist_once_and_hashes_unchanged` | 21 ca "khoản N Điều này" SAME_DOC_DEFAULT → VALIDATED; GOLD-SDD-026 → AMBIGUOUS; kiểm thử ứng suất đòi VALIDATED và đúng một cạnh thay vì "không cạnh"; kiểm thử khóa chấp nhận ca có trong sổ sửa đổi | Đáp án cũ trái v2.1 §6 (CAUTION); anh Dũng chọn "bấm được" ngày 24/10/2026; GOLD-SDD-026 trỏ sai đích ("PHỤ LỤC 1" không tồn tại) | Mỗi ca sửa ghi mã băm cũ và mới; mọi sửa khác vẫn bị kiểm thử khóa bắt; kiểm thử ứng suất kiểm cả trạng thái, đích và số cạnh | Đội kiểm soát K1, 25/10/2026 (giới hạn: 22 ca liệt kê, kiểm thử ứng suất, cơ chế khóa) | 24/10/2026 |
+| E-GD1-03 | `tests/test_live_cdp_m7.py` · kiểm vị trí nút tìm kiếm (3 kiểm thử) | Đòi `position: fixed` của chính nút → đòi nút cố định HOẶC nằm trong thanh đầu trang `fixed`/`sticky`, và còn hiện sau khi cuộn xuống cuối trang | Hai kiểm thử trái nhau (QUY-TAC 1.3a): `test_live_cdp_m8` (đợt M8, sau) đòi nút nằm trong `.md-header__inner` | Thêm kiểm tra thực tế: nút vẫn trong khung nhìn sau khi cuộn hết trang | Đội kiểm soát K1, 25/10/2026 | 24/10/2026 |
+| E-GD1-04 | `tests/gold_set_citations.json` · bỏ GOLD-GD1-039, GOLD-GD1-047, GOLD-GD1-049 | Bỏ 3 ca GĐ1 chưa từng được duyệt | 039: hai đội giải độc lập cho hai đáp án (AMBIGUOUS / NOT_A_CITATION), v2.1 không có quy tắc cho tham chiếu nội bộ biểu mẫu nên không đủ chắc làm ca vàng; 047, 049 trùng nguyên văn ca 027, 026 (K1, B2) | 3 ca SAME_DOC_DEFAULT mới do đội kiểm soát K2 viết độc lập, chưa xem kết quả máy; mọi ca GĐ1 còn lại khóa bằng mã băm khi đóng GĐ1 | chờ đội kiểm soát | 25/10/2026 |
+| E-GD1-05 | QUY-TAC §2.6 · `docs/js/legal_ai.js` | Trợ lý chat của cổng được gọi dịch vụ AI qua mạng | Quyết định 4 của phương án (12/10/2026): giữ trợ lý cho hỏi đáp văn bản công khai, có cảnh báo không nhập thông tin dự án, bật chặn huấn luyện trên OpenRouter | Phần tra cứu, liên kết, tìm kiếm vẫn chạy offline (Gate 2 đếm 0 tài nguyên ngoài); trợ lý không gửi gì khi chưa có khóa do người dùng nhập | anh Dũng (quyết định phương án 12/10/2026) | 25/10/2026 |
+| E-GD1-06 | `tests/test_toc_scroll.py` · `test_mkdocs_clean_build` | Bỏ `assert os.path.exists(MKDOCS_BIN)` (đường dẫn `.venv/Scripts/mkdocs.exe` chỉ có trên Windows) | Phụ thuộc máy cụ thể (QUY-TAC 1.3c) | Chạy mkdocs bằng chính Python đang chạy kiểm thử, vẫn đòi dựng thành công | chờ đội kiểm soát | 25/10/2026 |
 
 ## 5. Mốc so sánh
 

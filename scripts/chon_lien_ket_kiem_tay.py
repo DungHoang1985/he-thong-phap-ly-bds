@@ -123,12 +123,14 @@ def chon(so: int, hat: int) -> tuple[list[dict], dict]:
     nut = chi_muc_nut(docs)
 
     tang: dict[tuple[str, str], list[dict]] = defaultdict(list)
+    bo_qua: list[dict] = []
     for e in graph["edges"]:
         khop = [c for c in theo_id.get((e.get("cite_id"), e.get("text", "")), [])
                 if c.get("status") == "VALIDATED" and e["target"] in (c.get("targets") or [])
                 and c["source"]["node"] == e["source"]]
         if len(khop) != 1:
-            continue  # cạnh không ghép được duy nhất một dẫn chiếu: không đưa vào mẫu kiểm tay
+            bo_qua.append(e)  # cạnh không ghép được duy nhất một dẫn chiếu: báo ra, không đưa vào mẫu
+            continue
         tang[(e["source"].split("::")[0], e["target"].split("::")[0])].append({"canh": e, "cit": khop[0]})
     cap = sorted(tang)
     rng = random.Random(hat)
@@ -213,7 +215,7 @@ def chon(so: int, hat: int) -> tuple[list[dict], dict]:
                      "url": f"{duong[tgt_doc]}#{ids.to_anchor(e['target'])}",
                      "trich": van_ban_nut(nut.get(e["target"], {}))},
         })
-    thong_ke = {"tong_canh": len(graph["edges"]), "so_chon": len(ds), "hat": hat,
+    thong_ke = {"tong_canh": len(graph["edges"]), "canh_khong_ghep_duoc": len(bo_qua), "so_chon": len(ds), "hat": hat,
                 "theo_cap": {f"{a}→{b}": chi_tieu[(a, b)] for a, b in cap},
                 "trong_o_bang": sum(1 for d in ds if d["trong_o_bang"]),
                 "cum_nhieu_dich": sum(1 for d in ds if d["so_dich_cua_cum"] > 1),
@@ -285,7 +287,7 @@ fieldset {{ border:1px dashed var(--vien); border-radius:8px; margin-top:8px; di
 <body><main>
 <h1>Kiểm tay 30 liên kết dẫn chiếu — cổng GĐ1</h1>
 <div class="huongdan">
-<p>Máy chọn ngẫu nhiên {thong_ke['so_chon']} trong {thong_ke['tong_canh']} liên kết, chia đều cho các cặp văn bản (hạt giống {thong_ke['hat']}). Với mỗi dòng:</p>
+<p>Máy chọn ngẫu nhiên {thong_ke['so_chon']} trong {thong_ke['tong_canh']} liên kết, chia đều cho các cặp văn bản (hạt giống {thong_ke['hat']}); trong mỗi cặp ưu tiên trước các ca khó (dẫn chiếu trong ô bảng, cụm nhiều đích, cụm "NĐ-CP"). Với mỗi dòng:</p>
 <ol>
 <li>Bấm <b>1. Mở chỗ dẫn chiếu</b>. Trang mở đúng đoạn có câu được trích ở dòng đó.</li>
 <li>Trong câu đó, bấm vào cụm chữ được tô vàng. Trang phải tới đúng chỗ ghi ở <b>Phải tới</b>, và nội dung ở đó phải là điều khoản câu kia nói tới (theo hiểu biết pháp lý của anh).</li>
