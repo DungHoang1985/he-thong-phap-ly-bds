@@ -18,8 +18,8 @@ import os
 import sys
 from pathlib import Path
 
-# Add cdp helper
-sys.path.insert(0, str(Path(r"D:\ANTIGRAVITY\project 7\legal-portal\.agents\teamwork\explorer_survey_2_final").resolve()))
+# CDP helper: tests/cdp_eval.py (copied verbatim from Project 7's .agents folder, which is
+# not part of the source tree). tests/ is on sys.path under pytest and in script mode.
 from cdp_eval import SimpleWebSocket, eval_js
 
 def run_tests():
