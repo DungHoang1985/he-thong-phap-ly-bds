@@ -282,3 +282,6 @@ complexQueries.forEach(item => {
 console.log(`\n================================================================================`);
 console.log(`CHALLENGER SUITE SUMMARY: ${passedTests} / ${totalTests} passed`);
 console.log(`================================================================================\n`);
+
+// A failed check must fail the run: exit code 1 unless every check passed.
+process.exitCode = passedTests === totalTests ? 0 : 1;
