@@ -96,6 +96,15 @@ def test_live_document(d):
             const darkWrapComputed = window.getComputedStyle(scrollwrap);
             const darkScrollbarColor = darkWrapComputed.scrollbarColor;
             const searchBtnComputed = searchBtn ? window.getComputedStyle(searchBtn) : null;
+            // Ý định của kiểm thử: nút tìm kiếm luôn trong tầm nhìn khi cuộn. Từ M8 nút nằm trong
+            // .md-header__inner (test_live_cdp_m8 đòi vậy), nên phần "cố định" là thanh đầu trang.
+            const headerEl = searchBtn ? searchBtn.closest('.md-header') : null;
+            const headerPosition = headerEl ? window.getComputedStyle(headerEl).position : 'none';
+            window.scrollTo(0, document.documentElement.scrollHeight);
+            const btnRectAfterScroll = searchBtn ? searchBtn.getBoundingClientRect() : null;
+            const btnVisibleAfterScroll = !!btnRectAfterScroll && btnRectAfterScroll.height > 0
+                && btnRectAfterScroll.top >= 0 && btnRectAfterScroll.bottom <= window.innerHeight;
+            window.scrollTo(0, 0);
 
             return {{
                 totalTOCLinks: allLinks.length,
@@ -115,7 +124,9 @@ def test_live_document(d):
                 bottomVisible: bottomVisible,
                 searchBtnFound: !!searchBtn,
                 searchBtnDisplay: searchBtnComputed ? searchBtnComputed.display : 'none',
-                searchBtnPosition: searchBtnComputed ? searchBtnComputed.position : 'none'
+                searchBtnPosition: searchBtnComputed ? searchBtnComputed.position : 'none',
+                headerPosition: headerPosition,
+                btnVisibleAfterScroll: btnVisibleAfterScroll
             }};
         }})()
         """
@@ -128,7 +139,13 @@ def test_live_document(d):
         assert res["scrollwrapOverflowY"] == "auto", f"Expected overflow-y auto, got {res['scrollwrapOverflowY']}"
         assert res["targetVisible"] is True, f"Target article {d['target_article']} must be scrollable and visible"
         assert res["searchBtnFound"] is True, "Search button must exist"
-        assert res["searchBtnPosition"] == "fixed", "Search button must be fixed"
+        # Ngoại lệ E-GD1-03 (QUY-TAC.md): trước đây đòi chính nút có position: fixed, trái với
+        # test_live_cdp_m8 (nút phải nằm trong .md-header__inner). Nay đòi: nút cố định HOẶC nằm trong
+        # thanh đầu trang cố định/dính, VÀ vẫn hiện trong khung nhìn sau khi cuộn xuống cuối trang.
+        assert res["searchBtnPosition"] == "fixed" or res["headerPosition"] in ("fixed", "sticky"), (
+            f"Search button must stay fixed on screen: button={res['searchBtnPosition']}, header={res['headerPosition']}"
+        )
+        assert res["btnVisibleAfterScroll"] is True, "Search button must remain visible after scrolling to page bottom"
 
         # Check search modal
         search_script = """
