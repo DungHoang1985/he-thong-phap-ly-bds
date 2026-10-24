@@ -402,14 +402,14 @@ def main() -> int:
         return 1
     ra = Path(a.ra)
     ra.mkdir(parents=True, exist_ok=True)
-    (ra / "kiem-tay-30-lien-ket.json").write_text(json.dumps({"thong_ke": tk, "danh_sach": ds},
-                                                             ensure_ascii=False, indent=2), encoding="utf-8")
     dien_san: dict[int, str] = {}
     if a.ds_truoc and a.kq_truoc:
         dien_san = dien_san_tu_lan_truoc(ds, doc_json(Path(a.ds_truoc))["danh_sach"],
                                          doc_json(Path(a.kq_truoc))["ket_qua"])
         tk = {**tk, "lan": a.lan, "dien_san_tu_lan_truoc": sorted(dien_san),
               "can_kiem": [d["stt"] for d in ds if d["stt"] not in dien_san]}
+    (ra / "kiem-tay-30-lien-ket.json").write_text(json.dumps({"thong_ke": tk, "danh_sach": ds},
+                                                             ensure_ascii=False, indent=2), encoding="utf-8")
     (ra / "kiem-tay-30-lien-ket.html").write_text(trang_html(ds, tk, a.site, dien_san, a.lan), encoding="utf-8")
     print(json.dumps(tk, ensure_ascii=False))
     return 0
