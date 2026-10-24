@@ -1,0 +1,181 @@
+{
+  "ghi_chu": "Ca vàng gốc đã sửa theo ngoại lệ được duyệt trong QUY-TAC.md mục 4",
+  "ca": [
+    {
+      "id": "GOLD-SDD-003",
+      "ngoai_le": "E-GD1-02",
+      "sha256_cu": "12a07bd8f9b85a095190fa85ccdb8cb3e21a17571b5187c6f136cb3756dc1b89",
+      "sha256_moi": "0685fc953a9ce57073a7728765897dafd2a54b0912b318dd3031276f81871cf8",
+      "thay_doi": "category SAME_DOC_DEFAULT→POSITIVE; expected_status SAME_DOC_DEFAULT→VALIDATED; thêm can_cu",
+      "ly_do": "v2.1 §6 CAUTION: tham chiếu cấu trúc 'Điều này' là VALIDATED"
+    },
+    {
+      "id": "GOLD-SDD-004",
+      "ngoai_le": "E-GD1-02",
+      "sha256_cu": "03dd37d688c08e52b5374576548e3f8e467fa097b62dbcab1caedea48e1e68e5",
+      "sha256_moi": "de542dc0e4025a71eaea2a214f975001cfa9490a24821ee0d803605c6285f645",
+      "thay_doi": "category SAME_DOC_DEFAULT→POSITIVE; expected_status SAME_DOC_DEFAULT→VALIDATED; thêm can_cu",
+      "ly_do": "v2.1 §6 CAUTION: tham chiếu cấu trúc 'Điều này' là VALIDATED"
+    },
+    {
+      "id": "GOLD-SDD-005",
+      "ngoai_le": "E-GD1-02",
+      "sha256_cu": "caf53b067998897457c3a2a2af775f7e9b739b60155d06f7e6e8e5bd03c88777",
+      "sha256_moi": "0690f89b513d1676530debc4377bc7b18bd00b76b6721ca9fb491346b8a79167",
+      "thay_doi": "category SAME_DOC_DEFAULT→POSITIVE; expected_status SAME_DOC_DEFAULT→VALIDATED; thêm can_cu",
+      "ly_do": "v2.1 §6 CAUTION: tham chiếu cấu trúc 'Điều này' là VALIDATED"
+    },
+    {
+      "id": "GOLD-SDD-007",
+      "ngoai_le": "E-GD1-02",
+      "sha256_cu": "6f73ed2f2bc92083eb83e9d6c09170e160483ae3c4da81ab11477520b6ea0097",
+      "sha256_moi": "ad97aa64e28045ceba58eae754a5301266fe74a90d120e8b35f9dc1995a9d3e9",
+      "thay_doi": "category SAME_DOC_DEFAULT→POSITIVE; expected_status SAME_DOC_DEFAULT→VALIDATED; thêm can_cu",
+      "ly_do": "v2.1 §6 CAUTION: tham chiếu cấu trúc 'Điều này' là VALIDATED"
+    },
+    {
+      "id": "GOLD-SDD-008",
+      "ngoai_le": "E-GD1-02",
+      "sha256_cu": "6d98011dcd4cddc255b41f8ca4cb941f15a57b8872351773fa7e33e2bffda010",
+      "sha256_moi": "52aaeed1782583f80fe0cf01b5f7e0f62c83aead3bb7247c10dbb5b9f2acf2c4",
+      "thay_doi": "category SAME_DOC_DEFAULT→POSITIVE; expected_status SAME_DOC_DEFAULT→VALIDATED; thêm can_cu",
+      "ly_do": "v2.1 §6 CAUTION: tham chiếu cấu trúc 'Điều này' là VALIDATED"
+    },
+    {
+      "id": "GOLD-SDD-009",
+      "ngoai_le": "E-GD1-02",
+      "sha256_cu": "eaf5e91cfbff4a6cd1db3def6579d180dc99bb76307ae2343e76527c56b33ec1",
+      "sha256_moi": "f31cf8c055a0a9d762e060f2d683a0bf2b0ee94984f8eba66c6bcb34529e174f",
+      "thay_doi": "category SAME_DOC_DEFAULT→POSITIVE; expected_status SAME_DOC_DEFAULT→VALIDATED; thêm can_cu",
+      "ly_do": "v2.1 §6 CAUTION: tham chiếu cấu trúc 'Điều này' là VALIDATED"
+    },
+    {
+      "id": "GOLD-SDD-010",
+      "ngoai_le": "E-GD1-02",
+      "sha256_cu": "75c753dd572e0b14762c0ff47858bc3a3b287f5bcabb5a32bdc06b1582fb5128",
+      "sha256_moi": "aae31d6396a153d48b2546a88b4a24aab28670b8fee31829420ce6a94b0fa505",
+      "thay_doi": "category SAME_DOC_DEFAULT→POSITIVE; expected_status SAME_DOC_DEFAULT→VALIDATED; thêm can_cu",
+      "ly_do": "v2.1 §6 CAUTION: tham chiếu cấu trúc 'Điều này' là VALIDATED"
+    },
+    {
+      "id": "GOLD-SDD-011",
+      "ngoai_le": "E-GD1-02",
+      "sha256_cu": "43c8f73cc8474e95c090fb8f499880287192461813a4c3f689374adebf247672",
+      "sha256_moi": "f4138cfb2be5a7a38a1a250884a03668e9a5b676bc0778f06ad47b5c3c4df28a",
+      "thay_doi": "category SAME_DOC_DEFAULT→POSITIVE; expected_status SAME_DOC_DEFAULT→VALIDATED; thêm can_cu",
+      "ly_do": "v2.1 §6 CAUTION: tham chiếu cấu trúc 'Điều này' là VALIDATED"
+    },
+    {
+      "id": "GOLD-SDD-012",
+      "ngoai_le": "E-GD1-02",
+      "sha256_cu": "96972fad1e4b27e731fb0c6c2e10b2db9b600def6bd2ebd643d1085490cadf15",
+      "sha256_moi": "1591bba946d5882f36dbb88414c80268b5003c9aa65fc41cf13a9404708721a1",
+      "thay_doi": "category SAME_DOC_DEFAULT→POSITIVE; expected_status SAME_DOC_DEFAULT→VALIDATED; thêm can_cu",
+      "ly_do": "v2.1 §6 CAUTION: tham chiếu cấu trúc 'Điều này' là VALIDATED"
+    },
+    {
+      "id": "GOLD-SDD-013",
+      "ngoai_le": "E-GD1-02",
+      "sha256_cu": "fb72d6a7c237cb838ace5cde57a8eb994d7f7d0a0c4d62ccc4028b0db6e413a3",
+      "sha256_moi": "6c8675b02be1a030456947806ac637fb8afa6abe0236d596d946dc5c73e40824",
+      "thay_doi": "category SAME_DOC_DEFAULT→POSITIVE; expected_status SAME_DOC_DEFAULT→VALIDATED; thêm can_cu",
+      "ly_do": "v2.1 §6 CAUTION: tham chiếu cấu trúc 'Điều này' là VALIDATED"
+    },
+    {
+      "id": "GOLD-SDD-015",
+      "ngoai_le": "E-GD1-02",
+      "sha256_cu": "a776589f9b9d82447fc41b1607d6c16abcdcd2528108ec5f5e71fa3b1b39ac94",
+      "sha256_moi": "78609338a67967bb508c4bde22a49f654f0c47e954be6829c6deaf5fc41d7504",
+      "thay_doi": "category SAME_DOC_DEFAULT→POSITIVE; expected_status SAME_DOC_DEFAULT→VALIDATED; thêm can_cu",
+      "ly_do": "v2.1 §6 CAUTION: tham chiếu cấu trúc 'Điều này' là VALIDATED"
+    },
+    {
+      "id": "GOLD-SDD-016",
+      "ngoai_le": "E-GD1-02",
+      "sha256_cu": "fe3bdc4424f1ad9640b7c92187f5d13f02ad924e5d4f9dd3af26c0f37d0d5c52",
+      "sha256_moi": "442244d3520c5ce16083b3f1cbca8f35475f542e8700941412b1431d20db0bf3",
+      "thay_doi": "category SAME_DOC_DEFAULT→POSITIVE; expected_status SAME_DOC_DEFAULT→VALIDATED; thêm can_cu",
+      "ly_do": "v2.1 §6 CAUTION: tham chiếu cấu trúc 'Điều này' là VALIDATED"
+    },
+    {
+      "id": "GOLD-SDD-017",
+      "ngoai_le": "E-GD1-02",
+      "sha256_cu": "c18ad9b2856590342bb1d145ddb9300eaf60619078799a1d546b02bc3a82d203",
+      "sha256_moi": "abca07fae97d76e1e260603187367b3277edf5d808c41d5a98a2a861a28abca4",
+      "thay_doi": "category SAME_DOC_DEFAULT→POSITIVE; expected_status SAME_DOC_DEFAULT→VALIDATED; thêm can_cu",
+      "ly_do": "v2.1 §6 CAUTION: tham chiếu cấu trúc 'Điều này' là VALIDATED"
+    },
+    {
+      "id": "GOLD-SDD-018",
+      "ngoai_le": "E-GD1-02",
+      "sha256_cu": "c452346a10bbaa118b218d99d3d2d7780064d46c397cc7da4d28e0dd6a371bfb",
+      "sha256_moi": "5965dc095d812a563fb4b04a1f5962e9031083b4325ef3b327d10e480c9c7df4",
+      "thay_doi": "category SAME_DOC_DEFAULT→POSITIVE; expected_status SAME_DOC_DEFAULT→VALIDATED; thêm can_cu",
+      "ly_do": "v2.1 §6 CAUTION: tham chiếu cấu trúc 'Điều này' là VALIDATED"
+    },
+    {
+      "id": "GOLD-SDD-019",
+      "ngoai_le": "E-GD1-02",
+      "sha256_cu": "65f7388ff62fcf748699b3ef9373d15e09dd58a45552c2e2c9c3a3abf6429641",
+      "sha256_moi": "3a22e5fdadf08822b8901c5306e26a7921269658e6e3f14d434efcb546ddbc19",
+      "thay_doi": "category SAME_DOC_DEFAULT→POSITIVE; expected_status SAME_DOC_DEFAULT→VALIDATED; thêm can_cu",
+      "ly_do": "v2.1 §6 CAUTION: tham chiếu cấu trúc 'Điều này' là VALIDATED"
+    },
+    {
+      "id": "GOLD-SDD-020",
+      "ngoai_le": "E-GD1-02",
+      "sha256_cu": "28ba6f997321e28692478cca4e04b85bf0b41a3c0eac7822c0a204d6d7832b63",
+      "sha256_moi": "d20f86a116ec969f569b4c300b76102b01c3b3240b150dfe9e4dc5bb5de98ca9",
+      "thay_doi": "category SAME_DOC_DEFAULT→POSITIVE; expected_status SAME_DOC_DEFAULT→VALIDATED; thêm can_cu",
+      "ly_do": "v2.1 §6 CAUTION: tham chiếu cấu trúc 'Điều này' là VALIDATED"
+    },
+    {
+      "id": "GOLD-SDD-021",
+      "ngoai_le": "E-GD1-02",
+      "sha256_cu": "2a98e0a9b0f265b19604bc6424e815f45e624bfd89c03020eec2989ec5b438dc",
+      "sha256_moi": "a5cf56c0b8eaf787319ad8ce8a18d76b1be4d85ce28203cc052ae0ca6534d1cf",
+      "thay_doi": "category SAME_DOC_DEFAULT→POSITIVE; expected_status SAME_DOC_DEFAULT→VALIDATED; thêm can_cu",
+      "ly_do": "v2.1 §6 CAUTION: tham chiếu cấu trúc 'Điều này' là VALIDATED"
+    },
+    {
+      "id": "GOLD-SDD-022",
+      "ngoai_le": "E-GD1-02",
+      "sha256_cu": "8ac656e0ebe960a00c75614a7f559bfe02d41ee087855a12673d9fcbf4f71d36",
+      "sha256_moi": "6b84721e2fe3fdc0a02a965c678b858d74d8f2d0f0431b9954faf10d8c29691b",
+      "thay_doi": "category SAME_DOC_DEFAULT→POSITIVE; expected_status SAME_DOC_DEFAULT→VALIDATED; thêm can_cu",
+      "ly_do": "v2.1 §6 CAUTION: tham chiếu cấu trúc 'Điều này' là VALIDATED"
+    },
+    {
+      "id": "GOLD-SDD-025",
+      "ngoai_le": "E-GD1-02",
+      "sha256_cu": "6b375349577709769f85289137cded39bd0fd9a8caeaec374895680467dcb238",
+      "sha256_moi": "5e09b7e388ca9bfbfcb777fd661956b3784ec0eae7eaf0d88bc2d8674f2e2fe0",
+      "thay_doi": "category SAME_DOC_DEFAULT→POSITIVE; expected_status SAME_DOC_DEFAULT→VALIDATED; thêm can_cu",
+      "ly_do": "v2.1 §6 CAUTION: tham chiếu cấu trúc 'Điều này' là VALIDATED"
+    },
+    {
+      "id": "GOLD-SDD-026",
+      "ngoai_le": "E-GD1-02",
+      "sha256_cu": "e919ed7038146b7cd40ab6eda43fe88e251e7fe84fb8b2b879c3867cf50e55e3",
+      "sha256_moi": "c58d71b4f33ac150e496e3fae3d4f46c8ed4bd1464eaa44f07dc711e86a3a218",
+      "thay_doi": "SAME_DOC_DEFAULT [TT55::PRE] → AMBIGUOUS target_not_found",
+      "ly_do": "đích cũ sai; 'Phụ lục 1' không tồn tại"
+    },
+    {
+      "id": "GOLD-SDD-031",
+      "ngoai_le": "E-GD1-02",
+      "sha256_cu": "e1ea75729dcfeb27edf294d6a9e816fa8ecfd4f909de2bc8edfe6d5698ce8f82",
+      "sha256_moi": "3f07ad33d5fc71681c3a23102aabe90099480c88d581e4f8e8a2ed5f93c817f6",
+      "thay_doi": "category SAME_DOC_DEFAULT→POSITIVE; expected_status SAME_DOC_DEFAULT→VALIDATED; thêm can_cu",
+      "ly_do": "v2.1 §6 CAUTION: tham chiếu cấu trúc 'Điều này' là VALIDATED"
+    },
+    {
+      "id": "GOLD-SDD-032",
+      "ngoai_le": "E-GD1-02",
+      "sha256_cu": "6a2d9e5b908f9cb67e23158f03f87b2762b8754ccf41c02cb6420ba1c6616482",
+      "sha256_moi": "87eeec24d307b742eaeaf5646dbc7ff924a12665d3df549fdda5f9e3a6bc1bbc",
+      "thay_doi": "category SAME_DOC_DEFAULT→POSITIVE; expected_status SAME_DOC_DEFAULT→VALIDATED; thêm can_cu",
+      "ly_do": "v2.1 §6 CAUTION: tham chiếu cấu trúc 'Điều này' là VALIDATED"
+    }
+  ]
+}

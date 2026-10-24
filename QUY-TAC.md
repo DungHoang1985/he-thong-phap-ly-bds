@@ -51,6 +51,7 @@ Mỗi dòng: kiểm thử hoặc quy tắc bị nới, lý do, điều kiện th
 | Mã | Tệp · kiểm thử | Thay đổi | Lý do | Điều kiện thay thế | Người duyệt | Ngày |
 |---|---|---|---|---|---|---|
 | E-GD1-01 | `tests/test_citation_cases.py` · `TestGoldSetIntegrity::test_gold_set_minimum_100_cases` | `len in (130, 133)` → `len >= 133` (giữ nguyên `>= 100`) | Thêm ca vàng GĐ1 (GOLD-GD1-*); chỉ thêm, không sửa ca cũ | 133 ca cũ được khóa bằng mã băm SHA-256 trong `tests/test_gold_set_gd1.py` (danh sách mã băm: `tests/gold_set_baseline_sha256.json`), kèm kiểm giữ thứ tự và định dạng tệp | chờ đội kiểm soát | 15/10/2026 |
+| E-GD1-02 | `tests/gold_set_citations.json` (22 ca gốc: GOLD-SDD-003…032, liệt kê ở `tests/gold_set_sua_doi.json`); `tests/test_citation_stress.py` · `test_relative_mention_tai_khoan_1_dieu_nay`; `tests/test_gold_set_gd1.py` · `test_all_133_ids_exist_once_and_hashes_unchanged` | 21 ca "khoản N Điều này" SAME_DOC_DEFAULT → VALIDATED; GOLD-SDD-026 → AMBIGUOUS; kiểm thử ứng suất đòi VALIDATED và đúng một cạnh thay vì "không cạnh"; kiểm thử khóa chấp nhận ca có trong sổ sửa đổi | Đáp án cũ trái v2.1 §6 (CAUTION); anh Dũng chọn "bấm được" ngày 24/10/2026; GOLD-SDD-026 trỏ sai đích ("PHỤ LỤC 1" không tồn tại) | Mỗi ca sửa ghi mã băm cũ và mới; mọi sửa khác vẫn bị kiểm thử khóa bắt; kiểm thử ứng suất kiểm cả trạng thái, đích và số cạnh | chờ đội kiểm soát | 24/10/2026 |
 
 ## 5. Mốc so sánh
 

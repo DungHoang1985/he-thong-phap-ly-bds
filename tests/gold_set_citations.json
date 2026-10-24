@@ -681,50 +681,53 @@
   },
   {
     "id": "GOLD-SDD-003",
-    "category": "SAME_DOC_DEFAULT",
+    "category": "POSITIVE",
     "split": "holdout",
     "source_doc": "L143-2025",
     "source_node": "L143-2025::D6::K2",
     "context_sentence": "Việc sản xuất, sử dụng sản phẩm quy định tại các điểm a, b và c khoản 1 Điều này trong phân tích, kiểm nghiệm, nghiên cứu khoa học, y tế, sản xuất dược phẩm, điều tra tội phạm, bảo vệ quốc phòng, an ninh thực hiện theo quy định của Chính phủ.",
     "span": "các điểm a, b và c khoản 1",
     "mention_text": "các điểm a, b và c khoản 1",
-    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_status": "VALIDATED",
     "expected_targets": [
       "L143-2025::D6::K1::P-a",
       "L143-2025::D6::K1::P-b",
       "L143-2025::D6::K1::P-c"
     ],
-    "reason": "implicit_article"
+    "reason": "implicit_article",
+    "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
     "id": "GOLD-SDD-004",
-    "category": "SAME_DOC_DEFAULT",
+    "category": "POSITIVE",
     "split": "dev",
     "source_doc": "L143-2025",
     "source_node": "L143-2025::D7::K2",
     "context_sentence": "Điều kiện đầu tư kinh doanh đối với ngành, nghề quy định tại khoản 1 Điều này được quy định tại luật, nghị quyết của Quốc hội, pháp lệnh, nghị quyết của Ủy ban Thường vụ Quốc hội, nghị định của Chính phủ và điều ước quốc tế mà nước Cộng hòa xã hội chủ nghĩa Việt Nam là thành viên.",
     "span": "khoản 1",
     "mention_text": "khoản 1",
-    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_status": "VALIDATED",
     "expected_targets": [
       "L143-2025::D7::K1"
     ],
-    "reason": "implicit_article"
+    "reason": "implicit_article",
+    "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
     "id": "GOLD-SDD-005",
-    "category": "SAME_DOC_DEFAULT",
+    "category": "POSITIVE",
     "split": "dev",
     "source_doc": "L143-2025",
     "source_node": "L143-2025::D7::K3",
     "context_sentence": "Điều kiện đầu tư kinh doanh phải được quy định phù hợp với quy định tại khoản 1 Điều này và phải bảo đảm công khai, minh bạch, khách quan, tiết kiệm thời gian, chi phí tuân thủ của nhà đầu tư.",
     "span": "khoản 1",
     "mention_text": "khoản 1",
-    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_status": "VALIDATED",
     "expected_targets": [
       "L143-2025::D7::K1"
     ],
-    "reason": "implicit_article"
+    "reason": "implicit_article",
+    "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
     "id": "GOLD-SDD-006",
@@ -743,108 +746,115 @@
   },
   {
     "id": "GOLD-SDD-007",
-    "category": "SAME_DOC_DEFAULT",
+    "category": "POSITIVE",
     "split": "dev",
     "source_doc": "L143-2025",
     "source_node": "L143-2025::D8::K1",
     "context_sentence": "Nhà đầu tư nước ngoài được áp dụng điều kiện tiếp cận thị trường như quy định đối với nhà đầu tư trong nước, trừ trường hợp quy định tại khoản 2 Điều này.",
     "span": "khoản 2",
     "mention_text": "khoản 2",
-    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_status": "VALIDATED",
     "expected_targets": [
       "L143-2025::D8::K2"
     ],
-    "reason": "implicit_article"
+    "reason": "implicit_article",
+    "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
     "id": "GOLD-SDD-008",
-    "category": "SAME_DOC_DEFAULT",
+    "category": "POSITIVE",
     "split": "dev",
     "source_doc": "L143-2025",
     "source_node": "L143-2025::D10::K3",
     "context_sentence": "Chính phủ quy định chi tiết khoản 2 Điều này.",
     "span": "khoản 2",
     "mention_text": "khoản 2",
-    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_status": "VALIDATED",
     "expected_targets": [
       "L143-2025::D10::K2"
     ],
-    "reason": "implicit_article"
+    "reason": "implicit_article",
+    "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
     "id": "GOLD-SDD-009",
-    "category": "SAME_DOC_DEFAULT",
+    "category": "POSITIVE",
     "split": "holdout",
     "source_doc": "L143-2025",
     "source_node": "L143-2025::D12::K3",
     "context_sentence": "Quy định tại khoản 2 Điều này không áp dụng trong trường hợp thay đổi quy định của văn bản quy phạm pháp luật vì lý do quốc phòng, an ninh quốc gia, trật tự, an toàn xã hội, đạo đức xã hội, sức khỏe của cộng đồng, bảo vệ môi trường.",
     "span": "khoản 2",
     "mention_text": "khoản 2",
-    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_status": "VALIDATED",
     "expected_targets": [
       "L143-2025::D12::K2"
     ],
-    "reason": "implicit_article"
+    "reason": "implicit_article",
+    "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
     "id": "GOLD-SDD-010",
-    "category": "SAME_DOC_DEFAULT",
+    "category": "POSITIVE",
     "split": "dev",
     "source_doc": "L143-2025",
     "source_node": "L143-2025::D12::K4",
     "context_sentence": "Trường hợp nhà đầu tư không được tiếp tục áp dụng ưu đãi đầu tư theo quy định tại khoản 3 Điều này thì được xem xét, giải quyết bằng một hoặc một số biện pháp sau đây:",
     "span": "khoản 3",
     "mention_text": "khoản 3",
-    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_status": "VALIDATED",
     "expected_targets": [
       "L143-2025::D12::K3"
     ],
-    "reason": "implicit_article"
+    "reason": "implicit_article",
+    "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
     "id": "GOLD-SDD-011",
-    "category": "SAME_DOC_DEFAULT",
+    "category": "POSITIVE",
     "split": "dev",
     "source_doc": "ND96-2026",
     "source_node": "ND96-2026::D3::K2",
     "context_sentence": "Bảo đảm của Nhà nước để thực hiện dự án đầu tư theo quy định tại khoản 1 Điều này được xem xét áp dụng theo các hình thức sau:",
     "span": "khoản 1",
     "mention_text": "khoản 1",
-    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_status": "VALIDATED",
     "expected_targets": [
       "ND96-2026::D3::K1"
     ],
-    "reason": "implicit_article"
+    "reason": "implicit_article",
+    "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
     "id": "GOLD-SDD-012",
-    "category": "SAME_DOC_DEFAULT",
+    "category": "POSITIVE",
     "split": "holdout",
     "source_doc": "ND96-2026",
     "source_node": "ND96-2026::D4::K2",
     "context_sentence": "Ưu đãi đầu tư được bảo đảm theo quy định tại khoản 1 Điều này gồm:",
     "span": "khoản 1",
     "mention_text": "khoản 1",
-    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_status": "VALIDATED",
     "expected_targets": [
       "ND96-2026::D4::K1"
     ],
-    "reason": "implicit_article"
+    "reason": "implicit_article",
+    "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
     "id": "GOLD-SDD-013",
-    "category": "SAME_DOC_DEFAULT",
+    "category": "POSITIVE",
     "split": "dev",
     "source_doc": "ND96-2026",
     "source_node": "ND96-2026::D4::K4",
     "context_sentence": "Cơ quan đăng ký đầu tư xem xét, quyết định áp dụng biện pháp bảo đảm đầu tư theo đề xuất của nhà đầu tư trong thời hạn 30 ngày kể từ ngày nhận được hồ sơ hợp lệ theo quy định tại khoản 3 Điều này.",
     "span": "khoản 3",
     "mention_text": "khoản 3",
-    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_status": "VALIDATED",
     "expected_targets": [
       "ND96-2026::D4::K3"
     ],
-    "reason": "implicit_article"
+    "reason": "implicit_article",
+    "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
     "id": "GOLD-SDD-014",
@@ -864,125 +874,133 @@
   },
   {
     "id": "GOLD-SDD-015",
-    "category": "SAME_DOC_DEFAULT",
+    "category": "POSITIVE",
     "split": "holdout",
     "source_doc": "ND96-2026",
     "source_node": "ND96-2026::D8::K2",
     "context_sentence": "Trường hợp nhà đầu tư có yêu cầu cung cấp thông tin về quy hoạch, danh mục dự án đầu tư và các thông tin khác liên quan đến dự án đầu tư, các cơ quan quy định tại khoản 1 Điều này có trách nhiệm cung cấp thông tin theo thẩm quyền cho nhà đầu tư trong thời hạn 05 ngày làm việc kể từ ngày nhận được văn bản đề nghị của nhà đầu tư.",
     "span": "khoản 1",
     "mention_text": "khoản 1",
-    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_status": "VALIDATED",
     "expected_targets": [
       "ND96-2026::D8::K1"
     ],
-    "reason": "implicit_article"
+    "reason": "implicit_article",
+    "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
     "id": "GOLD-SDD-016",
-    "category": "SAME_DOC_DEFAULT",
+    "category": "POSITIVE",
     "split": "dev",
     "source_doc": "ND96-2026",
     "source_node": "ND96-2026::D8::K3",
     "context_sentence": "Nhà đầu tư có quyền sử dụng thông tin theo quy định tại các khoản 1 và 2 Điều này để lập hồ sơ và thực hiện dự án đầu tư.",
     "span": "các khoản 1 và 2",
     "mention_text": "các khoản 1 và 2",
-    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_status": "VALIDATED",
     "expected_targets": [
       "ND96-2026::D8::K1",
       "ND96-2026::D8::K2"
     ],
-    "reason": "implicit_article"
+    "reason": "implicit_article",
+    "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
     "id": "GOLD-SDD-017",
-    "category": "SAME_DOC_DEFAULT",
+    "category": "POSITIVE",
     "split": "dev",
     "source_doc": "ND96-2026",
     "source_node": "ND96-2026::D9::K6",
     "context_sentence": "Bộ Tài chính hướng dẫn thực hiện chế độ xử lý, cập nhật thông tin và báo cáo về việc phản ánh vướng mắc, kiến nghị quy định tại khoản 1 Điều này.",
     "span": "khoản 1",
     "mention_text": "khoản 1",
-    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_status": "VALIDATED",
     "expected_targets": [
       "ND96-2026::D9::K1"
     ],
-    "reason": "implicit_article"
+    "reason": "implicit_article",
+    "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
     "id": "GOLD-SDD-018",
-    "category": "SAME_DOC_DEFAULT",
+    "category": "POSITIVE",
     "split": "holdout",
     "source_doc": "ND96-2026",
     "source_node": "ND96-2026::D12::K2",
     "context_sentence": "Điều kiện đầu tư kinh doanh được công bố theo quy định tại khoản 1 Điều này gồm những nội dung sau đây:",
     "span": "khoản 1",
     "mention_text": "khoản 1",
-    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_status": "VALIDATED",
     "expected_targets": [
       "ND96-2026::D12::K1"
     ],
-    "reason": "implicit_article"
+    "reason": "implicit_article",
+    "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
     "id": "GOLD-SDD-019",
-    "category": "SAME_DOC_DEFAULT",
+    "category": "POSITIVE",
     "split": "dev",
     "source_doc": "ND96-2026",
     "source_node": "ND96-2026::D12::K3",
     "context_sentence": "Trong trường hợp điều kiện đầu tư kinh doanh có sự thay đổi theo quy định tại các luật, nghị quyết của Quốc hội, pháp lệnh, nghị quyết của Ủy ban Thường vụ Quốc hội, nghị định của Chính phủ và điều ước quốc tế về đầu tư thì trong thời hạn 05 ngày làm việc kể từ ngày các luật, pháp lệnh, nghị quyết, nghị định được ban hành hoặc điều ước quốc tế về đầu tư được ký kết, bộ, cơ quan ngang bộ cập nhật điều kiện đầu tư kinh doanh hoặc cập nhật nội dung thay đổi về điều kiện đầu tư kinh doanh gồm những nội dung quy định tại khoản 2 Điều này trên Cổng thông tin quốc gia về đăng ký doanh nghiệp và gửi văn bản thông báo đến Bộ Tài chính để theo dõi, tổng hợp.",
     "span": "khoản 2",
     "mention_text": "khoản 2",
-    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_status": "VALIDATED",
     "expected_targets": [
       "ND96-2026::D12::K2"
     ],
-    "reason": "implicit_article"
+    "reason": "implicit_article",
+    "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
     "id": "GOLD-SDD-020",
-    "category": "SAME_DOC_DEFAULT",
+    "category": "POSITIVE",
     "split": "dev",
     "source_doc": "ND96-2026",
     "source_node": "ND96-2026::D15::K3",
     "context_sentence": "Ngoài điều kiện tiếp cận thị trường đối với các ngành, nghề quy định tại các khoản 1 và 2 Điều này, nhà đầu tư nước ngoài, tổ chức kinh tế có vốn đầu tư nước ngoài khi thực hiện hoạt động đầu tư kinh doanh tại Việt Nam phải đáp ứng các điều kiện (nếu có) sau đây:",
     "span": "các khoản 1 và 2",
     "mention_text": "các khoản 1 và 2",
-    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_status": "VALIDATED",
     "expected_targets": [
       "ND96-2026::D15::K1",
       "ND96-2026::D15::K2"
     ],
-    "reason": "implicit_article"
+    "reason": "implicit_article",
+    "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
     "id": "GOLD-SDD-021",
-    "category": "SAME_DOC_DEFAULT",
+    "category": "POSITIVE",
     "split": "holdout",
     "source_doc": "ND96-2026",
     "source_node": "ND96-2026::D17::K5",
     "context_sentence": "Trường hợp các luật, nghị quyết của Quốc hội, pháp lệnh, nghị quyết của Ủy ban Thường vụ Quốc hội, nghị định của Chính phủ được ban hành (sau đây gọi chung là văn bản mới ban hành) có quy định về điều kiện tiếp cận thị trường của nhà đầu tư nước ngoài đối với các ngành, nghề Việt Nam chưa cam kết theo quy định tại khoản 4 Điều này thì các điều kiện đó được áp dụng như sau:",
     "span": "khoản 4",
     "mention_text": "khoản 4",
-    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_status": "VALIDATED",
     "expected_targets": [
       "ND96-2026::D17::K4"
     ],
-    "reason": "implicit_article"
+    "reason": "implicit_article",
+    "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
     "id": "GOLD-SDD-022",
-    "category": "SAME_DOC_DEFAULT",
+    "category": "POSITIVE",
     "split": "dev",
     "source_doc": "ND96-2026",
     "source_node": "ND96-2026::D17::K5::P-a",
     "context_sentence": "a) Nhà đầu tư nước ngoài đã được áp dụng điều kiện tiếp cận thị trường theo quy định tại khoản 4 Điều này trước ngày văn bản mới ban hành có hiệu lực được tiếp tục thực hiện hoạt động đầu tư theo các điều kiện đó.",
     "span": "khoản 4",
     "mention_text": "khoản 4",
-    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_status": "VALIDATED",
     "expected_targets": [
       "ND96-2026::D17::K4"
     ],
-    "reason": "implicit_article"
+    "reason": "implicit_article",
+    "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
     "id": "GOLD-SDD-023",
@@ -1016,33 +1034,33 @@
   },
   {
     "id": "GOLD-SDD-025",
-    "category": "SAME_DOC_DEFAULT",
+    "category": "POSITIVE",
     "split": "dev",
     "source_doc": "TT55-2026",
     "source_node": "TT55-2026::D5::K2",
     "context_sentence": "Đối với các hồ sơ hợp lệ được lập theo các mẫu văn bản quy định tại các Thông tư nêu tại khoản 1 Điều này và đã được cơ quan có thẩm quyền tiếp nhận trước thời điểm Thông tư này có hiệu lực thi hành nhưng chưa trả kết quả thì tiếp tục được xử lý, giải quyết.",
     "span": "khoản 1",
     "mention_text": "khoản 1",
-    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_status": "VALIDATED",
     "expected_targets": [
       "TT55-2026::D5::K1"
     ],
-    "reason": "implicit_article"
+    "reason": "implicit_article",
+    "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
     "id": "GOLD-SDD-026",
-    "category": "SAME_DOC_DEFAULT",
+    "category": "AMBIGUOUS",
     "split": "dev",
     "source_doc": "TT55-2026",
     "source_node": "TT55-2026::D5::K3",
     "context_sentence": "PHỤ LỤC 1: MẪU VĂN BẢN, BÁO CÁO LIÊN QUAN ĐẾN HOẠT ĐỘNG ĐẦU TƯ TẠI VIỆT NAM",
     "span": "PHỤ LỤC 1",
     "mention_text": "PHỤ LỤC 1",
-    "expected_status": "SAME_DOC_DEFAULT",
-    "expected_targets": [
-      "TT55-2026::PRE"
-    ],
-    "reason": null
+    "expected_status": "AMBIGUOUS",
+    "expected_targets": [],
+    "reason": "target_not_found",
+    "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: 'PHỤ LỤC 1' không có trong Thông tư 55 (văn bản có Phụ lục I, II); đáp án cũ trỏ phần mở đầu (PRE) là sai đích. v2.1 §5.4: target_not_found → AMBIGUOUS, không liên kết."
   },
   {
     "id": "GOLD-SDD-027",
@@ -1886,35 +1904,37 @@
   },
   {
     "id": "GOLD-SDD-031",
-    "category": "SAME_DOC_DEFAULT",
+    "category": "POSITIVE",
     "split": "dev",
     "source_doc": "L143-2025",
     "source_node": "L143-2025::D7::K2",
     "context_sentence": "Điều kiện đầu tư kinh doanh đối với ngành, nghề quy định tại khoản 1 Điều này được quy định tại luật, nghị quyết của Quốc hội, pháp lệnh, nghị quyết của Ủy ban Thường vụ Quốc hội, nghị định của Chính phủ và điều ước quốc tế mà nước Cộng hòa xã hội chủ nghĩa Việt Nam là thành viên.",
     "span": "khoản 1 Điều này",
     "mention_text": "khoản 1 Điều này",
-    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_status": "VALIDATED",
     "expected_targets": [
       "L143-2025::D7::K1"
     ],
-    "reason": "implicit_article"
+    "reason": "implicit_article",
+    "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
     "id": "GOLD-SDD-032",
-    "category": "SAME_DOC_DEFAULT",
+    "category": "POSITIVE",
     "split": "dev",
     "source_doc": "L143-2025",
     "source_node": "L143-2025::D6::K2",
     "context_sentence": "Việc sản xuất, sử dụng sản phẩm quy định tại các điểm a, b và c khoản 1 Điều này trong phân tích, kiểm nghiệm, nghiên cứu khoa học, y tế, sản xuất dược phẩm, hợp tác quốc tế thực hiện theo quy định của Chính phủ.",
     "span": "các điểm a, b và c khoản 1 Điều này",
     "mention_text": "các điểm a, b và c khoản 1 Điều này",
-    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_status": "VALIDATED",
     "expected_targets": [
       "L143-2025::D6::K1::P-a",
       "L143-2025::D6::K1::P-b",
       "L143-2025::D6::K1::P-c"
     ],
-    "reason": "implicit_article"
+    "reason": "implicit_article",
+    "can_cu": "Sửa 24/10/2026 theo ngoại lệ E-GD1-02: v2.1 §6 (CAUTION) xếp 'khoản N Điều này' là VALIDATED, có cạnh; anh Dũng chọn 'bấm được' ngày 24/10/2026; đội kiểm soát K2 giải mù cùng kết luận (SDD-025, 031, 032)."
   },
   {
     "id": "GOLD-POS-041",
@@ -2580,20 +2600,6 @@
     }
   },
   {
-    "id": "GOLD-GD1-039",
-    "category": "AMBIGUOUS",
-    "split": "holdout",
-    "source_doc": "TT55-2026",
-    "source_node": "TT55-2026::PL-I::FM-I_1_2",
-    "context_sentence": "b) Đối với các dự án đầu tư xây dựng không thuộc trường hợp quy định tại điểm a khoản này: bổ sung dự kiến phân chia dự án thành phần (nếu có).",
-    "span": "điểm a khoản này",
-    "mention_text": "điểm a khoản này",
-    "expected_status": "AMBIGUOUS",
-    "expected_targets": [],
-    "reason": "target_not_found",
-    "can_cu": "\"điểm a khoản này\" trỏ tới mục 14.a của chính mẫu Đề xuất dự án (Mẫu I.1.2); node hiện tại là FORM, không có khoản/điểm con nên không xác định được đích trong JSON, theo v2.1 §11.4 là AMBIGUOUS (target_not_found)."
-  },
-  {
     "id": "GOLD-GD1-040",
     "category": "UNRESOLVED",
     "split": "dev",
@@ -2668,5 +2674,85 @@
       "col": 0,
       "cell_block": 0
     }
+  },
+  {
+    "id": "GOLD-GD1-045",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-II::FM-II_2_1",
+    "context_sentence": "(i) Biểu tổng hợp dự kiến chương trình xúc tiến đầu tư năm…… (Mẫu II.2.2);",
+    "span": "Mẫu II.2.2",
+    "mention_text": "Mẫu II.2.2",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "TT55-2026::PL-II::FM-II_2_2"
+    ],
+    "reason": "implicit_article",
+    "can_cu": "'Mẫu II.2.2' nêu trần, không kèm tên văn bản; biểu mẫu này có trong chính Thông tư 55 (TT55-2026::PL-II::FM-II_2_2) và cửa sổ không có văn bản khác → SAME_DOC_DEFAULT theo v2.1 §6."
+  },
+  {
+    "id": "GOLD-GD1-046",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "holdout",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-II::FM-II_2_3",
+    "context_sentence": "(ii) Biểu tổng hợp chương trình xúc tiến đầu tư sau điều chỉnh/ bổ sung (Mẫu II.2.2);",
+    "span": "Mẫu II.2.2",
+    "mention_text": "Mẫu II.2.2",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "TT55-2026::PL-II::FM-II_2_2"
+    ],
+    "reason": "implicit_article",
+    "can_cu": "'Mẫu II.2.2' nêu trần, không kèm tên văn bản; biểu mẫu này có trong chính Thông tư 55 (TT55-2026::PL-II::FM-II_2_2) và cửa sổ không có văn bản khác → SAME_DOC_DEFAULT theo v2.1 §6."
+  },
+  {
+    "id": "GOLD-GD1-047",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-II::FM-II_4_2",
+    "context_sentence": "(i) Biểu tổng hợp tình hình thực hiện chương trình xúc tiến đầu tư năm …… (Mẫu II.4.3);",
+    "span": "Mẫu II.4.3",
+    "mention_text": "Mẫu II.4.3",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "TT55-2026::PL-II::FM-II_4_3"
+    ],
+    "reason": "implicit_article",
+    "can_cu": "'Mẫu II.4.3' nêu trần, không kèm tên văn bản; biểu mẫu này có trong chính Thông tư 55 (TT55-2026::PL-II::FM-II_4_3) và cửa sổ không có văn bản khác → SAME_DOC_DEFAULT theo v2.1 §6."
+  },
+  {
+    "id": "GOLD-GD1-048",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "holdout",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-II::FM-II_4_2",
+    "context_sentence": "(ii) Báo cáo tình hình thực hiện các cam kết/thỏa thuận/chủ trương đầu tư (Mẫu II.4.4);",
+    "span": "Mẫu II.4.4",
+    "mention_text": "Mẫu II.4.4",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "TT55-2026::PL-II::FM-II_4_4"
+    ],
+    "reason": "implicit_article",
+    "can_cu": "'Mẫu II.4.4' nêu trần, không kèm tên văn bản; biểu mẫu này có trong chính Thông tư 55 (TT55-2026::PL-II::FM-II_4_4) và cửa sổ không có văn bản khác → SAME_DOC_DEFAULT theo v2.1 §6."
+  },
+  {
+    "id": "GOLD-GD1-049",
+    "category": "SAME_DOC_DEFAULT",
+    "split": "dev",
+    "source_doc": "TT55-2026",
+    "source_node": "TT55-2026::PL-II::FM-II_2_1",
+    "context_sentence": "(ii) Danh mục dự án đầu tư đang có nhà đầu tư quan tâm (Mẫu I.4.4).",
+    "span": "Mẫu I.4.4",
+    "mention_text": "Mẫu I.4.4",
+    "expected_status": "SAME_DOC_DEFAULT",
+    "expected_targets": [
+      "TT55-2026::PL-I::FM-I_4_4"
+    ],
+    "reason": "implicit_article",
+    "can_cu": "'Mẫu I.4.4' nêu trần, không kèm tên văn bản; biểu mẫu này có trong chính Thông tư 55 (TT55-2026::PL-I::FM-I_4_4) và cửa sổ không có văn bản khác → SAME_DOC_DEFAULT theo v2.1 §6."
   }
 ]

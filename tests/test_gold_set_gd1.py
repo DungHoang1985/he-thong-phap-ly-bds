@@ -160,8 +160,22 @@ class TestBaseline133Locked:
         by_id = {c.get("id"): c for c in gold_cases}
         missing = [e["id"] for e in entries if e["id"] not in by_id]
         assert not missing, f"Mất ca vàng gốc: {missing}"
-        changed = [e["id"] for e in entries if case_sha256(by_id[e["id"]]) != e["sha256"]]
-        assert not changed, f"Ca vàng gốc bị sửa (mã băm khác): {changed}"
+        # Ca gốc chỉ được khác mã băm gốc khi có trong tests/gold_set_sua_doi.json (ngoại lệ đã duyệt
+        # ở QUY-TAC.md mục 4) VÀ khớp đúng mã băm cũ và mã băm mới đã ghi: mọi sửa khác vẫn bị bắt.
+        sua = {x["id"]: x for x in json.loads((ROOT / "tests" / "gold_set_sua_doi.json").read_text(encoding="utf-8"))["ca"]}
+        changed = []
+        for e in entries:
+            h = case_sha256(by_id[e["id"]])
+            if h == e["sha256"]:
+                continue
+            s = sua.get(e["id"])
+            if s and s["sha256_cu"] == e["sha256"] and s["sha256_moi"] == h:
+                continue
+            changed.append(e["id"])
+        assert not changed, f"Ca vàng gốc bị sửa (mã băm khác, không có trong sổ sửa đổi): {changed}"
+        quy_tac = (ROOT / "QUY-TAC.md").read_text(encoding="utf-8")
+        for x in sua.values():
+            assert x["ngoai_le"] in quy_tac, f"Sửa {x['id']} viện ngoại lệ {x['ngoai_le']} không có trong QUY-TAC.md"
 
     def test_original_cases_stay_first_in_original_order(self, gold_cases: list[dict[str, Any]]):
         expected_ids = [e["id"] for e in load_baseline()["ca"]]
