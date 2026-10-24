@@ -44,12 +44,20 @@
   function stripVN(str) {
     if (!str) return '';
     const nfc = str.normalize('NFC');
-    let res = '';
-    for (let i = 0; i < nfc.length; i++) {
-      const ch = nfc[i];
-      res += VN_CHAR_MAP[ch] || ch.toLowerCase();
+    // Map the characters in blocks and join: same output as appending one character at a
+    // time, but the result is a flat string (no chain of concatenations for the engine to
+    // flatten during the first search) and every temporary array stays small and short-lived.
+    const parts = [];
+    for (let start = 0; start < nfc.length; start += 4096) {
+      const end = Math.min(nfc.length, start + 4096);
+      const block = new Array(end - start);
+      for (let i = start; i < end; i++) {
+        const ch = nfc[i];
+        block[i - start] = VN_CHAR_MAP[ch] || ch.toLowerCase();
+      }
+      parts.push(block.join(''));
     }
-    return res;
+    return parts.length === 1 ? parts[0] : parts.join('');
   }
 
   function escapeHtml(str) {
@@ -65,6 +73,83 @@
   // ── 2. Search Index Initialization ─────────────────────────────────────────
   let INDEX_DOCS = [];
   let isIndexed = false;
+
+  // Word index over the normalised texts, built once by initIndex():
+  //   VOCAB_WORDS[id]    — each distinct whitespace-separated word of all texts;
+  //   VOCAB_TEXT         — the same words joined by '\n', VOCAB_START[id] = offset of word id;
+  //   VOCAB_POSTINGS[id] — [docIndex, frequency, docIndex, frequency, ...] for word id.
+  // A query token never contains whitespace, so each of its occurrences in a text lies
+  // inside a single word; counting occurrences word by word gives exactly the count a
+  // left-to-right scan of the whole text gives, without rescanning every text per query.
+  let VOCAB_WORDS = [];
+  let VOCAB_START = [];
+  let VOCAB_TEXT = '';
+  let VOCAB_POSTINGS = [];
+
+  function buildWordIndex() {
+    const wordId = new Map();
+    VOCAB_WORDS = [];
+    VOCAB_POSTINGS = [];
+    for (let d = 0; d < INDEX_DOCS.length; d++) {
+      const freq = new Map();
+      const wordRe = /\S+/g;
+      let m;
+      while ((m = wordRe.exec(INDEX_DOCS[d].norm_text)) !== null) {
+        freq.set(m[0], (freq.get(m[0]) || 0) + 1);
+      }
+      for (const [w, f] of freq) {
+        let id = wordId.get(w);
+        if (id === undefined) {
+          id = VOCAB_WORDS.length;
+          wordId.set(w, id);
+          VOCAB_WORDS.push(w);
+          VOCAB_POSTINGS.push([]);
+        }
+        VOCAB_POSTINGS[id].push(d, f);
+      }
+    }
+    VOCAB_START = new Array(VOCAB_WORDS.length);
+    let offset = 0;
+    for (let id = 0; id < VOCAB_WORDS.length; id++) {
+      VOCAB_START[id] = offset;
+      offset += VOCAB_WORDS[id].length + 1;
+    }
+    VOCAB_TEXT = VOCAB_WORDS.join('\n');
+  }
+
+  // Id of the word that contains offset `pos` of VOCAB_TEXT (binary search on VOCAB_START).
+  function wordAt(pos) {
+    let lo = 0;
+    let hi = VOCAB_START.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (VOCAB_START[mid] <= pos) lo = mid; else hi = mid - 1;
+    }
+    return lo;
+  }
+
+  // Number of non-overlapping occurrences of `tok` (no whitespace) in each document text,
+  // as the left-to-right scan `text.indexOf(tok, previous + tok.length)` would count them.
+  function countInTexts(tok) {
+    const counts = new Int32Array(INDEX_DOCS.length);
+    let pos = VOCAB_TEXT.indexOf(tok);
+    while (pos !== -1) {
+      const id = wordAt(pos);
+      const word = VOCAB_WORDS[id];
+      let inWord = 0;
+      let p = word.indexOf(tok);
+      while (p !== -1) {
+        inWord++;
+        p = word.indexOf(tok, p + tok.length);
+      }
+      const postings = VOCAB_POSTINGS[id];
+      for (let k = 0; k < postings.length; k += 2) {
+        counts[postings[k]] += inWord * postings[k + 1];
+      }
+      pos = VOCAB_TEXT.indexOf(tok, VOCAB_START[id] + word.length + 1);
+    }
+    return counts;
+  }
 
   function initIndex() {
     if (isIndexed) return;
@@ -89,6 +174,7 @@
         norm_text: stripVN(text)
       };
     });
+    buildWordIndex();
     if (INDEX_DOCS.length > 0) {
       isIndexed = true;
     }
@@ -101,13 +187,40 @@
     if (!qNorm) return [];
     const qTokens = qNorm.split(/\s+/).filter(Boolean);
     if (qTokens.length === 0) return [];
+    const nTokens = qTokens.length;
+
+    // Distinct tokens, each with the number of times it occurs in the query. Every tier
+    // scores a repeated token exactly like its first occurrence, so scanning a distinct
+    // token once and multiplying by its weight gives the same score as scanning it once
+    // per occurrence ('dieu dieu ... dieu 14' used to rescan every text 50 times).
+    const uniqTokens = [];
+    const tokenWeight = [];
+    const tokenSlot = new Map();
+    for (let j = 0; j < nTokens; j++) {
+      const slot = tokenSlot.get(qTokens[j]);
+      if (slot === undefined) {
+        tokenSlot.set(qTokens[j], uniqTokens.length);
+        uniqTokens.push(qTokens[j]);
+        tokenWeight.push(1);
+      } else {
+        tokenWeight[slot]++;
+      }
+    }
+    const nUniq = uniqTokens.length;
 
     const dieuMatch = qNorm.match(/^(?:dieu|điều)\s+(\d+)/);
     const targetDieu = dieuMatch ? String(parseInt(dieuMatch[1], 10)) : null;
+    // The article patterns depend only on the query: build them once, not once per document.
+    const reStart = targetDieu ? new RegExp(`^dieu\\s+${targetDieu}(?:[\\.\\s:]|$)`) : null;
+    const reWord = targetDieu ? new RegExp(`\\bdieu\\s+${targetDieu}\\b`) : null;
 
+    // Occurrence count of each distinct token in every document text (word index lookup).
+    const textCounts = uniqTokens.map(countInTexts);
     const scored = [];
     for (let i = 0; i < INDEX_DOCS.length; i++) {
       const doc = INDEX_DOCS[i];
+      const normTitle = doc.norm_title;
+      const normText = doc.norm_text;
       let score = 0;
 
       // Legal Document Hierarchy Precedence Boost:
@@ -117,63 +230,59 @@
       // Tier 1: Target Article regex boost (+10,000 / +5,000)
       let isTargetMatch = false;
       if (targetDieu) {
-        const reStart = new RegExp(`^dieu\\s+${targetDieu}(?:[\\.\\s:]|$)`);
-        const reWord = new RegExp(`\\bdieu\\s+${targetDieu}\\b`);
-        if (reStart.test(doc.norm_title)) {
+        if (reStart.test(normTitle)) {
           score += 10000 + docBoost;
           isTargetMatch = true;
-        } else if (reWord.test(doc.norm_title)) {
+        } else if (reWord.test(normTitle)) {
           score += 5000 + docBoost;
           isTargetMatch = true;
         }
+        // An article query only returns documents whose title names that article.
+        if (!isTargetMatch) continue;
       }
 
       // Tier 2: Title exact phrase match (+3,000)
-      if (doc.norm_title.includes(qNorm)) {
+      if (normTitle.includes(qNorm)) {
         score += 3000 + docBoost;
       }
 
       // Tier 3: Title token coverage (+1,500)
       let titleMatches = 0;
-      for (let j = 0; j < qTokens.length; j++) {
-        if (doc.norm_title.includes(qTokens[j])) titleMatches++;
+      for (let j = 0; j < nUniq; j++) {
+        if (normTitle.includes(uniqTokens[j])) titleMatches += tokenWeight[j];
       }
-      if (titleMatches === qTokens.length) {
+      if (titleMatches === nTokens) {
         score += 1500;
       } else {
         score += titleMatches * 200;
       }
 
-      // Tier 4: Text exact phrase match (+200)
-      if (doc.norm_text.includes(qNorm)) {
+      let textMatches = 0;
+      for (let j = 0; j < nUniq; j++) {
+        if (textCounts[j][i] > 0) textMatches += tokenWeight[j];
+      }
+      // A keyword query only returns documents whose title or text contains every token.
+      if (!targetDieu && titleMatches !== nTokens && textMatches !== nTokens) continue;
+
+      // Tier 4: Text exact phrase match (+200). Every token is a substring of the phrase,
+      // so the phrase can only occur in a text that contains every token.
+      if (textMatches === nTokens && normText.includes(qNorm)) {
         score += 200;
       }
 
       // Tier 5: Text token coverage (+100)
-      let textMatches = 0;
-      for (let j = 0; j < qTokens.length; j++) {
-        if (doc.norm_text.includes(qTokens[j])) textMatches++;
-      }
-      if (textMatches === qTokens.length) {
+      if (textMatches === nTokens) {
         score += 100;
       } else {
         score += textMatches * 10;
       }
 
       // Tier 6: Term frequency in text (capped at 20 occurrences per token)
-      for (let j = 0; j < qTokens.length; j++) {
-        const tok = qTokens[j];
-        let count = 0;
-        let pos = 0;
-        while ((pos = doc.norm_text.indexOf(tok, pos)) !== -1) {
-          count++;
-          pos += tok.length;
-          if (count >= 20) break;
-        }
-        score += count * 2;
+      for (let j = 0; j < nUniq; j++) {
+        score += Math.min(textCounts[j][i], 20) * 2 * tokenWeight[j];
       }
 
-      const matchedAll = (titleMatches === qTokens.length) || (textMatches === qTokens.length);
+      const matchedAll = (titleMatches === nTokens) || (textMatches === nTokens);
       if (targetDieu) {
         if (isTargetMatch && score >= 5000) {
           scored.push({ score, doc });
