@@ -252,7 +252,25 @@ def kiem_ca_vang(moc: str) -> dict:
     ca = tai_ca_vang()
     goc = json.loads(git("show", f"{moc}:tests/gold_set_citations.json"))
     theo_id = {c.get("id"): c for c in ca}
-    mat_hoac_doi = [c.get("id") for c in goc if theo_id.get(c.get("id")) != c]
+    # Ca gốc được khác bản mốc chỉ khi có trong tests/gold_set_sua_doi.json, khớp đúng mã băm mới,
+    # và viện một ngoại lệ ĐÃ DUYỆT (cột Người duyệt không còn "chờ") ở QUY-TAC.md mục 4.
+    duyet = {h["ma"] for h in ngoai_le_da_duyet() if h["da_duyet"]}
+    p_sua = ROOT / "tests" / "gold_set_sua_doi.json"
+    sua = {x["id"]: x for x in (doc_json(p_sua)["ca"] if p_sua.exists() else [])}
+
+    def bam_ca(c):
+        return hashlib.sha256(json.dumps(c, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+    mat_hoac_doi, sua_da_duyet = [], []
+    for c in goc:
+        moi = theo_id.get(c.get("id"))
+        if moi == c:
+            continue
+        x = sua.get(c.get("id"))
+        if (moi is not None and x and x.get("ngoai_le") in duyet
+                and x.get("sha256_cu") == bam_ca(c) and x.get("sha256_moi") == bam_ca(moi)):
+            sua_da_duyet.append(c.get("id"))
+        else:
+            mat_hoac_doi.append(c.get("id"))
     ndcp = [c for c in ca if "NĐ-CP" in (c.get("span") or c.get("mention_text") or "")]
     ndcp_nd96 = [c for c in ndcp if c.get("expected_status") == "VALIDATED"
                  and any(str(t).startswith("ND96-2026") for t in c.get("expected_targets") or [])]
@@ -262,6 +280,7 @@ def kiem_ca_vang(moc: str) -> dict:
     ok = (len(ndcp) >= 10 and len(ndcp_nd96) >= 6 and len(ndcp_ngoai) >= 2 and len(tt55) >= 40
           and len(bang) >= 5 and not mat_hoac_doi and len(goc) == 133)
     return {"ok": ok, "tong_ca": len(ca), "ca_goc": len(goc), "ca_goc_mat_hoac_doi": mat_hoac_doi,
+            "ca_goc_sua_theo_ngoai_le": len(sua_da_duyet),
             "ca_ndcp": len(ndcp), "ca_ndcp_tro_nd96": len(ndcp_nd96), "ca_ndcp_ngoai_kho": len(ndcp_ngoai),
             "ca_nguon_tt55": len(tt55), "ca_trong_o_bang": len(bang),
             "_ids_ndcp_nd96": [c.get("id") for c in ndcp_nd96]}
