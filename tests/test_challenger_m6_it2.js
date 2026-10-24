@@ -65,6 +65,9 @@ function setupVM() {
       return el;
     },
     getElementById: (id) => domElements[id] || null,
+    // legal_search.js (createSearchUI) looks up the MkDocs header to place the search button;
+    // this sandbox has no header, so the button falls back to document.body.
+    querySelector: () => null,
     addEventListener: () => {},
     dispatchEvent: () => {},
     body: {
