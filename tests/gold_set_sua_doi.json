@@ -1,5 +1,5 @@
 {
-  "ghi_chu": "Ca vàng gốc đã sửa theo ngoại lệ được duyệt trong QUY-TAC.md mục 4",
+  "ghi_chu": "Ca vàng gốc đã sửa theo ngoại lệ được duyệt trong QUY-TAC.md mục 4. Một ca sửa nhiều lần thì ghi nhiều dòng theo thứ tự; mã băm cũ của dòng sau phải bằng mã băm mới của dòng trước.",
   "ca": [
     {
       "id": "GOLD-SDD-003",
@@ -176,6 +176,94 @@
       "sha256_moi": "b1d4b1f1539ecbf1c7b2720325f779bd8fd1439e4b7aa016b6f72d94af5faa8f",
       "thay_doi": "category SAME_DOC_DEFAULT→POSITIVE; expected_status SAME_DOC_DEFAULT→VALIDATED; thêm can_cu; reason implicit_article → null (K1, nhãn cũ không còn đúng)",
       "ly_do": "v2.1 §6 CAUTION: tham chiếu cấu trúc 'Điều này' là VALIDATED"
+    },
+    {
+      "id": "GOLD-SDD-026",
+      "ngoai_le": "E-GD1-07",
+      "sha256_cu": "c58d71b4f33ac150e496e3fae3d4f46c8ed4bd1464eaa44f07dc711e86a3a218",
+      "sha256_moi": "c03fae88d2c428dc6f6815c31c48989579c280f19646d7b6a5029983da2ebd97",
+      "thay_doi": "source_node TT55-2026::D5::K3→TT55-2026::TRL",
+      "ly_do": "Kiểm tay H1 (anh Dũng, 25/10/2026): bảng Danh mục mẫu và khối Nơi nhận của TT 55 bị gán vào khoản 3 Điều 5 (điều khoản thi hành); đúng là phần cuối văn bản (TRL). Đích và trạng thái dẫn chiếu không đổi."
+    },
+    {
+      "id": "GOLD-SDD-027",
+      "ngoai_le": "E-GD1-07",
+      "sha256_cu": "15c1677dc1655fbb6fa29de6cb475546cd893f7bd50ea6748f99d2dada3585b6",
+      "sha256_moi": "1f90829f5482e31aad58cf409edcdd3ab3d071e8ec4e287b69294c5fc167970c",
+      "thay_doi": "source_node TT55-2026::D5::K3→TT55-2026::TRL",
+      "ly_do": "Kiểm tay H1 (anh Dũng, 25/10/2026): bảng Danh mục mẫu và khối Nơi nhận của TT 55 bị gán vào khoản 3 Điều 5 (điều khoản thi hành); đúng là phần cuối văn bản (TRL). Đích và trạng thái dẫn chiếu không đổi."
+    },
+    {
+      "id": "GOLD-SDD-028",
+      "ngoai_le": "E-GD1-07",
+      "sha256_cu": "49ed1798f1bfa5886efac1fd47a645f1aed0d1b86356db27fcedf3c36cf3a420",
+      "sha256_moi": "3060a8b184b5c96fa626d75b9ecdab2d7d4c2842f25375723babacd4ba334aa1",
+      "thay_doi": "source_node TT55-2026::D5::K3→TT55-2026::TRL",
+      "ly_do": "Kiểm tay H1 (anh Dũng, 25/10/2026): bảng Danh mục mẫu và khối Nơi nhận của TT 55 bị gán vào khoản 3 Điều 5 (điều khoản thi hành); đúng là phần cuối văn bản (TRL). Đích và trạng thái dẫn chiếu không đổi."
+    },
+    {
+      "id": "GOLD-SDD-029",
+      "ngoai_le": "E-GD1-07",
+      "sha256_cu": "5ad95809b7583430476cdcc93a69a6ac395a2089c3ac45f22f825e5ca7e2fcac",
+      "sha256_moi": "40efc21bd21cd2a69594321f9daa6686c2f126c4710ec9b74a83e81175f9d5c3",
+      "thay_doi": "source_node TT55-2026::D5::K3→TT55-2026::TRL",
+      "ly_do": "Kiểm tay H1 (anh Dũng, 25/10/2026): bảng Danh mục mẫu và khối Nơi nhận của TT 55 bị gán vào khoản 3 Điều 5 (điều khoản thi hành); đúng là phần cuối văn bản (TRL). Đích và trạng thái dẫn chiếu không đổi."
+    },
+    {
+      "id": "GOLD-SDD-030",
+      "ngoai_le": "E-GD1-07",
+      "sha256_cu": "e041bb1cbc432e0d707b00f2dfb8b0c7e3f370738d0c041e8dace1e9c4f2e433",
+      "sha256_moi": "339b0a28b16bc6b5f7de4dedee6ea16be24de496872d0148e9496aa7eadb0047",
+      "thay_doi": "source_node TT55-2026::D5::K3→TT55-2026::TRL",
+      "ly_do": "Kiểm tay H1 (anh Dũng, 25/10/2026): bảng Danh mục mẫu và khối Nơi nhận của TT 55 bị gán vào khoản 3 Điều 5 (điều khoản thi hành); đúng là phần cuối văn bản (TRL). Đích và trạng thái dẫn chiếu không đổi."
+    },
+    {
+      "id": "GOLD-GD1-001",
+      "ngoai_le": "E-GD1-07",
+      "sha256_cu": "7a6278c79a01e354b32f6cad136811e35ee4e28f74230eb3982be68377f1d222",
+      "sha256_moi": "5e22e2fdb9343e8bb1fe735f154ddb5c6a34660b64855b7dad3bec50366ce4d5",
+      "thay_doi": "source_node TT55-2026::D5::K3→TT55-2026::TRL; o_bang.block 4→3; can_cu: sửa câu nêu nút nguồn",
+      "ly_do": "Kiểm tay H1 (anh Dũng, 25/10/2026): bảng Danh mục mẫu và khối Nơi nhận của TT 55 bị gán vào khoản 3 Điều 5 (điều khoản thi hành); đúng là phần cuối văn bản (TRL). Đích và trạng thái dẫn chiếu không đổi."
+    },
+    {
+      "id": "GOLD-GD1-016",
+      "ngoai_le": "E-GD1-07",
+      "sha256_cu": "14a476d33b26f0c81ed35dd1f7413db567ad1d5b8303d69ff1021cf4ef70c154",
+      "sha256_moi": "0946bada726d9b2957d40a3f8083d6d5329c57e8fee0860f1cafffec0d993d18",
+      "thay_doi": "source_node TT55-2026::D5::K3→TT55-2026::TRL; o_bang.block 4→3",
+      "ly_do": "Kiểm tay H1 (anh Dũng, 25/10/2026): bảng Danh mục mẫu và khối Nơi nhận của TT 55 bị gán vào khoản 3 Điều 5 (điều khoản thi hành); đúng là phần cuối văn bản (TRL). Đích và trạng thái dẫn chiếu không đổi."
+    },
+    {
+      "id": "GOLD-GD1-018",
+      "ngoai_le": "E-GD1-07",
+      "sha256_cu": "8249221862aff73956555636e569ef94e2d56c7de6080d86d488e1644d4bd52d",
+      "sha256_moi": "638d98031bcdb4c7e23fd0072bc8569ae68ecfa3baa4a75314426c89f61edaf5",
+      "thay_doi": "source_node TT55-2026::D5::K3→TT55-2026::TRL; o_bang.block 4→3",
+      "ly_do": "Kiểm tay H1 (anh Dũng, 25/10/2026): bảng Danh mục mẫu và khối Nơi nhận của TT 55 bị gán vào khoản 3 Điều 5 (điều khoản thi hành); đúng là phần cuối văn bản (TRL). Đích và trạng thái dẫn chiếu không đổi."
+    },
+    {
+      "id": "GOLD-GD1-021",
+      "ngoai_le": "E-GD1-07",
+      "sha256_cu": "b43c14adaddc30ed9f098336cc4aa845fdc30d61fc8810b1be253c94698a241a",
+      "sha256_moi": "f86e0ca85f4096e19a4c8903fc08e513497a4bf936940c5d02d44932d0f9ab4d",
+      "thay_doi": "source_node TT55-2026::D5::K3→TT55-2026::TRL; o_bang.block 4→3",
+      "ly_do": "Kiểm tay H1 (anh Dũng, 25/10/2026): bảng Danh mục mẫu và khối Nơi nhận của TT 55 bị gán vào khoản 3 Điều 5 (điều khoản thi hành); đúng là phần cuối văn bản (TRL). Đích và trạng thái dẫn chiếu không đổi."
+    },
+    {
+      "id": "GOLD-GD1-028",
+      "ngoai_le": "E-GD1-07",
+      "sha256_cu": "a12bfda04446de60ee21c4277b63ac966d5402f5652a23aa15b33997d30bedd5",
+      "sha256_moi": "7bd9de1baf0078bfdbfb9197e0bd59f37244014f2a59da7f0438a8c9ce37674a",
+      "thay_doi": "source_node TT55-2026::D5::K3→TT55-2026::TRL; o_bang.block 4→3",
+      "ly_do": "Kiểm tay H1 (anh Dũng, 25/10/2026): bảng Danh mục mẫu và khối Nơi nhận của TT 55 bị gán vào khoản 3 Điều 5 (điều khoản thi hành); đúng là phần cuối văn bản (TRL). Đích và trạng thái dẫn chiếu không đổi."
+    },
+    {
+      "id": "GOLD-GD1-029",
+      "ngoai_le": "E-GD1-07",
+      "sha256_cu": "806e7fe680e18922a319ac56ad196746278f5e667bc5abc68c028ede889d0740",
+      "sha256_moi": "b97b61a7acf09014a2f52727c175b08d6de994d55610aa9099e021534b1dcdad",
+      "thay_doi": "source_node TT55-2026::D5::K3→TT55-2026::TRL; o_bang.block 4→3",
+      "ly_do": "Kiểm tay H1 (anh Dũng, 25/10/2026): bảng Danh mục mẫu và khối Nơi nhận của TT 55 bị gán vào khoản 3 Điều 5 (điều khoản thi hành); đúng là phần cuối văn bản (TRL). Đích và trạng thái dẫn chiếu không đổi."
     }
   ]
 }

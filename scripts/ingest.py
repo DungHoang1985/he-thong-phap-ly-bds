@@ -256,8 +256,45 @@ class DocumentStateMachine:
             return self.current_chapter
         return self.preamble_node
 
+    def is_trailer_start(self, text: str) -> bool:
+        """True khi đoạn chữ mở phần cuối văn bản (Nơi nhận, chữ ký) theo loại văn bản."""
+        if self.doc_type == "LUAT":
+            return bool(re.match(r"^(Luật này (?:đã )?được Quốc hội|CHỦ TỊCH QUỐC HỘI)", text))
+        if self.doc_type == "NGHI_DINH":
+            return bool(re.match(r"^(Nơi nhận:|TM\.\s+CHÍNH PHỦ|THỦ TƯỚNG)", text))
+        if self.doc_type == "THONG_TU":
+            return bool(re.match(r"^(Nơi nhận:|BỘ TRƯỞNG|KT\.\s+BỘ TRƯỞNG|THỨ TRƯỞNG)", text))
+        return False
+
+    def start_trailer(self, first_blocks: list[dict[str, Any]]) -> None:
+        """Mở nút phần cuối (TRL) và đóng mọi nút thân văn bản đang mở."""
+        self.in_trailer = True
+        trl_id = ids.make_id(self.doc_id, "TRL")
+        self.current_trailer = {
+            "id": trl_id,
+            "canonical_id": trl_id,
+            "anchor": ids.to_anchor(trl_id),
+            "type": "TRAILER",
+            "blocks": list(first_blocks),
+            "children": [],
+        }
+        self.nodes.append(self.current_trailer)
+        self.current_chapter = None
+        self.current_section = None
+        self.current_article = None
+        self.current_clause = None
+        self.current_point = None
+
     def feed_table(self, tbl_elem: etree._Element) -> None:
         """Processes a top-level table element in the document body."""
+        # Bảng "Nơi nhận / chữ ký" (NĐ 96, TT 55 đặt phần cuối trong bảng) mở nút TRL,
+        # để phần cuối và danh mục kèm theo không bị gán vào khoản cuối của Điều cuối.
+        if not self.in_appendix and not self.in_trailer:
+            first_tr = tbl_elem.find(f"./{_w('tr')}")
+            if first_tr is not None:
+                first_row_texts = [XmlHelper.extract_p_text(p) for p in first_tr.iter(_w("p"))]
+                if any(t and self.is_trailer_start(t) for t in first_row_texts):
+                    self.start_trailer([])
         parent = self.get_current_container_node()
         parent_id = parent["id"]
         self.table_counters[parent_id] = self.table_counters.get(parent_id, 0) + 1
@@ -275,31 +312,8 @@ class DocumentStateMachine:
 
         # 1. Trailer detection (only before appendices or at end)
         if not self.in_appendix and not self.in_trailer:
-            is_trailer = False
-            if self.doc_type == "LUAT" and re.match(r"^(Luật này (?:đã )?được Quốc hội|CHỦ TỊCH QUỐC HỘI)", text):
-                is_trailer = True
-            elif self.doc_type == "NGHI_DINH" and re.match(r"^(Nơi nhận:|TM\.\s+CHÍNH PHỦ|THỦ TƯỚNG)", text):
-                is_trailer = True
-            elif self.doc_type == "THONG_TU" and re.match(r"^(Nơi nhận:|BỘ TRƯỞNG|KT\.\s+BỘ TRƯỞNG|THỨ TRƯỞNG)", text):
-                is_trailer = True
-
-            if is_trailer:
-                self.in_trailer = True
-                trl_id = ids.make_id(self.doc_id, "TRL")
-                self.current_trailer = {
-                    "id": trl_id,
-                    "canonical_id": trl_id,
-                    "anchor": ids.to_anchor(trl_id),
-                    "type": "TRAILER",
-                    "blocks": [{"kind": "para", "text": text, "bullet": False}],
-                    "children": [],
-                }
-                self.nodes.append(self.current_trailer)
-                self.current_chapter = None
-                self.current_section = None
-                self.current_article = None
-                self.current_clause = None
-                self.current_point = None
+            if self.is_trailer_start(text):
+                self.start_trailer([{"kind": "para", "text": text, "bullet": False}])
                 return
 
         if self.in_trailer and not re.match(r"^PHỤ LỤC\s+([IVXLC]+)\b", text):

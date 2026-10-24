@@ -137,6 +137,26 @@ def canonical_nodes() -> dict[str, dict[str, Any]]:
     return nodes
 
 
+def tai_so_sua_doi() -> list[dict[str, Any]]:
+    """Các dòng của tests/gold_set_sua_doi.json theo đúng thứ tự (một ca có thể có nhiều dòng)."""
+    return json.loads((ROOT / "tests" / "gold_set_sua_doi.json").read_text(encoding="utf-8"))["ca"]
+
+
+def theo_chuoi_sua(so_sua: list[dict[str, Any]], ma_ca: str, tu: str, den: str) -> bool:
+    """True khi đi được từ mã băm `tu` tới mã băm `den` qua các dòng sửa của ca `ma_ca`, đúng thứ tự,
+    mỗi dòng có mã băm cũ bằng mã băm hiện tại của chuỗi (dòng cũ dạng sha256_khoa_gd1/sha256_moi_nhat
+    cũng được nhận). Không có dòng nào khớp thì không được coi là sửa hợp lệ."""
+    h = tu
+    for x in so_sua:
+        if x["id"] != ma_ca:
+            continue
+        cu = x.get("sha256_cu", x.get("sha256_khoa_gd1"))
+        moi = x.get("sha256_moi", x.get("sha256_moi_nhat"))
+        if cu == h and moi:
+            h = moi
+    return h == den and h != tu
+
+
 # ==============================================================================
 # 1. KHÓA 133 CA GỐC BẰNG MÃ BĂM (QUY-TAC.md mục 4, E-GD1-01)
 # ==============================================================================
@@ -162,19 +182,20 @@ class TestBaseline133Locked:
         assert not missing, f"Mất ca vàng gốc: {missing}"
         # Ca gốc chỉ được khác mã băm gốc khi có trong tests/gold_set_sua_doi.json (ngoại lệ đã duyệt
         # ở QUY-TAC.md mục 4) VÀ khớp đúng mã băm cũ và mã băm mới đã ghi: mọi sửa khác vẫn bị bắt.
-        sua = {x["id"]: x for x in json.loads((ROOT / "tests" / "gold_set_sua_doi.json").read_text(encoding="utf-8"))["ca"]}
+        so_sua = tai_so_sua_doi()
+        sua = {x["id"]: x for x in so_sua}
         changed = []
         for e in entries:
             h = case_sha256(by_id[e["id"]])
             if h == e["sha256"]:
                 continue
             s = sua.get(e["id"])
-            if s and s["sha256_cu"] == e["sha256"] and s["sha256_moi"] == h:
+            if s and theo_chuoi_sua(so_sua, e["id"], e["sha256"], h):
                 continue
             changed.append(e["id"])
         assert not changed, f"Ca vàng gốc bị sửa (mã băm khác, không có trong sổ sửa đổi): {changed}"
         quy_tac = (ROOT / "QUY-TAC.md").read_text(encoding="utf-8")
-        for x in sua.values():
+        for x in so_sua:
             assert x["ngoai_le"] in quy_tac, f"Sửa {x['id']} viện ngoại lệ {x['ngoai_le']} không có trong QUY-TAC.md"
 
     def test_original_cases_stay_first_in_original_order(self, gold_cases: list[dict[str, Any]]):
@@ -371,13 +392,13 @@ def test_moi_ca_ngoai_bang_co_ngu_canh_nguyen_van_tru_danh_sach_khoa(
 
 def test_toan_bo_ca_vang_khoa_ma_bam_gd1(gold_cases: list[dict[str, Any]]):
     khoa = json.loads((ROOT / "tests" / "gold_set_khoa_gd1.json").read_text(encoding="utf-8"))["ca"]
-    sua = {x["id"]: x for x in json.loads((ROOT / "tests" / "gold_set_sua_doi.json").read_text(encoding="utf-8"))["ca"]}
+    so_sua = tai_so_sua_doi()
+    sua = {x["id"]: x for x in so_sua}
     by_id = {c.get("id"): c for c in gold_cases}
     mat = [e["id"] for e in khoa if e["id"] not in by_id]
     assert not mat, f"Mất ca vàng đã khóa ở GĐ1: {mat}"
     doi = [e["id"] for e in khoa if case_sha256(by_id[e["id"]]) != e["sha256"]
-           and not (e["id"] in sua and sua[e["id"]].get("sha256_khoa_gd1") == e["sha256"]
-                    and sua[e["id"]].get("sha256_moi_nhat") == case_sha256(by_id[e["id"]]))]
+           and not (e["id"] in sua and theo_chuoi_sua(so_sua, e["id"], e["sha256"], case_sha256(by_id[e["id"]])))]
     assert not doi, f"Ca vàng đã khóa ở GĐ1 bị sửa mà không ghi sổ sửa đổi: {doi}"
 
 

@@ -256,18 +256,27 @@ def kiem_ca_vang(moc: str) -> dict:
     # và viện một ngoại lệ ĐÃ DUYỆT (cột Người duyệt không còn "chờ") ở QUY-TAC.md mục 4.
     duyet = {h["ma"] for h in ngoai_le_da_duyet() if h["da_duyet"]}
     p_sua = ROOT / "tests" / "gold_set_sua_doi.json"
-    sua = {x["id"]: x for x in (doc_json(p_sua)["ca"] if p_sua.exists() else [])}
+    so_sua = doc_json(p_sua)["ca"] if p_sua.exists() else []
 
     def bam_ca(c):
         return hashlib.sha256(json.dumps(c, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+    def chuoi_da_duyet(ma: str, tu: str, den: str) -> bool:
+        # Một ca có thể sửa nhiều lần: mỗi dòng sửa phải nối đúng mã băm dòng trước và viện ngoại lệ đã duyệt.
+        h, buoc = tu, 0
+        for x in so_sua:
+            if x.get("id") != ma or x.get("sha256_cu") != h:
+                continue
+            if x.get("ngoai_le") not in duyet:
+                return False
+            h, buoc = x.get("sha256_moi"), buoc + 1
+        return buoc > 0 and h == den
     mat_hoac_doi, sua_da_duyet = [], []
     for c in goc:
         moi = theo_id.get(c.get("id"))
         if moi == c:
             continue
-        x = sua.get(c.get("id"))
-        if (moi is not None and x and x.get("ngoai_le") in duyet
-                and x.get("sha256_cu") == bam_ca(c) and x.get("sha256_moi") == bam_ca(moi)):
+        if moi is not None and chuoi_da_duyet(c.get("id"), bam_ca(c), bam_ca(moi)):
             sua_da_duyet.append(c.get("id"))
         else:
             mat_hoac_doi.append(c.get("id"))
