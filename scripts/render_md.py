@@ -12,6 +12,7 @@ Every node at every level has:
 
 The citation_map keys are (doc_id, node_id, block_idx).
 """
+import html
 import json
 import os
 import re
@@ -32,10 +33,6 @@ DOCS_DIR = BASE_DIR / "docs"
 def load_json(path):
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
-
-
-def node_to_anchor(node_id: str) -> str:
-    return node_id.replace("::", "-")
 
 
 def build_maps(citations_data, graph_data):
@@ -69,11 +66,32 @@ REGISTRY = None
 def _href(target_id, doc_id):
     return ids.url_for(target_id, from_doc_id=doc_id, registry=REGISTRY)
 
-def inject_citations(text: str, citations: list, doc_id: str) -> str:
-    for c in citations:
+def _keep_text(s: str) -> str:
+    """Paragraph text goes to Markdown unchanged (existing behaviour)."""
+    return s
+
+
+def _html_text(s: str) -> str:
+    """Text inside a raw-HTML block is not processed by Markdown: escape it."""
+    return html.escape(s, quote=False)
+
+
+def inject_citations(text: str, citations: list, doc_id: str, escape=_keep_text) -> str:
+    """Wrap each citation span of `text` in its v2.1 §12 markup.
+
+    Spans are applied left to right on the original text, so the offsets
+    recorded in citations.json stay valid; `escape` is applied only to the
+    text pieces (identity for Markdown paragraphs, HTML escaping in tables).
+    """
+    out = []
+    pos = 0
+    for c in sorted(citations, key=lambda x: x["source"]["start"]):
         start = c["source"]["start"]
         end = c["source"]["end"]
-        orig = text[start:end]
+        if start < pos:
+            raise ValueError(f"Overlapping citation spans at {c['source']}")
+        out.append(escape(text[pos:start]))
+        orig = escape(text[start:end])
         status = c.get("status", "")
 
         if status == "VALIDATED" and c.get("targets"):
@@ -84,43 +102,115 @@ def inject_citations(text: str, citations: list, doc_id: str) -> str:
                                  for i, t in enumerate(c["targets"][1:], start=2))
                 replacement += f'<sup class="cite-more">{extra}</sup>'
         elif status == "SAME_DOC_DEFAULT":
-            replacement = f'<span class="cite-candidate cite-default" title="Ứng viên dẫn chiếu – chưa xác nhận">{orig}<sup class="cite-badge">[~]</sup></span>'
+            # v2.1 §12 (literal form): candidate only, never inside/around an <a>
+            replacement = f'{orig}<sup class="cite-default" title="Dẫn chiếu chưa xác nhận">[~]</sup>'
         elif status == "AMBIGUOUS":
             replacement = f'<span class="cite-ambiguous" title="Dẫn chiếu mơ hồ">{orig}<sup class="cite-badge">[⚠]</sup></span>'
         else:
             replacement = orig
 
-        text = text[:start] + replacement + text[end:]
-    return text
+        out.append(replacement)
+        pos = end
+    out.append(escape(text[pos:]))
+    return "".join(out)
+
+
+def _table_html(block: dict, cell_cites: dict, doc_id: str) -> list:
+    """HTML lines of one canonical table block (v2.1 §5.3 grid, §12 render).
+
+    colspan/rowspan come from the JSON (ingest computes rowspan from
+    w:vMerge). A cell with vmerge == "continue" is covered by the rowspan of
+    the "restart" cell above it, so it is not emitted. Cell citations are
+    keyed (row, index in row["cells"], block) as citation_engine records them.
+    """
+    tid = block.get("id")
+    id_attr = f' id="{ids.to_anchor(tid)}"' if tid else ""
+    out = ['<div class="table-wrap" style="overflow-x:auto;">', f"<table{id_attr}>", "<tbody>"]
+    for i, row in enumerate(block.get("rows", [])):
+        tds = []
+        for j, cell in enumerate(row.get("cells", [])):
+            if cell.get("vmerge") == "continue":
+                if cell.get("blocks"):
+                    raise ValueError(f"{tid} row {i} cell {j}: vMerge-continue cell has content")
+                continue
+            attrs = ""
+            colspan = int(cell.get("colspan", 1))
+            rowspan = int(cell.get("rowspan", 1))
+            if colspan > 1:
+                attrs += f' colspan="{colspan}"'
+            if rowspan > 1:
+                attrs += f' rowspan="{rowspan}"'
+            parts = []
+            for k, b in enumerate(cell.get("blocks", [])):
+                if b.get("kind") == "table":  # nested table (v2.1 §5.3)
+                    parts.append("".join(_table_html(b, {}, doc_id)))
+                else:
+                    parts.append(inject_citations(b.get("text", ""), cell_cites.get((i, j, k), []),
+                                                  doc_id, escape=_html_text))
+            tds.append(f"<td{attrs}>{'<br>'.join(parts)}</td>")
+        out.append("<tr>" + "".join(tds) + "</tr>")
+    out.extend(["</tbody>", "</table>", "</div>"])
+    return out
 
 
 def render_table(block: dict, cell_cites=None, doc_id: str = "") -> list:
-    lines = []
-    rows = block.get("rows", [])
-    if not rows:
-        return lines
-    if block.get("id"):
-        lines.append(f'<a id="{node_to_anchor(block["id"])}"></a>')
+    """v2.1 §12: one raw-HTML block per table, no blank line inside it,
+    separated from the surrounding Markdown by blank lines."""
+    if not block.get("rows"):
+        return []
+    return ["", *_table_html(block, cell_cites or {}, doc_id), ""]
+
+
+def _md_text(text: str) -> str:
+    """Escape Markdown inline specials in generated link text (v2.1 §12: \\ * _ [ ] < > |)."""
+    return re.sub(r"([\\*_\[\]<>|`])", r"\\\1", text)
+
+
+def render_backlinks(doc_id: str, incoming: list, registry_map: dict) -> list:
+    """Backlinks of one node, derived only from the citation graph (v2.1 §5.5, §12).
+
+    <details class="backlinks" markdown="1"><summary>Được dẫn chiếu từ (n)</summary>
+    then one group per source document (registry order), each source node linked
+    through ids.url_for. n = number of distinct source nodes.
+    """
+    if not incoming:
+        return []
+    lines = [""]
+
+    # Warning kept from the existing renderer (v2.1 is silent on it, QUY-TAC 1.2).
+    # Flagged sources are still listed in the backlinks block below, which must
+    # contain every incoming edge of the graph.
+    amendments = []
+    for bl in incoming:
+        bl_doc_title = registry_map.get(bl.split("::")[0], {}).get("title", "").lower()
+        if "sửa đổi, bổ sung" in bl_doc_title or "sửa đổi" in bl_doc_title:
+            amendments.append(bl)
+    if amendments:
+        lines.append('!!! danger "CẢNH BÁO: ĐÃ BỊ SỬA ĐỔI, BỔ SUNG"')
+        lines.append('    Điều khoản này đã bị sửa đổi, bổ sung bởi:')
+        for bl in amendments:
+            lines.append(f"    - [{_md_text(bl)}]({_href(bl, doc_id)})")
         lines.append("")
-    lines.append('<div class="table-wrap" style="overflow-x:auto" markdown>')
+
+    by_doc: dict = {}
+    for bl in incoming:
+        by_doc.setdefault(bl.split("::")[0], []).append(bl)
+    order = [d for d in registry_map if d in by_doc] + sorted(d for d in by_doc if d not in registry_map)
+
+    lines.append('<details class="backlinks" markdown="1">')
+    lines.append(f"<summary>Được dẫn chiếu từ ({len(incoming)})</summary>")
     lines.append("")
-    for i, row in enumerate(rows):
-        cells = []
-        for j, cell in enumerate(row.get("cells", [])):
-            parts = []
-            for k, b in enumerate(cell.get("blocks", [])):
-                t = b.get("text", "")
-                cc = (cell_cites or {}).get((i, j, k), [])
-                if t and cc:
-                    t = inject_citations(t, cc, doc_id)  # FIX: links inside table cells
-                parts.append(t)
-            cell_text = " ".join(parts).replace("\n", " ").replace("|", "\\|").strip()
-            cells.append(cell_text or " ")
-        lines.append("| " + " | ".join(cells) + " |")
-        if i == 0:
-            lines.append("| " + " | ".join(["---"] * len(cells)) + " |")
-    lines.append("")
-    lines.append("</div>")
+    for src_doc in order:
+        entry = registry_map.get(src_doc, {})
+        label = entry.get("title") or src_doc
+        if entry.get("number"):
+            label = f"{label} ({entry['number']})"
+        lines.append(f"**{_md_text(label)}**")
+        lines.append("")
+        for bl in by_doc[src_doc]:
+            lines.append(f"- [{_md_text(bl)}]({_href(bl, doc_id)})")
+        lines.append("")
+    lines.append("</details>")
     lines.append("")
     return lines
 
@@ -217,38 +307,7 @@ def render_node_recursive(node: dict, doc_id: str, citation_map, backlink_map, r
             lines.extend(render_table(block, cell_cites, doc_id))
 
     # ── Backlinks ────────────────────────────────────────────────────────────
-    incoming = backlink_map.get(node_id, [])
-    if incoming:
-        amendments = []
-        normal_bls = []
-        for bl in incoming:
-            bl_doc = bl.split("::")[0]
-            bl_doc_title = registry_map.get(bl_doc, {}).get("title", "").lower()
-            if "sửa đổi, bổ sung" in bl_doc_title or "sửa đổi" in bl_doc_title:
-                amendments.append(bl)
-            else:
-                normal_bls.append(bl)
-
-        if amendments:
-            lines.append('!!! danger "CẢNH BÁO: ĐÃ BỊ SỬA ĐỔI, BỔ SUNG"')
-            lines.append('    Điều khoản này đã bị sửa đổi, bổ sung bởi:')
-            for bl in amendments:
-                bl_doc = bl.split("::")[0]
-                bl_anchor = node_to_anchor(bl)
-                link = (f"[{bl}](#{bl_anchor})" if bl_doc == doc_id
-                        else f"[{bl}]({bl_doc}.md#{bl_anchor})")
-                lines.append(f"    - {link}")
-            lines.append("")
-
-        if normal_bls:
-            lines.append('??? backlinks "🔗 Được dẫn chiếu bởi"')
-            for bl in normal_bls:
-                bl_doc = bl.split("::")[0]
-                bl_anchor = node_to_anchor(bl)
-                link = (f"[{bl}](#{bl_anchor})" if bl_doc == doc_id
-                        else f"[{bl}]({bl_doc}.md#{bl_anchor})")
-                lines.append(f"    - {link}")
-            lines.append("")
+    lines.extend(render_backlinks(doc_id, backlink_map.get(node_id, []), registry_map))
 
     # ── Children ─────────────────────────────────────────────────────────────
     for child in children:
@@ -268,7 +327,8 @@ def render_doc(doc_data: dict, citation_map, backlink_map, registry_map) -> str:
     lines = [
         f'<meta name="doc-id" content="{doc_id}">',
         f'<meta name="doc-title" content="{title}">',
-        f"# {title}",
+        # v2.1 §12: VB = heading "#", anchor via attr_list; id = ids.to_anchor(doc_id)
+        f"# {title} {{: #{ids.to_anchor(doc_id)} }}",
         "",
         f"> **Số:** {number} &nbsp;|&nbsp; **Loại:** {doc_type}",
         "",
