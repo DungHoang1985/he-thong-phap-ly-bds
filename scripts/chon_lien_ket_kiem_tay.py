@@ -209,6 +209,7 @@ def chon(so: int, hat: int) -> tuple[list[dict], dict]:
             "cau": c.get("context_sentence", ""),
             "trong_o_bang": vi_tri_bang,
             "so_dich_cua_cum": len(c.get("targets", [])),
+            "thu_tu_dich": (c.get("targets") or []).index(e["target"]) + 1,
             "nguon": {"ma": e["source"], "nhan": nhan_nut(e["source"]),
                       "url": f"{duong[src_doc]}#{neo_nguon}"},
             "dich": {"ma": e["target"], "nhan": nhan_nut(e["target"]),
@@ -235,8 +236,15 @@ def trang_html(ds: list[dict], thong_ke: dict, site: str) -> str:
     for d in ds:
         bang = (f'<p class="phu">Cụm này nằm trong bảng: dòng {d["trong_o_bang"]["dong"]}, '
                 f'cột {d["trong_o_bang"]["cot"]}.</p>') if d["trong_o_bang"] else ""
-        nhieu = (f'<p class="phu">Cụm này dẫn tới {d["so_dich_cua_cum"]} chỗ; dòng này chỉ kiểm chỗ ghi ở '
-                 f'"Phải tới". Các chỗ còn lại hiện thành [2], [3] cạnh cụm chữ.</p>') if d["so_dich_cua_cum"] > 1 else ""
+        if d["so_dich_cua_cum"] > 1 and d["thu_tu_dich"] > 1:
+            nhieu = (f'<p class="phu"><b>Lưu ý:</b> cụm này dẫn tới {d["so_dich_cua_cum"]} chỗ. Dòng này kiểm chỗ thứ '
+                     f'{d["thu_tu_dich"]}: ở bước 2 hãy bấm dấu <b>[{d["thu_tu_dich"]}]</b> ngay sau cụm chữ tô vàng '
+                     f'(bấm vào chính cụm chữ sẽ tới chỗ thứ 1).</p>')
+        elif d["so_dich_cua_cum"] > 1:
+            nhieu = (f'<p class="phu">Cụm này dẫn tới {d["so_dich_cua_cum"]} chỗ; dòng này kiểm chỗ thứ 1 '
+                     f'(bấm vào cụm chữ). Các chỗ còn lại hiện thành [2], [3] cạnh cụm chữ.</p>')
+        else:
+            nhieu = ""
         the.append(f"""
 <article class="the" data-stt="{d['stt']}">
   <header><span class="so">{d['stt']}</span><span class="nhom">{html.escape(d['nhom'])}</span></header>
