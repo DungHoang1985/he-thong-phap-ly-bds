@@ -176,9 +176,26 @@ class CitationEngine:
             if "children" in n and isinstance(n["children"], list):
                 self._index_nodes(n["children"], doc_id)
 
-    def compute_cite_id(self, source_node: str, block_idx: int, start: int, end: int) -> str:
-        """Calculates deterministic SHA1 cite_id per Plan v2.1 §5.4."""
-        raw = f"{source_node}:{block_idx}:{start}:{end}"
+    def compute_cite_id(
+        self,
+        source_node: str,
+        block_idx: int,
+        start: int,
+        end: int,
+        cell: tuple[int, int, int] | list[int] | None = None,
+    ) -> str:
+        """Calculates deterministic SHA1 cite_id per Plan v2.1 §5.4.
+
+        Mention outside tables: sha1("node:block:start:end") exactly as v2.1 §5.4.
+        Mention inside a table cell: the cell position (row, col, cell block) is added, because
+        start/end restart in every cell and the v2.1 formula gave the same id to different mentions
+        of the same table (GĐ1, 15/10/2026: 14 ids shared by 218 records).
+        """
+        if cell is None:
+            raw = f"{source_node}:{block_idx}:{start}:{end}"
+        else:
+            r_idx, c_idx, cb_idx = cell
+            raw = f"{source_node}:{block_idx}:{r_idx}:{c_idx}:{cb_idx}:{start}:{end}"
         return hashlib.sha1(raw.encode("utf-8")).hexdigest()
 
     def compute_decision_key(self, text: str, context_sentence: str) -> str:
@@ -252,6 +269,7 @@ class CitationEngine:
             r"|Luật\s+[A-ZÀ-Ỹ][a-zà-ỹ]+(?:\s+[A-ZÀ-Ỹa-zà-ỹ0-9\-]+)*(?:\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
             r"|Nghị\s+định(?:\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+|\s+\d+/\d+)?"
             r"|Thông\s+tư(?:\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+|\s+\d+/\d+)?"
+            r"|Quyết\s+định\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+"
             r"|Luật\s+số\s+\d+/\d+/[A-Z0-9Đ\-]+"
             r"|(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+"
             r")"
@@ -264,7 +282,7 @@ class CitationEngine:
             rf"(?P<items>{self.compound_items})"
             rf"(?:\s*(?:(?P<conn>của|tại|theo|quy định tại|ban hành kèm theo)\s+)?(?P<docref>{self.full_docref}))?"
             rf"|(?P<standalone_conn>theo\s+quy\s+định\s+của|quy\s+định\s+tại|căn\s+cứ\s+(?:vào\s+)?|áp\s+dụng\s+(?:theo\s+)?quy\s+định\s+của|hướng\s+dẫn\s+thi\s+hành|thay\s+thế|bãi\s+bỏ(?:\s+toàn\s+bộ)?)\s+(?P<standalone_doc>{self.full_docref})"
-            rf"|(?P<formal_doc>Luật\s+số\s+\d+/\d+/[A-Z0-9Đ\-]+|Nghị\s+định\s+số\s+\d+/\d+/[A-Z0-9Đ\-]+|Thông\s+tư\s+số\s+\d+/\d+/[A-Z0-9Đ\-]+|Bộ\s+luật\s+Dân\s+sự|Bộ\s+luật\s+Lao\s+động|Luật\s+Đất\s+đai|Luật\s+Xây\s+dựng|Luật\s+Đấu\s+thầu)",
+            rf"|(?P<formal_doc>Luật\s+số\s+\d+/\d+/[A-Z0-9Đ\-]+|Nghị\s+định\s+số\s+\d+/\d+/[A-Z0-9Đ\-]+|Thông\s+tư\s+số\s+\d+/\d+/[A-Z0-9Đ\-]+|Quyết\s+định\s+số\s+\d+/\d+/[A-Z0-9Đ\-]+|Bộ\s+luật\s+Dân\s+sự|Bộ\s+luật\s+Lao\s+động|Luật\s+Đất\s+đai|Luật\s+Xây\s+dựng|Luật\s+Đấu\s+thầu)",
             re.IGNORECASE | re.UNICODE,
         )
 
@@ -355,6 +373,14 @@ class CitationEngine:
             items_part = m.group("items")
 
             is_excl = self.check_exclusion(text, start, end, docref_part)
+            # Article heading of a model contract/agreement inside a FORM ("Điều 4. Quyền và nghĩa vụ
+            # của các bên"): it numbers the template's own articles, it is not a reference to a legal
+            # document -> NOT_A_CITATION (explicit_exclusion, v2.1 §5.4/§6: private-document text).
+            if (not is_excl and "::FM-" in source_node and not docref_part
+                    and not text[:start].strip()
+                    and re.fullmatch(r"Điều\s+\d+[a-z]?", raw_text, re.IGNORECASE)
+                    and text[end:].lstrip()[:1] in (".", ":")):
+                is_excl = True
 
             mentions.append({
                 "raw_text": raw_text,
@@ -485,12 +511,12 @@ class CitationEngine:
         text = norm_str(items_text)
 
         # 1. Appendix reference
-        m_app = re.search(r"(?:Phụ\s+lục|phụ\s+lục)\s+([IVXLC\d]+)", text)
+        m_app = re.search(r"Phụ\s+lục\s+([IVXLC\d]+)", text, re.IGNORECASE)  # cả "PHỤ LỤC" viết hoa
         if m_app:
             return [{"appendix": m_app.group(1).upper()}]
 
         # 2. Form reference
-        m_fm = re.search(r"(?:Mẫu|mẫu)(?:\s+số)?\s+([A-Za-z0-9_\-\.]+)", text)
+        m_fm = re.search(r"Mẫu(?:\s+số)?\s+([A-Za-z0-9_\-\.]+)", text, re.IGNORECASE)  # cả "MẪU" viết hoa
         if m_fm:
             return [{"form": m_fm.group(1).replace(".", "_")}]
 
@@ -753,8 +779,9 @@ class CitationEngine:
                 curr_cl = src_info.get("clause")
                 if curr_art and curr_cl:
                     t_id = ids.make_canonical_id(source_doc, article=curr_art, clause=curr_cl, point=pt)
-                    is_implicit = True
-                    target_meta.append((t_id, True))
+                    # v2.1 §6: "khoản này" is an explicit structural reference -> VALIDATED, has an edge
+                    all_are_relative = False
+                    target_meta.append((t_id, False))
                 else:
                     return {
                         "cite_id": cite_id,
@@ -772,8 +799,13 @@ class CitationEngine:
                 curr_art = src_info.get("article")
                 if curr_art:
                     t_id = ids.make_canonical_id(source_doc, article=curr_art, clause=cl, point=pt)
-                    is_implicit = True
-                    target_meta.append((t_id, True))
+                    if art == "this_article":
+                        # v2.1 §6 CAUTION: "khoản 1 Điều này" is VALIDATED (not SAME_DOC_DEFAULT), has an edge
+                        all_are_relative = False
+                        target_meta.append((t_id, False))
+                    else:
+                        is_implicit = True
+                        target_meta.append((t_id, True))
                 else:
                     return {
                         "cite_id": cite_id,
@@ -836,8 +868,13 @@ class CitationEngine:
                 "targets": [],
             }
 
-        # 8. Check status: If it's a relative mention or SAME_DOC without explicit docref
-        if res_type == "SAME_DOC" or (all_are_relative and not docref_text):
+        # 8. Check status: If it's a relative mention or SAME_DOC without explicit docref.
+        # Exception (v2.1 §6 CAUTION): items anchored by "Điều này" / "khoản này"
+        # ("khoản 1 Điều này", "điểm a khoản này") are explicit structural references -> VALIDATED.
+        explicit_structural = bool(items) and all(
+            it.get("article") == "this_article" or it.get("clause") == "this_clause" for it in items
+        )
+        if not explicit_structural and (res_type == "SAME_DOC" or (all_are_relative and not docref_text)):
             return {
                 "cite_id": cite_id,
                 "source": {"node": src_node, "block": blk_idx, "start": start, "end": end},
@@ -892,6 +929,11 @@ class CitationEngine:
                                         cite_record = self.resolve_and_validate(m, doc_id)
                                         # FIX: record the cell so the renderer can place the link
                                         cite_record["source"]["cell"] = [r_idx, c_idx, cb_idx]
+                                        # cite_id must identify the mention uniquely: include the cell
+                                        cite_record["cite_id"] = self.compute_cite_id(
+                                            cid, b_idx, cite_record["source"]["start"],
+                                            cite_record["source"]["end"], cell=(r_idx, c_idx, cb_idx),
+                                        )
                                         all_citations.append(cite_record)
 
             for child in node.get("children", []):
@@ -935,12 +977,10 @@ class CitationEngine:
                 tgt_doc = tgt.split("::")[0]
 
                 # Relative targets within same doc MUST NOT produce edges
-                if is_rel or (tgt_doc == src_doc and ("điều này" in c.get("text", "").lower() or "khoản này" in c.get("text", "").lower())):
-                    clean_t = c.get("text", "").lower()
-                    if not any(k in clean_t for k in ["luật này", "nghị định này", "thông tư này", "luật đầu tư"]):
-                        continue
-                    if is_rel:
-                        continue
+                # Implicit (relative) targets produce no edge. Explicit structural references
+                # ("khoản 1 Điều này") are VALIDATED per v2.1 §6 and do produce edges.
+                if is_rel:
+                    continue
 
                 edge = {
                     "source": src_node,

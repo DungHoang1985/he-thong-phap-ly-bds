@@ -172,11 +172,14 @@ class TestSameDocIsolation:
             doc_ref = c.get("doc_ref")
             assert doc_ref == "L143-2025" or any(t.startswith("L143-2025") for t in c.get("targets", []))
 
-        # 2. MUST NEVER leak as graph edges (Principle 4 & Same-Doc Isolation)
-        leaked_edges = [e for e in graph.get("edges", [])]
-        assert len(leaked_edges) == 0, (
-            f"SAME-DOC LEAK DEFECT DETECTED: Relative mention leaked {len(leaked_edges)} edge(s) "
-            f"into citation graph: {leaked_edges}"
+        # 2. v2.1 §6 CAUTION: "khoản 1 Điều này" is an explicit structural reference -> VALIDATED,
+        #    exactly one edge to clause 1 of the CURRENT article (D5), never to another article/document.
+        #    (Changed 2026-10-24, exception E-GD1-02 in QUY-TAC.md: previously asserted "no edge".)
+        assert [c.get("status") for c in cites] == ["VALIDATED"], cites
+        assert cites[0].get("targets") == ["L143-2025::D5::K1"], cites[0]
+        edges = [(e["source"], e["target"]) for e in graph.get("edges", [])]
+        assert edges == [("L143-2025::D5::K2", "L143-2025::D5::K1")], (
+            f"Expected exactly one edge D5::K2 -> D5::K1, got {edges}"
         )
 
     def test_relative_mention_compound_decomposition_integrity(self, engine):
