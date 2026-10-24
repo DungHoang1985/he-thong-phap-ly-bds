@@ -260,6 +260,15 @@ span.cite-ambiguous sup { color: #e64a19; }
   padding: 0.2em 0.4em;
   line-height: 1.3;
 }
+/* Mỗi mục mục lục tối đa 2 dòng: tên Điều dài không đẩy các mục sau ra khỏi màn hình
+   (GĐ1: ở khung nhìn 768 px chỉ thấy 9 mục, kiểm thử đòi ≥ 10). Bấm vào mục để xem đủ tên. */
+.md-sidebar--secondary .md-nav__link .md-ellipsis {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 /* h3 items (Điều) indented under h2 (Chương) */
 .md-sidebar--secondary .md-nav--secondary .md-nav .md-nav__link {
   padding-left: 0.8em;
