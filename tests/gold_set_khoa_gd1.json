@@ -1,0 +1,730 @@
+{
+  "ghi_chu": "Khóa toàn bộ ca vàng khi đóng GĐ1 (25/10/2026). Sửa ca nào phải ghi vào gold_set_sua_doi.json kèm ngoại lệ đã duyệt.",
+  "so_ca": 181,
+  "ca": [
+    {
+      "id": "GOLD-POS-001",
+      "sha256": "e24e32efdf37732f821ad836ef26705fbe04bea67efa50d8c9cbf72bbda20a21"
+    },
+    {
+      "id": "GOLD-POS-002",
+      "sha256": "6de35e4c09c7c982f258f6b0612a6bae5ebe70ecdb11a1f5a9f1c4fffa15f049"
+    },
+    {
+      "id": "GOLD-POS-003",
+      "sha256": "96f00eed31ce1e8f5c6cc5ee118c7e00a1c8efd6cf82a73159e5390c89991d9d"
+    },
+    {
+      "id": "GOLD-POS-004",
+      "sha256": "2837b8630d333f8af1cfd1db03123e74b99234965e30d519c461262815309ce2"
+    },
+    {
+      "id": "GOLD-POS-005",
+      "sha256": "2b18c2b532858cecf5fda2179a8f017da761efcf53d9827ea74ac462a38ce1c4"
+    },
+    {
+      "id": "GOLD-POS-006",
+      "sha256": "e34671495f736585a198bcaebd7dd3075bbd12fa4447816dce68612c721ff851"
+    },
+    {
+      "id": "GOLD-POS-007",
+      "sha256": "461c080491c8b7fea283934e9611134845a9e4b9cde88e4394c8bb8df6dadc2d"
+    },
+    {
+      "id": "GOLD-POS-008",
+      "sha256": "03f05f19ea6e8dae38f670482f444a954cfcb03ef97d80eb51bbc986ecaf0079"
+    },
+    {
+      "id": "GOLD-POS-009",
+      "sha256": "9499da3abed47fa116b86938bfd5d81e0c343e0114f82b5804d607181fea368d"
+    },
+    {
+      "id": "GOLD-POS-010",
+      "sha256": "af64b5762a127840a5d97714bcd9209f2e90aa1e73abbeb33b59442f413a332c"
+    },
+    {
+      "id": "GOLD-POS-011",
+      "sha256": "2a54f1054ea3b572e3791fdf655cb00bd6c447461dcb73b28246502b86fdfabc"
+    },
+    {
+      "id": "GOLD-POS-012",
+      "sha256": "0a4e8acfedd63ecb244bed57799ea0a7748014025733b9b72010e75464f40c91"
+    },
+    {
+      "id": "GOLD-POS-013",
+      "sha256": "4c593c3b0a20698c32676d064b259e90be8380dde1353bc488f5569e3171df82"
+    },
+    {
+      "id": "GOLD-POS-014",
+      "sha256": "ded27f31761cfcd7b1b579e3edeaef09c7e3cb19542dbf172d20741843c04e98"
+    },
+    {
+      "id": "GOLD-POS-015",
+      "sha256": "107e2e61c4d48d29fba11d33b2fe5caa6203761e33329aba965b6d31605f3d7a"
+    },
+    {
+      "id": "GOLD-POS-016",
+      "sha256": "9d2681f81f6127bfbc159c980ac5248d827b7eaad9dabcf533af00d02f43de59"
+    },
+    {
+      "id": "GOLD-POS-017",
+      "sha256": "0fabf8c5070309202a4b9ca2d3f4967c7a3e9f8d084685c070d4feb2fa10cf76"
+    },
+    {
+      "id": "GOLD-POS-018",
+      "sha256": "eb481e7afdcfd8409a17122a0c5a3dbf502f7ae34a645343d4b058b95ca69ab3"
+    },
+    {
+      "id": "GOLD-POS-019",
+      "sha256": "ffc2982483c546330fb32b27a3e10fdf33cac90578ef4e3b4e3f9524670cb36f"
+    },
+    {
+      "id": "GOLD-POS-020",
+      "sha256": "2701b5c5d516891d9eb05eb065c2fc7065fa9f262b0038846034ae5293da4fd3"
+    },
+    {
+      "id": "GOLD-POS-021",
+      "sha256": "717e7504bb63f011b78f53ef06cfe60b2f26e3fe578f937e681e59074356402d"
+    },
+    {
+      "id": "GOLD-POS-022",
+      "sha256": "49fdf1885b5216da9cfe204904f97c736b6849eca3355bffc6371688d5162ca2"
+    },
+    {
+      "id": "GOLD-POS-023",
+      "sha256": "55ae5b8b58958d253e5e42ac53c5c4df9454c627766438cf40e04311c3b5834e"
+    },
+    {
+      "id": "GOLD-POS-024",
+      "sha256": "32559a7a39b5a2968cac2850177d8e54f64d6bae562681deb230bbae6ed3c016"
+    },
+    {
+      "id": "GOLD-POS-025",
+      "sha256": "838e766129cb33677166532854ce906ceefc3dbf050bcc86059d0c5e91c9947e"
+    },
+    {
+      "id": "GOLD-POS-026",
+      "sha256": "5bfc1ebfe86f36becd7a17314707bc19dd437614c036cf2eb4f05ec0772f2fc1"
+    },
+    {
+      "id": "GOLD-POS-027",
+      "sha256": "3ecd36e8066e6a2a85d25f866da3dd20856d3f247e8b3d74015d563316a18805"
+    },
+    {
+      "id": "GOLD-POS-028",
+      "sha256": "a9f821e396633e8cedaa22b5fb0778d468dddecbc9fe807489859a8fdca62147"
+    },
+    {
+      "id": "GOLD-POS-029",
+      "sha256": "30888712b62c78ac59fa8a0938f25391081e0defb643fd3347e97cef897005fe"
+    },
+    {
+      "id": "GOLD-POS-030",
+      "sha256": "7827084b762576aa9a036ecb57efde69a707cfd36d9a017b7c25deba784349c0"
+    },
+    {
+      "id": "GOLD-POS-031",
+      "sha256": "4108dfe73751ad22adbd1fadb824faae5c95b9216d7f23d030d0905c61d5d808"
+    },
+    {
+      "id": "GOLD-POS-032",
+      "sha256": "41fb7842775d1c0501b462197396d33139ed55bf58281fc1a3cf987b58975a97"
+    },
+    {
+      "id": "GOLD-POS-033",
+      "sha256": "484f62c49fd202a07a18e8e75fe28f93ddeaa3afc30474018d8cf7f1dec2ecd5"
+    },
+    {
+      "id": "GOLD-POS-034",
+      "sha256": "006d5458efbd412275c5a88d4a36bd8d5a9db2904dea6b0cd5bb95f8d57314c6"
+    },
+    {
+      "id": "GOLD-POS-035",
+      "sha256": "06c96fc309c8bad517249e91c2667213ef4eba5f112aa5de9b65a4bd29adbd3c"
+    },
+    {
+      "id": "GOLD-POS-036",
+      "sha256": "8fac2d759e48f762200a5e4514103aa7bcaafa34b572d9a27a12d1a5e447d8ed"
+    },
+    {
+      "id": "GOLD-POS-037",
+      "sha256": "5c9e9d90459c6ee1c327ff5324670c003482c939658f7017ae3eb558578929e6"
+    },
+    {
+      "id": "GOLD-POS-038",
+      "sha256": "4b9c7eebc580ea95e054d6703d4e66d0662d1c4c8a6fd22986e2ec7cf3ce63b4"
+    },
+    {
+      "id": "GOLD-POS-039",
+      "sha256": "1cdf798666f66b4e8455f0fa2ef4ec00f1ca81fdee4e1a18ec1cb2d7beafb7e4"
+    },
+    {
+      "id": "GOLD-POS-040",
+      "sha256": "156d96ae0859d6cb9ad36444776db7adbfaf481a43629889fc50945fee43838f"
+    },
+    {
+      "id": "GOLD-SDD-001",
+      "sha256": "f29d1c04cee1cc40b2e7f2e2963448f94f2b755e9e9df8ed769de3a41ab1440e"
+    },
+    {
+      "id": "GOLD-SDD-002",
+      "sha256": "df8fba5a71c0de80da275f747dddeff4c4feeca5c7a54557fea79e44e6a68eb8"
+    },
+    {
+      "id": "GOLD-SDD-003",
+      "sha256": "8d070c0f91a1fe141058e424c1b6f531937b3931d3dbe31cdb419a13d6db962b"
+    },
+    {
+      "id": "GOLD-SDD-004",
+      "sha256": "d01e48e7cc156fd0d03778ec4af539752ae90289e9ab646a4574ca7e5d677c72"
+    },
+    {
+      "id": "GOLD-SDD-005",
+      "sha256": "522138e217ff9b89dd6a67922e7d36ea411da1965aa4bb6ec634277ea31fe2f6"
+    },
+    {
+      "id": "GOLD-SDD-006",
+      "sha256": "54dcbbce6152df57be4376cf892c6dc12042771fc419aa3171b8b3f8fe074bc5"
+    },
+    {
+      "id": "GOLD-SDD-007",
+      "sha256": "67a867ccb0f35277eb5f12ccd8a0f3c31a53267939533504b0bea75a373650b5"
+    },
+    {
+      "id": "GOLD-SDD-008",
+      "sha256": "22cddde8e6e07ac3cf3ddde8f9a03bb071607bc605001de76a9c4e14e8c4b382"
+    },
+    {
+      "id": "GOLD-SDD-009",
+      "sha256": "2537e921cba3570526b0252693fd4ba3f64cc11909a94c9a052546a27ada9e95"
+    },
+    {
+      "id": "GOLD-SDD-010",
+      "sha256": "c72f4b50806d8c25defcb5b10397a86a3bc6391027557ae65aab13fc620cfa39"
+    },
+    {
+      "id": "GOLD-SDD-011",
+      "sha256": "ff0b6fc9fc7ea38a84d02c64df9efcbbccda0c03f31003ceca3aa51be4a47cb3"
+    },
+    {
+      "id": "GOLD-SDD-012",
+      "sha256": "1f49c40ee2dab86335d51b3965586f485226211c69aac0e7503506fd695c3995"
+    },
+    {
+      "id": "GOLD-SDD-013",
+      "sha256": "2e0bfc67d0e3bd48e8bb8fa14a56ac4ad50182a4c79b06d98ec1c255c954e758"
+    },
+    {
+      "id": "GOLD-SDD-014",
+      "sha256": "2400b7528d02277cd085fd1d00f6c0e9b1b59a2ed1235490e3b107cb398aec13"
+    },
+    {
+      "id": "GOLD-SDD-015",
+      "sha256": "c8ced17ec5e02f870ffe8caa1469832f42eb856fdd5090e3c9f84494a062da4d"
+    },
+    {
+      "id": "GOLD-SDD-016",
+      "sha256": "698de06a2924afd74cf941b3cf5f5b38c3d9a4a56587d0c2e355a88ef9e5d1d3"
+    },
+    {
+      "id": "GOLD-SDD-017",
+      "sha256": "8dd9c41a1a5f9d943671ede39d123d2f1e19c5792fab1c9c12ecaace15c6b48b"
+    },
+    {
+      "id": "GOLD-SDD-018",
+      "sha256": "b2d0d1c8b6fda20574dad6e06586b9d7af4e73520c61b99523f454c42e584329"
+    },
+    {
+      "id": "GOLD-SDD-019",
+      "sha256": "308a2f3812dd5d9fe047cbcac3b94ec78cc40c235e113b12248c56e582595165"
+    },
+    {
+      "id": "GOLD-SDD-020",
+      "sha256": "aadb0d3783debf5afc76bd6696fc0fb67bfda1ead272151528d2277f2dd85d6a"
+    },
+    {
+      "id": "GOLD-SDD-021",
+      "sha256": "b1bf2dbe312ebb569f9bc3b658b2370801dca579402927dd3b40e0398838178a"
+    },
+    {
+      "id": "GOLD-SDD-022",
+      "sha256": "98cdaa79c387eaaf74b954646f216f0f33be8ccc67ace1f3fbbc65c4f17aaff1"
+    },
+    {
+      "id": "GOLD-SDD-023",
+      "sha256": "b631867c7d9125b9421651ee938f2922bfb56c17a6101233eac51f9f89a4afe0"
+    },
+    {
+      "id": "GOLD-SDD-024",
+      "sha256": "5339c73868a3ceb56c15501ef6bcd5a55fad2fbf21de2cb37680a6faa3dd9c39"
+    },
+    {
+      "id": "GOLD-SDD-025",
+      "sha256": "5daf2858cb549e2aa5224811417e9d001382e1abb976bba5afb16a8deb9d41fa"
+    },
+    {
+      "id": "GOLD-SDD-026",
+      "sha256": "c58d71b4f33ac150e496e3fae3d4f46c8ed4bd1464eaa44f07dc711e86a3a218"
+    },
+    {
+      "id": "GOLD-SDD-027",
+      "sha256": "15c1677dc1655fbb6fa29de6cb475546cd893f7bd50ea6748f99d2dada3585b6"
+    },
+    {
+      "id": "GOLD-SDD-028",
+      "sha256": "49ed1798f1bfa5886efac1fd47a645f1aed0d1b86356db27fcedf3c36cf3a420"
+    },
+    {
+      "id": "GOLD-SDD-029",
+      "sha256": "5ad95809b7583430476cdcc93a69a6ac395a2089c3ac45f22f825e5ca7e2fcac"
+    },
+    {
+      "id": "GOLD-SDD-030",
+      "sha256": "e041bb1cbc432e0d707b00f2dfb8b0c7e3f370738d0c041e8dace1e9c4f2e433"
+    },
+    {
+      "id": "GOLD-AMB-001",
+      "sha256": "ceef1e70594a7d7becbc37848ec01153b27d462827d56b7a4fbf350a8b9edc47"
+    },
+    {
+      "id": "GOLD-AMB-002",
+      "sha256": "68bc95b7401e901533769d4142463be5f00f7d51151ea7eaf1f4cd93dc27d9c4"
+    },
+    {
+      "id": "GOLD-AMB-003",
+      "sha256": "b7c6e36f35059803b938c260c6a99d9298786f9910d2c77aaf95987ca39fe198"
+    },
+    {
+      "id": "GOLD-AMB-004",
+      "sha256": "51746cf6425dfcc870c1bd57c56f567ba2337dab98554c9c382f53d9c735004b"
+    },
+    {
+      "id": "GOLD-AMB-005",
+      "sha256": "c985f143faa0c170fb5bb449fb0a7eb495052e460c3fee98a0132c3b9af4902a"
+    },
+    {
+      "id": "GOLD-AMB-006",
+      "sha256": "74b9b4f9cf95be7493b20e47ebc7724a0b1deb5a2236c866fad8ff2743f058f4"
+    },
+    {
+      "id": "GOLD-AMB-007",
+      "sha256": "148566350672f4131aa0e546a4e9e67a24f98a0a43faa309b0bf588bc2f483db"
+    },
+    {
+      "id": "GOLD-AMB-008",
+      "sha256": "ea178ed24be7b8f9149db1ad52be29d9e24caa03274d164925ffb26aa2ae46ca"
+    },
+    {
+      "id": "GOLD-AMB-009",
+      "sha256": "100b0bfb15afd13f8e895c51c4b9c13659d706620ec3c760d9b813b50d9aed7e"
+    },
+    {
+      "id": "GOLD-AMB-010",
+      "sha256": "01fa8abe2eb772ef9a0c8c2593cd3b282d930f872051838e1b009e90590b9301"
+    },
+    {
+      "id": "GOLD-AMB-011",
+      "sha256": "5afc64799e7885acc543125631e9f0d235b56f3295fa3b197f12dfef2c785385"
+    },
+    {
+      "id": "GOLD-AMB-012",
+      "sha256": "b8d8cd2ad7a032131d7d369866e78ab0cd9eab177e63010ae7a2f645f11dc90c"
+    },
+    {
+      "id": "GOLD-AMB-013",
+      "sha256": "a4c5d07f7fa34d6106467249f6e4a746e8762a7be85436c00173ec3ae644e8f6"
+    },
+    {
+      "id": "GOLD-AMB-014",
+      "sha256": "2de51244e00e60848f805813f775a221c85b18983229b1fa83e5f104a3be3ad8"
+    },
+    {
+      "id": "GOLD-AMB-015",
+      "sha256": "a47370cc979f30641c5492d224174704097c16614ae2f860b523f25fbe4cbea7"
+    },
+    {
+      "id": "GOLD-AMB-016",
+      "sha256": "7ab5f5e579d6bedbd61a2116731739443f32d89505bdee74160232c91f39ed22"
+    },
+    {
+      "id": "GOLD-AMB-017",
+      "sha256": "6ce7605237889c80bb2e17660eb7f292ca0b5f55b36215b0c240dce0e7192a10"
+    },
+    {
+      "id": "GOLD-AMB-018",
+      "sha256": "c24a403a58a78be7a48aa26e587f021a402b36effc3b95147a9a7e65c3f93c1c"
+    },
+    {
+      "id": "GOLD-AMB-019",
+      "sha256": "a55ab5061f67bcb93b270a2e6f5290e962a5c22ad8fbf5bd1becb64f5c2659eb"
+    },
+    {
+      "id": "GOLD-AMB-020",
+      "sha256": "c2294b2d7f02574339cc1e1408db1023b1d724885f8eb8be2edd3b6c86587405"
+    },
+    {
+      "id": "GOLD-UNR-001",
+      "sha256": "8ff62ca039744b98ecada27d0a159589c9fb47612f8a3849e9c1b1181c95e232"
+    },
+    {
+      "id": "GOLD-UNR-002",
+      "sha256": "f9ada4c94c9d1a912e2e6b8d0e25a6af93e2087faab2cdb730352cc936e62764"
+    },
+    {
+      "id": "GOLD-UNR-003",
+      "sha256": "524d5ac340f7eade5e2aac005fcf2152f853a0570da49eda4bdf46052df47246"
+    },
+    {
+      "id": "GOLD-UNR-004",
+      "sha256": "eee9af3770805cca1ad257b43ffd256359f26644ad5d278c4e47ad52028cd05c"
+    },
+    {
+      "id": "GOLD-UNR-005",
+      "sha256": "c5ab7be113f93d3fd3b9482061e75e47f1c157e71789319a5d0a8319f24644a8"
+    },
+    {
+      "id": "GOLD-UNR-006",
+      "sha256": "68b1ec0d44812a8c97e17949b299fe58617b0aee4d330c2d59de23caad473168"
+    },
+    {
+      "id": "GOLD-UNR-007",
+      "sha256": "3af2780b4af21ba0216020b4cc1b723960f71805437ea861cf0b3eec1e4d11e6"
+    },
+    {
+      "id": "GOLD-UNR-008",
+      "sha256": "513c566b8db946c6856f39d0905f1ee51c9de865d4eeac797d550fba8c652bfb"
+    },
+    {
+      "id": "GOLD-UNR-009",
+      "sha256": "6a75d4bd4fdb18b6e686eb30319bd0c64c611c19ba79ea2920ad39317a336ad5"
+    },
+    {
+      "id": "GOLD-UNR-010",
+      "sha256": "ff50e159542624a4ecec6ea9a87a4cf3c279133537b25cae030d5ad8fe48a3de"
+    },
+    {
+      "id": "GOLD-UNR-011",
+      "sha256": "ceb6f50621e3e46745e41dd22d04149ad53057e0d8cb08be5a299a7f71806a82"
+    },
+    {
+      "id": "GOLD-UNR-012",
+      "sha256": "acdc3ac6da14de9c2454b069dbcab278727158dc67d2f7e985604427af5963e8"
+    },
+    {
+      "id": "GOLD-UNR-013",
+      "sha256": "b91fcf5b059898389ed2542741d1d1bfc0cfe61730acdcc92f8e9af4a79ce29f"
+    },
+    {
+      "id": "GOLD-UNR-014",
+      "sha256": "3be66ffdf5050ae158a133c04c756a814252ad658918ea9ac3511f74d2b99992"
+    },
+    {
+      "id": "GOLD-UNR-015",
+      "sha256": "5ce2be3a8382df152ff06c27013d616ba8f238a7266714599198f571776c324b"
+    },
+    {
+      "id": "GOLD-UNR-016",
+      "sha256": "8942d73859f84f7f5d22fbae343fa123c30f888ad354be9ded4f3c9d5ec56c20"
+    },
+    {
+      "id": "GOLD-UNR-017",
+      "sha256": "e0c171ff34ce0fc68a81d99cd4e6e166ef1ee528eeac3af5b77fd5cf24fc5963"
+    },
+    {
+      "id": "GOLD-UNR-018",
+      "sha256": "a1c3196051b3c6b118eae8dcc4855843c1ee23c44a39b41dbcddc351a4f409ac"
+    },
+    {
+      "id": "GOLD-UNR-019",
+      "sha256": "2a165eb33678389dbcd3e95e42f56ad9ba0a76ac8727fe25e2aa81453db616f9"
+    },
+    {
+      "id": "GOLD-UNR-020",
+      "sha256": "9c0eeb037cd684e2614620f1174a10ee8506afc22f5ea129058437e17e269082"
+    },
+    {
+      "id": "GOLD-NEG-001",
+      "sha256": "3214e59eca598b714111bfbe2352fb5a1f5b522aade9b3270edfa2312911cbce"
+    },
+    {
+      "id": "GOLD-NEG-002",
+      "sha256": "d15a57d0e2b3fde815f885633407597b1da97a63c463309529a8efc38632565f"
+    },
+    {
+      "id": "GOLD-NEG-003",
+      "sha256": "76ff6dc354a66365e14252b9576c3feb20d99823a040d57bb059a66638bb5d87"
+    },
+    {
+      "id": "GOLD-NEG-004",
+      "sha256": "060572530b07a3925b620c65aafd71470610a29fdce3a7c31b155641673bdb77"
+    },
+    {
+      "id": "GOLD-NEG-005",
+      "sha256": "b04ba99d5561be72f84ac02c5fc22c7df634e702082505e2228dd22a995a2cee"
+    },
+    {
+      "id": "GOLD-NEG-006",
+      "sha256": "c85e6d192655082d783457e4f98c320d0c280bb359d367cf21b84f84d2dac474"
+    },
+    {
+      "id": "GOLD-NEG-007",
+      "sha256": "a7ca6890f3730b0a480095db68f05f330a1d13d1be1c5f548160bb3a2b1000c9"
+    },
+    {
+      "id": "GOLD-NEG-008",
+      "sha256": "319794511dfd2ff89ff17cff0d6feb60201b3c55e39ef91bcdfdfefdbb82a96c"
+    },
+    {
+      "id": "GOLD-NEG-009",
+      "sha256": "118193469842596a633305927e19673f8f7575d466142567af089a68ffc25c28"
+    },
+    {
+      "id": "GOLD-NEG-010",
+      "sha256": "a890452f639d08160745e34e2b049a5537365f399f85d80bd8c5abfe5e5ba45b"
+    },
+    {
+      "id": "GOLD-NEG-011",
+      "sha256": "6dae15fd563e8a88a50ed54156c4a35e3655cbfbfa56a03b12b5af9a380b5b2e"
+    },
+    {
+      "id": "GOLD-NEG-012",
+      "sha256": "99206442c81d164dafb347e7413af92aa9f2949a69a9789a23df79ccd982be0e"
+    },
+    {
+      "id": "GOLD-NEG-013",
+      "sha256": "600c045d2cd76d8bb19e7fa7400174be095e6e2af82b5460c0c154813b4acf7f"
+    },
+    {
+      "id": "GOLD-NEG-014",
+      "sha256": "e052dce49f5d37a4ad6fecd3e390036f5a3f099f2e0582f8a4afe3c9bc1ee154"
+    },
+    {
+      "id": "GOLD-NEG-015",
+      "sha256": "eefb218583112ac35a550ef146d357f57bcd33596092e68f0737440703be651c"
+    },
+    {
+      "id": "GOLD-NEG-016",
+      "sha256": "c5a0a48de4ae6d37dc2104842b6b3fc27053419237e85e4f04b870508c7eeb53"
+    },
+    {
+      "id": "GOLD-NEG-017",
+      "sha256": "d34a697ae043c79264e857be8810f4e1da00bcb3b017c252033bf2664ee0a735"
+    },
+    {
+      "id": "GOLD-NEG-018",
+      "sha256": "6f07d5a5f90a812b0a74f5dfbf6f040d40cd7f37b4c07f14d818718cbf4b5b7d"
+    },
+    {
+      "id": "GOLD-NEG-019",
+      "sha256": "ae3f9a4fba9a69d363efc8d9043a78a7a322efc90240685423ce33f988c2af17"
+    },
+    {
+      "id": "GOLD-NEG-020",
+      "sha256": "d08f084995678547c563ec7df336f16ba3d5cf1f3488e20824326eae3e598a06"
+    },
+    {
+      "id": "GOLD-SDD-031",
+      "sha256": "4a1e12a04b22850550ccdfdd4f84ae10e9244247802d029c6f05934bf9a302db"
+    },
+    {
+      "id": "GOLD-SDD-032",
+      "sha256": "b1d4b1f1539ecbf1c7b2720325f779bd8fd1439e4b7aa016b6f72d94af5faa8f"
+    },
+    {
+      "id": "GOLD-POS-041",
+      "sha256": "b8ba494163e1df59f4cbac9792905a0d5561ab00a44b1817dd4b9e1e02252cf6"
+    },
+    {
+      "id": "GOLD-GD1-001",
+      "sha256": "7a6278c79a01e354b32f6cad136811e35ee4e28f74230eb3982be68377f1d222"
+    },
+    {
+      "id": "GOLD-GD1-002",
+      "sha256": "3f5907b34b659e860d3672032bedf6670627c85a185a10ca011b5ee965332e62"
+    },
+    {
+      "id": "GOLD-GD1-003",
+      "sha256": "08130bb3ad03b180a6c7d04f7cda4a80386ea74cb206de2f1cfc94c138dbfe71"
+    },
+    {
+      "id": "GOLD-GD1-004",
+      "sha256": "798b2134f57ca5a4037b7440f6c2ac481da05f9d0d5e5f1e78ef0a61a3206268"
+    },
+    {
+      "id": "GOLD-GD1-005",
+      "sha256": "5a960702af4249d9cc797826a8dd314dcb834142d1acad30fa6890d7c416aec8"
+    },
+    {
+      "id": "GOLD-GD1-006",
+      "sha256": "3109aae07f8772790b16a42dc5fe1761189f3b26faa87b35bb7de5508ba178d1"
+    },
+    {
+      "id": "GOLD-GD1-007",
+      "sha256": "4c1666ec3fbe3e8fb8b9d17cef450468fdd17eb01cb5c160bd8602b9a2c6b9ee"
+    },
+    {
+      "id": "GOLD-GD1-008",
+      "sha256": "eb6ce544c1f41b1a8e8f31cceab6e017c683354a2efc41ab6bea4cb7c54c58b6"
+    },
+    {
+      "id": "GOLD-GD1-009",
+      "sha256": "087d2817798a6887e4f9c0b58b741ac1500e88ee08b54c78936b32b844ef0074"
+    },
+    {
+      "id": "GOLD-GD1-010",
+      "sha256": "6e58ec2d558a87bf9cdcf3648602e17e177304268ed5dbf242271231934e3eea"
+    },
+    {
+      "id": "GOLD-GD1-011",
+      "sha256": "5fcce1352ae7774c51fcc633245982c90d671685ea0b55d4b39c5d9fc686943a"
+    },
+    {
+      "id": "GOLD-GD1-012",
+      "sha256": "945e694dac432ea1a198c55380551dc2dd2bc39010e58a2f95ede1dffcbcb5ef"
+    },
+    {
+      "id": "GOLD-GD1-013",
+      "sha256": "b85be8bfe0188a5bb2478b283dd3c369c68da58f7b16811457d89cad24e3ca69"
+    },
+    {
+      "id": "GOLD-GD1-014",
+      "sha256": "d4be5b18f06d70491355f0cdb40d54301d113b6d2a73262606e45963758a7522"
+    },
+    {
+      "id": "GOLD-GD1-015",
+      "sha256": "8bbcc6579a697bb30ffbbdff32862a8584b57ee7cf759b2427909e377c267ada"
+    },
+    {
+      "id": "GOLD-GD1-016",
+      "sha256": "14a476d33b26f0c81ed35dd1f7413db567ad1d5b8303d69ff1021cf4ef70c154"
+    },
+    {
+      "id": "GOLD-GD1-017",
+      "sha256": "a1ed102839df01a1e80826562a2bd1bdb32f5c47cadf15212e87036c6bd2e9d7"
+    },
+    {
+      "id": "GOLD-GD1-018",
+      "sha256": "8249221862aff73956555636e569ef94e2d56c7de6080d86d488e1644d4bd52d"
+    },
+    {
+      "id": "GOLD-GD1-019",
+      "sha256": "186da35887af310c137a14f841569c48b34ea4b46793aa551a7f77cf53ce8cdc"
+    },
+    {
+      "id": "GOLD-GD1-020",
+      "sha256": "6e8dde6ca834f7ed13314e9b0809722daf3c5b0cbeb5ff48ff72d414471eb786"
+    },
+    {
+      "id": "GOLD-GD1-021",
+      "sha256": "b43c14adaddc30ed9f098336cc4aa845fdc30d61fc8810b1be253c94698a241a"
+    },
+    {
+      "id": "GOLD-GD1-022",
+      "sha256": "22b1866c51bbe08f0e86757d848ac9eb3f04b5043bc156cb6a49cf47ce44680f"
+    },
+    {
+      "id": "GOLD-GD1-023",
+      "sha256": "d9c347a93b0ab7f84e07fd57e9019f770ff272a490ad55bae6827ecbe17defa0"
+    },
+    {
+      "id": "GOLD-GD1-024",
+      "sha256": "467ffe1f4dca1d7548d23e8c5752179b65b5e7ef62f87ccdbfc073f3d8f7e170"
+    },
+    {
+      "id": "GOLD-GD1-025",
+      "sha256": "4b82973831f1c249d21c0a0c20455414f8f1b61229bcd7d4d8fd3a92690c1dff"
+    },
+    {
+      "id": "GOLD-GD1-026",
+      "sha256": "aa67b0e8500432413a1293439c292d9553d243b3f3d416e1ced05d467b057bc9"
+    },
+    {
+      "id": "GOLD-GD1-027",
+      "sha256": "ad3d7caecfb22d6c74e0c4f9c06b5b8897570c99f875c77c4e532063f879c9ae"
+    },
+    {
+      "id": "GOLD-GD1-028",
+      "sha256": "a12bfda04446de60ee21c4277b63ac966d5402f5652a23aa15b33997d30bedd5"
+    },
+    {
+      "id": "GOLD-GD1-029",
+      "sha256": "806e7fe680e18922a319ac56ad196746278f5e667bc5abc68c028ede889d0740"
+    },
+    {
+      "id": "GOLD-GD1-030",
+      "sha256": "81f88c2626181e22b7704d4304aef286a137c4fa95661e57c17ef689fad1fa79"
+    },
+    {
+      "id": "GOLD-GD1-031",
+      "sha256": "96d3e85ac4c8f008ad1ad8c3955b9439c33bb97898d5f3278c69d2cd14ce2c8f"
+    },
+    {
+      "id": "GOLD-GD1-032",
+      "sha256": "86d46dc28eb40d9fa3749d04d3f3e4df0cf2b7cf87f5418d2e0744ed0132249e"
+    },
+    {
+      "id": "GOLD-GD1-033",
+      "sha256": "0a14232069dece57f8b886100b817a3e9ca9bdb89f57f0999a8b5f85bb751263"
+    },
+    {
+      "id": "GOLD-GD1-034",
+      "sha256": "36c1e445297430c769fa572b46e3e3c7dc11ece52100f7dca102721e11edaf29"
+    },
+    {
+      "id": "GOLD-GD1-035",
+      "sha256": "65f9b498b975b396f50652a987edea27329d0211bcc1b5e97a42b61d6d22821b"
+    },
+    {
+      "id": "GOLD-GD1-036",
+      "sha256": "f822af82aeae71c5ab725fcf23b915d3c3a091f86102e81bf5e055e0cd125bc2"
+    },
+    {
+      "id": "GOLD-GD1-037",
+      "sha256": "c71d3884c728a1b07ce26a75d593f930bca94f2f9c0de629c4ec48afdf0e13ce"
+    },
+    {
+      "id": "GOLD-GD1-038",
+      "sha256": "ece31d6f6a202023b278febaf354fd909f7be79cdd4238b403db2765437e78c9"
+    },
+    {
+      "id": "GOLD-GD1-040",
+      "sha256": "154f287f0145c83ecdf70f75bdd97dc7b89b9c20945d4a38d0e0362863e17b73"
+    },
+    {
+      "id": "GOLD-GD1-041",
+      "sha256": "a59f8c5aa11a964841af0ad7bd4b1f9f51d2b3d3204e76954014399b3fd0c8d7"
+    },
+    {
+      "id": "GOLD-GD1-042",
+      "sha256": "f5fb358f59461e2055d3d974ddc8238a7a164e8cf62a8c779772e00ac7fc8ecd"
+    },
+    {
+      "id": "GOLD-GD1-043",
+      "sha256": "5864ad7f5d5cd6008dd1459bd6946216987b568ec090ea31a7b6fdbe21b350dd"
+    },
+    {
+      "id": "GOLD-GD1-044",
+      "sha256": "e740d7d53024f492f28622ff57e8266d98d0b99ff7212ce968911780dd08c1e3"
+    },
+    {
+      "id": "GOLD-GD1-045",
+      "sha256": "3aec3e8af1f578bc8ae3c00157f07960498743e0b07dcf8614192289e1ee2ab2"
+    },
+    {
+      "id": "GOLD-GD1-046",
+      "sha256": "fa94c556c7ecee8c3aee457fdcc2f7ce77d1c6b761bc2aa09b47dc5771863614"
+    },
+    {
+      "id": "GOLD-GD1-048",
+      "sha256": "7bdc491a444ab5163daf75b93ac43fb49d4309f28500fdec498cb60fb0900801"
+    },
+    {
+      "id": "GOLD-GD1-050",
+      "sha256": "07cd5d5b7f1fc1999c3b743ef86f0ebeb614d8b216429e6b60d75d01d54778c5"
+    },
+    {
+      "id": "GOLD-GD1-051",
+      "sha256": "059802ea73f8883efc91f5ce648cffc0989fd01938eeaf635025b01692203d54"
+    }
+  ]
+}

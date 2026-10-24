@@ -363,3 +363,28 @@ def test_moi_ca_ngoai_bang_co_ngu_canh_nguyen_van_tru_danh_sach_khoa(
             tu_dat.append(c["id"])
     ngoai = sorted(set(tu_dat) - CA_NGU_CANH_TU_DAT)
     assert not ngoai, f"Ca có ngữ cảnh không lấy nguyên văn từ văn bản, ngoài danh sách khóa: {ngoai}"
+
+
+# ==============================================================================
+# 5. KHÓA TOÀN BỘ CA VÀNG KHI ĐÓNG GĐ1; CẤM CA TRÙNG (K1, 25/10/2026)
+# ==============================================================================
+
+def test_toan_bo_ca_vang_khoa_ma_bam_gd1(gold_cases: list[dict[str, Any]]):
+    khoa = json.loads((ROOT / "tests" / "gold_set_khoa_gd1.json").read_text(encoding="utf-8"))["ca"]
+    sua = {x["id"]: x for x in json.loads((ROOT / "tests" / "gold_set_sua_doi.json").read_text(encoding="utf-8"))["ca"]}
+    by_id = {c.get("id"): c for c in gold_cases}
+    mat = [e["id"] for e in khoa if e["id"] not in by_id]
+    assert not mat, f"Mất ca vàng đã khóa ở GĐ1: {mat}"
+    doi = [e["id"] for e in khoa if case_sha256(by_id[e["id"]]) != e["sha256"]
+           and not (e["id"] in sua and sua[e["id"]].get("sha256_khoa_gd1") == e["sha256"]
+                    and sua[e["id"]].get("sha256_moi_nhat") == case_sha256(by_id[e["id"]]))]
+    assert not doi, f"Ca vàng đã khóa ở GĐ1 bị sửa mà không ghi sổ sửa đổi: {doi}"
+
+
+def test_khong_co_ca_vang_trung(gold_cases: list[dict[str, Any]]):
+    def khoa(c):
+        return (c.get("source_node"), c.get("span"), json.dumps(c.get("o_bang"), sort_keys=True),
+                c.get("context_sentence"))
+    dem = Counter(khoa(c) for c in gold_cases)
+    trung = sorted(c["id"] for c in gold_cases if dem[khoa(c)] > 1)
+    assert not trung, f"Ca vàng trùng (cùng nút, đoạn, vị trí ô, ngữ cảnh): {trung}"
