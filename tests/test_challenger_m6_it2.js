@@ -65,6 +65,9 @@ function setupVM() {
       return el;
     },
     getElementById: (id) => domElements[id] || null,
+    // legal_search.js (createSearchUI) looks up the MkDocs header to place the search button;
+    // this sandbox has no header, so the button falls back to document.body.
+    querySelector: () => null,
     addEventListener: () => {},
     dispatchEvent: () => {},
     body: {
@@ -279,3 +282,6 @@ complexQueries.forEach(item => {
 console.log(`\n================================================================================`);
 console.log(`CHALLENGER SUITE SUMMARY: ${passedTests} / ${totalTests} passed`);
 console.log(`================================================================================\n`);
+
+// A failed check must fail the run: exit code 1 unless every check passed.
+process.exitCode = passedTests === totalTests ? 0 : 1;

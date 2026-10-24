@@ -35,13 +35,11 @@ import time
 import socket
 import struct
 import base64
-import subprocess
-import urllib.request
-import tempfile
 from bs4 import BeautifulSoup
 
+from browser_helper import BrowserProcess, site_page_url
+
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-EDGE_PATH = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 
 
 class SimpleWebSocket:
@@ -129,50 +127,32 @@ def _eval_cdp(ws, expr, msg_id=1):
     return None
 
 
-def _get_free_port():
-    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    s.bind(('127.0.0.1', 0))
-    port = s.getsockname()[1]
-    s.close()
-    return port
+def _cdp_call(ws, method, params, msg_id):
+    """Send one DevTools command and return its result (raises on a protocol error)."""
+    ws.send(json.dumps({"id": msg_id, "method": method, "params": params}))
+    start = time.time()
+    while time.time() - start < 10:
+        resp = ws.recv()
+        if not resp:
+            continue
+        data = json.loads(resp)
+        if data.get("id") == msg_id:
+            if "error" in data:
+                raise RuntimeError(f"CDP {method} failed: {data['error']}")
+            return data.get("result", {})
+    raise TimeoutError(f"No reply to CDP {method}")
 
 
-def launch_edge_tab(url, window_size="1400,900"):
-    port = _get_free_port()
-    user_data_dir = tempfile.mkdtemp()
-    cmd = [
-        EDGE_PATH,
-        "--headless=new",
-        f"--remote-debugging-port={port}",
-        f"--user-data-dir={user_data_dir}",
-        "--no-first-run",
-        "--disable-extensions",
-        f"--window-size={window_size}",
-        url
-    ]
-    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    target_page = None
-    for _ in range(30):
-        time.sleep(0.2)
-        try:
-            req = urllib.request.urlopen(f"http://127.0.0.1:{port}/json")
-            pages = json.loads(req.read().decode())
-            matching = [p for p in pages if p.get('type') == 'page' and ('luat-dau-tu' in p.get('url', '') or 'html' in p.get('url', ''))]
-            if matching:
-                target_page = matching[0]
-                break
-        except Exception:
-            pass
-
-    if not target_page:
-        proc.terminate()
-        raise RuntimeError(f"Failed to launch Edge target for {url}")
-
-    ws_url = target_page.get("webSocketDebuggerUrl")
-    parts = ws_url.replace("ws://", "").split("/")
-    host_port = parts[0].split(":")
-    path = "/" + "/".join(parts[1:])
-    ws = SimpleWebSocket(host_port[0], int(host_port[1]), path)
+def launch_edge_tab(url, window_size="1400,900", inner_height=None):
+    # Browser binary, free debugging port, flags and profile come from tests/browser_helper.py
+    # (Edge/Chrome on Windows, Chromium elsewhere; pytest.skip with a reason if none exists).
+    # inner_height: the viewport height the test is about. --window-size only fixes the outer
+    # window, and the browser frame height differs between browsers and versions (Edge on
+    # Windows: 861 -> 768; Chromium 141 headless on Linux: 861 -> 669), so the viewport is
+    # set to exactly that height through the DevTools emulation API.
+    proc = BrowserProcess(url, window_size=window_size)
+    host, port, path = proc.ws_endpoint()
+    ws = SimpleWebSocket(host, port, path)
 
     # Wait for DOM to finish loading
     start = time.time()
@@ -181,8 +161,12 @@ def launch_edge_tab(url, window_size="1400,900"):
         if res is True:
             break
         time.sleep(0.2)
+    if inner_height is not None:
+        width = _eval_cdp(ws, "window.innerWidth", 9000)
+        _cdp_call(ws, "Emulation.setDeviceMetricsOverride",
+                  {"width": width, "height": inner_height, "deviceScaleFactor": 1, "mobile": False}, 9001)
     time.sleep(0.5)  # allow layout calculations
-    return proc, ws, user_data_dir
+    return proc, ws, proc.user_data_dir
 
 
 # =========================================================================
@@ -250,10 +234,10 @@ def test_viewport_bounding_matrix():
         ("2560,1440", 1347, 14),    # QHD desktop viewport
     ]
 
-    file_url = "file:///" + os.path.join(PROJECT_ROOT, "site", "luat-dau-tu", "ND96-2026.html").replace("\\", "/")
+    file_url = site_page_url("ND96-2026")
 
     for res_str, expected_inner_h, min_visible in resolutions:
-        proc, ws, user_dir = launch_edge_tab(file_url, window_size=res_str)
+        proc, ws, user_dir = launch_edge_tab(file_url, window_size=res_str, inner_height=expected_inner_h)
         try:
             expr = """
             (() => {
@@ -334,6 +318,9 @@ def test_viewport_bounding_matrix():
             print(f"         visibleCount={res['visibleCount']} (req >= {min_visible}), d101Ok={res['d101Ok']}, d112Ok={res['d112Ok']}, pl2Ok={res['pl2Ok']}, horizOverflow={res['isHorizOverflow']}")
 
             # Assertions
+            # 0. The viewport really has the height this resolution row is about
+            assert res['innerHeight'] == expected_inner_h, f"innerHeight {res['innerHeight']} != {expected_inner_h} for {res_str}"
+
             # 1. At scrollY=0, scrollwrap is bounded within viewport
             assert res['wrapRect0']['bottom'] <= res['innerHeight'] + 1, f"Scrollwrap bottom {res['wrapRect0']['bottom']} > innerHeight {res['innerHeight']}"
 
@@ -353,7 +340,7 @@ def test_viewport_bounding_matrix():
             print(f"[{res_str}] PASS: Strictly bounded, no bottom blowout, all items reachable!")
         finally:
             ws.close()
-            proc.terminate()
+            proc.close()
 
 
 # =========================================================================
@@ -361,7 +348,7 @@ def test_viewport_bounding_matrix():
 # =========================================================================
 def test_responsive_narrow_breakpoint():
     print("\n--- TEST 3: Responsive Breakpoint Test (800x1024) ---")
-    file_url = "file:///" + os.path.join(PROJECT_ROOT, "site", "luat-dau-tu", "ND96-2026.html").replace("\\", "/")
+    file_url = site_page_url("ND96-2026")
     proc, ws, user_dir = launch_edge_tab(file_url, window_size="800,1024")
     try:
         expr = """
@@ -381,7 +368,7 @@ def test_responsive_narrow_breakpoint():
         print("[800x1024] PASS: Secondary sidebar properly hidden on narrow viewport, avoiding layout corruption.")
     finally:
         ws.close()
-        proc.terminate()
+        proc.close()
 
 
 # =========================================================================
@@ -391,7 +378,7 @@ def test_cross_document_browser():
     print("\n--- TEST 4: Cross-Document Browser Geometry (L143 & TT55) ---")
 
     # 4A: L143-2025.html
-    l143_url = "file:///" + os.path.join(PROJECT_ROOT, "site", "luat-dau-tu", "L143-2025.html").replace("\\", "/")
+    l143_url = site_page_url("L143-2025")
     proc, ws, user_dir = launch_edge_tab(l143_url, window_size="1400,900")
     try:
         expr = """
@@ -445,10 +432,10 @@ def test_cross_document_browser():
         print("[L143-2025] PASS: All 66 links functional and bottom items reachable!")
     finally:
         ws.close()
-        proc.terminate()
+        proc.close()
 
     # 4B: TT55-2026.html
-    tt55_url = "file:///" + os.path.join(PROJECT_ROOT, "site", "luat-dau-tu", "TT55-2026.html").replace("\\", "/")
+    tt55_url = site_page_url("TT55-2026")
     proc, ws, user_dir = launch_edge_tab(tt55_url, window_size="1400,900")
     try:
         expr = """
@@ -471,7 +458,7 @@ def test_cross_document_browser():
         print("[TT55-2026] PASS: Clean rendering for compact document without distortion!")
     finally:
         ws.close()
-        proc.terminate()
+        proc.close()
 
 
 # =========================================================================
@@ -479,7 +466,7 @@ def test_cross_document_browser():
 # =========================================================================
 def test_sticky_behavior_during_page_scroll():
     print("\n--- TEST 5: Sticky Behavior During Main Page Scrolling ---")
-    file_url = "file:///" + os.path.join(PROJECT_ROOT, "site", "luat-dau-tu", "ND96-2026.html").replace("\\", "/")
+    file_url = site_page_url("ND96-2026")
     proc, ws, user_dir = launch_edge_tab(file_url, window_size="1400,900")
     try:
         expr = """
@@ -518,7 +505,7 @@ def test_sticky_behavior_during_page_scroll():
         print("[TEST 5] PASS: Sidebar remains strictly sticky and independently scrollable during main page scroll!")
     finally:
         ws.close()
-        proc.terminate()
+        proc.close()
 
 
 # =========================================================================
@@ -526,9 +513,13 @@ def test_sticky_behavior_during_page_scroll():
 # =========================================================================
 def test_anchor_click_and_active_styling():
     print("\n--- TEST 6: Anchor Click Navigation & Active Link Styling ---")
-    file_url = "file:///" + os.path.join(PROJECT_ROOT, "site", "luat-dau-tu", "ND96-2026.html").replace("\\", "/")
+    file_url = site_page_url("ND96-2026")
     proc, ws, user_dir = launch_edge_tab(file_url, window_size="1400,900")
     try:
+        # Material gives .md-nav__link "transition: color 0.125s": a colour read in the same
+        # tick as the class or scheme change is the colour the transition starts from. Each
+        # colour is therefore read in a later evaluation, after the transition has finished.
+        transition_wait = 0.5
         expr = """
         (() => {
             const link = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-D15"]');
@@ -538,24 +529,39 @@ def test_anchor_click_and_active_styling():
 
             // Check active link style in light mode
             link.classList.add('md-nav__link--active');
-            const activeColor = window.getComputedStyle(link).color;
-
-            // Switch to slate dark mode
-            document.body.setAttribute('data-md-color-scheme', 'slate');
-            const darkActiveColor = window.getComputedStyle(link).color;
-            const scrollwrap = document.querySelector('.md-sidebar--secondary .md-sidebar__scrollwrap');
-            const darkScrollbarColor = window.getComputedStyle(scrollwrap).scrollbarColor;
-
             return {
                 targetExists: target !== null,
                 targetTop: targetRect.top,
-                activeColorLight: activeColor,
-                activeColorDark: darkActiveColor,
-                darkScrollbarColor: darkScrollbarColor
+                linkTransition: window.getComputedStyle(link).transition
             };
         })()
         """
         res = _eval_cdp(ws, expr, 1)
+        time.sleep(transition_wait)
+        res["activeColorLight"] = _eval_cdp(ws, """
+        (() => {
+            const link = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-D15"]');
+            const activeColor = window.getComputedStyle(link).color;
+
+            // Switch to slate dark mode
+            document.body.setAttribute('data-md-color-scheme', 'slate');
+            return activeColor;
+        })()
+        """, 2)
+        time.sleep(transition_wait)
+        res.update(_eval_cdp(ws, """
+        (() => {
+            const link = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-D15"]');
+            const darkActiveColor = window.getComputedStyle(link).color;
+            const scrollwrap = document.querySelector('.md-sidebar--secondary .md-sidebar__scrollwrap');
+            const darkScrollbarColor = window.getComputedStyle(scrollwrap).scrollbarColor;
+            return {
+                activeColorDark: darkActiveColor,
+                darkScrollbarColor: darkScrollbarColor
+            };
+        })()
+        """, 3))
+        print(f"Active link transition: {res['linkTransition']}")
         print(f"Target Điều 15 exists={res['targetExists']}, targetTop={res['targetTop']}")
         print(f"Active link color light: {res['activeColorLight']}")
         print(f"Active link color dark:  {res['activeColorDark']}")
@@ -569,7 +575,7 @@ def test_anchor_click_and_active_styling():
         print("[TEST 6] PASS: Anchor click navigation and active link highlight verified in both light & dark mode!")
     finally:
         ws.close()
-        proc.terminate()
+        proc.close()
 
 
 def main():

@@ -18,15 +18,14 @@ import socket
 import struct
 import base64
 import subprocess
-import urllib.request
-import tempfile
 import pytest
 from bs4 import BeautifulSoup
 
+from browser_helper import BrowserProcess, site_page_url, wait_until
+
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-MKDOCS_BIN = os.path.join(PROJECT_ROOT, ".venv", "Scripts", "mkdocs.exe")
-PYTHON_BIN = os.path.join(PROJECT_ROOT, ".venv", "Scripts", "python.exe")
-EDGE_PATH = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+# mkdocs runs as a module of the interpreter running the tests (any OS, any venv layout).
+MKDOCS_CMD = [sys.executable, "-m", "mkdocs"]
 
 
 class SimpleWebSocket:
@@ -106,14 +105,6 @@ def _eval_cdp_js(ws, expr, msg_id=1):
         if data.get("id") == msg_id:
             return data.get("result", {}).get("result", {}).get("value")
     return None
-
-
-def _get_free_port():
-    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    s.bind(('127.0.0.1', 0))
-    port = s.getsockname()[1]
-    s.close()
-    return port
 
 
 # =========================================================================
@@ -245,140 +236,106 @@ def test_toc_css_rules_in_docs_and_site():
 
 def test_toc_browser_visibility_and_scrollability():
     """Verify initially visible items >= 10 and vertical scrollability to bottom items in live browser."""
-    if not os.path.exists(EDGE_PATH):
-        pytest.skip(f"Edge binary not found at {EDGE_PATH}")
+    # Browser binary, free port, flags and profile: tests/browser_helper.py
+    # (pytest.skip with the reason only when the machine has no Chromium-family browser).
+    proc = BrowserProcess(site_page_url("ND96-2026"), window_size="1400,900")
+    try:
+        target_page = proc.page
+        assert target_page is not None, "Failed to connect to headless Edge browser target"
 
-    port = _get_free_port()
-    with tempfile.TemporaryDirectory() as user_data_dir:
-        file_url = "file:///" + os.path.join(PROJECT_ROOT, "site", "luat-dau-tu", "ND96-2026.html").replace("\\", "/")
-        cmd = [
-            EDGE_PATH,
-            "--headless=new",
-            f"--remote-debugging-port={port}",
-            f"--user-data-dir={user_data_dir}",
-            "--window-size=1400,900",
-            file_url
-        ]
-        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        try:
-            # Poll for DevTools availability
-            target_page = None
-            for _ in range(20):
-                time.sleep(0.3)
-                try:
-                    req = urllib.request.urlopen(f"http://127.0.0.1:{port}/json")
-                    pages = json.loads(req.read().decode())
-                    matching = [p for p in pages if "ND96-2026" in p.get("url", "")]
-                    if matching:
-                        target_page = matching[0]
-                        break
-                    elif pages:
-                        target_page = pages[0]
-                        break
-                except Exception:
-                    pass
+        host, ws_port, path = proc.ws_endpoint()
+        ws = SimpleWebSocket(host, ws_port, path)
+        assert wait_until(lambda e: _eval_cdp_js(ws, e, 90), "document.readyState === 'complete'"), \
+            "ND96-2026.html did not finish loading"
+        time.sleep(1.0)  # Allow page JS and stylesheets to initialize
 
-            assert target_page is not None, "Failed to connect to headless Edge browser target"
+        # Query 1: Evaluate sticky positioning and initially visible items
+        eval_query = """
+        (() => {
+            const sidebar = document.querySelector('.md-sidebar--secondary');
+            const scrollwrap = document.querySelector('.md-sidebar--secondary .md-sidebar__scrollwrap');
+            if (!sidebar || !scrollwrap) return { error: "Missing sidebar elements" };
 
-            ws_url = target_page.get("webSocketDebuggerUrl")
-            parts = ws_url.replace("ws://", "").split("/")
-            host_port = parts[0].split(":")
-            path = "/" + "/".join(parts[1:])
+            const sStyle = window.getComputedStyle(sidebar);
+            const wStyle = window.getComputedStyle(scrollwrap);
+            const wrapRect = scrollwrap.getBoundingClientRect();
 
-            ws = SimpleWebSocket(host_port[0], int(host_port[1]), path)
-            time.sleep(1.0)  # Allow page JS and stylesheets to initialize
-
-            # Query 1: Evaluate sticky positioning and initially visible items
-            eval_query = """
-            (() => {
-                const sidebar = document.querySelector('.md-sidebar--secondary');
-                const scrollwrap = document.querySelector('.md-sidebar--secondary .md-sidebar__scrollwrap');
-                if (!sidebar || !scrollwrap) return { error: "Missing sidebar elements" };
-
-                const sStyle = window.getComputedStyle(sidebar);
-                const wStyle = window.getComputedStyle(scrollwrap);
-                const wrapRect = scrollwrap.getBoundingClientRect();
-
-                const allLinks = Array.from(document.querySelectorAll('.md-sidebar--secondary .md-nav__link'));
-                let visibleCount = 0;
-                for (const l of allLinks) {
-                    const r = l.getBoundingClientRect();
-                    if (r.top >= wrapRect.top - 1 && r.bottom <= wrapRect.bottom + 1) {
-                        visibleCount++;
-                    }
+            const allLinks = Array.from(document.querySelectorAll('.md-sidebar--secondary .md-nav__link'));
+            let visibleCount = 0;
+            for (const l of allLinks) {
+                const r = l.getBoundingClientRect();
+                if (r.top >= wrapRect.top - 1 && r.bottom <= wrapRect.bottom + 1) {
+                    visibleCount++;
                 }
+            }
 
-                // Check scrollability to Điều 101
-                const link101 = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-D101"]');
-                let is101Visible = false;
-                if (link101) {
-                    link101.scrollIntoView({ block: "center" });
-                    const r101 = link101.getBoundingClientRect();
-                    is101Visible = (r101.top >= wrapRect.top - 2 && r101.bottom <= wrapRect.bottom + 2);
-                }
+            // Check scrollability to Điều 101
+            const link101 = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-D101"]');
+            let is101Visible = false;
+            if (link101) {
+                link101.scrollIntoView({ block: "center" });
+                const r101 = link101.getBoundingClientRect();
+                is101Visible = (r101.top >= wrapRect.top - 2 && r101.bottom <= wrapRect.bottom + 2);
+            }
 
-                // Check scrollability to bottom-most item Phụ lục II
-                const lastItem = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-PL-II"]');
-                let isLastVisible = false;
-                if (lastItem) {
-                    lastItem.scrollIntoView({ block: "center" });
-                    const rLast = lastItem.getBoundingClientRect();
-                    isLastVisible = (rLast.top >= wrapRect.top - 2 && rLast.bottom <= wrapRect.bottom + 2);
-                }
+            // Check scrollability to bottom-most item Phụ lục II
+            const lastItem = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-PL-II"]');
+            let isLastVisible = false;
+            if (lastItem) {
+                lastItem.scrollIntoView({ block: "center" });
+                const rLast = lastItem.getBoundingClientRect();
+                isLastVisible = (rLast.top >= wrapRect.top - 2 && rLast.bottom <= wrapRect.bottom + 2);
+            }
 
-                return {
-                    sidebarPosition: sStyle.position,
-                    sidebarTop: sStyle.top,
-                    sidebarHeight: sStyle.height,
-                    scrollwrapOverflowY: wStyle.overflowY,
-                    scrollwrapScrollHeight: scrollwrap.scrollHeight,
-                    scrollwrapClientHeight: scrollwrap.clientHeight,
-                    maxScrollTop: scrollwrap.scrollHeight - scrollwrap.clientHeight,
-                    totalLinks: allLinks.length,
-                    initiallyVisibleCount: visibleCount,
-                    is101Visible: is101Visible,
-                    isLastVisible: isLastVisible,
-                    scrollbarWidth: wStyle.scrollbarWidth,
-                    scrollbarColor: wStyle.scrollbarColor
-                };
-            })()
-            """
-            result = _eval_cdp_js(ws, eval_query, 1)
-            assert result is not None, "CDP evaluation returned None"
-            assert "error" not in result, f"CDP error: {result.get('error')}"
+            return {
+                sidebarPosition: sStyle.position,
+                sidebarTop: sStyle.top,
+                sidebarHeight: sStyle.height,
+                scrollwrapOverflowY: wStyle.overflowY,
+                scrollwrapScrollHeight: scrollwrap.scrollHeight,
+                scrollwrapClientHeight: scrollwrap.clientHeight,
+                maxScrollTop: scrollwrap.scrollHeight - scrollwrap.clientHeight,
+                totalLinks: allLinks.length,
+                initiallyVisibleCount: visibleCount,
+                is101Visible: is101Visible,
+                isLastVisible: isLastVisible,
+                scrollbarWidth: wStyle.scrollbarWidth,
+                scrollbarColor: wStyle.scrollbarColor
+            };
+        })()
+        """
+        result = _eval_cdp_js(ws, eval_query, 1)
+        assert result is not None, "CDP evaluation returned None"
+        assert "error" not in result, f"CDP error: {result.get('error')}"
 
-            # Assertions
-            assert result["totalLinks"] >= 136, f"Expected >= 136 links, got {result['totalLinks']}"
-            assert result["initiallyVisibleCount"] >= 10, f"Expected initially visible items >= 10, got {result['initiallyVisibleCount']}"
-            assert result["sidebarPosition"] == "sticky", f"Expected sticky sidebar, got {result['sidebarPosition']}"
-            assert result["scrollwrapOverflowY"] == "auto", f"Expected overflow-y: auto, got {result['scrollwrapOverflowY']}"
-            assert result["maxScrollTop"] > 2000, f"Expected scrollable height > 2000px, got {result['maxScrollTop']}"
-            assert result["is101Visible"] is True, "Điều 101 was not visible when scrolled into view"
-            assert result["isLastVisible"] is True, "Phụ lục II (last item) was not visible when scrolled into view"
+        # Assertions
+        assert result["totalLinks"] >= 136, f"Expected >= 136 links, got {result['totalLinks']}"
+        assert result["initiallyVisibleCount"] >= 10, f"Expected initially visible items >= 10, got {result['initiallyVisibleCount']}"
+        assert result["sidebarPosition"] == "sticky", f"Expected sticky sidebar, got {result['sidebarPosition']}"
+        assert result["scrollwrapOverflowY"] == "auto", f"Expected overflow-y: auto, got {result['scrollwrapOverflowY']}"
+        assert result["maxScrollTop"] > 2000, f"Expected scrollable height > 2000px, got {result['maxScrollTop']}"
+        assert result["is101Visible"] is True, "Điều 101 was not visible when scrolled into view"
+        assert result["isLastVisible"] is True, "Phụ lục II (last item) was not visible when scrolled into view"
 
-            # Query 2: Test Slate dark mode toggle and contrast
-            dark_query = """
-            (() => {
-                document.body.setAttribute('data-md-color-scheme', 'slate');
-                const scrollwrap = document.querySelector('.md-sidebar--secondary .md-sidebar__scrollwrap');
-                const activeLink = document.querySelector('.md-sidebar--secondary .md-nav__link--active');
-                return {
-                    colorScheme: document.body.getAttribute('data-md-color-scheme'),
-                    scrollbarColor: window.getComputedStyle(scrollwrap).scrollbarColor,
-                    activeLinkColor: activeLink ? window.getComputedStyle(activeLink).color : null
-                };
-            })()
-            """
-            dark_result = _eval_cdp_js(ws, dark_query, 2)
-            assert dark_result is not None
-            assert dark_result["colorScheme"] == "slate"
-            ws.close()
-        finally:
-            try:
-                proc.terminate()
-                proc.wait(timeout=3)
-            except Exception:
-                pass
+        # Query 2: Test Slate dark mode toggle and contrast
+        dark_query = """
+        (() => {
+            document.body.setAttribute('data-md-color-scheme', 'slate');
+            const scrollwrap = document.querySelector('.md-sidebar--secondary .md-sidebar__scrollwrap');
+            const activeLink = document.querySelector('.md-sidebar--secondary .md-nav__link--active');
+            return {
+                colorScheme: document.body.getAttribute('data-md-color-scheme'),
+                scrollbarColor: window.getComputedStyle(scrollwrap).scrollbarColor,
+                activeLinkColor: activeLink ? window.getComputedStyle(activeLink).color : null
+            };
+        })()
+        """
+        dark_result = _eval_cdp_js(ws, dark_query, 2)
+        assert dark_result is not None
+        assert dark_result["colorScheme"] == "slate"
+        ws.close()
+    finally:
+        proc.close()
 
 
 # =========================================================================
@@ -387,9 +344,7 @@ def test_toc_browser_visibility_and_scrollability():
 
 def test_mkdocs_clean_build():
     """Verify MkDocs build succeeds with exit code 0 and no broken links."""
-    assert os.path.exists(MKDOCS_BIN), f"mkdocs binary not found at {MKDOCS_BIN}"
-
-    res = subprocess.run([MKDOCS_BIN, "build"], cwd=PROJECT_ROOT, capture_output=True, text=True)
+    res = subprocess.run(MKDOCS_CMD + ["build"], cwd=PROJECT_ROOT, capture_output=True, text=True)
     assert res.returncode == 0, f"mkdocs build failed with code {res.returncode}:\n{res.stderr}\n{res.stdout}"
 
     # Verify no broken links or critical warnings in output
