@@ -14,6 +14,7 @@ data/documents/*.json, data/config/registry.json, site/ (để xác nhận mọi
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import random
@@ -231,9 +232,34 @@ def to_dam(cau: str, cum: str) -> str:
     return html.escape(cau[:i]) + "<mark>" + html.escape(cum) + "</mark>" + html.escape(cau[i + len(cum):])
 
 
-def trang_html(ds: list[dict], thong_ke: dict, site: str) -> str:
+def dien_san_tu_lan_truoc(ds: list[dict], ds_truoc: list[dict], kq_truoc: list[dict]) -> dict[int, str]:
+    """Kết quả lần kiểm trước cho các dòng GIỐNG HỆT lần trước (cùng mọi trường, kể cả cite_id, câu, nguồn,
+    đích, đoạn trích). Dòng khác dù một chữ thì không điền: người kiểm phải kiểm lại."""
+    theo_stt = {x["stt"]: x for x in ds_truoc}
+    kq = {x["stt"]: x for x in kq_truoc}
+    out: dict[int, str] = {}
+    for d in ds:
+        cu = theo_stt.get(d["stt"])
+        k = kq.get(d["stt"])
+        if cu == d and k is not None and k.get("cite_id") == d["cite_id"] and isinstance(k.get("dung"), bool):
+            out[d["stt"]] = "dung" if k["dung"] else "sai"
+    return out
+
+
+def trang_html(ds: list[dict], thong_ke: dict, site: str, dien_san: dict[int, str] | None = None,
+               lan: int = 1) -> str:
+    dien_san = dien_san or {}
+    khoa = "kiem-tay-gd1-30-" + hashlib.sha1("|".join(d["cite_id"] for d in ds).encode()).hexdigest()[:12]
+    can_kiem = [d["stt"] for d in ds if d["stt"] not in dien_san]
     the = []
     for d in ds:
+        if d["stt"] in dien_san:
+            danh_dau = (f'<span class="cu">Giống hệt lần {lan - 1} — đã điền sẵn kết quả của anh '
+                        f'({"Đúng" if dien_san[d["stt"]] == "dung" else "Sai"}); sửa được</span>')
+        elif dien_san:
+            danh_dau = '<span class="moi">Mới — cần kiểm</span>'
+        else:
+            danh_dau = ""
         bang = (f'<p class="phu">Cụm này nằm trong bảng: dòng {d["trong_o_bang"]["dong"]}, '
                 f'cột {d["trong_o_bang"]["cot"]}.</p>') if d["trong_o_bang"] else ""
         if d["so_dich_cua_cum"] > 1 and d["thu_tu_dich"] > 1:
@@ -247,7 +273,7 @@ def trang_html(ds: list[dict], thong_ke: dict, site: str) -> str:
             nhieu = ""
         the.append(f"""
 <article class="the" data-stt="{d['stt']}">
-  <header><span class="so">{d['stt']}</span><span class="nhom">{html.escape(d['nhom'])}</span></header>
+  <header><span class="so">{d['stt']}</span><span class="nhom">{html.escape(d['nhom'])}</span>{danh_dau}</header>
   <p class="nhan">Chỗ dẫn chiếu: <b>{html.escape(d['nguon']['nhan'])}</b></p>
   <blockquote>{to_dam(d['cau'], d['cum_dan_chieu'])}</blockquote>
   {bang}{nhieu}
@@ -290,11 +316,16 @@ fieldset {{ border:1px dashed var(--vien); border-radius:8px; margin-top:8px; di
 #tong {{ position:sticky; bottom:0; background:var(--the); border-top:1px solid var(--vien); padding:12px 16px; }}
 #tong .hang {{ max-width:880px; margin:0 auto; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }}
 #tong button {{ padding:8px 14px; border-radius:8px; border:1px solid var(--nhan); background:var(--nhan); color:var(--the); font-weight:600; cursor:pointer; }}
+.moi {{ margin-left:auto; font-weight:700; color:#b3261e; }}
+.cu {{ margin-left:auto; color:var(--phu); font-size:.88rem; }}
+@media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) .moi {{ color:#ff8a80; }} }}
 #vanban {{ width:100%; max-width:880px; display:none; margin:8px auto 0; min-height:5em; }}
 </style></head>
 <body><main>
-<h1>Kiểm tay 30 liên kết dẫn chiếu — cổng GĐ1</h1>
+<h1>Kiểm tay 30 liên kết dẫn chiếu — cổng GĐ1{f" (lần {lan})" if lan > 1 else ""}</h1>
 <div class="huongdan">
+{(f'<p><b>Lần {lan}:</b> {len(dien_san)} dòng giống hệt lần trước đã điền sẵn kết quả của anh. '
+  f'<b>Cần kiểm {len(can_kiem)} dòng: {", ".join(map(str, can_kiem))}</b> (có chữ đỏ "Mới — cần kiểm").</p>') if dien_san else ""}
 <p>Máy chọn ngẫu nhiên {thong_ke['so_chon']} trong {thong_ke['tong_canh']} liên kết, chia đều cho các cặp văn bản (hạt giống {thong_ke['hat']}); trong mỗi cặp ưu tiên trước các ca khó (dẫn chiếu trong ô bảng, cụm nhiều đích, cụm "NĐ-CP"). Với mỗi dòng:</p>
 <ol>
 <li>Bấm <b>1. Mở chỗ dẫn chiếu</b>. Trang mở đúng đoạn có câu được trích ở dòng đó.</li>
@@ -310,11 +341,12 @@ fieldset {{ border:1px dashed var(--vien); border-radius:8px; margin-top:8px; di
 <textarea id="vanban" readonly aria-label="Kết quả để dán"></textarea></div>
 <script>
 (function() {{
-  var KHOA = 'kiem-tay-gd1-30';
+  var KHOA = '{khoa}';
   var tong = {len(ds)};
+  var DIEN_SAN = {json.dumps({str(k): {"kq": v} for k, v in dien_san.items()})};
   function luu(d) {{ try {{ localStorage.setItem(KHOA, JSON.stringify(d)); }} catch (e) {{}} }}
-  function doc() {{ try {{ return JSON.parse(localStorage.getItem(KHOA) || '{{}}'); }} catch (e) {{ return {{}}; }} }}
-  var d = doc();
+  function doc() {{ try {{ var v = localStorage.getItem(KHOA); return v ? JSON.parse(v) : null; }} catch (e) {{ return null; }} }}
+  var d = doc() || JSON.parse(JSON.stringify(DIEN_SAN));
   document.querySelectorAll('.the').forEach(function(t) {{
     var s = t.getAttribute('data-stt'), g = d[s] || {{}};
     t.querySelectorAll('input[type=radio]').forEach(function(r) {{
@@ -353,6 +385,9 @@ def main() -> int:
     ap.add_argument("--site", default="site", help="đường dẫn tương đối từ trang kiểm tay tới thư mục site")
     ap.add_argument("--so", type=int, default=30)
     ap.add_argument("--hat", type=int, default=20261015)
+    ap.add_argument("--lan", type=int, default=1, help="lần kiểm (từ lần 2 điền sẵn các dòng giống hệt lần trước)")
+    ap.add_argument("--ds-truoc", help="tệp JSON danh sách của lần kiểm trước")
+    ap.add_argument("--kq-truoc", help="tệp kết quả lần kiểm trước (kiem-tay/gd1-30-lien-ket*.json)")
     a = ap.parse_args()
     ds, tk = chon(a.so, a.hat)
     neo = neo_trong_site(ROOT / "site")
@@ -369,7 +404,13 @@ def main() -> int:
     ra.mkdir(parents=True, exist_ok=True)
     (ra / "kiem-tay-30-lien-ket.json").write_text(json.dumps({"thong_ke": tk, "danh_sach": ds},
                                                              ensure_ascii=False, indent=2), encoding="utf-8")
-    (ra / "kiem-tay-30-lien-ket.html").write_text(trang_html(ds, tk, a.site), encoding="utf-8")
+    dien_san: dict[int, str] = {}
+    if a.ds_truoc and a.kq_truoc:
+        dien_san = dien_san_tu_lan_truoc(ds, doc_json(Path(a.ds_truoc))["danh_sach"],
+                                         doc_json(Path(a.kq_truoc))["ket_qua"])
+        tk = {**tk, "lan": a.lan, "dien_san_tu_lan_truoc": sorted(dien_san),
+              "can_kiem": [d["stt"] for d in ds if d["stt"] not in dien_san]}
+    (ra / "kiem-tay-30-lien-ket.html").write_text(trang_html(ds, tk, a.site, dien_san, a.lan), encoding="utf-8")
     print(json.dumps(tk, ensure_ascii=False))
     return 0
 
