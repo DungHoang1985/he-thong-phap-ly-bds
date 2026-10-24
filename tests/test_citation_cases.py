@@ -277,7 +277,7 @@ class TestGoldSetIntegrity:
 
     def test_gold_set_minimum_100_cases(self, gold_set_data: list[dict[str, Any]]):
         assert len(gold_set_data) >= 100, f"Gold set has only {len(gold_set_data)} cases, expected >= 100"
-        assert len(gold_set_data) in (130, 133), f"Expected 130 or 133 cases, got {len(gold_set_data)}"
+        assert len(gold_set_data) >= 133, f"Expected >= 133 cases (133 original cases + appended cases), got {len(gold_set_data)}"
 
     def test_gold_set_category_distribution(self, gold_set_data: list[dict[str, Any]]):
         counts = Counter(item.get("category") for item in gold_set_data)
