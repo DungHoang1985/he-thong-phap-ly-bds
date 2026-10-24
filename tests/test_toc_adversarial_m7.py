@@ -127,9 +127,29 @@ def _eval_cdp(ws, expr, msg_id=1):
     return None
 
 
-def launch_edge_tab(url, window_size="1400,900"):
+def _cdp_call(ws, method, params, msg_id):
+    """Send one DevTools command and return its result (raises on a protocol error)."""
+    ws.send(json.dumps({"id": msg_id, "method": method, "params": params}))
+    start = time.time()
+    while time.time() - start < 10:
+        resp = ws.recv()
+        if not resp:
+            continue
+        data = json.loads(resp)
+        if data.get("id") == msg_id:
+            if "error" in data:
+                raise RuntimeError(f"CDP {method} failed: {data['error']}")
+            return data.get("result", {})
+    raise TimeoutError(f"No reply to CDP {method}")
+
+
+def launch_edge_tab(url, window_size="1400,900", inner_height=None):
     # Browser binary, free debugging port, flags and profile come from tests/browser_helper.py
     # (Edge/Chrome on Windows, Chromium elsewhere; pytest.skip with a reason if none exists).
+    # inner_height: the viewport height the test is about. --window-size only fixes the outer
+    # window, and the browser frame height differs between browsers and versions (Edge on
+    # Windows: 861 -> 768; Chromium 141 headless on Linux: 861 -> 669), so the viewport is
+    # set to exactly that height through the DevTools emulation API.
     proc = BrowserProcess(url, window_size=window_size)
     host, port, path = proc.ws_endpoint()
     ws = SimpleWebSocket(host, port, path)
@@ -141,6 +161,10 @@ def launch_edge_tab(url, window_size="1400,900"):
         if res is True:
             break
         time.sleep(0.2)
+    if inner_height is not None:
+        width = _eval_cdp(ws, "window.innerWidth", 9000)
+        _cdp_call(ws, "Emulation.setDeviceMetricsOverride",
+                  {"width": width, "height": inner_height, "deviceScaleFactor": 1, "mobile": False}, 9001)
     time.sleep(0.5)  # allow layout calculations
     return proc, ws, proc.user_data_dir
 
@@ -213,7 +237,7 @@ def test_viewport_bounding_matrix():
     file_url = site_page_url("ND96-2026")
 
     for res_str, expected_inner_h, min_visible in resolutions:
-        proc, ws, user_dir = launch_edge_tab(file_url, window_size=res_str)
+        proc, ws, user_dir = launch_edge_tab(file_url, window_size=res_str, inner_height=expected_inner_h)
         try:
             expr = """
             (() => {
@@ -294,6 +318,9 @@ def test_viewport_bounding_matrix():
             print(f"         visibleCount={res['visibleCount']} (req >= {min_visible}), d101Ok={res['d101Ok']}, d112Ok={res['d112Ok']}, pl2Ok={res['pl2Ok']}, horizOverflow={res['isHorizOverflow']}")
 
             # Assertions
+            # 0. The viewport really has the height this resolution row is about
+            assert res['innerHeight'] == expected_inner_h, f"innerHeight {res['innerHeight']} != {expected_inner_h} for {res_str}"
+
             # 1. At scrollY=0, scrollwrap is bounded within viewport
             assert res['wrapRect0']['bottom'] <= res['innerHeight'] + 1, f"Scrollwrap bottom {res['wrapRect0']['bottom']} > innerHeight {res['innerHeight']}"
 
@@ -489,6 +516,10 @@ def test_anchor_click_and_active_styling():
     file_url = site_page_url("ND96-2026")
     proc, ws, user_dir = launch_edge_tab(file_url, window_size="1400,900")
     try:
+        # Material gives .md-nav__link "transition: color 0.125s": a colour read in the same
+        # tick as the class or scheme change is the colour the transition starts from. Each
+        # colour is therefore read in a later evaluation, after the transition has finished.
+        transition_wait = 0.5
         expr = """
         (() => {
             const link = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-D15"]');
@@ -498,24 +529,39 @@ def test_anchor_click_and_active_styling():
 
             // Check active link style in light mode
             link.classList.add('md-nav__link--active');
-            const activeColor = window.getComputedStyle(link).color;
-
-            // Switch to slate dark mode
-            document.body.setAttribute('data-md-color-scheme', 'slate');
-            const darkActiveColor = window.getComputedStyle(link).color;
-            const scrollwrap = document.querySelector('.md-sidebar--secondary .md-sidebar__scrollwrap');
-            const darkScrollbarColor = window.getComputedStyle(scrollwrap).scrollbarColor;
-
             return {
                 targetExists: target !== null,
                 targetTop: targetRect.top,
-                activeColorLight: activeColor,
-                activeColorDark: darkActiveColor,
-                darkScrollbarColor: darkScrollbarColor
+                linkTransition: window.getComputedStyle(link).transition
             };
         })()
         """
         res = _eval_cdp(ws, expr, 1)
+        time.sleep(transition_wait)
+        res["activeColorLight"] = _eval_cdp(ws, """
+        (() => {
+            const link = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-D15"]');
+            const activeColor = window.getComputedStyle(link).color;
+
+            // Switch to slate dark mode
+            document.body.setAttribute('data-md-color-scheme', 'slate');
+            return activeColor;
+        })()
+        """, 2)
+        time.sleep(transition_wait)
+        res.update(_eval_cdp(ws, """
+        (() => {
+            const link = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-D15"]');
+            const darkActiveColor = window.getComputedStyle(link).color;
+            const scrollwrap = document.querySelector('.md-sidebar--secondary .md-sidebar__scrollwrap');
+            const darkScrollbarColor = window.getComputedStyle(scrollwrap).scrollbarColor;
+            return {
+                activeColorDark: darkActiveColor,
+                darkScrollbarColor: darkScrollbarColor
+            };
+        })()
+        """, 3))
+        print(f"Active link transition: {res['linkTransition']}")
         print(f"Target Điều 15 exists={res['targetExists']}, targetTop={res['targetTop']}")
         print(f"Active link color light: {res['activeColorLight']}")
         print(f"Active link color dark:  {res['activeColorDark']}")
