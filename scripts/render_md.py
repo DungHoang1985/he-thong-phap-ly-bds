@@ -325,6 +325,43 @@ def render_node_recursive(node: dict, doc_id: str, citation_map, backlink_map, r
     return lines
 
 
+NHAN_TINH_TRANG = {
+    "còn hiệu lực": ("con-hieu-luc", "Còn hiệu lực"),
+    "chưa hiệu lực": ("chua-hieu-luc", "Chưa có hiệu lực"),
+    "hết hiệu lực một phần": ("het-mot-phan", "Hết hiệu lực một phần"),
+    "hết hiệu lực": ("het-hieu-luc", "Hết hiệu lực"),
+}
+
+
+def ngay_vn(iso: str) -> str:
+    """'2026-03-01' → '01/3/2026' (rỗng giữ rỗng)."""
+    m = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", (iso or "").strip())
+    if not m:
+        return iso or ""
+    return f"{m.group(3)}/{int(m.group(2))}/{m.group(1)}"
+
+
+def render_hieu_luc(doc_id: str, registry_map: dict) -> list:
+    """Khối hiệu lực cấp văn bản (GĐ2a, L4a): lấy từ thẻ văn bản trong thư viện qua registry.json (khối `hieu_luc`).
+    Tình trạng là tại ngày kiểm tra ghi trên thẻ, không phải tại thời điểm xem; dự kiến tách riêng, không dùng làm căn cứ."""
+    hl = (registry_map.get(doc_id) or {}).get("hieu_luc") or {}
+    if not hl:
+        return [f'<div class="hieu-luc hieu-luc--thieu" data-tinh-trang="">Chưa có thẻ hiệu lực trong thư viện cho {doc_id}.</div>', ""]
+    tt = (hl.get("tinh_trang") or "").strip()
+    lop, nhan = NHAN_TINH_TRANG.get(tt, ("chua-ro", "Chưa kiểm tra tình trạng"))
+    dong = [f'<div class="hieu-luc hieu-luc--{lop}" data-tinh-trang="{tt}" data-ngay-kiem-tra="{hl.get("ngay_kiem_tra", "")}">',
+            f'<span class="hieu-luc__nhan">{nhan}</span>']
+    muc = [("Ban hành", ngay_vn(hl.get("ngay_ban_hanh", ""))), ("Hiệu lực", ngay_vn(hl.get("ngay_hieu_luc", ""))),
+           ("Hết hiệu lực", ngay_vn(hl.get("ngay_het_hieu_luc", ""))), ("Kiểm tra tình trạng", ngay_vn(hl.get("ngay_kiem_tra", ""))),
+           ("Bậc nguồn", hl.get("bac_nguon", ""))]
+    dong.append("<ul>" + "".join(f"<li><b>{k}:</b> {v}</li>" for k, v in muc if v) + "</ul>")
+    if hl.get("du_kien"):
+        dong.append(f'<p class="hieu-luc__du-kien"><b>Dự kiến</b> (mức tin cậy {hl.get("du_kien_tin_cay") or "chưa rõ"}, ghi {ngay_vn(hl.get("du_kien_ngay_ghi", ""))}; không dùng làm căn cứ): '
+                    f'{hl["du_kien"]} <i>Nguồn: {hl.get("du_kien_nguon", "")}</i></p>')
+    dong.append("</div>")
+    return ["\n".join(dong), ""]
+
+
 def render_doc(doc_data: dict, citation_map, backlink_map, registry_map) -> str:
     doc_id = doc_data["doc_id"]
     title = doc_data.get("title", doc_id)
@@ -339,6 +376,7 @@ def render_doc(doc_data: dict, citation_map, backlink_map, registry_map) -> str:
         "",
         f"> **Số:** {number} &nbsp;|&nbsp; **Loại:** {doc_type}",
         "",
+        *render_hieu_luc(doc_id, registry_map),
         "---",
         "",
     ]
@@ -391,7 +429,7 @@ def generate_search_index(data_docs_dir: Path, output_file: Path):
         "location": "index.html",
         "doc_id": "PORTAL",
         "title": "Cổng Tra cứu Pháp lý Offline",
-        "text": "Hệ thống tra cứu nội tuyến các văn bản pháp luật đầu tư. Luật Đầu tư số 143/2025/QH15, Nghị định số 96/2026/NĐ-CP, Thông tư số 55/2026/TT-BKHĐT."
+        "text": "Hệ thống tra cứu nội tuyến các văn bản pháp luật đầu tư. Luật Đầu tư số 143/2025/QH15, Nghị định số 96/2026/NĐ-CP, Thông tư số 55/2026/TT-BTC."
     })
 
     for doc_file in sorted(data_docs_dir.glob("*.json")):
@@ -517,7 +555,11 @@ def main():
         content = render_doc(doc_data, citation_map, backlink_map, registry_map)
         out_file.write_text(content, encoding="utf-8")
 
-        index_lines.append(f"- **[{title}]({field}/{doc_id}.md)** — {doc_type} số {number}")
+        hl = (registry_map.get(doc_id) or {}).get("hieu_luc") or {}
+        tt = (hl.get("tinh_trang") or "").strip()
+        nhan = NHAN_TINH_TRANG.get(tt, ("chua-ro", "chưa kiểm tra tình trạng"))[1]
+        kiem = f", kiểm tra {ngay_vn(hl['ngay_kiem_tra'])}" if hl.get("ngay_kiem_tra") else ""
+        index_lines.append(f"- **[{title}]({field}/{doc_id}.md)** — {doc_type} số {number} — *{nhan}{kiem}*")
 
     (DOCS_DIR / "index.md").write_text("\n".join(index_lines), encoding="utf-8")
 
