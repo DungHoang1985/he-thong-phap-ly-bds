@@ -1,0 +1,304 @@
+{
+ "ngay_x": "2026-10-25",
+ "nguoi_viet": "tác tử viết mù L4b",
+ "ca": [
+  {
+   "ma": "A4-01",
+   "doc_id": "L143-2025-QH15",
+   "ngay": "2026-10-25",
+   "dap_an": {
+    "co_the": true,
+    "tinh_trang": "còn hiệu lực",
+    "tu_ngay": "2026-03-01",
+    "thay_the_boi": [],
+    "co_the_trich_dan": true,
+    "co_du_kien": true
+   },
+   "ghi_chu": "Quy tắc 4: thẻ đầy đủ, tinh_trang 'còn hiệu lực', ngay_kiem_tra 2026-10-25, ngay_hieu_luc 2026-03-01 ≤ X; khớp Điều 51 K1 toàn văn (riêng Điều 7, Phụ lục IV từ 01/7/2026; K3 Điều 50 từ 01/01/2026). bac_nguon 1. du_kien: Luật 24/2026/QH16 sửa đổi từ 01/3/2027. Không thẻ nào ghi thay thế."
+  },
+  {
+   "ma": "A4-02",
+   "doc_id": "ND96-2026-CP",
+   "ngay": "2026-10-25",
+   "dap_an": {
+    "co_the": true,
+    "tinh_trang": "còn hiệu lực",
+    "tu_ngay": "2026-03-31",
+    "thay_the_boi": [],
+    "co_the_trich_dan": true,
+    "co_du_kien": false
+   },
+   "ghi_chu": "Quy tắc 4: thẻ đầy đủ, 'còn hiệu lực', ngay_kiem_tra có, ngay_hieu_luc 2026-03-31 (ngày ký, Điều 111 K1; Điều 11, 12 từ 01/7/2026). bac_nguon 1; không có du_kien. vbpl.vn ghi 'Partially Expired' nhưng thẻ ghi anh Dũng quyết định 'còn hiệu lực' — theo thẻ."
+  },
+  {
+   "ma": "A4-03",
+   "doc_id": "TT55-2026-BTC",
+   "ngay": "2026-10-25",
+   "dap_an": {
+    "co_the": true,
+    "tinh_trang": "còn hiệu lực",
+    "tu_ngay": "2026-05-15",
+    "thay_the_boi": [],
+    "co_the_trich_dan": true,
+    "co_du_kien": false
+   },
+   "ghi_chu": "Quy tắc 4: thẻ đầy đủ, 'còn hiệu lực', ngay_kiem_tra có, ngay_hieu_luc 2026-05-15 = ngày ký (Điều 5 K1 'hiệu lực kể từ ngày ký'; ngày ký 15/5/2026 ở đầu văn bản). bac_nguon 1; không du_kien."
+  },
+  {
+   "ma": "A4-04",
+   "doc_id": "L61-2020-QH14",
+   "ngay": "2026-10-25",
+   "dap_an": {
+    "co_the": true,
+    "tinh_trang": "hết hiệu lực",
+    "tu_ngay": "2026-03-01",
+    "thay_the_boi": [
+     "L143-2025-QH15"
+    ],
+    "co_the_trich_dan": false,
+    "co_du_kien": false
+   },
+   "ghi_chu": "Quy tắc 2: ngay_het_hieu_luc 2026-03-01 ≤ X; khớp L143 Điều 51 K4 (riêng Điều 7, Phụ lục IV hết từ 01/7/2026, cũng ≤ X). bi_thay_the_boi 143/2025/QH15 và thẻ L143 thay_the 61/2020. Thẻ rút gọn → không trích dẫn."
+  },
+  {
+   "ma": "A4-05",
+   "doc_id": "ND31-2021-CP",
+   "ngay": "2026-10-25",
+   "dap_an": {
+    "co_the": true,
+    "tinh_trang": "hết hiệu lực",
+    "tu_ngay": "2026-03-01",
+    "thay_the_boi": [
+     "ND96-2026-CP"
+    ],
+    "co_the_trich_dan": false,
+    "co_du_kien": false
+   },
+   "ghi_chu": "Quy tắc 2: ngay_het_hieu_luc 2026-03-01; khớp ND96 Điều 111 K3 điểm a (hết hiệu lực từ ngày Luật Đầu tư có hiệu lực = 01/3/2026 theo L143 Điều 51 K1). bi_thay_the_boi 96/2026 + thẻ ND96 thay_the. Thẻ rút gọn."
+  },
+  {
+   "ma": "A4-06",
+   "doc_id": "ND19-2025-CP",
+   "ngay": "2026-10-25",
+   "dap_an": {
+    "co_the": true,
+    "tinh_trang": "hết hiệu lực",
+    "tu_ngay": "2026-03-01",
+    "thay_the_boi": [
+     "ND96-2026-CP"
+    ],
+    "co_the_trich_dan": false,
+    "co_du_kien": false
+   },
+   "ghi_chu": "Quy tắc 2: ngay_het_hieu_luc 2026-03-01; khớp ND96 Điều 111 K3 điểm b. bi_thay_the_boi 96/2026 + thẻ ND96 thay_the. Thẻ rút gọn."
+  },
+  {
+   "ma": "A4-07",
+   "doc_id": "TT03-2021-BKHDT",
+   "ngay": "2026-10-25",
+   "dap_an": {
+    "co_the": true,
+    "tinh_trang": "hết hiệu lực",
+    "tu_ngay": "2026-05-15",
+    "thay_the_boi": [
+     "TT55-2026-BTC"
+    ],
+    "co_the_trich_dan": false,
+    "co_du_kien": false
+   },
+   "ghi_chu": "Quy tắc 2: ngay_het_hieu_luc 2026-05-15 (ngay_hieu_luc trống nhưng quy tắc 2 áp trước); khớp TT55 Điều 5 K1 (hiệu lực từ ngày ký 15/5/2026 và thay thế TT 03/2021). bi_thay_the_boi 55/2026 + thẻ TT55 thay_the. Thẻ rút gọn."
+  },
+  {
+   "ma": "A4-08",
+   "doc_id": "ND19-2026-CP",
+   "ngay": "2026-10-25",
+   "dap_an": {
+    "co_the": true,
+    "tinh_trang": "CHƯA ĐỦ CƠ SỞ",
+    "tu_ngay": "",
+    "thay_the_boi": [],
+    "co_the_trich_dan": false,
+    "co_du_kien": false
+   },
+   "ghi_chu": "Quy tắc 5: thẻ rút gọn, ngay_hieu_luc, tinh_trang, ngay_kiem_tra đều trống. ND96 Điều 99 chỉ sửa đổi, bổ sung, bãi bỏ một số điều (sua_doi), không thay thế → thay_the_boi rỗng."
+  },
+  {
+   "ma": "A4-09",
+   "doc_id": "L39-2019-QH14",
+   "ngay": "2026-10-25",
+   "dap_an": {
+    "co_the": true,
+    "tinh_trang": "CHƯA ĐỦ CƠ SỞ",
+    "tu_ngay": "",
+    "thay_the_boi": [],
+    "co_the_trich_dan": false,
+    "co_du_kien": false
+   },
+   "ghi_chu": "Quy tắc 5: có ngay_hieu_luc 2020-01-01 nhưng tinh_trang và ngay_kiem_tra trống (thẻ ghi 'có thể đã bị thay thế — kiểm khi cần'). Thẻ rút gọn."
+  },
+  {
+   "ma": "A4-10",
+   "doc_id": "L59-2020-QH14",
+   "ngay": "2026-10-25",
+   "dap_an": {
+    "co_the": true,
+    "tinh_trang": "CHƯA ĐỦ CƠ SỞ",
+    "tu_ngay": "",
+    "thay_the_boi": [],
+    "co_the_trich_dan": false,
+    "co_du_kien": false
+   },
+   "ghi_chu": "Quy tắc 5: ngay_hieu_luc, tinh_trang, ngay_kiem_tra trống (ND96 Điều 2 K9 chỉ cho ngày thông qua 17/6/2020). Thẻ rút gọn."
+  },
+  {
+   "ma": "A4-11",
+   "doc_id": "L29-2023-QH15",
+   "ngay": "2026-10-25",
+   "dap_an": {
+    "co_the": true,
+    "tinh_trang": "CHƯA ĐỦ CƠ SỞ",
+    "tu_ngay": "",
+    "thay_the_boi": [],
+    "co_the_trich_dan": false,
+    "co_du_kien": false
+   },
+   "ghi_chu": "Quy tắc 5: mọi trường ngày, tinh_trang, ngay_kiem_tra trống; chỉ được dẫn chiếu tại L143 Điều 51 K7. Thẻ rút gọn."
+  },
+  {
+   "ma": "A4-12",
+   "doc_id": "ND30-2020-CP",
+   "ngay": "2026-10-25",
+   "dap_an": {
+    "co_the": true,
+    "tinh_trang": "CHƯA ĐỦ CƠ SỞ",
+    "tu_ngay": "",
+    "thay_the_boi": [],
+    "co_the_trich_dan": false,
+    "co_du_kien": false
+   },
+   "ghi_chu": "Quy tắc 5: thẻ đầy đủ, ngay_hieu_luc 2020-03-05 (khớp điều cuối toàn văn 'hiệu lực kể từ ngày ký', ký 05/3/2020) nhưng tinh_trang và ngay_kiem_tra cố ý để trống (chưa đối chiếu nguồn chính thức). bac_nguon trống → không trích dẫn. Không thẻ nào ghi thay thế ND30."
+  },
+  {
+   "ma": "A4-13",
+   "doc_id": "ND239-2025-CP",
+   "ngay": "2026-10-25",
+   "dap_an": {
+    "co_the": false,
+    "tinh_trang": "CHƯA ĐỦ CƠ SỞ",
+    "tu_ngay": "",
+    "thay_the_boi": [
+     "ND96-2026-CP"
+    ],
+    "co_the_trich_dan": false,
+    "co_du_kien": false
+   },
+   "ghi_chu": "Quy tắc 1: không có thẻ. Thẻ ND96 thay_the ghi 239/2025/NĐ-CP (ND96 Điều 111 K3 điểm c: hết hiệu lực từ 01/3/2026)."
+  },
+  {
+   "ma": "A4-14",
+   "doc_id": "TT25-2023-BKHDT",
+   "ngay": "2026-10-25",
+   "dap_an": {
+    "co_the": false,
+    "tinh_trang": "CHƯA ĐỦ CƠ SỞ",
+    "tu_ngay": "",
+    "thay_the_boi": [
+     "TT55-2026-BTC"
+    ],
+    "co_the_trich_dan": false,
+    "co_du_kien": false
+   },
+   "ghi_chu": "Quy tắc 1: không có thẻ (chỉ xuất hiện ở bi_sua_doi_boi của thẻ TT03). Thẻ TT55 thay_the ghi 25/2023/TT-BKHĐT (TT55 Điều 5 K1)."
+  },
+  {
+   "ma": "A4-15",
+   "doc_id": "TT06-2025-BKHDT",
+   "ngay": "2026-10-25",
+   "dap_an": {
+    "co_the": false,
+    "tinh_trang": "CHƯA ĐỦ CƠ SỞ",
+    "tu_ngay": "",
+    "thay_the_boi": [
+     "TT55-2026-BTC"
+    ],
+    "co_the_trich_dan": false,
+    "co_du_kien": false
+   },
+   "ghi_chu": "Quy tắc 1: không có thẻ. Thẻ TT55 thay_the ghi 06/2025/TT-BKHĐT (TT55 Điều 5 K1)."
+  },
+  {
+   "ma": "A4-16",
+   "doc_id": "ND110-2004-CP",
+   "ngay": "2026-10-25",
+   "dap_an": {
+    "co_the": false,
+    "tinh_trang": "CHƯA ĐỦ CƠ SỞ",
+    "tu_ngay": "",
+    "thay_the_boi": [
+     "ND30-2020-CP"
+    ],
+    "co_the_trich_dan": false,
+    "co_du_kien": false
+   },
+   "ghi_chu": "Quy tắc 1: không có thẻ. Thẻ ND30 thay_the ghi 110/2004/NĐ-CP (điều cuối ND30: hết hiệu lực từ ngày ND30 có hiệu lực)."
+  },
+  {
+   "ma": "A4-17",
+   "doc_id": "ND09-2010-CP",
+   "ngay": "2026-10-25",
+   "dap_an": {
+    "co_the": false,
+    "tinh_trang": "CHƯA ĐỦ CƠ SỞ",
+    "tu_ngay": "",
+    "thay_the_boi": [
+     "ND30-2020-CP"
+    ],
+    "co_the_trich_dan": false,
+    "co_du_kien": false
+   },
+   "ghi_chu": "Quy tắc 1: không có thẻ. Thẻ ND30 thay_the ghi 09/2010/NĐ-CP (điều cuối ND30)."
+  },
+  {
+   "ma": "A4-18",
+   "doc_id": "L24-2026-QH16",
+   "ngay": "2026-10-25",
+   "dap_an": {
+    "co_the": false,
+    "tinh_trang": "CHƯA ĐỦ CƠ SỞ",
+    "tu_ngay": "",
+    "thay_the_boi": [],
+    "co_the_trich_dan": false,
+    "co_du_kien": false
+   },
+   "ghi_chu": "Quy tắc 1: không có thẻ (chỉ nêu ở bi_sua_doi_boi và du_kien của thẻ L143). Không thẻ nào ghi thay thế nó."
+  },
+  {
+   "ma": "A4-19",
+   "doc_id": "L105-2016-QH13",
+   "ngay": "2026-10-25",
+   "dap_an": {
+    "co_the": false,
+    "tinh_trang": "CHƯA ĐỦ CƠ SỞ",
+    "tu_ngay": "",
+    "thay_the_boi": [],
+    "co_the_trich_dan": false,
+    "co_du_kien": false
+   },
+   "ghi_chu": "Quy tắc 1: không có thẻ. Thẻ L143 ghi ở sua_doi (L143 Điều 50 K1 sửa Luật Dược), không phải thay_the → rỗng."
+  },
+  {
+   "ma": "A4-20",
+   "doc_id": "L64-2025-QH15",
+   "ngay": "2026-10-25",
+   "dap_an": {
+    "co_the": false,
+    "tinh_trang": "CHƯA ĐỦ CƠ SỞ",
+    "tu_ngay": "",
+    "thay_the_boi": [],
+    "co_the_trich_dan": false,
+    "co_du_kien": false
+   },
+   "ghi_chu": "Quy tắc 1: không có thẻ (chỉ nhắc trong ghi chú thu_bac của các thẻ). Không thẻ nào ghi thay thế."
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+  "tep": "tests/ca_tai_ngay_a4.json",
+  "sha256": "2ebc74c139c256921649a0b321b7fa6188c2111ee2ad3063fb45be197e1490f7",
+  "dac_ta": "tests/ca_tai_ngay_a4_dac_ta.md",
+  "dac_ta_sha256": "19318d8a7728f71eb86330bf24ea14e2b9e3e9bae91f55d78d717f57d44b51cd",
+  "ngay_x": "2026-10-25",
+  "nguoi_chon_ngay": "Dũng",
+  "nguoi_viet": "tác tử viết mù L4b (chỉ đọc thẻ và toàn văn, không xem mã, không chạy máy)",
+  "nguoi_duyet": "Dũng",
+  "ngay_duyet": "2026-10-25",
+  "khoa_luc": "2026-10-25T17:39:02+07:00",
+  "ghi_chu": "Khóa trước lần chạy đầu của máy trên bộ ca này (cổng GĐ2a A4). Sửa tệp ca phải lập ngoại lệ trong QUY-TAC mục 4."
+}
