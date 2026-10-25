@@ -270,3 +270,78 @@ def test_bao_cao_gd2a_cu_khong_lam_hong_doc_json(tmp_path):
     tc = _gd1() + [kc.a_chua_lam("A2", "x", "y", "L4")]
     s = json.dumps({"cong": "GĐ2a", "tieu_chi": tc}, ensure_ascii=False)
     assert json.loads(s)["tieu_chi"][-1]["ket_qua"] == CHUA_KIEM
+
+
+# ------------------------------------------------------------ A2, A3 (L4a)
+
+def _kq_py(hong=None, so_lan=3):
+    """Kết quả pytest giả: 3 lần chạy, tệp test_sinh_registry có 4 ca đột biến (+1 ca thường)."""
+    ten = [f"tests.test_sinh_registry::test_dot_bien_{i}" for i in range(4)] + ["tests.test_sinh_registry::test_khac"]
+    return [{t: ("failed" if t in (hong or []) else "passed") for t in ten} for _ in range(so_lan)]
+
+
+def test_a2_dat_khi_registry_khop_the_va_dot_bien_dat():
+    r = kc.a2_registry_khop_the(_kq_py())
+    assert r["ket_qua"] == DAT, r
+    assert r["bang_chung"]["sinh_registry"]["khop"] and r["bang_chung"]["dot_bien"]["so_ca_dot_bien_moi_lan"] == [4, 4, 4]
+
+
+def test_dot_bien_a2_ca_dot_bien_hong_la_khong_dat():
+    r = kc.a2_registry_khop_the(_kq_py(hong=["tests.test_sinh_registry::test_dot_bien_2"]))
+    assert r["ket_qua"] == KHONG_DAT and r["bang_chung"]["dot_bien"]["khong_dat"]
+
+
+def test_dot_bien_a2_khong_co_ca_dot_bien_la_khong_dat():
+    r = kc.a2_registry_khop_the([{"tests.test_sinh_registry::test_khac": "passed"}])
+    assert r["ket_qua"] == KHONG_DAT
+
+
+def test_dot_bien_a2_registry_tren_dia_sua_la_khong_dat(tmp_path):
+    goc = tmp_path / "ma-nguon"
+    shutil.copytree(ROOT / "data" / "config", goc / "data" / "config")
+    p = goc / "data" / "config" / "registry.json"
+    reg = json.loads(p.read_text(encoding="utf-8"))
+    reg["documents"][0]["title"] = "Luật Đầu tư (sửa lậu)"
+    p.write_text(json.dumps(reg, ensure_ascii=False, indent=2), encoding="utf-8")
+    r = kc.a2_registry_khop_the(_kq_py(), goc)
+    assert r["ket_qua"] == KHONG_DAT and any("title" in x for x in r["bang_chung"]["sinh_registry"]["khac"])
+
+
+def test_a3_dat_voi_the_that():
+    r = kc.a3_the_van_ban()
+    assert r["ket_qua"] == DAT, r["bang_chung"]["loi"]
+    assert r["bang_chung"]["so_van_ban"] == 3
+    assert all(v["sha256_khop"] and v["bac_nguon"] == "1" for v in r["bang_chung"]["van_ban"].values())
+
+
+def test_dot_bien_a3_sha_the_sai_la_khong_dat(tmp_path, monkeypatch):
+    import tests.thu_vien_tam as tvt
+    ban_sao = tvt.chep_thu_vien_tam(tmp_path)
+    tep = ban_sao / "dau-tu" / "1-qppl" / "96-2026-ND-CP" / "96-2026-ND-CP.md"
+    s = tep.read_text(encoding="utf-8")
+    s = s.replace('sha256: "1372042a', 'sha256: "0000000a', 1)
+    assert "0000000a" in s
+    tep.write_text(s, encoding="utf-8")
+    monkeypatch.setenv("THU_VIEN_VBPL", str(ban_sao))
+    goc = tmp_path / "ma-nguon"
+    shutil.copytree(ROOT / "data" / "config", goc / "data" / "config")
+    json.dump(json.loads((goc / "data" / "config" / "ingest_rules.json").read_text(encoding="utf-8")) | {"thu_vien": {"duong_dan": str(ban_sao)}},
+              open(goc / "data" / "config" / "ingest_rules.json", "w", encoding="utf-8"), ensure_ascii=False)
+    r = kc.a3_the_van_ban(goc)
+    assert r["ket_qua"] == KHONG_DAT and any("ND96-2026-CP: sha256" in x for x in r["bang_chung"]["loi"])
+
+
+def test_dot_bien_a3_thieu_doi_chieu_la_khong_dat(tmp_path, monkeypatch):
+    import tests.thu_vien_tam as tvt
+    ban_sao = tvt.chep_thu_vien_tam(tmp_path)
+    tep = ban_sao / "dau-tu" / "1-qppl" / "55-2026-TT-BTC" / "55-2026-TT-BTC.md"
+    s = tep.read_text(encoding="utf-8").replace("Đối chiếu toàn văn 25/10/2026", "Xem lại 25/10/2026", 1).replace('bac_nguon: "1"', 'bac_nguon: ""', 1)
+    tep.write_text(s, encoding="utf-8")
+    monkeypatch.setenv("THU_VIEN_VBPL", str(ban_sao))
+    goc = tmp_path / "ma-nguon"
+    shutil.copytree(ROOT / "data" / "config", goc / "data" / "config")
+    json.dump(json.loads((goc / "data" / "config" / "ingest_rules.json").read_text(encoding="utf-8")) | {"thu_vien": {"duong_dan": str(ban_sao)}},
+              open(goc / "data" / "config" / "ingest_rules.json", "w", encoding="utf-8"), ensure_ascii=False)
+    r = kc.a3_the_van_ban(goc)
+    loi = r["bang_chung"]["loi"]
+    assert r["ket_qua"] == KHONG_DAT and any("bac_nguon" in x for x in loi) and any("đối chiếu" in x for x in loi)

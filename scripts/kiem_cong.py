@@ -478,6 +478,11 @@ CONG_CU_MOI = {
     "scripts/sinh_tinh_trang.py": "tests/test_sinh_tinh_trang.py",
     "docs/js/legal_ai.js": "tests/test_canh_bao_ai.js",
     "scripts/kiem_cong.py": "tests/test_kiem_cong_gd.py",
+    # L4a
+    "scripts/thu_vien.py": "tests/test_ma_k1.py",
+    "scripts/doi_ma.py": "tests/test_doi_ma.py",
+    "scripts/sinh_registry.py": "tests/test_sinh_registry.py",
+    "tests/thu_vien_tam.py": "tests/test_doi_ma.py",
 }
 RE_TEN_DOT_BIEN = re.compile(r"dot_bien|đột biến", re.I)
 
@@ -544,6 +549,80 @@ def a1_gd1_doc_thu_vien(tc: list[dict], goc: Path = ROOT) -> dict:
         kq = DAT
     return tieu_chi("A1", "C1–C11 của GĐ1 vẫn đạt khi đọc văn bản từ thư viện",
                     "C1–C11 đạt; khóa thu_vien; mọi canonical JSON ghi nguồn thư viện, sha256 khớp", kq, bc)
+
+
+def kiem_thu_dot_bien_dat(ket_qua_py: list[dict], tep_test: str) -> dict:
+    """Các kiểm thử tên có 'dot_bien' của một tệp kiểm thử: số ca và ca không đạt qua mọi lần chạy pytest."""
+    mod = tep_test[len("tests/"):-3]
+    cua_tep = [{t: v for t, v in kq.items() if mod in t.split("::")[0].split(".") and RE_TEN_DOT_BIEN.search(t)}
+               for kq in ket_qua_py]
+    so = [len(x) for x in cua_tep]
+    hong = sorted({t for x in cua_tep for t, v in x.items() if v != "passed"})
+    return {"tep": tep_test, "so_ca_dot_bien_moi_lan": so, "khong_dat": hong,
+            "ok": bool(so) and min(so) > 0 and not hong}
+
+
+def a2_registry_khop_the(ket_qua_py: list[dict], goc: Path = ROOT) -> dict:
+    """A2: registry.json, metadata.json bằng đúng bản sinh từ thẻ thư viện (sinh_registry.py --kiem) và các ca đột biến
+    của tests/test_sinh_registry.py đạt ở mọi lần chạy."""
+    ten, nguong = "registry.json, metadata.json khớp thẻ văn bản", "100% khớp; kiểm thử đột biến bị bắt"
+    sr = nap_cong_cu("sinh_registry")
+    try:
+        bc = sr.kiem(goc / "data" / "config")
+    except Exception as exc:  # công cụ hỏng thì tiêu chí không đạt, không làm sập máy kiểm
+        return tieu_chi("A2", ten, nguong, KHONG_DAT, {"ly_do": f"sinh_registry.kiem lỗi: {exc}"})
+    db = kiem_thu_dot_bien_dat(ket_qua_py, "tests/test_sinh_registry.py")
+    kq = DAT if bc.get("khop") and db["ok"] else KHONG_DAT
+    return tieu_chi("A2", ten, nguong, kq, {"sinh_registry": bc, "dot_bien": db})
+
+
+def a3_the_van_ban(goc: Path = ROOT) -> dict:
+    """A3: mỗi văn bản trong kho ngữ liệu có thẻ đủ trường, sha256 trong thẻ khớp tệp gốc, bac_nguon ghi theo nguồn
+    đã đối chiếu (nguon_tep nêu việc đối chiếu)."""
+    ten, nguong = "Thẻ văn bản đủ trường, sha256 khớp tệp, bac_nguon theo nguồn đã đối chiếu", "mọi văn bản trong kho ngữ liệu"
+    tv = nap_cong_cu("thu_vien")
+    try:
+        meta = doc_json(goc / "data" / "config" / "metadata.json")
+        cac_the = tv.doc_tat_ca_the(tv.doc_quy_tac(goc / "data" / "config" / "ingest_rules.json"))
+    except Exception as exc:
+        return tieu_chi("A3", ten, nguong, KHONG_DAT, {"ly_do": str(exc)})
+    chi_tiet, loi = {}, []
+    for did in meta:
+        the = cac_the.get(did)
+        if not the:
+            loi.append(f"{did}: không có thẻ")
+            continue
+        d: dict = {"thieu_truong": tv.kiem_the(the)}
+        tep = tv.tep_goc_cua(the)
+        d["co_tep_goc"] = tep.is_file()
+        if tep.is_file():
+            d["sha256_khop"] = sha256_tep(tep) == str(the.get("sha256", "")).lower()
+        else:
+            d["sha256_khop"] = False
+        d["bac_nguon"] = str(the.get("bac_nguon", ""))
+        d["da_doi_chieu"] = "đối chiếu" in str(the.get("nguon_tep", "")).lower()
+        d["ngay_kiem_tra"] = str(the.get("ngay_kiem_tra", ""))
+        if d["thieu_truong"]:
+            loi.append(f"{did}: thẻ sai {d['thieu_truong']}")
+        if not d["sha256_khop"]:
+            loi.append(f"{did}: sha256 không khớp tệp gốc")
+        if d["bac_nguon"] not in {str(i) for i in range(1, 8)}:
+            loi.append(f"{did}: bac_nguon {d['bac_nguon']!r} không hợp lệ")
+        if not d["da_doi_chieu"]:
+            loi.append(f"{did}: nguon_tep không ghi việc đối chiếu")
+        if not d["ngay_kiem_tra"]:
+            loi.append(f"{did}: thiếu ngay_kiem_tra")
+        chi_tiet[did] = d
+    kq = DAT if meta and not loi else KHONG_DAT
+    return tieu_chi("A3", ten, nguong, kq, {"so_van_ban": len(meta), "van_ban": chi_tiet, "loi": loi})
+
+
+def sha256_tep(p: Path) -> str:
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for khoi in iter(lambda: f.read(1 << 20), b""):
+            h.update(khoi)
+    return h.hexdigest()
 
 
 def a_chua_lam(ma: str, ten: str, nguong: str, buoc: str) -> dict:
@@ -655,10 +734,8 @@ def a8_tinh_trang(kho: Path | None, so_theo_doi: Path | None, tinh_trang: Path, 
 def tieu_chi_gd2a(tc: list[dict], ket_qua_py: list[dict], js: dict, a) -> list[dict]:
     return [
         a1_gd1_doc_thu_vien(tc),
-        a_chua_lam("A2", "registry, metadata khớp thẻ 100%, có kiểm thử đột biến bị bắt",
-                   "100% khớp; đột biến bị bắt", "L4 (sinh_registry.py)"),
-        a_chua_lam("A3", "3 thẻ đủ trường, sha256 khớp tệp, bac_nguon theo nguồn đã đối chiếu",
-                   "3/3 thẻ", "L3 (đối chiếu, lập thẻ, nhập thư viện)"),
+        a2_registry_khop_the(ket_qua_py),
+        a3_the_van_ban(),
         a_chua_lam("A4", "20 ca \"tại ngày X\" cấp văn bản, viết mù, khóa băm trước lần chạy đầu",
                    "20/20 đạt", "L4"),
         a5_bao_mat(ROOT, Path(a.tu_cam) if a.tu_cam else None),

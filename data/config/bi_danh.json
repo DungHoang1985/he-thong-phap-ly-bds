@@ -1,0 +1,111 @@
+{
+  "ghi_chu": "Bí danh (aliases), tên gọi tắt (short_names) và ghi chú của văn bản trong registry.json — phần máy dẫn chiếu cần mà thẻ văn bản không có. Kế thừa registry Project 7 (GĐ1). Khóa là doc_id K1; mọi doc_id phải có thẻ trong thư viện.",
+  "van_ban": {
+    "L143-2025-QH15": {
+      "short_names": [
+        "Luật Đầu tư"
+      ],
+      "aliases": [
+        "Luật Đầu tư 2025",
+        "Luật Đầu tư năm 2025",
+        "Luật Đầu tư số 143/2025/QH15",
+        "143/2025/QH15",
+        "Luật số 143/2025/QH15"
+      ]
+    },
+    "ND96-2026-CP": {
+      "short_names": [
+        "Nghị định quy định chi tiết và hướng dẫn thi hành một số điều của Luật Đầu tư"
+      ],
+      "aliases": [
+        "Nghị định số 96/2026/NĐ-CP",
+        "96/2026/NĐ-CP",
+        "Nghị định 96/2026/NĐ-CP",
+        "Nghị định 96/2026"
+      ]
+    },
+    "TT55-2026-BTC": {
+      "short_names": [
+        "Thông tư quy định mẫu văn bản, báo cáo liên quan đến hoạt động đầu tư tại Việt Nam và xúc tiến đầu tư"
+      ],
+      "aliases": [
+        "Thông tư số 55/2026/TT-BTC",
+        "55/2026/TT-BTC",
+        "Thông tư 55/2026/TT-BTC",
+        "Thông tư 55/2026"
+      ]
+    },
+    "L61-2020-QH14": {
+      "short_names": [],
+      "aliases": [
+        "Luật Đầu tư 2020",
+        "Luật Đầu tư năm 2020",
+        "Luật Đầu tư số 61/2020/QH14",
+        "Luật Đầu tư 61/2020",
+        "61/2020/QH14",
+        "Luật số 61/2020/QH14"
+      ],
+      "note": "Bắt buộc có để chặn nhầm với L143-2025-QH15 khi dẫn chiếu văn bản cũ"
+    },
+    "L39-2019-QH14": {
+      "short_names": [
+        "Luật Đầu tư công"
+      ],
+      "aliases": [
+        "Luật Đầu tư công",
+        "Luật Đầu tư công số 39/2019/QH14",
+        "39/2019/QH14"
+      ],
+      "note": "Bắt buộc có để chặn nhầm với L143-2025-QH15 khi gặp cụm 'Luật Đầu tư công'"
+    },
+    "L59-2020-QH14": {
+      "short_names": [
+        "Luật Doanh nghiệp"
+      ],
+      "aliases": [
+        "Luật Doanh nghiệp 2020",
+        "Luật Doanh nghiệp số 59/2020/QH14",
+        "59/2020/QH14"
+      ]
+    },
+    "L29-2023-QH15": {
+      "short_names": [
+        "Luật Kinh doanh bất động sản"
+      ],
+      "aliases": [
+        "Luật Kinh doanh bất động sản",
+        "Luật Kinh doanh bất động sản số 29/2023/QH15",
+        "29/2023/QH15"
+      ]
+    },
+    "ND31-2021-CP": {
+      "short_names": [],
+      "aliases": [
+        "Nghị định số 31/2021/NĐ-CP",
+        "31/2021/NĐ-CP"
+      ]
+    },
+    "ND19-2026-CP": {
+      "short_names": [],
+      "aliases": [
+        "Nghị định số 19/2026/NĐ-CP",
+        "19/2026/NĐ-CP"
+      ]
+    },
+    "TT03-2021-BKHDT": {
+      "short_names": [],
+      "aliases": [
+        "Thông tư số 03/2021/TT-BKHĐT",
+        "03/2021/TT-BKHĐT"
+      ]
+    },
+    "ND19-2025-CP": {
+      "short_names": [],
+      "aliases": [
+        "Nghị định số 19/2025/NĐ-CP",
+        "19/2025/NĐ-CP"
+      ],
+      "note": "Thêm ở L4a (câu hỏi mở 11): bị ND 96/2026 thay thế; không nhầm với 19/2026/NĐ-CP"
+    }
+  }
+}

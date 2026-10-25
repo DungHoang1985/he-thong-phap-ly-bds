@@ -55,9 +55,9 @@ Theo phương án 1.3 (bảng cổng GĐ2a). Máy chạy lại toàn bộ C1–C
 
 | Mã | Tiêu chí | Ngưỡng | Nguồn đo |
 |---|---|---|---|
-| A1 | C1–C11 của GĐ1 vẫn đạt khi đọc văn bản từ thư viện | C1–C11 đạt; `ingest_rules.json` có khóa `thu_vien` | `kiem_cong.py` (đọc thư viện: L4) |
-| A2 | `registry.json`, `metadata.json` khớp thẻ văn bản | 100% khớp; kiểm thử đột biến bị bắt | `sinh_registry.py` (L4) |
-| A3 | 3 thẻ văn bản đủ trường, `sha256` khớp tệp, `bac_nguon` theo nguồn đã đối chiếu | 3/3 | L3 |
+| A1 | C1–C11 của GĐ1 vẫn đạt khi đọc văn bản từ thư viện | C1–C11 đạt; `ingest_rules.json` có khóa `thu_vien.duong_dan`; mọi canonical JSON ghi `nguon_tep.nguon = thu_vien`, sha256 khớp metadata | `kiem_cong.py` |
+| A2 | `registry.json`, `metadata.json` khớp thẻ văn bản | 100% khớp (`sinh_registry.py --kiem`); ca đột biến của `tests/test_sinh_registry.py` đạt mọi lần chạy | `kiem_cong.py` |
+| A3 | Thẻ văn bản của mọi văn bản trong kho ngữ liệu đủ trường, `sha256` khớp tệp gốc, `bac_nguon` 1–7 và `nguon_tep` ghi việc đối chiếu, có `ngay_kiem_tra` | mọi văn bản trong `metadata.json` | `kiem_cong.py` |
 | A4 | 20 ca "tại ngày X" cấp văn bản: anh chọn ngày, người chưa xem kết quả máy viết đáp án, anh duyệt, khóa băm trước lần chạy đầu | 20/20 đạt | L4 |
 | A5 | `kiem_bao_mat.py` | 0 vi phạm; đã nạp danh sách từ cấm (ở vùng dữ liệu thật, ngoài Project và kho) | `kiem_bao_mat.py --tu-cam` |
 | A6 | Mỗi công cụ mới có kiểm thử đột biến | mọi công cụ trong `CONG_CU_MOI` có tệp kiểm thử có ca đột biến, đạt mọi lần chạy; công cụ mới chưa đăng ký → không đạt | `kiem_cong.py` |
@@ -95,9 +95,13 @@ python -m venv .venv
 python scripts/build_all.py --clean
 python scripts/kiem_cong.py                          (cổng GĐ1 đầy đủ)
 python scripts/kiem_cong.py --gd 2a --tu-cam <tệp>   (cổng GĐ2a)
+python scripts/sinh_registry.py --ghi | --kiem        (registry.json, metadata.json từ thẻ thư viện)
+python scripts/doi_ma.py --kiem                      (0 mã văn bản kiểu cũ còn lại)
 python scripts/kiem_bundle.py <bundle> --cay .       (bundle khớp cây làm việc)
 python scripts/kiem_bao_mat.py --tu-cam <tệp>        (bảo mật)
 python scripts/sinh_tinh_trang.py --kho D:\CLAUDE --so-theo-doi ..\SO-THEO-DOI.md --bundle ..\00-ban-giao\ma-nguon-git.bundle
 ```
+
+Đường ống đọc tệp gốc từ thư viện `D:\CLAUDE\van-ban-phap-luat` (khóa `thu_vien.duong_dan` trong `ingest_rules.json`); máy khác đặt biến môi trường `THU_VIEN_VBPL` trỏ tới bản sao thư viện. Thẻ bổ sung (bản xem trước phiếu chưa thực hiện) khai ở `thu_vien.them`.
 
 Kiểm thử trình duyệt dùng Edge hoặc Chrome. Đặt biến môi trường `LEGAL_PORTAL_BROWSER` trỏ tới tệp chạy trình duyệt nếu máy không ở chỗ mặc định.

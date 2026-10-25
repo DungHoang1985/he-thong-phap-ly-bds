@@ -1,0 +1,98 @@
+{
+  "ghi_chu": "Cấu trúc và bằng chứng của từng văn bản trong kho ngữ liệu (corpus) — phần thẻ văn bản không có: số lượng cấu trúc đã kiểm tay (Gate 1 #0), nút bằng chứng cho ngày ban hành, ngày hiệu lực, ghi chú về tệp gốc. Văn bản có ở đây là IN_CORPUS; sinh_registry.py gộp với thẻ thư viện để sinh registry.json, metadata.json.",
+  "van_ban": {
+    "L143-2025-QH15": {
+      "field": "luat-dau-tu",
+      "expected_counts": {
+        "chapters": 7,
+        "sections": 3,
+        "articles": 52,
+        "clauses": 265,
+        "points": 257,
+        "appendices": 4,
+        "tables_total": 11,
+        "tables": 11
+      },
+      "counts_verified_by_human": true,
+      "bang_chung_ngay": {
+        "ban_hanh": {
+          "nut": "L143-2025-QH15::TRL",
+          "ghi_chu": "Câu 'thông qua ngày 11 tháng 12 năm 2025' ở phần cuối văn bản (câu hỏi mở 18: dòng 'Hà Nội, ngày…' chỉ có trong tệp TVPL, không có trong bản Công báo)"
+        },
+        "hieu_luc": {
+          "nut": "L143-2025-QH15::D51::K1"
+        }
+      }
+    },
+    "ND96-2026-CP": {
+      "field": "luat-dau-tu",
+      "expected_counts": {
+        "chapters": 8,
+        "sections": 14,
+        "articles": 112,
+        "clauses": 523,
+        "points": 615,
+        "appendices": 2,
+        "tables_total": 2,
+        "tables": 2
+      },
+      "counts_verified_by_human": true,
+      "bang_chung_ngay": {
+        "ban_hanh": {
+          "nut": "ND96-2026-CP::PRE"
+        },
+        "hieu_luc": {
+          "nut": "ND96-2026-CP::D111::K1"
+        }
+      },
+      "ghi_chu_tep_goc": {
+        "mo_ta": "Tệp TVPL đã sửa 4 lỗi gõ của bản Công báo số 215 (câu hỏi mở 18); ca vàng không lấy nguyên văn các chỗ này; khi trích nguyên văn ghi rõ đã đối chiếu bản Công báo.",
+        "nut": [
+          {
+            "nut": "ND96-2026-CP::D25::K1",
+            "chinh_thuc": "cơ quang ngang bộ",
+            "tep": "cơ quan ngang bộ"
+          },
+          {
+            "nut": "ND96-2026-CP::D39",
+            "chinh_thuc": "nộp hồ sơ theo theo quy định",
+            "tep": "nộp hồ sơ theo quy định"
+          },
+          {
+            "nut": "ND96-2026-CP::D43",
+            "chinh_thuc": "hồ sơ nộp trên trên Hệ thống",
+            "tep": "hồ sơ nộp trên Hệ thống"
+          },
+          {
+            "nut": "ND96-2026-CP::PL-II",
+            "chinh_thuc": "cơ sở giết mổ giết mổ gia súc",
+            "tep": "cơ sở giết mổ gia súc"
+          }
+        ]
+      }
+    },
+    "TT55-2026-BTC": {
+      "field": "luat-dau-tu",
+      "expected_counts": {
+        "chapters": 0,
+        "sections": 0,
+        "articles": 5,
+        "clauses": 8,
+        "points": 0,
+        "appendices": 2,
+        "forms": 182,
+        "tables_total": 230,
+        "tables": 230
+      },
+      "counts_verified_by_human": true,
+      "bang_chung_ngay": {
+        "ban_hanh": {
+          "nut": "TT55-2026-BTC::PRE"
+        },
+        "hieu_luc": {
+          "nut": "TT55-2026-BTC::D5::K1"
+        }
+      }
+    }
+  }
+}

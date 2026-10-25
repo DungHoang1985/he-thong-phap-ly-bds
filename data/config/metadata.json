@@ -8,14 +8,15 @@
     "official_number": "143/2025/QH15",
     "number": "143/2025/QH15",
     "issuing_body": "Quốc hội",
-    "source_file": "143_2025_QH15_681550.docx",
+    "source_file": "dau-tu/1-qppl/143-2025-QH15/original.docx",
     "sha256": "a80da45926e36d1013fa631c7e62ca3a788a4c816d94477dd7bc669837ecc414",
     "issue_date": "2025-12-11",
     "effective_date": "2026-03-01",
     "dates": {
       "promulgated": {
         "value": "2025-12-11",
-        "evidence_node": "L143-2025-QH15::PRE"
+        "evidence_node": "L143-2025-QH15::TRL",
+        "ghi_chu": "Câu 'thông qua ngày 11 tháng 12 năm 2025' ở phần cuối văn bản (câu hỏi mở 18: dòng 'Hà Nội, ngày…' chỉ có trong tệp TVPL, không có trong bản Công báo)"
       },
       "effective": {
         "value": "2026-03-01",
@@ -32,7 +33,19 @@
       "tables_total": 11,
       "tables": 11
     },
-    "counts_verified_by_human": true
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2025-12-11",
+      "ngay_hieu_luc": "2026-03-01",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-10-25",
+      "bac_nguon": "1",
+      "du_kien": "Từ 01/3/2027 Luật số 24/2026/QH16 (ban hành 24/8/2026) sửa đổi, bổ sung một số điều và thay Phụ lục IV (Danh mục ngành, nghề đầu tư kinh doanh có điều kiện)",
+      "du_kien_nguon": "vanban.chinhphu.vn (thuộc tính Luật 24/2026/QH16: ngày hiệu lực 01-03-2027); xaydungchinhsach.chinhphu.vn 28/9/2026 (nội dung cơ bản Luật 24/2026/QH16)",
+      "du_kien_tin_cay": "trung bình",
+      "du_kien_ngay_ghi": "2026-10-25"
+    }
   },
   "ND96-2026-CP": {
     "document_id": "ND96-2026-CP",
@@ -43,7 +56,7 @@
     "official_number": "96/2026/NĐ-CP",
     "number": "96/2026/NĐ-CP",
     "issuing_body": "Chính phủ",
-    "source_file": "96_2026_ND-CP_690303.docx",
+    "source_file": "dau-tu/1-qppl/96-2026-ND-CP/original.docx",
     "sha256": "1372042ac97e6881057fd26a195bb35fc4bb358d5fa2951f777dc64c3a5041db",
     "issue_date": "2026-03-31",
     "effective_date": "2026-03-31",
@@ -67,7 +80,44 @@
       "tables_total": 2,
       "tables": 2
     },
-    "counts_verified_by_human": true
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2026-03-31",
+      "ngay_hieu_luc": "2026-03-31",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-10-25",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "ghi_chu_tep_goc": {
+      "mo_ta": "Tệp TVPL đã sửa 4 lỗi gõ của bản Công báo số 215 (câu hỏi mở 18); ca vàng không lấy nguyên văn các chỗ này; khi trích nguyên văn ghi rõ đã đối chiếu bản Công báo.",
+      "nut": [
+        {
+          "nut": "ND96-2026-CP::D25::K1",
+          "chinh_thuc": "cơ quang ngang bộ",
+          "tep": "cơ quan ngang bộ"
+        },
+        {
+          "nut": "ND96-2026-CP::D39",
+          "chinh_thuc": "nộp hồ sơ theo theo quy định",
+          "tep": "nộp hồ sơ theo quy định"
+        },
+        {
+          "nut": "ND96-2026-CP::D43",
+          "chinh_thuc": "hồ sơ nộp trên trên Hệ thống",
+          "tep": "hồ sơ nộp trên Hệ thống"
+        },
+        {
+          "nut": "ND96-2026-CP::PL-II",
+          "chinh_thuc": "cơ sở giết mổ giết mổ gia súc",
+          "tep": "cơ sở giết mổ gia súc"
+        }
+      ]
+    }
   },
   "TT55-2026-BTC": {
     "document_id": "TT55-2026-BTC",
@@ -78,7 +128,7 @@
     "official_number": "55/2026/TT-BTC",
     "number": "55/2026/TT-BTC",
     "issuing_body": "Bộ Tài chính",
-    "source_file": "55_2026_TT-BTC_705723.docx",
+    "source_file": "dau-tu/1-qppl/55-2026-TT-BTC/original.docx",
     "sha256": "e7d0eda99ef1b877122ef22824d0e57276884838ca5bb70241860b4b6c6f86e9",
     "issue_date": "2026-05-15",
     "effective_date": "2026-05-15",
@@ -103,6 +153,18 @@
       "tables_total": 230,
       "tables": 230
     },
-    "counts_verified_by_human": true
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2026-05-15",
+      "ngay_hieu_luc": "2026-05-15",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-10-25",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    }
   }
 }

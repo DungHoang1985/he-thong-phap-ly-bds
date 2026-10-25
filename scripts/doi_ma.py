@@ -174,7 +174,7 @@ def chay(ap_dung: bool, goc: Path = ROOT) -> dict:
     bc = {"so_tep": len(ket), "so_cho": sum(x["so_cho"] for x in ket), "tep": ket, "bang_anh_xa": dict(ids.MA_CU),
           "tep_lich_su_giu_nguyen": sorted(TEP_LICH_SU)}
     if ap_dung:
-        bc["ca_vang_ghi_so_sua_doi"] = ghi_so_sua_doi(bam_cu, bam_ca_vang(goc), goc)
+        bc["ca_vang_ghi_so_sua_doi"] = ghi_so_sua_doi(bam_cu, bam_ca_vang(goc), goc) if bam_cu else 0
     return bc
 
 
