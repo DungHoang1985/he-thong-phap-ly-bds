@@ -117,17 +117,60 @@ def site_page_url(doc_name: str, query: str = "", fragment: str = "") -> str:
     return url
 
 
-class BrowserProcess:
-    """A headless browser started for one test, with its own profile and debugging port."""
+# (executable, headless flag) that last started successfully, so later tests skip the search.
+_WORKING: tuple[str, str] | None = None
+HEADLESS_VARIANTS = ("--headless=new", "--headless")
+HANDOFF_GRACE = 8.0  # seconds to keep polling after the launcher exits 0 (Windows hand-off)
 
-    def __init__(self, url: str, window_size: str = "1400,900", startup_timeout: float = 20.0):
-        self.executable = require_browser()
+
+def browser_candidates() -> list[str]:
+    """Every usable browser, best first. LEGAL_PORTAL_BROWSER, when set, is the only one."""
+    configured = os.environ.get(ENV_VAR, "").strip()
+    if configured:
+        return [find_browser()]
+    found: list[str] = []
+    if sys.platform == "win32":
+        found += [c for c in _windows_candidates() if os.path.isfile(c)]
+    for name in PATH_NAMES:
+        hit = shutil.which(name)
+        if hit:
+            found.append(hit)
+    if os.path.isfile(PLAYWRIGHT_CHROMIUM):
+        found.append(PLAYWRIGHT_CHROMIUM)
+    unique: list[str] = []
+    for item in found:
+        if os.path.normcase(item) not in {os.path.normcase(u) for u in unique}:
+            unique.append(item)
+    return unique
+
+
+def _kill_by_profile(user_data_dir: str) -> None:
+    """End browser processes started with this profile (a relaunched browser is not our child)."""
+    marker = Path(user_data_dir).name.replace("'", "")
+    if sys.platform == "win32":
+        script = ("Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*" + marker + "*' } "
+                  "| ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }")
+        cmd = ["powershell", "-NoProfile", "-Command", script]
+    elif shutil.which("pkill"):
+        cmd = ["pkill", "-f", marker]
+    else:
+        return
+    subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30, check=False)
+    time.sleep(0.5)
+
+
+class _Attempt:
+    """One browser start: process, profile, port; `page` is the DevTools page target once ready."""
+
+    def __init__(self, executable: str, headless: str, url: str, window_size: str):
+        self.executable = executable
+        self.headless = headless
         self.port = free_port()
         self.user_data_dir = tempfile.mkdtemp(prefix="legal_portal_browser_")
-        self.url = url
+        self.handed_off = False
         cmd = [
-            self.executable,
-            "--headless=new",
+            executable,
+            headless,
             f"--remote-debugging-port={self.port}",
             f"--user-data-dir={self.user_data_dir}",
             "--no-first-run",
@@ -138,37 +181,40 @@ class BrowserProcess:
             url,
         ]
         # stderr goes to a file, not a pipe: an unread pipe can fill up and block the browser.
-        self._stderr = tempfile.TemporaryFile()
-        self.proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=self._stderr)
-        self.page = self._wait_for_page(startup_timeout)
+        self.stderr_file = tempfile.TemporaryFile()
+        self.proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=self.stderr_file)
 
-    def _wait_for_page(self, timeout: float) -> dict:
+    def stderr_tail(self) -> str:
+        self.stderr_file.seek(0)
+        return self.stderr_file.read().decode("utf-8", errors="replace")[-1500:]
+
+    def wait_for_page(self, timeout: float) -> tuple[dict | None, str]:
+        """(page target, "") when DevTools answers; (None, reason) otherwise.
+
+        A launcher that exits with code 0 may have handed the work to a new browser
+        process (seen with Edge on Windows), so polling goes on for HANDOFF_GRACE seconds.
+        """
         deadline = time.monotonic() + timeout
         last_error = None
         while time.monotonic() < deadline:
-            if self.proc.poll() is not None:
-                self._stderr.seek(0)
-                stderr = self._stderr.read().decode("utf-8", errors="replace")
-                self.close()
-                raise RuntimeError(f"Browser exited with code {self.proc.returncode} before DevTools was ready:\n{stderr[-2000:]}")
+            code = self.proc.poll()
+            if code is not None and not self.handed_off:
+                if code != 0:
+                    return None, f"exited with code {code}: {self.stderr_tail()}"
+                self.handed_off = True
+                deadline = min(deadline, time.monotonic() + HANDOFF_GRACE)
             try:
                 with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/json", timeout=2) as resp:
                     pages = json.loads(resp.read().decode())
                 for page in pages:
                     if page.get("type") == "page" and page.get("url", "").startswith("file:"):
-                        return page
+                        return page, ""
             except OSError as exc:
                 last_error = exc
             time.sleep(0.2)
-        self.close()
-        raise RuntimeError(f"No DevTools page target for {self.url} within {timeout}s (last error: {last_error})")
-
-    def ws_endpoint(self) -> tuple[str, int, str]:
-        """(host, port, path) of the page's DevTools WebSocket."""
-        ws_url = self.page["webSocketDebuggerUrl"]
-        parts = ws_url.replace("ws://", "").split("/")
-        host, port = parts[0].split(":")
-        return host, int(port), "/" + "/".join(parts[1:])
+        if self.handed_off:
+            return None, f"exited with code 0 and no DevTools within {HANDOFF_GRACE}s: {self.stderr_tail()}"
+        return None, f"no DevTools page target within {timeout}s (last error: {last_error})"
 
     def close(self) -> None:
         if self.proc.poll() is None:
@@ -178,8 +224,51 @@ class BrowserProcess:
             except subprocess.TimeoutExpired:
                 self.proc.kill()
                 self.proc.wait(timeout=5)
-        self._stderr.close()
+        if self.handed_off:
+            _kill_by_profile(self.user_data_dir)
+        self.stderr_file.close()
         shutil.rmtree(self.user_data_dir, ignore_errors=True)
+
+
+class BrowserProcess:
+    """A headless browser started for one test, with its own profile and debugging port.
+
+    Tries every installed browser and both headless flags until one serves DevTools,
+    then remembers that choice for the rest of the run. Raises RuntimeError listing
+    every attempt when none works.
+    """
+
+    def __init__(self, url: str, window_size: str = "1400,900", startup_timeout: float = 20.0):
+        global _WORKING
+        require_browser()
+        self.url = url
+        if _WORKING is not None:
+            plan = [_WORKING]
+        else:
+            plan = [(exe, flag) for exe in browser_candidates() for flag in HEADLESS_VARIANTS]
+        failures = []
+        for executable, headless in plan:
+            attempt = _Attempt(executable, headless, url, window_size)
+            page, reason = attempt.wait_for_page(startup_timeout)
+            if page is not None:
+                _WORKING = (executable, headless)
+                self._attempt = attempt
+                self.executable, self.port, self.page = executable, attempt.port, page
+                self.proc, self.user_data_dir = attempt.proc, attempt.user_data_dir
+                return
+            attempt.close()
+            failures.append(f"{executable} {headless}: {reason}")
+        raise RuntimeError(f"No browser served DevTools for {url}:\n" + "\n".join(failures))
+
+    def ws_endpoint(self) -> tuple[str, int, str]:
+        """(host, port, path) of the page's DevTools WebSocket."""
+        ws_url = self.page["webSocketDebuggerUrl"]
+        parts = ws_url.replace("ws://", "").split("/")
+        host, port = parts[0].split(":")
+        return host, int(port), "/" + "/".join(parts[1:])
+
+    def close(self) -> None:
+        self._attempt.close()
 
 
 def wait_until(evaluate, expression: str, timeout: float = 10.0, interval: float = 0.1) -> bool:

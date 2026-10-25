@@ -246,9 +246,10 @@ def test_bundle_khong_khop_hien_tren_trang(nguon, tmp_path):
     repo = tmp_path / "repo"
     repo.mkdir()
     for lenh in (["init", "-q", "-b", "main"], ["config", "user.email", "kiem-thu@example.invalid"],
-                 ["config", "user.name", "kiem thu"]):
+                 ["config", "user.name", "kiem thu"], ["config", "core.autocrlf", "false"]):
         subprocess.run(["git", *lenh], cwd=repo, check=True, capture_output=True)
-    (repo / "a.txt").write_text("a\n", encoding="utf-8")
+    # ghi byte: write_text trên Windows đổi "\n" thành "\r\n", cây và bundle lệch ngay từ đầu
+    (repo / "a.txt").write_bytes(b"a\n")
     subprocess.run(["git", "add", "-A"], cwd=repo, check=True, capture_output=True)
     subprocess.run(["git", "commit", "-q", "-m", "a"], cwd=repo, check=True, capture_output=True)
     for m in ("goc-project7", "quy-tac-gd1", "cong-gd1-dat"):
@@ -264,7 +265,7 @@ def test_bundle_khong_khop_hien_tren_trang(nguon, tmp_path):
                          text=True).stdout.strip()
     # cây không có .git: commit lấy theo bundle, giống trên máy có .git
     assert f"| Mã nguồn | main {sha} (theo bundle) |" in t
-    (cay / "a.txt").write_text("b\n", encoding="utf-8")
+    (cay / "a.txt").write_bytes(b"b\n")
     assert "| Bundle Git | KHÔNG KHỚP" in stt.sinh(nguon["kho"], nguon["so"], cay, bundle=b, ngay=NGAY)
 
 
