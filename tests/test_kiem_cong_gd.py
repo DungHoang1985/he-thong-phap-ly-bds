@@ -345,3 +345,34 @@ def test_dot_bien_a3_thieu_doi_chieu_la_khong_dat(tmp_path, monkeypatch):
     r = kc.a3_the_van_ban(goc)
     loi = r["bang_chung"]["loi"]
     assert r["ket_qua"] == KHONG_DAT and any("bac_nguon" in x for x in loi) and any("đối chiếu" in x for x in loi)
+
+
+# ------------------------------------------------------------ A4 (L4b)
+
+def _cay_a4(tmp_path, sua_ca=False, bo_khoa=False):
+    import shutil
+    (tmp_path / "data" / "config").mkdir(parents=True)
+    shutil.copy2(ROOT / "data" / "config" / "ingest_rules.json", tmp_path / "data" / "config" / "ingest_rules.json")
+    (tmp_path / "tests").mkdir()
+    shutil.copy2(ROOT / kc.TEP_CA_A4, tmp_path / kc.TEP_CA_A4)
+    if not bo_khoa:
+        shutil.copy2(ROOT / kc.TEP_KHOA_A4, tmp_path / kc.TEP_KHOA_A4)
+    if sua_ca:
+        p = tmp_path / kc.TEP_CA_A4
+        p.write_bytes(p.read_bytes().replace("còn hiệu lực".encode(), "hết hiệu lực".encode(), 1))
+    return tmp_path
+
+
+def test_a4_ca_that_dat():
+    r = kc.a4_tai_ngay(None)
+    assert r["ket_qua"] == DAT, r["bang_chung"]
+    assert r["bang_chung"]["so_ca"] == 20 and r["bang_chung"]["so_dat"] == 20 and r["bang_chung"]["khoa_khop"]
+
+
+def test_dot_bien_a4_thieu_khoa_la_chua_kiem(tmp_path):
+    assert kc.a4_tai_ngay(None, _cay_a4(tmp_path, bo_khoa=True))["ket_qua"] == CHUA_KIEM
+
+
+def test_dot_bien_a4_sua_ca_sau_khi_khoa(tmp_path):
+    r = kc.a4_tai_ngay(None, _cay_a4(tmp_path, sua_ca=True))
+    assert r["ket_qua"] == KHONG_DAT and r["bang_chung"]["khoa_khop"] is False

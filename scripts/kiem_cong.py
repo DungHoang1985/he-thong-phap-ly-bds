@@ -483,7 +483,11 @@ CONG_CU_MOI = {
     "scripts/doi_ma.py": "tests/test_doi_ma.py",
     "scripts/sinh_registry.py": "tests/test_sinh_registry.py",
     "tests/thu_vien_tam.py": "tests/test_doi_ma.py",
+    # L4b
+    "scripts/hieu_luc.py": "tests/test_hieu_luc_tai_ngay.py",
 }
+TEP_CA_A4 = "tests/ca_tai_ngay_a4.json"
+TEP_KHOA_A4 = "tests/ca_tai_ngay_a4_khoa.json"
 RE_TEN_DOT_BIEN = re.compile(r"dot_bien|đột biến", re.I)
 
 
@@ -629,6 +633,31 @@ def a_chua_lam(ma: str, ten: str, nguong: str, buoc: str) -> dict:
     return tieu_chi(ma, ten, nguong, CHUA_KIEM, {"ly_do": f"chưa có máy kiểm — làm ở {buoc}"})
 
 
+def a4_tai_ngay(ket_qua_py: list[dict] | None = None, goc: Path = ROOT) -> dict:
+    """A4: 20 ca "tại ngày X" cấp văn bản — tệp ca khớp mã băm đã khóa (có người duyệt), máy (scripts/hieu_luc.py) trả
+    đúng mọi trường so sánh ở 20/20 ca; các ca đột biến của tests/test_hieu_luc_tai_ngay.py đạt mọi lần chạy."""
+    ten = "20 ca \"tại ngày X\" cấp văn bản, viết mù, khóa băm trước lần chạy đầu"
+    nguong = "20/20 đạt; khóa băm khớp, có người duyệt; kiểm thử đột biến bị bắt"
+    ca, khoa = goc / TEP_CA_A4, goc / TEP_KHOA_A4
+    if not ca.exists() or not khoa.exists():
+        return tieu_chi("A4", ten, nguong, CHUA_KIEM, {"ly_do": f"chưa có {TEP_CA_A4} hoặc {TEP_KHOA_A4}"})
+    hl = nap_cong_cu("hieu_luc")
+    tv = nap_cong_cu("thu_vien")
+    try:
+        cac_the = tv.doc_tat_ca_the(tv.doc_quy_tac(goc / "data" / "config" / "ingest_rules.json"))
+        bc = hl.kiem_ca(ca, khoa, cac_the)
+    except Exception as exc:
+        return tieu_chi("A4", ten, nguong, KHONG_DAT, {"ly_do": f"hieu_luc.kiem_ca lỗi: {exc}"})
+    db = kiem_thu_dot_bien_dat(ket_qua_py, "tests/test_hieu_luc_tai_ngay.py") if ket_qua_py is not None else None
+    ok = bc["dat"] and (db is None or db["ok"])
+    gon = {k: bc[k] for k in ("tep_ca", "sha256", "khoa_khop", "so_ca", "so_dat", "loi")}
+    gon["ca_sai"] = [c for c in bc["ca"] if not c["dung"]]
+    gon["dot_bien"] = db
+    if not ok:
+        gon["ly_do"] = "; ".join(bc["loi"]) or f"{bc['so_dat']}/{bc['so_ca']} ca đúng"
+    return tieu_chi("A4", ten, nguong, DAT if ok else KHONG_DAT, gon)
+
+
 def a5_bao_mat(goc: Path = ROOT, tu_cam: Path | None = None) -> dict:
     kbm = nap_cong_cu("kiem_bao_mat")
     try:
@@ -736,8 +765,7 @@ def tieu_chi_gd2a(tc: list[dict], ket_qua_py: list[dict], js: dict, a) -> list[d
         a1_gd1_doc_thu_vien(tc),
         a2_registry_khop_the(ket_qua_py),
         a3_the_van_ban(),
-        a_chua_lam("A4", "20 ca \"tại ngày X\" cấp văn bản, viết mù, khóa băm trước lần chạy đầu",
-                   "20/20 đạt", "L4"),
+        a4_tai_ngay(ket_qua_py),
         a5_bao_mat(ROOT, Path(a.tu_cam) if a.tu_cam else None),
         a6_kiem_thu_dot_bien(ket_qua_py, js, tep_moi_tu_moc()),
         a7_bundle(Path(a.bundle) if a.bundle else None),
