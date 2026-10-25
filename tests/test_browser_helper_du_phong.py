@@ -42,8 +42,7 @@ def _handoff_launcher(tmp_path, real: str) -> str:
 def _profile_processes(marker: str) -> int:
     if sys.platform == "win32":
         out = subprocess.run(["powershell", "-NoProfile", "-Command",
-                              "(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*"
-                              + marker + "*' } | Measure-Object).Count"],
+                              "(" + bh.windows_profile_query(marker) + " | Measure-Object).Count"],
                              capture_output=True, text=True).stdout.strip()
         return int(out or 0)
     out = subprocess.run(["pgrep", "-f", marker], capture_output=True, text=True).stdout.split()
@@ -106,3 +105,10 @@ def test_windows_giu_quyen_khong_tu_ha():
     """Windows: Chromium chạy quyền quản trị tự khởi động lại và thoát (L5 lần 6) → luôn có --do-not-de-elevate."""
     assert "--do-not-de-elevate" in bh.extra_flags("win32")
     assert "--do-not-de-elevate" not in bh.extra_flags("linux")
+
+
+def test_windows_truy_van_tien_trinh_loai_chinh_no():
+    """PowerShell đếm/dừng tiến trình theo hồ sơ phải loại chính nó (L5 lần 7: đếm không về 0 trên máy anh)."""
+    q = bh.windows_profile_query("legal_portal_browser_abc")
+    assert "$_.ProcessId -ne $PID" in q
+    assert "*legal_portal_browser_abc*" in q

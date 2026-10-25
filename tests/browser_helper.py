@@ -153,12 +153,24 @@ def browser_candidates() -> list[str]:
     return unique
 
 
+def windows_profile_query(marker: str) -> str:
+    """PowerShell pipeline listing processes whose command line holds `marker`.
+
+    The PowerShell process running this query has `marker` in its own command line, so
+    it excludes itself ($PID); otherwise a count never reaches 0 and Stop-Process may end
+    the query before the browser (L5 lần 7, 26/10/2026).
+    """
+    marker = marker.replace("'", "")
+    return ("Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne $PID -and "
+            "$_.CommandLine -like '*" + marker + "*' }")
+
+
 def _kill_by_profile(user_data_dir: str) -> None:
     """End browser processes started with this profile (a relaunched browser is not our child)."""
     marker = Path(user_data_dir).name.replace("'", "")
     if sys.platform == "win32":
-        script = ("Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*" + marker + "*' } "
-                  "| ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }")
+        script = (windows_profile_query(marker)
+                  + " | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }")
         cmd = ["powershell", "-NoProfile", "-Command", script]
     elif shutil.which("pkill"):
         cmd = ["pkill", "-f", marker]
