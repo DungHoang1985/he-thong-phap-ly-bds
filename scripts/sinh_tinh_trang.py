@@ -5,7 +5,8 @@ scripts/sinh_tinh_trang.py — Sinh trang TINH-TRANG.md (GĐ2a, K8; phương án
 Trang tình trạng là bản dẫn xuất, không sửa tay. Máy chỉ đọc nguồn rồi viết một tệp:
   - kho D:\\CLAUDE: thẻ hồ sơ (sổ đăng ký sản phẩm), dòng phiên bản của kỹ năng, thẻ văn bản
     của thư viện (hiệu lực, ngày kiểm tra, bậc nguồn, sha256 khớp tệp), phiếu chờ duyệt và đã xử lý;
-  - mã nguồn: báo cáo cổng `cong_gd*.json`, hàng đợi AMBIGUOUS (`data/citations`), commit;
+  - báo cáo cổng `cong_gd*.json` ở `ket-qua-*\\bao-cao\\` của Project (hoặc --cong);
+  - mã nguồn: hàng đợi AMBIGUOUS (`data/citations`), commit;
   - sổ theo dõi: dòng cập nhật, giai đoạn, câu hỏi mở;
   - bundle Git (nếu chỉ định): chạy scripts/kiem_bundle.py.
 Không đọc hồ sơ dự án; không ghi vào kho.
@@ -220,6 +221,12 @@ def doc_cong(thu_muc: list[Path]) -> list[dict]:
     return [kq[k] for k in sorted(kq)]
 
 
+def thu_muc_cong_mac_dinh(du_an: Path) -> list[Path]:
+    """Báo cáo cổng lưu ở thư mục kết quả của Project (ket-qua-*/bao-cao). Không đọc data/reports của mã nguồn:
+    build_all.py --clean xóa thư mục đó mỗi lần dựng."""
+    return sorted(p for p in Path(du_an).glob("ket-qua-*/bao-cao") if p.is_dir())
+
+
 def doc_hang_doi(ma_nguon: Path) -> dict:
     p = ma_nguon / "data" / "citations" / "citations.json"
     if not p.exists():
@@ -398,7 +405,7 @@ def sinh(kho: Path, so_theo_doi: Path, ma_nguon: Path = ROOT, cong: list[Path] |
     # Có bundle thì lấy commit theo bundle (giống nhau trên máy có hay không có .git); không có thì hỏi git.
     commit = f"main {bun['commit']} (theo bundle)" if bun.get("commit") else doc_commit(Path(ma_nguon))
     du_lieu = {"kho": doc_kho(kho, ngay),
-               "cong": doc_cong([Path(ma_nguon) / "data" / "reports", *(cong or [])]),
+               "cong": doc_cong(list(cong) if cong else thu_muc_cong_mac_dinh(Path(ma_nguon).resolve().parent)),
                "hang_doi": doc_hang_doi(Path(ma_nguon)), "so_theo_doi": doc_so_theo_doi(so_theo_doi),
                "bundle": bun, "commit": commit}
     return viet(du_lieu, ngay)
@@ -413,7 +420,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--kho", required=True, help="gốc kho tri thức (D:\\CLAUDE)")
     ap.add_argument("--so-theo-doi", required=True, help="tệp SO-THEO-DOI.md")
     ap.add_argument("--ma-nguon", default=str(ROOT))
-    ap.add_argument("--cong", action="append", default=[], help="thư mục có thêm báo cáo cong_gd*.json")
+    ap.add_argument("--cong", action="append", default=[],
+                    help="thư mục báo cáo cong_gd*.json (mặc định: ket-qua-*/bao-cao của thư mục Project)")
     ap.add_argument("--bundle", help="tệp bundle Git để kiểm khớp mã nguồn")
     ap.add_argument("--ngay", help="ngày sinh trang YYYY-MM-DD (mặc định hôm nay)")
     ap.add_argument("--ra", default=str(ROOT.parent / "TINH-TRANG.md"))

@@ -222,7 +222,7 @@ def kho_nho(tmp_path):
     so = tmp_path / "SO-THEO-DOI.md"
     so.write_text("Cập nhật lần cuối: 25/10/2026\n\n## 3. Câu hỏi mở\n\n5. Một.\n", encoding="utf-8")
     mn = tmp_path / "mn"
-    (mn / "data" / "reports").mkdir(parents=True)
+    mn.mkdir()
     return kho, so, mn, tmp_path / "TINH-TRANG.md"
 
 

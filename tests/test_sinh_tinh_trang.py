@@ -121,9 +121,9 @@ def nguon(tmp_path):
     so = tmp_path / "SO-THEO-DOI.md"
     so.write_text(SO, encoding="utf-8")
     mn = tmp_path / "ma-nguon"
-    (mn / "data" / "reports").mkdir(parents=True)
+    (tmp_path / "ket-qua-gd1" / "bao-cao").mkdir(parents=True)
     (mn / "data" / "citations").mkdir(parents=True)
-    (mn / "data" / "reports" / "cong_gd1.json").write_text(json.dumps({
+    (tmp_path / "ket-qua-gd1" / "bao-cao" / "cong_gd1.json").write_text(json.dumps({
         "cong": "GĐ1", "thoi_diem": "2026-10-25T01:00:00+00:00", "moi_truong": {"commit": "abcdef1234"},
         "ket_luan_may": "ĐẠT", "tieu_chi": [{"ma": "C1", "ket_qua": "ĐẠT"}, {"ma": "C2", "ket_qua": "ĐẠT"}]},
         ensure_ascii=False), encoding="utf-8")
@@ -202,7 +202,7 @@ def test_dot_bien_them_phieu_cho_duyet(nguon):
 
 
 def test_dot_bien_cong_khong_dat(nguon):
-    p = nguon["mn"] / "data" / "reports" / "cong_gd1.json"
+    p = nguon["tmp"] / "ket-qua-gd1" / "bao-cao" / "cong_gd1.json"
     d = json.loads(p.read_text(encoding="utf-8"))
     d["ket_luan_may"] = "KHÔNG ĐẠT"
     d["tieu_chi"][1]["ket_qua"] = "KHÔNG ĐẠT"
@@ -217,7 +217,8 @@ def test_cong_hai_noi_lay_ban_moi_nhat(nguon):
     (them / "cong_gd1.json").write_text(json.dumps({
         "cong": "GĐ1", "thoi_diem": "2026-10-26T01:00:00+00:00", "moi_truong": {"commit": "9999999aaa"},
         "ket_luan_may": "ĐẠT", "tieu_chi": [{"ma": "C1", "ket_qua": "ĐẠT"}]}, ensure_ascii=False), encoding="utf-8")
-    t = stt.sinh(nguon["kho"], nguon["so"], nguon["mn"], cong=[them], ngay=NGAY)
+    t = stt.sinh(nguon["kho"], nguon["so"], nguon["mn"], cong=[nguon["tmp"] / "ket-qua-gd1" / "bao-cao", them],
+                 ngay=NGAY)
     assert "commit 9999999" in t and "commit abcdef1" not in t
 
 
@@ -225,6 +226,14 @@ def test_dot_bien_dong_cau_hoi_mo(nguon):
     nguon["so"].write_text(SO.replace("5. Câu hỏi giả định năm.", "5. ~~Câu hỏi giả định năm~~ — đóng."),
                            encoding="utf-8")
     assert "| Câu hỏi mở | 1 (số 7) |" in _sinh(nguon)
+
+
+def test_khong_doc_bao_cao_trong_data_reports_cua_ma_nguon(nguon):
+    """data/reports bị build_all --clean xóa: trang không được phụ thuộc vào đó."""
+    (nguon["mn"] / "data" / "reports").mkdir(parents=True)
+    (nguon["mn"] / "data" / "reports" / "cong_gd9.json").write_text('{"cong": "GĐ9", "tieu_chi": []}',
+                                                                   encoding="utf-8")
+    assert "GĐ9" not in _sinh(nguon)
 
 
 def test_o_bang_thoat_dau_gach_dung(nguon):
