@@ -171,12 +171,16 @@ def test_dot_bien_doc_id_the_sai_bi_bat(tmp_path, cac_the):
     cfg, goc = _tree(tmp_path, cac_the)
     tep = Path(cac_the["TT55-2026-BTC"]["_tep"])
     p = goc / "dau-tu" / "1-qppl" / tep.parent.name / tep.name
+    # [giữ mã cũ]
     p.write_text(p.read_text(encoding="utf-8").replace('doc_id: "TT55-2026-BTC"', 'doc_id: "TT55-2026-BKHDT"', 1), encoding="utf-8")
+    # [hết giữ mã cũ]
     with pytest.raises(sr.LoiSinh, match="không có thẻ trong thư viện|thẻ là căn cứ"):
         sr.nap_nguon(goc_cau_hinh=cfg, cac_the=_the_tu(goc))
     # doc_id sai quy tắc nhưng vẫn khớp cau_truc → hàm đổi mã phải bắt (thẻ là căn cứ)
     the_sai = {k: dict(v) for k, v in _the_tu(goc).items()}
+    # [giữ mã cũ]
     the_sai["TT55-2026-BTC"] = dict(the_sai.pop("TT55-2026-BKHDT"), doc_id="TT55-2026-BTC", so_hieu="55/2026/TT-BKHĐT")
+    # [hết giữ mã cũ]
     with pytest.raises(sr.LoiSinh, match="thẻ là căn cứ"):
         sr.nap_nguon(goc_cau_hinh=cfg, cac_the=the_sai)
 

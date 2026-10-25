@@ -258,7 +258,8 @@ class TestPortalTier3CrossPipelineIntegration:
         from scripts.validate_structure import extract_canonical_texts
 
         for doc_id in CORPUS_DOCS:
-            docx_path = PROJECT_ROOT / "source" / "luat-dau-tu" / doc_id / "original.docx"
+            import tests.thu_vien_tam as thu_vien_tam
+            docx_path = thu_vien_tam.tep_goc(doc_id)  # tệp gốc từ thư viện của kho (L4a)
             json_path = PROJECT_ROOT / "data" / "documents" / f"{doc_id}.json"
             assert docx_path.exists() and json_path.exists()
 

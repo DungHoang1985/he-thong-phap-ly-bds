@@ -35,7 +35,7 @@ import ids
     ("L143-2025-QH15-D12", "L143-2025-QH15-D12", 0),          # đã mới: không đổi lần hai
     ("x L143-2025-QH15 y", "x L143-2025-QH15 y", 0),
     ("L143-20250 GOLDL143-2025 L143-2025_1", "L143-20250 GOLDL143-2025 L143-2025_1", 0),  # không thỏa ranh giới
-    ("[giữ mã cũ] L143-2025 [hết giữ mã cũ] L143-2025", "[giữ mã cũ] L143-2025 [hết giữ mã cũ] L143-2025-QH15", 1),
+    (doi_ma.DAU_GIU + " L143-2025 " + doi_ma.CUOI_GIU + " L143-2025", doi_ma.DAU_GIU + " L143-2025 " + doi_ma.CUOI_GIU + " L143-2025-QH15", 1),
 ])
 def test_doi_trong_van_ban(vao, ra, so):
     assert doi_ma.doi_trong_van_ban(vao) == (ra, so)
@@ -56,6 +56,7 @@ def test_cay_lam_viec_khong_con_ma_cu():
 
 def test_dot_bien_ma_cu_lot_vao_cay_bi_bat(tmp_path):
     """Cây Git tạm có một tệp mang mã cũ → --kiem phải báo."""
+    # [giữ mã cũ]
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
     (tmp_path / "a.py").write_text("x = 'L143' + '-2025'\n", encoding="utf-8")  # mã cũ ghép lúc chạy: không bị bắt
     (tmp_path / "b.md").write_text("Neo " + "L143-2025" + "-D1 trong tài liệu\n", encoding="utf-8")
@@ -67,6 +68,7 @@ def test_dot_bien_ma_cu_lot_vao_cay_bi_bat(tmp_path):
     assert bc2["so_tep"] == 1 and bc2["so_cho"] == 1
     assert doi_ma.kiem(tmp_path)["ok"]
     assert (tmp_path / "b.md").read_text(encoding="utf-8") == "Neo L143-2025-QH15-D1 trong tài liệu\n"
+    # [hết giữ mã cũ]
 
 
 def test_tep_lich_su_va_nhi_phan_khong_doi():
