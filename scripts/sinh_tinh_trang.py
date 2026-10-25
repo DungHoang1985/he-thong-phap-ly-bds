@@ -394,11 +394,13 @@ def sinh(kho: Path, so_theo_doi: Path, ma_nguon: Path = ROOT, cong: list[Path] |
     if not so_theo_doi.is_file():
         raise KhongChayDuoc(f"không thấy sổ theo dõi: {so_theo_doi}")
     ngay = ngay or dt.date.today()
+    bun = doc_bundle(Path(bundle), Path(ma_nguon)) if bundle else {}
+    # Có bundle thì lấy commit theo bundle (giống nhau trên máy có hay không có .git); không có thì hỏi git.
+    commit = f"main {bun['commit']} (theo bundle)" if bun.get("commit") else doc_commit(Path(ma_nguon))
     du_lieu = {"kho": doc_kho(kho, ngay),
                "cong": doc_cong([Path(ma_nguon) / "data" / "reports", *(cong or [])]),
                "hang_doi": doc_hang_doi(Path(ma_nguon)), "so_theo_doi": doc_so_theo_doi(so_theo_doi),
-               "bundle": doc_bundle(Path(bundle), Path(ma_nguon)) if bundle else {},
-               "commit": doc_commit(Path(ma_nguon))}
+               "bundle": bun, "commit": commit}
     return viet(du_lieu, ngay)
 
 

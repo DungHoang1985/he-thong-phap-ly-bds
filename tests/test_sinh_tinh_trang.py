@@ -249,7 +249,12 @@ def test_bundle_khong_khop_hien_tren_trang(nguon, tmp_path):
                    capture_output=True)
     cay = tmp_path / "cay"
     shutil.copytree(repo, cay, ignore=shutil.ignore_patterns(".git"))
-    assert "| Bundle Git | KHỚP |" in stt.sinh(nguon["kho"], nguon["so"], cay, bundle=b, ngay=NGAY)
+    t = stt.sinh(nguon["kho"], nguon["so"], cay, bundle=b, ngay=NGAY)
+    assert "| Bundle Git | KHỚP |" in t
+    sha = subprocess.run(["git", "rev-parse", "--short=7", "HEAD"], cwd=repo, capture_output=True,
+                         text=True).stdout.strip()
+    # cây không có .git: commit lấy theo bundle, giống trên máy có .git
+    assert f"| Mã nguồn | main {sha} (theo bundle) |" in t
     (cay / "a.txt").write_text("b\n", encoding="utf-8")
     assert "| Bundle Git | KHÔNG KHỚP" in stt.sinh(nguon["kho"], nguon["so"], cay, bundle=b, ngay=NGAY)
 
