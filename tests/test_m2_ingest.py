@@ -23,6 +23,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 import scripts.ids as ids
+import tests.thu_vien_tam as thu_vien_tam
 
 CORPUS_DOCS = ["L143-2025-QH15", "ND96-2026-CP", "TT55-2026-BTC"]
 
@@ -213,8 +214,9 @@ class TestValidatorMutations:
     def _run_mutation(self, mutator_fn, doc_id: str = "L143-2025-QH15") -> subprocess.CompletedProcess:
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp = Path(tmpdir)
-            for folder in ["data", "source", "scripts"]:
+            for folder in ["data", "scripts"]:
                 shutil.copytree(PROJECT_ROOT / folder, tmp / folder)
+            thu_vien_tam.dung_source_tam(tmp)  # tệp gốc từ thư viện của kho (L4a)
 
             mutator_fn(tmp)
 

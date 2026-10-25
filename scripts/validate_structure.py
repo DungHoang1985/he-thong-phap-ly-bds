@@ -22,6 +22,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 import scripts.docx_text as docx_text
 import scripts.ids as ids
+import scripts.thu_vien as thu_vien
 
 # ==============================================================================
 # 1. HELPER UTILITIES
@@ -543,7 +544,7 @@ def run_validation(
 ) -> int:
     """Executes Gate 1 validation across targeted documents."""
     base_data = data_dir or (PROJECT_ROOT / "data")
-    base_source = source_dir or (PROJECT_ROOT / "source" / "luat-dau-tu")
+    base_source = source_dir  # None → tệp gốc đọc từ thư viện của kho (scripts/thu_vien.py)
     base_docs = docs_dir or (base_data / "documents")
     rep_file = report_path or (base_data / "reports" / "gate1_report.json")
 
@@ -581,7 +582,14 @@ def run_validation(
 
     for d_id in target_docs:
         meta_entry = metadata[d_id]
-        docx_file = base_source / d_id / "original.docx"
+        if base_source is not None:
+            docx_file = base_source / d_id / "original.docx"
+        else:
+            try:
+                docx_file = thu_vien.tep_goc_theo_doc_id(d_id)
+            except thu_vien.LoiThuVien as exc:
+                print(f"ERROR: {exc}", file=sys.stderr)
+                return 2
         json_file = base_docs / f"{d_id}.json"
 
         validator = StructureValidator(

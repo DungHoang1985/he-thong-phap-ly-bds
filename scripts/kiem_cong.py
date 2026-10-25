@@ -505,6 +505,8 @@ def thu_tu(x: dict):
 
 
 def a1_gd1_doc_thu_vien(tc: list[dict], goc: Path = ROOT) -> dict:
+    """A1: C1–C11 đạt VÀ đường ống đọc tệp gốc từ thư viện: ingest_rules.json có khóa thu_vien.duong_dan; mỗi văn bản
+    trong metadata.json có data/documents/<doc_id>.json ghi nguon_tep.nguon == "thu_vien" và sha256 khớp metadata."""
     c = {x["ma"]: x["ket_qua"] for x in tc if x["ma"].startswith("C")}
     can = [f"C{i}" for i in range(1, 12)]
     chua_dat = [m for m in can if c.get(m) != DAT]
@@ -512,16 +514,36 @@ def a1_gd1_doc_thu_vien(tc: list[dict], goc: Path = ROOT) -> dict:
         quy = doc_json(goc / "data" / "config" / "ingest_rules.json")
     except (OSError, ValueError):
         quy = {}
-    thu_vien = isinstance(quy, dict) and bool(quy.get("thu_vien"))
-    bc = {"c1_c11_chua_dat": chua_dat, "doc_tu_thu_vien": thu_vien}
+    tv = quy.get("thu_vien") if isinstance(quy, dict) else None
+    thu_vien = isinstance(tv, dict) and bool(tv.get("duong_dan"))
+    try:
+        meta = doc_json(goc / "data" / "config" / "metadata.json")
+    except (OSError, ValueError):
+        meta = {}
+    van_ban_khong_tu_thu_vien, thieu_tep = [], []
+    for did, m in (meta.items() if isinstance(meta, dict) else []):
+        try:
+            d = doc_json(goc / "data" / "documents" / f"{did}.json")
+        except (OSError, ValueError):
+            thieu_tep.append(did)
+            continue
+        nt = d.get("nguon_tep") or {}
+        if nt.get("nguon") != "thu_vien" or nt.get("sha256") != m.get("sha256"):
+            van_ban_khong_tu_thu_vien.append(did)
+    bc = {"c1_c11_chua_dat": chua_dat, "khoa_thu_vien": thu_vien, "so_van_ban": len(meta),
+          "van_ban_khong_tu_thu_vien": van_ban_khong_tu_thu_vien, "thieu_canonical_json": thieu_tep}
     if chua_dat:
         kq = KHONG_DAT
     elif not thu_vien:
-        kq, bc["ly_do"] = CHUA_KIEM, "đường ống còn đọc source/ (đọc thư viện làm ở L4: khóa thu_vien trong ingest_rules.json)"
+        kq, bc["ly_do"] = CHUA_KIEM, "ingest_rules.json chưa có khóa thu_vien.duong_dan (đường ống chưa đọc thư viện)"
+    elif not meta or thieu_tep:
+        kq, bc["ly_do"] = CHUA_KIEM, "thiếu metadata.json hoặc data/documents/*.json — chạy build_all.py --clean"
+    elif van_ban_khong_tu_thu_vien:
+        kq, bc["ly_do"] = KHONG_DAT, "canonical JSON không ghi nguồn thư viện hoặc sha256 lệch metadata"
     else:
         kq = DAT
-    return tieu_chi("A1", "C1–C11 của GĐ1 vẫn đạt khi đọc văn bản từ thư viện", "C1–C11 đạt; nguồn là thư viện",
-                    kq, bc)
+    return tieu_chi("A1", "C1–C11 của GĐ1 vẫn đạt khi đọc văn bản từ thư viện",
+                    "C1–C11 đạt; khóa thu_vien; mọi canonical JSON ghi nguồn thư viện, sha256 khớp", kq, bc)
 
 
 def a_chua_lam(ma: str, ten: str, nguong: str, buoc: str) -> dict:

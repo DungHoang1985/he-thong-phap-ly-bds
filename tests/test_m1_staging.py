@@ -9,7 +9,7 @@ This test suite verifies all Milestone 1 deliverables:
    - Round-trip parsing (parse_canonical_id, parse_anchor).
    - Relative URL construction (url_for).
 2. Staged DOCX source files:
-   - Existence and non-emptiness at source/luat-dau-tu/<doc_id>/original.docx.
+   - Existence and non-emptiness of original.docx in the kho library (scripts/thu_vien.py).
    - Exact SHA-256 match against input miner survey baseline.
    - WordprocessingML zip integrity and independent paragraph extraction.
    - XML warning checks (textbox=0, deleted_runs=0, fallback=0).
@@ -367,12 +367,19 @@ class TestIdsUrlFor:
 # 2. VALIDATION TESTS: Staged DOCX Files
 # ============================================================================
 
+def tep_goc_thu_vien(doc_id: str) -> Path:
+    """Tệp gốc của văn bản trong thư viện của kho (KHO-02 mục 14): đường ống đọc từ đây, không giữ bản riêng
+    (L4a, 25/10/2026; trước đó: source/luat-dau-tu/<doc_id>/original.docx)."""
+    import scripts.thu_vien as thu_vien
+    return thu_vien.tep_goc_theo_doc_id(doc_id)
+
+
 class TestStagedDocxFiles:
-    """Tests verifying the 3 staged DOCX files in source/luat-dau-tu/<doc_id>/original.docx."""
+    """Tests verifying the 3 DOCX source files of the corpus (in the kho library, see tep_goc_thu_vien)."""
 
     @pytest.mark.parametrize("doc_id,meta", CORPUS_DOCS.items())
     def test_staged_file_exists_and_non_empty(self, doc_id, meta):
-        staged_path = PROJECT_ROOT / "source" / "luat-dau-tu" / doc_id / "original.docx"
+        staged_path = tep_goc_thu_vien(doc_id)
         assert staged_path.exists(), f"Staged file missing at {staged_path}"
         assert staged_path.is_file(), f"{staged_path} must be a regular file"
         assert staged_path.stat().st_size == meta["size_bytes"], (
@@ -381,7 +388,7 @@ class TestStagedDocxFiles:
 
     @pytest.mark.parametrize("doc_id,meta", CORPUS_DOCS.items())
     def test_staged_file_sha256_integrity(self, doc_id, meta):
-        staged_path = PROJECT_ROOT / "source" / "luat-dau-tu" / doc_id / "original.docx"
+        staged_path = tep_goc_thu_vien(doc_id)
         actual_sha = compute_sha256(staged_path)
         assert actual_sha == meta["sha256"], (
             f"SHA-256 hash mismatch for {doc_id}!\n"
@@ -391,7 +398,7 @@ class TestStagedDocxFiles:
 
     @pytest.mark.parametrize("doc_id", CORPUS_DOCS.keys())
     def test_docx_zip_structure_integrity(self, doc_id):
-        staged_path = PROJECT_ROOT / "source" / "luat-dau-tu" / doc_id / "original.docx"
+        staged_path = tep_goc_thu_vien(doc_id)
         assert zipfile.is_zipfile(staged_path), f"{staged_path} is not a valid zip archive"
         with zipfile.ZipFile(staged_path) as z:
             namelist = z.namelist()
@@ -406,7 +413,7 @@ class TestStagedDocxFiles:
         except ImportError:
             pytest.fail("scripts/docx_text.py is missing or cannot be imported")
 
-        staged_path = PROJECT_ROOT / "source" / "luat-dau-tu" / doc_id / "original.docx"
+        staged_path = tep_goc_thu_vien(doc_id)
         paragraphs, warnings = raw_paragraphs(str(staged_path))
 
         # Check paragraph count

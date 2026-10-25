@@ -49,6 +49,8 @@ PROJECT_ROOT = find_project_root()
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+import tests.thu_vien_tam as thu_vien_tam
+
 # Safe UTF-8 console output for Windows terminal environments
 if sys.stdout and hasattr(sys.stdout, "reconfigure"):
     try:
@@ -87,7 +89,7 @@ class TestSystemMutationSensitivity:
         import scripts.docx_text as docx_text
 
         doc_id = "L143-2025-QH15"
-        docx_path = PROJECT_ROOT / "source" / "luat-dau-tu" / doc_id / "original.docx"
+        docx_path = thu_vien_tam.tep_goc(doc_id)  # tệp gốc từ thư viện của kho (L4a)
         json_path = PROJECT_ROOT / "data" / "documents" / f"{doc_id}.json"
         meta_path = PROJECT_ROOT / "data" / "config" / "metadata.json"
 
@@ -128,7 +130,7 @@ class TestSystemMutationSensitivity:
         import scripts.docx_text as docx_text
 
         doc_id = "L143-2025-QH15"
-        docx_path = PROJECT_ROOT / "source" / "luat-dau-tu" / doc_id / "original.docx"
+        docx_path = thu_vien_tam.tep_goc(doc_id)  # tệp gốc từ thư viện của kho (L4a)
         json_path = PROJECT_ROOT / "data" / "documents" / f"{doc_id}.json"
         meta_path = PROJECT_ROOT / "data" / "config" / "metadata.json"
 
@@ -171,7 +173,7 @@ class TestSystemMutationSensitivity:
         from scripts.validate_structure import StructureValidator
 
         doc_id = "L143-2025-QH15"
-        docx_path = PROJECT_ROOT / "source" / "luat-dau-tu" / doc_id / "original.docx"
+        docx_path = thu_vien_tam.tep_goc(doc_id)  # tệp gốc từ thư viện của kho (L4a)
         json_path = PROJECT_ROOT / "data" / "documents" / f"{doc_id}.json"
         meta_path = PROJECT_ROOT / "data" / "config" / "metadata.json"
 

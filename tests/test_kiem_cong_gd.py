@@ -67,22 +67,46 @@ def test_thu_tu_c_h_a():
 
 # ------------------------------------------------------------ A1
 
-def test_a1_chua_doc_thu_vien_la_chua_kiem():
-    assert kc.a1_gd1_doc_thu_vien(_gd1())["ket_qua"] == CHUA_KIEM
+def _cay_a1(tmp_path, co_khoa=True, nguon="thu_vien", sha_lech=False, thieu_json=False):
+    (tmp_path / "data" / "config").mkdir(parents=True)
+    (tmp_path / "data" / "documents").mkdir()
+    quy = {"thu_vien": {"duong_dan": "D:/CLAUDE/van-ban-phap-luat"}} if co_khoa else {"common": {}}
+    (tmp_path / "data" / "config" / "ingest_rules.json").write_text(json.dumps(quy), encoding="utf-8")
+    (tmp_path / "data" / "config" / "metadata.json").write_text(
+        json.dumps({"L1-2026-QH16": {"sha256": "ab" * 32}}), encoding="utf-8")
+    if not thieu_json:
+        (tmp_path / "data" / "documents" / "L1-2026-QH16.json").write_text(
+            json.dumps({"nguon_tep": {"nguon": nguon, "sha256": ("cd" if sha_lech else "ab") * 32}}), encoding="utf-8")
+    return tmp_path
 
 
-def test_dot_bien_a1_c_hong_la_khong_dat():
+def test_a1_chua_doc_thu_vien_la_chua_kiem(tmp_path):
+    r = kc.a1_gd1_doc_thu_vien(_gd1(), _cay_a1(tmp_path, co_khoa=False))
+    assert r["ket_qua"] == CHUA_KIEM and "thu_vien" in r["bang_chung"]["ly_do"]
+
+
+def test_a1_thieu_canonical_json_la_chua_kiem(tmp_path):
+    assert kc.a1_gd1_doc_thu_vien(_gd1(), _cay_a1(tmp_path, thieu_json=True))["ket_qua"] == CHUA_KIEM
+
+
+def test_dot_bien_a1_c_hong_la_khong_dat(tmp_path):
     tc = _gd1()
     tc[4]["ket_qua"] = KHONG_DAT
-    r = kc.a1_gd1_doc_thu_vien(tc)
+    r = kc.a1_gd1_doc_thu_vien(tc, _cay_a1(tmp_path))
     assert r["ket_qua"] == KHONG_DAT and r["bang_chung"]["c1_c11_chua_dat"] == ["C5"]
 
 
+def test_dot_bien_a1_doc_tu_source_dir_la_khong_dat(tmp_path):
+    r = kc.a1_gd1_doc_thu_vien(_gd1(), _cay_a1(tmp_path, nguon="source_dir"))
+    assert r["ket_qua"] == KHONG_DAT and r["bang_chung"]["van_ban_khong_tu_thu_vien"] == ["L1-2026-QH16"]
+
+
+def test_dot_bien_a1_sha_lech_la_khong_dat(tmp_path):
+    assert kc.a1_gd1_doc_thu_vien(_gd1(), _cay_a1(tmp_path, sha_lech=True))["ket_qua"] == KHONG_DAT
+
+
 def test_a1_dat_khi_doc_thu_vien(tmp_path):
-    (tmp_path / "data" / "config").mkdir(parents=True)
-    (tmp_path / "data" / "config" / "ingest_rules.json").write_text('{"thu_vien": "D:/CLAUDE/van-ban-phap-luat"}',
-                                                                    encoding="utf-8")
-    assert kc.a1_gd1_doc_thu_vien(_gd1(), tmp_path)["ket_qua"] == DAT
+    assert kc.a1_gd1_doc_thu_vien(_gd1(), _cay_a1(tmp_path))["ket_qua"] == DAT
 
 
 # ------------------------------------------------------------ A5

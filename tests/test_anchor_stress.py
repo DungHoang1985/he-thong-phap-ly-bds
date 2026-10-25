@@ -32,6 +32,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+import tests.thu_vien_tam as thu_vien_tam
+
 
 def run_validator_in_isolated_env(
     mutator_fn: Callable[[Path], None],
@@ -42,8 +44,9 @@ def run_validator_in_isolated_env(
     """
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp = Path(tmpdir)
-        for folder in ["data", "source", "scripts"]:
+        for folder in ["data", "scripts"]:
             shutil.copytree(PROJECT_ROOT / folder, tmp / folder)
+        thu_vien_tam.dung_source_tam(tmp)  # tệp gốc từ thư viện của kho (L4a)
 
         # Apply adversarial modification
         mutator_fn(tmp)

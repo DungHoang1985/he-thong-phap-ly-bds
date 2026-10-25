@@ -166,3 +166,24 @@ def tep_goc_cua(the: dict[str, Any]) -> Path:
 
 def co_tep_goc(the: dict[str, Any]) -> bool:
     return tep_goc_cua(the).is_file()
+
+
+def tep_goc_theo_doc_id(doc_id: str, rules: dict[str, Any] | None = None,
+                        cac_the: dict[str, dict[str, Any]] | None = None) -> Path:
+    """Tệp gốc của một văn bản trong thư viện theo doc_id. Thiếu thẻ hoặc thiếu tệp → LoiThuVien."""
+    cac_the = cac_the if cac_the is not None else doc_tat_ca_the(rules)
+    if doc_id not in cac_the:
+        raise LoiThuVien(f"Thư viện không có thẻ văn bản {doc_id}")
+    tep = tep_goc_cua(cac_the[doc_id])
+    if not tep.is_file():
+        raise LoiThuVien(f"Thư viện không có tệp gốc {tep} cho {doc_id}")
+    return tep
+
+
+def duong_dan_tuong_doi(tep: Path, rules: dict[str, Any] | None = None) -> str:
+    """Đường dẫn tệp tính từ gốc thư viện (ghi vào báo cáo, metadata), dạng posix."""
+    goc = goc_thu_vien(rules)
+    try:
+        return tep.resolve().relative_to(goc.resolve()).as_posix()
+    except ValueError:
+        return tep.as_posix()

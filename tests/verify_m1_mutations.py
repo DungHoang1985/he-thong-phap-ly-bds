@@ -21,6 +21,9 @@ if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8")
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+import tests.thu_vien_tam as thu_vien_tam
 
 
 def run_mutation_test(name: str, mutator_fn) -> dict:
@@ -29,8 +32,9 @@ def run_mutation_test(name: str, mutator_fn) -> dict:
     print(f"=======================================================")
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp = Path(tmpdir)
-        for folder in ["data", "source", "scripts", "tests"]:
+        for folder in ["data", "scripts", "tests"]:
             shutil.copytree(ROOT / folder, tmp / folder)
+        thu_vien_tam_goc = thu_vien_tam.chep_thu_vien_tam(tmp)  # bản sao thư viện (L4a)
 
         # Apply mutation in isolated temp environment
         mutator_fn(tmp)
@@ -39,6 +43,7 @@ def run_mutation_test(name: str, mutator_fn) -> dict:
         res = subprocess.run(
             [sys.executable, "-m", "pytest", "tests/test_m1_staging.py", "-v"],
             cwd=tmp,
+            env={**os.environ, "THU_VIEN_VBPL": str(thu_vien_tam_goc)},
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -118,7 +123,7 @@ def mutate_c2(tmp: Path):
 
 def mutate_d(tmp: Path):
     """Mutation D: If a staged DOCX file has 1 corrupted byte (SHA-256 changed)."""
-    p = tmp / "source" / "luat-dau-tu" / "L143-2025-QH15" / "original.docx"
+    p = tmp / "thu-vien" / "dau-tu" / "1-qppl" / "143-2025-QH15" / "original.docx"  # bản sao thư viện
     with open(p, "r+b") as f:
         f.seek(100)
         byte = f.read(1)

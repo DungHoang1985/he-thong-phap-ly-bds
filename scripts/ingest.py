@@ -25,6 +25,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 import scripts.docx_text as docx_text
 import scripts.ids as ids
+import scripts.thu_vien as thu_vien
 
 W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 MC_NS = "http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -512,10 +513,21 @@ class DocumentStateMachine:
 class IngestEngine:
     """Main orchestrator for ingesting DOCX to Canonical JSON."""
 
-    def __init__(self, source_dir: Path, output_dir: Path, draft: bool = False):
+    def __init__(self, source_dir: Path | None, output_dir: Path, draft: bool = False):
+        """source_dir None → đọc tệp gốc từ thư viện văn bản pháp luật của kho (scripts/thu_vien.py, A1 cổng GĐ2a);
+        có source_dir → đọc <source_dir>/<doc_id>/original.docx (kiểm thử với bản sao tạm)."""
         self.source_dir = source_dir
         self.output_dir = output_dir
         self.draft = draft
+        self._cac_the: dict[str, dict[str, Any]] | None = None
+
+    def duong_dan_tep_goc(self, doc_id: str) -> tuple[Path, str]:
+        """(đường dẫn tệp gốc, nguồn: 'thu_vien' hoặc 'source_dir')."""
+        if self.source_dir is not None:
+            return self.source_dir / doc_id / "original.docx", "source_dir"
+        if self._cac_the is None:
+            self._cac_the = thu_vien.doc_tat_ca_the()
+        return thu_vien.tep_goc_theo_doc_id(doc_id, cac_the=self._cac_the), "thu_vien"
 
     def flatten_canonical_text(self, nodes: list[dict[str, Any]]) -> list[str]:
         """DFS traversal extracting all text blocks from Canonical JSON for 1:1 diff verification."""
@@ -545,7 +557,7 @@ class IngestEngine:
 
     def ingest_document(self, doc_id: str, meta: dict[str, Any], rules: dict[str, Any]) -> dict[str, Any]:
         """Ingests a single DOCX document into Canonical JSON."""
-        docx_path = self.source_dir / doc_id / "original.docx"
+        docx_path, nguon = self.duong_dan_tep_goc(doc_id)
         if not docx_path.exists():
             raise FileNotFoundError(f"Source DOCX not found: {docx_path}")
 
@@ -613,6 +625,8 @@ class IngestEngine:
             "official_number": meta.get("official_number") or meta.get("number", ""),
             "number": meta.get("number", ""),
             "dates": meta.get("dates", {}),
+            "nguon_tep": {"nguon": nguon, "duong_dan": str(docx_path), "sha256": actual_sha,
+                          **({"trong_thu_vien": thu_vien.duong_dan_tuong_doi(docx_path)} if nguon == "thu_vien" else {})},
             "ingest_stats": {
                 "raw_paragraphs_count": len(raw_paras),
                 "canonical_paragraphs_count": len(json_texts),
@@ -644,7 +658,8 @@ def main() -> None:
     group.add_argument("--all", action="store_true", help="Ingest all documents in corpus")
     group.add_argument("--doc-id", "--doc", dest="doc_id", type=str, help="Ingest a single document ID")
 
-    parser.add_argument("--source-dir", type=Path, default=PROJECT_ROOT / "source" / "luat-dau-tu")
+    parser.add_argument("--source-dir", type=Path, default=None,
+                        help="Thư mục <doc_id>/original.docx thay cho thư viện (chỉ dùng cho kiểm thử). Mặc định: thư viện của kho")
     parser.add_argument("--output-dir", type=Path, default=PROJECT_ROOT / "data" / "documents")
     parser.add_argument("--draft", action="store_true", help="Allow unverified human counts")
 
