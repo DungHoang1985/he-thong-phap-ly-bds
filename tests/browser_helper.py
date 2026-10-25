@@ -95,8 +95,17 @@ def free_port() -> int:
         return s.getsockname()[1]
 
 
-def extra_flags() -> list[str]:
-    """Flags the platform needs: Chromium refuses to start as root on POSIX without --no-sandbox."""
+def extra_flags(platform: str | None = None) -> list[str]:
+    """Flags the platform needs.
+
+    POSIX as root: Chromium refuses to start without --no-sandbox.
+    Windows: a browser started with administrator rights relaunches itself without them
+    and the first process exits (auto de-elevation, L5 lần 6, 25/10/2026); the relaunched
+    browser is not ours and DevTools is lost. --do-not-de-elevate keeps it in our process.
+    """
+    platform = platform or sys.platform
+    if platform == "win32":
+        return ["--do-not-de-elevate"]
     if os.name == "posix" and hasattr(os, "geteuid") and os.geteuid() == 0:
         return ["--no-sandbox"]
     return []

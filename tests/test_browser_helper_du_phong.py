@@ -100,3 +100,9 @@ def test_no_working_browser_reports_every_attempt(tmp_path, monkeypatch, reset_c
     message = str(info.value)
     assert message.count(fake0) == len(bh.HEADLESS_VARIANTS)
     assert "exited with code 0" in message
+
+
+def test_windows_giu_quyen_khong_tu_ha():
+    """Windows: Chromium chạy quyền quản trị tự khởi động lại và thoát (L5 lần 6) → luôn có --do-not-de-elevate."""
+    assert "--do-not-de-elevate" in bh.extra_flags("win32")
+    assert "--do-not-de-elevate" not in bh.extra_flags("linux")
