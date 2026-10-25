@@ -49,29 +49,29 @@ def test_site_hien_tai_dat_gate4(tmp_path: Path):
 def test_xoa_lien_ket_di_cua_mot_khoan_bi_bat(tmp_path: Path):
     """Bỏ liên kết từ L143 Điều 4 khoản 1 tới phần mở đầu (Điều 4 còn liên kết cùng đích ở khoản khác)."""
     site = _sao_site(tmp_path)
-    f = site / "luat-dau-tu" / "L143-2025.html"
+    f = site / "luat-dau-tu" / "L143-2025-QH15.html"
     soup = BeautifulSoup(f.read_text(encoding="utf-8"), "html.parser")
-    neo = soup.find(id="L143-2025-D4-K1")
-    assert neo is not None, "Không thấy neo L143-2025-D4-K1"
+    neo = soup.find(id="L143-2025-QH15-D4-K1")
+    assert neo is not None, "Không thấy neo L143-2025-QH15-D4-K1"
     doan = neo.find_parent("p") or neo.parent
-    lk = [a for a in doan.find_all("a", href=True) if a["href"].endswith("#L143-2025-PRE")]
-    assert lk, "Tiền điều kiện: D4 K1 phải có liên kết tới #L143-2025-PRE"
+    lk = [a for a in doan.find_all("a", href=True) if a["href"].endswith("#L143-2025-QH15-PRE")]
+    assert lk, "Tiền điều kiện: D4 K1 phải có liên kết tới #L143-2025-QH15-PRE"
     for a in lk:
         a.unwrap()
     f.write_text(str(soup), encoding="utf-8")
     res = _chay_gate4(site)
     assert res["status"] == "FAIL", "Gate 4 không bắt được liên kết đi bị xóa ở L143 D4 K1"
-    assert any(m["source"] == "L143-2025::D4::K1" and m["target"] == "L143-2025::PRE"
+    assert any(m["source"] == "L143-2025-QH15::D4::K1" and m["target"] == "L143-2025-QH15::PRE"
                for m in res.get("mismatches", [])), res.get("mismatches", [])[:5]
 
 
 def test_xoa_dan_chieu_nguoc_cua_mot_diem_bi_bat(tmp_path: Path):
     """Bỏ khối "Được dẫn chiếu từ" của L143 Điều 6 khoản 1 điểm a (các nút bên cạnh vẫn có khối riêng)."""
     site = _sao_site(tmp_path)
-    f = site / "luat-dau-tu" / "L143-2025.html"
+    f = site / "luat-dau-tu" / "L143-2025-QH15.html"
     soup = BeautifulSoup(f.read_text(encoding="utf-8"), "html.parser")
-    neo = soup.find(id="L143-2025-D6-K1-P-a")
-    assert neo is not None, "Không thấy neo L143-2025-D6-K1-P-a"
+    neo = soup.find(id="L143-2025-QH15-D6-K1-P-a")
+    assert neo is not None, "Không thấy neo L143-2025-QH15-D6-K1-P-a"
     cur = (neo.find_parent("p") or neo).next_sibling
     khoi = None
     while cur is not None:
@@ -87,5 +87,5 @@ def test_xoa_dan_chieu_nguoc_cua_mot_diem_bi_bat(tmp_path: Path):
     f.write_text(str(soup), encoding="utf-8")
     res = _chay_gate4(site)
     assert res["status"] == "FAIL", "Gate 4 không bắt được dẫn chiếu ngược bị xóa ở L143 D6 K1 điểm a"
-    assert any(m["target"] == "L143-2025::D6::K1::P-a" for m in res.get("mismatches", [])), \
+    assert any(m["target"] == "L143-2025-QH15::D6::K1::P-a" for m in res.get("mismatches", [])), \
         res.get("mismatches", [])[:5]

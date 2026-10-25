@@ -86,7 +86,7 @@ class TestSystemMutationSensitivity:
         from scripts.validate_structure import StructureValidator
         import scripts.docx_text as docx_text
 
-        doc_id = "L143-2025"
+        doc_id = "L143-2025-QH15"
         docx_path = PROJECT_ROOT / "source" / "luat-dau-tu" / doc_id / "original.docx"
         json_path = PROJECT_ROOT / "data" / "documents" / f"{doc_id}.json"
         meta_path = PROJECT_ROOT / "data" / "config" / "metadata.json"
@@ -127,7 +127,7 @@ class TestSystemMutationSensitivity:
         from scripts.validate_structure import StructureValidator
         import scripts.docx_text as docx_text
 
-        doc_id = "L143-2025"
+        doc_id = "L143-2025-QH15"
         docx_path = PROJECT_ROOT / "source" / "luat-dau-tu" / doc_id / "original.docx"
         json_path = PROJECT_ROOT / "data" / "documents" / f"{doc_id}.json"
         meta_path = PROJECT_ROOT / "data" / "config" / "metadata.json"
@@ -142,7 +142,7 @@ class TestSystemMutationSensitivity:
         mutated_json = copy.deepcopy(doc_json)
         swapped = False
         for n in mutated_json["nodes"]:
-            if n.get("id") == "L143-2025::TRL" and len(n.get("blocks", [])) >= 2:
+            if n.get("id") == "L143-2025-QH15::TRL" and len(n.get("blocks", [])) >= 2:
                 # Swap first two blocks (paragraph and table)
                 n["blocks"][0], n["blocks"][1] = n["blocks"][1], n["blocks"][0]
                 swapped = True
@@ -170,7 +170,7 @@ class TestSystemMutationSensitivity:
         """
         from scripts.validate_structure import StructureValidator
 
-        doc_id = "L143-2025"
+        doc_id = "L143-2025-QH15"
         docx_path = PROJECT_ROOT / "source" / "luat-dau-tu" / doc_id / "original.docx"
         json_path = PROJECT_ROOT / "data" / "documents" / f"{doc_id}.json"
         meta_path = PROJECT_ROOT / "data" / "config" / "metadata.json"
@@ -215,7 +215,7 @@ class TestSystemMutationSensitivity:
         ver_mod = load_html_verifier()
 
         site_dir = PROJECT_ROOT / "site"
-        source_html = site_dir / "luat-dau-tu" / "L143-2025.html"
+        source_html = site_dir / "luat-dau-tu" / "L143-2025-QH15.html"
         assert source_html.exists(), f"Source HTML missing: {source_html}"
 
         # Copy HTML into isolated temporary directory
@@ -224,14 +224,14 @@ class TestSystemMutationSensitivity:
         tmp_sub.mkdir(parents=True)
         html_content = source_html.read_text(encoding="utf-8")
 
-        # Corrupt anchor L143-2025-D1
-        target_anchor = 'id="L143-2025-D1"'
+        # Corrupt anchor L143-2025-QH15-D1
+        target_anchor = 'id="L143-2025-QH15-D1"'
         assert target_anchor in html_content, f"Anchor {target_anchor} not found in HTML!"
         mutated_html = html_content.replace(target_anchor, 'id="CORRUPTED_ANCHOR_MUT4"', 1)
-        (tmp_sub / "L143-2025.html").write_text(mutated_html, encoding="utf-8")
+        (tmp_sub / "L143-2025-QH15.html").write_text(mutated_html, encoding="utf-8")
 
         # Copy other corpus HTML files for full graph resolution
-        for doc_name in ["ND96-2026.html", "TT55-2026.html"]:
+        for doc_name in ["ND96-2026-CP.html", "TT55-2026-BTC.html"]:
             other_p = site_dir / "luat-dau-tu" / doc_name
             if other_p.exists():
                 (tmp_sub / doc_name).write_text(other_p.read_text(encoding="utf-8"), encoding="utf-8")
@@ -258,7 +258,7 @@ class TestSystemMutationSensitivity:
         assert caught, "Verifier failed to catch broken anchor in HTML!"
         if res_g2["status"] == "FAIL":
             assert res_g2.get("missing_count", 0) > 0
-            assert any(s.get("anchor") == "L143-2025-D1" for s in res_g2.get("missing_samples", []))
+            assert any(s.get("anchor") == "L143-2025-QH15-D1" for s in res_g2.get("missing_samples", []))
 
     def test_mut_5_dropped_mention_caught_by_coverage_audit(self, tmp_path: Path):
         """MUT-5: Engine drops 1 mention (span missing from citations.json).
@@ -291,17 +291,17 @@ class TestSystemMutationSensitivity:
         from scripts.citation_engine import CitationEngine
         from tests.test_citation_cases import TestGoldSetVerification
 
-        # Load Gold Set test case expecting VALIDATED reference to L143-2025
+        # Load Gold Set test case expecting VALIDATED reference to L143-2025-QH15
         gold_path = PROJECT_ROOT / "tests" / "gold_set_citations.json"
         with open(gold_path, "r", encoding="utf-8") as f:
             gold_set = json.load(f)
 
-        # Find positive case referencing L143-2025
+        # Find positive case referencing L143-2025-QH15
         target_case = None
         for c in gold_set:
             if c.get("category") == "POSITIVE":
                 exp_targets = c.get("expected_targets", [])
-                if any(t.startswith("L143-2025") for t in exp_targets):
+                if any(t.startswith("L143-2025-QH15") for t in exp_targets):
                     target_case = c
                     break
 
@@ -314,9 +314,9 @@ class TestSystemMutationSensitivity:
             output_dir=tmp_path / "citations",
         )
 
-        # Inject mutation: Swap alias so 'Luật Đầu tư' maps to L61-2020 instead of L143-2025
-        engine.alias_map["luật đầu tư"] = "L61-2020"
-        engine.alias_map["luật đầu tư 2025"] = "L61-2020"
+        # Inject mutation: Swap alias so 'Luật Đầu tư' maps to L61-2020-QH14 instead of L143-2025-QH15
+        engine.alias_map["luật đầu tư"] = "L61-2020-QH14"
+        engine.alias_map["luật đầu tư 2025"] = "L61-2020-QH14"
 
         # Detect and resolve with mutated engine
         raw_mentions = engine.detect_and_normalize(
@@ -346,7 +346,7 @@ class TestSystemMutationSensitivity:
         ver_mod = load_html_verifier()
 
         site_dir = PROJECT_ROOT / "site"
-        source_html = site_dir / "luat-dau-tu" / "L143-2025.html"
+        source_html = site_dir / "luat-dau-tu" / "L143-2025-QH15.html"
 
         # Prepare isolated temp site
         tmp_site = tmp_path / "site"
@@ -360,10 +360,10 @@ class TestSystemMutationSensitivity:
 
         # Remove the first backlink block
         backlinks[0].decompose()
-        (tmp_sub / "L143-2025.html").write_text(str(soup), encoding="utf-8")
+        (tmp_sub / "L143-2025-QH15.html").write_text(str(soup), encoding="utf-8")
 
         # Copy other documents
-        for doc_name in ["ND96-2026.html", "TT55-2026.html"]:
+        for doc_name in ["ND96-2026-CP.html", "TT55-2026-BTC.html"]:
             other_p = site_dir / "luat-dau-tu" / doc_name
             if other_p.exists():
                 (tmp_sub / doc_name).write_text(other_p.read_text(encoding="utf-8"), encoding="utf-8")
@@ -387,7 +387,7 @@ class TestSystemMutationSensitivity:
         ver_mod = load_html_verifier()
 
         site_dir = PROJECT_ROOT / "site"
-        source_html = site_dir / "luat-dau-tu" / "L143-2025.html"
+        source_html = site_dir / "luat-dau-tu" / "L143-2025-QH15.html"
 
         tmp_site = tmp_path / "site"
         tmp_sub = tmp_site / "luat-dau-tu"
@@ -403,14 +403,14 @@ class TestSystemMutationSensitivity:
             1,
         ).replace('>[~]</sup>', '>[~]</sup></a>', 1)
 
-        (tmp_sub / "L143-2025.html").write_text(mutated_html, encoding="utf-8")
+        (tmp_sub / "L143-2025-QH15.html").write_text(mutated_html, encoding="utf-8")
 
         g4 = ver_mod.Gate4Verifier(
             site_dir=tmp_site,
             graph_path=PROJECT_ROOT / "data" / "citations" / "citation_graph.json",
             quiet=True,
         )
-        doc_map = {(tmp_sub / "L143-2025.html").resolve(): ver_mod.HTMLDocument(tmp_sub / "L143-2025.html", tmp_site)}
+        doc_map = {(tmp_sub / "L143-2025-QH15.html").resolve(): ver_mod.HTMLDocument(tmp_sub / "L143-2025-QH15.html", tmp_site)}
         res = g4._check_non_link_restrictions(doc_map)
 
         # Assert defect is caught

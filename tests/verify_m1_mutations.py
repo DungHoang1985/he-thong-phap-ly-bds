@@ -89,7 +89,7 @@ def mutate_b(tmp: Path):
     p = tmp / "data" / "config" / "metadata.json"
     with open(p, "r", encoding="utf-8") as f:
         data = json.load(f)
-    data["L143-2025"]["counts_verified_by_human"] = False
+    data["L143-2025-QH15"]["counts_verified_by_human"] = False
     with open(p, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
@@ -99,7 +99,7 @@ def mutate_c1(tmp: Path):
     p = tmp / "data" / "config" / "registry.json"
     with open(p, "r", encoding="utf-8") as f:
         data = json.load(f)
-    # Add alias of L143-2025 to ND96-2026
+    # Add alias of L143-2025-QH15 to ND96-2026-CP
     data["documents"][1]["aliases"].append("Luật Đầu tư 2025")
     with open(p, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
@@ -118,7 +118,7 @@ def mutate_c2(tmp: Path):
 
 def mutate_d(tmp: Path):
     """Mutation D: If a staged DOCX file has 1 corrupted byte (SHA-256 changed)."""
-    p = tmp / "source" / "luat-dau-tu" / "L143-2025" / "original.docx"
+    p = tmp / "source" / "luat-dau-tu" / "L143-2025-QH15" / "original.docx"
     with open(p, "r+b") as f:
         f.seek(100)
         byte = f.read(1)
@@ -163,7 +163,7 @@ def mutate_e2(tmp: Path):
     p = tmp / "data" / "config" / "registry.json"
     with open(p, "r", encoding="utf-8") as f:
         data = json.load(f)
-    data["documents"][0]["path"] = "luat-dau-tu/L143-2025.md"
+    data["documents"][0]["path"] = "luat-dau-tu/L143-2025-QH15.md"
     with open(p, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 

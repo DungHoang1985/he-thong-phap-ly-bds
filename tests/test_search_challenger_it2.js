@@ -13,7 +13,7 @@ function setupEnvironment() {
   const domElements = {};
   const windowMock = {
     location: {
-      pathname: 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/L143-2025.html',
+      pathname: 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/L143-2025-QH15.html',
       hash: ''
     },
     sessionStorage: {
@@ -161,11 +161,11 @@ let nd96HighArticlesFound = 0;
 for (let n = 81; n <= 112; n++) {
   const query = `Điều ${n}`;
   const results = searchIndex(query, 5);
-  if (results.length > 0 && results[0].doc.doc_id === 'ND96-2026' && results[0].doc.title.startsWith(`Điều ${n}.`)) {
+  if (results.length > 0 && results[0].doc.doc_id === 'ND96-2026-CP' && results[0].doc.title.startsWith(`Điều ${n}.`)) {
     nd96HighArticlesFound++;
   }
 }
-record('Sweep', 'ND96-2026 high articles (Điều 81-112) resolve to target article as top-1', nd96HighArticlesFound === 32,
+record('Sweep', 'ND96-2026-CP high articles (Điều 81-112) resolve to target article as top-1', nd96HighArticlesFound === 32,
   `Verified ${nd96HighArticlesFound}/32 ND96 high articles`);
 
 // 1.4 Title cross-reference inspection (Điều 52 returns direct matches above Điều 103 cross-reference)
@@ -228,7 +228,7 @@ record('Whitespace', 'Unicode Non-Breaking Space (\\u00A0) query normalizes and 
 // Mixed whitespace (spaces, tabs, newlines, carriage returns)
 const mixedWsQuery = ' \t \r\n  Điều \t\t 14 \r\n  ';
 const resMixedWs = searchIndex(mixedWsQuery, 5);
-const mixedWsCorrect = resMixedWs.length > 0 && resMixedWs[0].doc.doc_id === 'L143-2025' && resMixedWs[0].doc.title.includes('Điều 14');
+const mixedWsCorrect = resMixedWs.length > 0 && resMixedWs[0].doc.doc_id === 'L143-2025-QH15' && resMixedWs[0].doc.title.includes('Điều 14');
 record('Whitespace', 'Extreme mixed whitespace query " \\t \\r\\n Điều \\t\\t 14 \\r\\n " matches L143 Điều 14 top-1', mixedWsCorrect,
   resMixedWs.length > 0 ? resMixedWs[0].doc.title : 'None');
 

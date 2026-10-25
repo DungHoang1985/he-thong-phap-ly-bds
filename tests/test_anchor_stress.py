@@ -6,7 +6,7 @@ Verifies that scripts/validate_structure.py strictly detects and rejects:
 2. Injected duplicate anchor across different nodes (e.g. node2["anchor"] = node1["anchor"]).
 3. Injected anchor mismatch on nested structural nodes (Clause and Point nodes).
 4. Injected duplicate anchor across different node types (e.g. Clause duplicating Article anchor).
-5. Cross-corpus verification across all 3 documents (L143-2025, ND96-2026, TT55-2026).
+5. Cross-corpus verification across all 3 documents (L143-2025-QH15, ND96-2026-CP, TT55-2026-BTC).
 
 Each corruption must cause validate_structure.py to:
 - Exit with returncode == 1.
@@ -35,7 +35,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 def run_validator_in_isolated_env(
     mutator_fn: Callable[[Path], None],
-    doc_id: str = "L143-2025",
+    doc_id: str = "L143-2025-QH15",
 ) -> tuple[subprocess.CompletedProcess, dict[str, Any]]:
     """Copies required directories to a temporary workspace, applies mutation, runs validator,
     and returns (subprocess.CompletedProcess, report_json_dict).
@@ -75,7 +75,7 @@ def run_validator_in_isolated_env(
 class TestAnchorMismatchStress:
     """Stress tests verifying rejection of anchor mismatches against canonical IDs."""
 
-    @pytest.mark.parametrize("doc_id", ["L143-2025", "ND96-2026", "TT55-2026"])
+    @pytest.mark.parametrize("doc_id", ["L143-2025-QH15", "ND96-2026-CP", "TT55-2026-BTC"])
     def test_injected_anchor_mismatch_article(self, doc_id: str):
         """Injects node['anchor'] = 'wrong-anchor' on an Article node.
         Must cause validate_structure.py to exit with code 1 and record anchor mismatch.
@@ -115,7 +115,7 @@ class TestAnchorMismatchStress:
         assert "Anchor mismatches" in check.get("error", "")
         assert "wrong-anchor" in check.get("error", "")
 
-    @pytest.mark.parametrize("doc_id", ["L143-2025", "ND96-2026"])
+    @pytest.mark.parametrize("doc_id", ["L143-2025-QH15", "ND96-2026-CP"])
     def test_injected_anchor_mismatch_clause(self, doc_id: str):
         """Injects node['anchor'] = 'corrupted-clause-anchor' on a nested Clause node.
         Must cause validate_structure.py to exit with code 1 and record anchor mismatch.
@@ -153,7 +153,7 @@ class TestAnchorMismatchStress:
         assert "Anchor mismatches" in check.get("error", "")
         assert "corrupted-clause-anchor" in check.get("error", "")
 
-    @pytest.mark.parametrize("doc_id", ["L143-2025", "ND96-2026"])
+    @pytest.mark.parametrize("doc_id", ["L143-2025-QH15", "ND96-2026-CP"])
     def test_injected_anchor_mismatch_point(self, doc_id: str):
         """Injects node['anchor'] = 'corrupted-point-anchor' on a nested Point node.
         Must cause validate_structure.py to exit with code 1 and record anchor mismatch.
@@ -198,7 +198,7 @@ class TestAnchorMismatchStress:
 class TestDuplicateAnchorStress:
     """Stress tests verifying rejection of duplicate anchors across different nodes."""
 
-    @pytest.mark.parametrize("doc_id", ["L143-2025", "ND96-2026", "TT55-2026"])
+    @pytest.mark.parametrize("doc_id", ["L143-2025-QH15", "ND96-2026-CP", "TT55-2026-BTC"])
     def test_injected_duplicate_anchor_same_type(self, doc_id: str):
         """Injects node2['anchor'] = node1['anchor'] across two distinct Article nodes.
         Note: Canonical IDs remain distinct, so ID check alone would NOT catch this.
@@ -240,7 +240,7 @@ class TestDuplicateAnchorStress:
         Must cause validate_structure.py to exit with code 1.
         """
         def mutate(tmp: Path):
-            p = tmp / "data" / "documents" / "L143-2025.json"
+            p = tmp / "data" / "documents" / "L143-2025-QH15.json"
             with open(p, "r", encoding="utf-8") as f:
                 data = json.load(f)
 
@@ -265,13 +265,13 @@ class TestDuplicateAnchorStress:
             with open(p, "w", encoding="utf-8") as f:
                 json.dump(data, f, ensure_ascii=False, indent=2)
 
-        res, report = run_validator_in_isolated_env(mutate, doc_id="L143-2025")
+        res, report = run_validator_in_isolated_env(mutate, doc_id="L143-2025-QH15")
         assert res.returncode == 1, (
             f"Validator failed to reject cross-type duplicate anchor (exit {res.returncode}):\n{res.stdout}"
         )
         assert "FAIL" in res.stdout
         assert "id_uniqueness" in res.stdout
-        check = report["documents"]["L143-2025"]["checks"]["id_uniqueness"]
+        check = report["documents"]["L143-2025-QH15"]["checks"]["id_uniqueness"]
         assert check["status"] == "FAIL"
         assert "Duplicate anchors detected" in check.get("error", "") or "Anchor mismatches" in check.get("error", "")
 
@@ -290,7 +290,7 @@ def run_standalone():
 
     # Case 1: L143 Article anchor mismatch
     def mut_l143_mismatch(tmp: Path):
-        p = tmp / "data" / "documents" / "L143-2025.json"
+        p = tmp / "data" / "documents" / "L143-2025-QH15.json"
         with open(p, "r", encoding="utf-8") as f:
             d = json.load(f)
         for n in d["nodes"]:
@@ -301,11 +301,11 @@ def run_standalone():
         with open(p, "w", encoding="utf-8") as f:
             json.dump(d, f, ensure_ascii=False, indent=2)
 
-    cases.append(("Case 1: L143-2025 Article Anchor Mismatch ('wrong-l143-d1-anchor')", mut_l143_mismatch, "L143-2025"))
+    cases.append(("Case 1: L143-2025-QH15 Article Anchor Mismatch ('wrong-l143-d1-anchor')", mut_l143_mismatch, "L143-2025-QH15"))
 
     # Case 2: ND96 Clause anchor mismatch
     def mut_nd96_clause_mismatch(tmp: Path):
-        p = tmp / "data" / "documents" / "ND96-2026.json"
+        p = tmp / "data" / "documents" / "ND96-2026-CP.json"
         with open(p, "r", encoding="utf-8") as f:
             d = json.load(f)
         for n in d["nodes"]:
@@ -317,11 +317,11 @@ def run_standalone():
         with open(p, "w", encoding="utf-8") as f:
             json.dump(d, f, ensure_ascii=False, indent=2)
 
-    cases.append(("Case 2: ND96-2026 Clause Anchor Mismatch ('wrong-clause-anchor')", mut_nd96_clause_mismatch, "ND96-2026"))
+    cases.append(("Case 2: ND96-2026-CP Clause Anchor Mismatch ('wrong-clause-anchor')", mut_nd96_clause_mismatch, "ND96-2026-CP"))
 
     # Case 3: TT55 Article anchor mismatch
     def mut_tt55_mismatch(tmp: Path):
-        p = tmp / "data" / "documents" / "TT55-2026.json"
+        p = tmp / "data" / "documents" / "TT55-2026-BTC.json"
         with open(p, "r", encoding="utf-8") as f:
             d = json.load(f)
         for n in d["nodes"]:
@@ -331,11 +331,11 @@ def run_standalone():
         with open(p, "w", encoding="utf-8") as f:
             json.dump(d, f, ensure_ascii=False, indent=2)
 
-    cases.append(("Case 3: TT55-2026 Article Anchor Mismatch ('wrong-tt55-d1-anchor')", mut_tt55_mismatch, "TT55-2026"))
+    cases.append(("Case 3: TT55-2026-BTC Article Anchor Mismatch ('wrong-tt55-d1-anchor')", mut_tt55_mismatch, "TT55-2026-BTC"))
 
     # Case 4: L143 Duplicate anchor across Articles
     def mut_l143_duplicate(tmp: Path):
-        p = tmp / "data" / "documents" / "L143-2025.json"
+        p = tmp / "data" / "documents" / "L143-2025-QH15.json"
         with open(p, "r", encoding="utf-8") as f:
             d = json.load(f)
         arts = []
@@ -347,11 +347,11 @@ def run_standalone():
         with open(p, "w", encoding="utf-8") as f:
             json.dump(d, f, ensure_ascii=False, indent=2)
 
-    cases.append(("Case 4: L143-2025 Duplicate Anchor Across Articles", mut_l143_duplicate, "L143-2025"))
+    cases.append(("Case 4: L143-2025-QH15 Duplicate Anchor Across Articles", mut_l143_duplicate, "L143-2025-QH15"))
 
     # Case 5: ND96 Duplicate anchor across Articles
     def mut_nd96_duplicate(tmp: Path):
-        p = tmp / "data" / "documents" / "ND96-2026.json"
+        p = tmp / "data" / "documents" / "ND96-2026-CP.json"
         with open(p, "r", encoding="utf-8") as f:
             d = json.load(f)
         arts = []
@@ -363,11 +363,11 @@ def run_standalone():
         with open(p, "w", encoding="utf-8") as f:
             json.dump(d, f, ensure_ascii=False, indent=2)
 
-    cases.append(("Case 5: ND96-2026 Duplicate Anchor Across Articles", mut_nd96_duplicate, "ND96-2026"))
+    cases.append(("Case 5: ND96-2026-CP Duplicate Anchor Across Articles", mut_nd96_duplicate, "ND96-2026-CP"))
 
     # Case 6: Cross-type duplicate anchor (Clause reusing Article anchor)
     def mut_cross_type_duplicate(tmp: Path):
-        p = tmp / "data" / "documents" / "L143-2025.json"
+        p = tmp / "data" / "documents" / "L143-2025-QH15.json"
         with open(p, "r", encoding="utf-8") as f:
             d = json.load(f)
         for n in d["nodes"]:
@@ -382,7 +382,7 @@ def run_standalone():
         with open(p, "w", encoding="utf-8") as f:
             json.dump(d, f, ensure_ascii=False, indent=2)
 
-    cases.append(("Case 6: Cross-Type Duplicate Anchor (Clause reusing Article Anchor)", mut_cross_type_duplicate, "L143-2025"))
+    cases.append(("Case 6: Cross-Type Duplicate Anchor (Clause reusing Article Anchor)", mut_cross_type_duplicate, "L143-2025-QH15"))
 
     all_passed = True
     for title, mut_fn, doc_id in cases:

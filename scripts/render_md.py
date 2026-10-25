@@ -5,8 +5,8 @@ The ingest.py canonical JSON uses a TREE structure:
   CHAPTER → children: [ARTICLE → children: [CLAUSE → children: [POINT]]]
 
 Every node at every level has:
-  - id:     e.g. L143-2025::D8::K2
-  - anchor: e.g. L143-2025-D8-K2   (already correct!)
+  - id:     e.g. L143-2025-QH15::D8::K2
+  - anchor: e.g. L143-2025-QH15-D8-K2   (already correct!)
   - blocks: list of {kind, text} or {kind, rows}
   - children: list of sub-nodes (same structure, recursive)
 

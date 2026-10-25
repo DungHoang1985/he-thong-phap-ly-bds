@@ -27,8 +27,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import ids  # ids.py là nguồn duy nhất của neo HTML; nhập sau khi thêm đường dẫn scripts
 
-TEN_NGAN = {"L143-2025": "Luật Đầu tư 143/2025", "ND96-2026": "Nghị định 96/2026",
-            "TT55-2026": "Thông tư 55/2026"}
+TEN_NGAN = {"L143-2025-QH15": "Luật Đầu tư 143/2025", "ND96-2026-CP": "Nghị định 96/2026",
+            "TT55-2026-BTC": "Thông tư 55/2026"}
 
 
 def doc_json(p: Path):
@@ -37,7 +37,7 @@ def doc_json(p: Path):
 
 
 def nhan_nut(node_id: str) -> str:
-    """Đổi mã chuẩn sang lời thường: 'ND96-2026::D25::K2::P-a' → 'Nghị định 96/2026 — Điều 25 khoản 2 điểm a'."""
+    """Đổi mã chuẩn sang lời thường: 'ND96-2026-CP::D25::K2::P-a' → 'Nghị định 96/2026 — Điều 25 khoản 2 điểm a'."""
     phan = node_id.split("::")
     van_ban = TEN_NGAN.get(phan[0], phan[0])
     loi = []

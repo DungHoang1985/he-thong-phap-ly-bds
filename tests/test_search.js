@@ -16,7 +16,7 @@ console.log('===============================================================\n')
 // 1. Setup DOM / Browser Simulation Environment
 const windowMock = {
   location: {
-    pathname: 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/L143-2025.html',
+    pathname: 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/L143-2025-QH15.html',
     hash: ''
   },
   sessionStorage: {
@@ -116,9 +116,9 @@ assert(docsCount >= 200, `Expected at least 200 documents, found ${docsCount}`);
 // Verify all 3 document codes are present in the index
 const docIds = new Set(sandbox.window.__SEARCH_INDEX__.docs.map(d => d.doc_id));
 console.log(`  Indexed document IDs: ${Array.from(docIds).join(', ')}`);
-assert(docIds.has('L143-2025'), 'L143-2025 must be present in index');
-assert(docIds.has('ND96-2026'), 'ND96-2026 must be present in index');
-assert(docIds.has('TT55-2026'), 'TT55-2026 must be present in index');
+assert(docIds.has('L143-2025-QH15'), 'L143-2025-QH15 must be present in index');
+assert(docIds.has('ND96-2026-CP'), 'ND96-2026-CP must be present in index');
+assert(docIds.has('TT55-2026-BTC'), 'TT55-2026-BTC must be present in index');
 console.log('✓ All 3 legal documents present in search index');
 
 // 3. Load site/js/legal_search.js
@@ -132,22 +132,22 @@ assert(sandbox.window.__LEGAL_SEARCH__, 'window.__LEGAL_SEARCH__ helper must be 
 const { stripVN, searchIndex, highlightMatches, extractSnippet, resolveResultUrl } = sandbox.window.__LEGAL_SEARCH__;
 console.log('✓ Legal search engine initialized in runtime context');
 
-// 4. Test Acceptance Condition 1: "Điều 14" -> Result #1 is Điều 14 in L143-2025
+// 4. Test Acceptance Condition 1: "Điều 14" -> Result #1 is Điều 14 in L143-2025-QH15
 console.log('\n[TEST 3] Acceptance Condition 1: Query "Điều 14"');
 const resDieu14 = searchIndex('Điều 14', 10);
 assert(resDieu14.length > 0, 'Search for "Điều 14" must return results');
 const top1 = resDieu14[0];
 console.log(`  Top result #1: [Score ${top1.score}] (${top1.doc.doc_id}) ${top1.doc.title}`);
 console.log(`  Location: ${top1.doc.location}`);
-assert.strictEqual(top1.doc.doc_id, 'L143-2025', 'Result #1 must be in Law L143-2025');
+assert.strictEqual(top1.doc.doc_id, 'L143-2025-QH15', 'Result #1 must be in Law L143-2025-QH15');
 assert(top1.doc.title.includes('Điều 14'), 'Result #1 title must contain Điều 14');
-assert.strictEqual(top1.doc.location, 'luat-dau-tu/L143-2025.html#L143-2025-D14', 'Result #1 location must match L143-2025-D14');
-console.log('✓ Acceptance Condition 1 PASSED: "Điều 14" -> result #1 is Điều 14 in L143-2025');
+assert.strictEqual(top1.doc.location, 'luat-dau-tu/L143-2025-QH15.html#L143-2025-QH15-D14', 'Result #1 location must match L143-2025-QH15-D14');
+console.log('✓ Acceptance Condition 1 PASSED: "Điều 14" -> result #1 is Điều 14 in L143-2025-QH15');
 
 // Also test lowercase unaccented "dieu 14"
 const resDieu14Lower = searchIndex('dieu 14', 10);
-assert.strictEqual(resDieu14Lower[0].doc.doc_id, 'L143-2025', 'Unaccented "dieu 14" result #1 must be in Law L143-2025');
-assert.strictEqual(resDieu14Lower[0].doc.location, 'luat-dau-tu/L143-2025.html#L143-2025-D14');
+assert.strictEqual(resDieu14Lower[0].doc.doc_id, 'L143-2025-QH15', 'Unaccented "dieu 14" result #1 must be in Law L143-2025-QH15');
+assert.strictEqual(resDieu14Lower[0].doc.location, 'luat-dau-tu/L143-2025-QH15.html#L143-2025-QH15-D14');
 console.log('✓ Unaccented "dieu 14" identical top match: PASSED');
 
 // 5. Test Acceptance Condition 2: "uu dai dau tu" (unaccented) -> >= 5 results from >= 2 documents
@@ -192,30 +192,30 @@ console.log('✓ Highlighting 1:1 mapping assertion: SUCCESS!');
 
 // 8. Test Relative URL Resolution under file:// protocol
 console.log('\n[TEST 7] URL Resolution on file:// Protocol');
-// Case A: From a subpage (e.g. luat-dau-tu/L143-2025.html)
-windowMock.location.pathname = 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/L143-2025.html';
-const urlSubSame = resolveResultUrl('luat-dau-tu/L143-2025.html#L143-2025-D14');
-const urlSubDiff = resolveResultUrl('luat-dau-tu/ND96-2026.html#ND96-2026-D14');
+// Case A: From a subpage (e.g. luat-dau-tu/L143-2025-QH15.html)
+windowMock.location.pathname = 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/L143-2025-QH15.html';
+const urlSubSame = resolveResultUrl('luat-dau-tu/L143-2025-QH15.html#L143-2025-QH15-D14');
+const urlSubDiff = resolveResultUrl('luat-dau-tu/ND96-2026-CP.html#ND96-2026-CP-D14');
 const urlSubRoot = resolveResultUrl('index.html');
 console.log(`  Subpage -> same dir doc:  ${urlSubDiff}`);
 console.log(`  Subpage -> root doc:      ${urlSubRoot}`);
-assert.strictEqual(urlSubDiff, 'ND96-2026.html#ND96-2026-D14');
+assert.strictEqual(urlSubDiff, 'ND96-2026-CP.html#ND96-2026-CP-D14');
 assert.strictEqual(urlSubRoot, '../index.html');
 
 // Case B: From root page (e.g. index.html)
 windowMock.location.pathname = 'D:/ANTIGRAVITY/project 7/legal-portal/site/index.html';
-const urlRootSub = resolveResultUrl('luat-dau-tu/L143-2025.html#L143-2025-D14');
+const urlRootSub = resolveResultUrl('luat-dau-tu/L143-2025-QH15.html#L143-2025-QH15-D14');
 console.log(`  Root page -> subpage doc: ${urlRootSub}`);
-assert.strictEqual(urlRootSub, 'luat-dau-tu/L143-2025.html#L143-2025-D14');
+assert.strictEqual(urlRootSub, 'luat-dau-tu/L143-2025-QH15.html#L143-2025-QH15-D14');
 console.log('✓ URL resolution on file:// protocol PASSED');
 
 // 9. Test Multi-tier Legal Ranking: Law > Decree > Circular
 console.log('\n[TEST 8] Legal Hierarchy Precedence Ranking');
-// 9.1 Article 14 exists in both L143-2025 and ND96-2026: L143 must rank higher than ND96
+// 9.1 Article 14 exists in both L143-2025-QH15 and ND96-2026-CP: L143 must rank higher than ND96
 const resD14Both = searchIndex('Điều 14', 10);
-const d14L143Index = resD14Both.findIndex(r => r.doc.doc_id === 'L143-2025' && r.doc.title.includes('Điều 14'));
-const d14ND96Index = resD14Both.findIndex(r => r.doc.doc_id === 'ND96-2026' && r.doc.title.includes('Điều 14'));
-console.log(`  Điều 14 rank: L143-2025 is #${d14L143Index + 1} (Score ${resD14Both[d14L143Index].score}), ND96-2026 is #${d14ND96Index + 1} (Score ${resD14Both[d14ND96Index].score})`);
+const d14L143Index = resD14Both.findIndex(r => r.doc.doc_id === 'L143-2025-QH15' && r.doc.title.includes('Điều 14'));
+const d14ND96Index = resD14Both.findIndex(r => r.doc.doc_id === 'ND96-2026-CP' && r.doc.title.includes('Điều 14'));
+console.log(`  Điều 14 rank: L143-2025-QH15 is #${d14L143Index + 1} (Score ${resD14Both[d14L143Index].score}), ND96-2026-CP is #${d14ND96Index + 1} (Score ${resD14Both[d14ND96Index].score})`);
 assert(d14L143Index !== -1, 'L143 Điều 14 must be found');
 assert(d14ND96Index !== -1, 'ND96 Điều 14 must be found');
 assert(d14L143Index < d14ND96Index, 'Law L143 Điều 14 must rank strictly higher than Decree ND96 Điều 14');
@@ -223,8 +223,8 @@ assert(resD14Both[d14L143Index].score > resD14Both[d14ND96Index].score, 'Law L14
 
 // 9.2 General query: across 100 results, L143 precedence (+500) places L143 ahead of ND96 (+300)
 const resGeneric = searchIndex('đầu tư', 100);
-const l143Rank = resGeneric.findIndex(r => r.doc.doc_id === 'L143-2025');
-const nd96Rank = resGeneric.findIndex(r => r.doc.doc_id === 'ND96-2026');
+const l143Rank = resGeneric.findIndex(r => r.doc.doc_id === 'L143-2025-QH15');
+const nd96Rank = resGeneric.findIndex(r => r.doc.doc_id === 'ND96-2026-CP');
 console.log(`  Generic term "đầu tư": first L143 rank is #${l143Rank + 1}, first ND96 rank is #${nd96Rank + 1}`);
 assert(l143Rank !== -1 && nd96Rank !== -1, 'Both L143 and ND96 must appear in results');
 assert(l143Rank < nd96Rank, 'Law L143 must appear before Decree ND96 due to +500 vs +300 document precedence boost');

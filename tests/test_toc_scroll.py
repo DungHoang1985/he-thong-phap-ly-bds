@@ -4,7 +4,7 @@ Automated verification suite for Table of Contents (TOC) Full Vertical Scrolling
 High-Visibility Scrollbar, and Compact Typography (Milestone 7: Requirement R3).
 
 Verifies:
-1. All 136+ headings present in site/luat-dau-tu/ND96-2026.html TOC DOM (Điều 1 to Điều 112, Appendices).
+1. All 136+ headings present in site/luat-dau-tu/ND96-2026-CP.html TOC DOM (Điều 1 to Điều 112, Appendices).
 2. The CSS rules are present and valid in docs/css/legal.css and site/css/legal.css.
 3. Initial visible items >= 10 and scrollability to bottom items (Điều 101, Điều 112, Phụ lục II).
 4. MkDocs build succeeds with exit code 0 and 0 broken links.
@@ -112,60 +112,60 @@ def _eval_cdp_js(ws, expr, msg_id=1):
 # =========================================================================
 
 def test_toc_dom_all_136_plus_headings_present():
-    """Verify all 136+ headings are present in site/luat-dau-tu/ND96-2026.html TOC DOM."""
-    nd96_path = os.path.join(PROJECT_ROOT, "site", "luat-dau-tu", "ND96-2026.html")
+    """Verify all 136+ headings are present in site/luat-dau-tu/ND96-2026-CP.html TOC DOM."""
+    nd96_path = os.path.join(PROJECT_ROOT, "site", "luat-dau-tu", "ND96-2026-CP.html")
     assert os.path.exists(nd96_path), f"File {nd96_path} does not exist. Run mkdocs build first."
 
     with open(nd96_path, "r", encoding="utf-8") as f:
         soup = BeautifulSoup(f.read(), "html.parser")
 
     secondary = soup.find("div", class_="md-sidebar--secondary")
-    assert secondary is not None, "Secondary sidebar (.md-sidebar--secondary) not found in ND96-2026.html"
+    assert secondary is not None, "Secondary sidebar (.md-sidebar--secondary) not found in ND96-2026-CP.html"
 
     toc_links = secondary.find_all("a", class_="md-nav__link")
     total_links = len(toc_links)
-    assert total_links >= 136, f"Expected >= 136 TOC navigation links in ND96-2026, found {total_links}"
+    assert total_links >= 136, f"Expected >= 136 TOC navigation links in ND96-2026-CP, found {total_links}"
 
     hrefs = {a.get("href") for a in toc_links}
 
     # Verify all 112 Điều exist in TOC
     for i in range(1, 113):
-        expected_dieu = f"#ND96-2026-D{i}"
-        assert expected_dieu in hrefs, f"Missing {expected_dieu} in ND96-2026 TOC"
+        expected_dieu = f"#ND96-2026-CP-D{i}"
+        assert expected_dieu in hrefs, f"Missing {expected_dieu} in ND96-2026-CP TOC"
 
     # Verify Chapters exist in TOC
-    chapters = ["#ND96-2026-CH-I", "#ND96-2026-CH-II", "#ND96-2026-CH-III", "#ND96-2026-CH-IV",
-                "#ND96-2026-CH-V", "#ND96-2026-CH-VI", "#ND96-2026-CH-VII", "#ND96-2026-CH-VIII"]
+    chapters = ["#ND96-2026-CP-CH-I", "#ND96-2026-CP-CH-II", "#ND96-2026-CP-CH-III", "#ND96-2026-CP-CH-IV",
+                "#ND96-2026-CP-CH-V", "#ND96-2026-CP-CH-VI", "#ND96-2026-CP-CH-VII", "#ND96-2026-CP-CH-VIII"]
     for ch in chapters:
-        assert ch in hrefs, f"Missing chapter {ch} in ND96-2026 TOC"
+        assert ch in hrefs, f"Missing chapter {ch} in ND96-2026-CP TOC"
 
     # Verify Appendices exist in TOC
-    assert "#ND96-2026-PL-I" in hrefs, "Missing Phụ lục I (#ND96-2026-PL-I) in ND96-2026 TOC"
-    assert "#ND96-2026-PL-II" in hrefs, "Missing Phụ lục II (#ND96-2026-PL-II) in ND96-2026 TOC"
+    assert "#ND96-2026-CP-PL-I" in hrefs, "Missing Phụ lục I (#ND96-2026-CP-PL-I) in ND96-2026-CP TOC"
+    assert "#ND96-2026-CP-PL-II" in hrefs, "Missing Phụ lục II (#ND96-2026-CP-PL-II) in ND96-2026-CP TOC"
 
 
 def test_toc_dom_other_documents():
-    """Verify TOC completeness in L143-2025.html and TT55-2026.html."""
-    l143_path = os.path.join(PROJECT_ROOT, "site", "luat-dau-tu", "L143-2025.html")
+    """Verify TOC completeness in L143-2025-QH15.html and TT55-2026-BTC.html."""
+    l143_path = os.path.join(PROJECT_ROOT, "site", "luat-dau-tu", "L143-2025-QH15.html")
     assert os.path.exists(l143_path), f"File {l143_path} does not exist."
     with open(l143_path, "r", encoding="utf-8") as f:
         soup_l143 = BeautifulSoup(f.read(), "html.parser")
     links_l143 = soup_l143.find("div", class_="md-sidebar--secondary").find_all("a", class_="md-nav__link")
-    assert len(links_l143) >= 60, f"Expected >= 60 TOC links in L143-2025, found {len(links_l143)}"
+    assert len(links_l143) >= 60, f"Expected >= 60 TOC links in L143-2025-QH15, found {len(links_l143)}"
     hrefs_l143 = {a.get("href") for a in links_l143}
-    assert "#L143-2025-D1" in hrefs_l143
-    assert "#L143-2025-D52" in hrefs_l143
-    assert "#L143-2025-PL-IV" in hrefs_l143
+    assert "#L143-2025-QH15-D1" in hrefs_l143
+    assert "#L143-2025-QH15-D52" in hrefs_l143
+    assert "#L143-2025-QH15-PL-IV" in hrefs_l143
 
-    tt55_path = os.path.join(PROJECT_ROOT, "site", "luat-dau-tu", "TT55-2026.html")
+    tt55_path = os.path.join(PROJECT_ROOT, "site", "luat-dau-tu", "TT55-2026-BTC.html")
     assert os.path.exists(tt55_path), f"File {tt55_path} does not exist."
     with open(tt55_path, "r", encoding="utf-8") as f:
         soup_tt55 = BeautifulSoup(f.read(), "html.parser")
     links_tt55 = soup_tt55.find("div", class_="md-sidebar--secondary").find_all("a", class_="md-nav__link")
-    assert len(links_tt55) >= 5, f"Expected >= 5 TOC links in TT55-2026, found {len(links_tt55)}"
+    assert len(links_tt55) >= 5, f"Expected >= 5 TOC links in TT55-2026-BTC, found {len(links_tt55)}"
     hrefs_tt55 = {a.get("href") for a in links_tt55}
-    assert "#TT55-2026-D1" in hrefs_tt55
-    assert "#TT55-2026-PL-II" in hrefs_tt55
+    assert "#TT55-2026-BTC-D1" in hrefs_tt55
+    assert "#TT55-2026-BTC-PL-II" in hrefs_tt55
 
 
 # =========================================================================
@@ -238,7 +238,7 @@ def test_toc_browser_visibility_and_scrollability():
     """Verify initially visible items >= 10 and vertical scrollability to bottom items in live browser."""
     # Browser binary, free port, flags and profile: tests/browser_helper.py
     # (pytest.skip with the reason only when the machine has no Chromium-family browser).
-    proc = BrowserProcess(site_page_url("ND96-2026"), window_size="1400,900")
+    proc = BrowserProcess(site_page_url("ND96-2026-CP"), window_size="1400,900")
     try:
         target_page = proc.page
         assert target_page is not None, "Failed to connect to headless Edge browser target"
@@ -246,7 +246,7 @@ def test_toc_browser_visibility_and_scrollability():
         host, ws_port, path = proc.ws_endpoint()
         ws = SimpleWebSocket(host, ws_port, path)
         assert wait_until(lambda e: _eval_cdp_js(ws, e, 90), "document.readyState === 'complete'"), \
-            "ND96-2026.html did not finish loading"
+            "ND96-2026-CP.html did not finish loading"
         time.sleep(1.0)  # Allow page JS and stylesheets to initialize
 
         # Query 1: Evaluate sticky positioning and initially visible items
@@ -270,7 +270,7 @@ def test_toc_browser_visibility_and_scrollability():
             }
 
             // Check scrollability to Điều 101
-            const link101 = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-D101"]');
+            const link101 = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-CP-D101"]');
             let is101Visible = false;
             if (link101) {
                 link101.scrollIntoView({ block: "center" });
@@ -279,7 +279,7 @@ def test_toc_browser_visibility_and_scrollability():
             }
 
             // Check scrollability to bottom-most item Phụ lục II
-            const lastItem = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-PL-II"]');
+            const lastItem = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-CP-PL-II"]');
             let isLastVisible = false;
             if (lastItem) {
                 lastItem.scrollIntoView({ block: "center" });

@@ -41,7 +41,7 @@ if sys.platform == "win32":
 # 1. FIXTURES & DATA LOADERS
 # ==============================================================================
 
-CORPUS_DOCS = ["L143-2025", "ND96-2026", "TT55-2026"]
+CORPUS_DOCS = ["L143-2025-QH15", "ND96-2026-CP", "TT55-2026-BTC"]
 
 
 @pytest.fixture(scope="session")
@@ -254,7 +254,7 @@ class TestCitationEngineCLI:
         assert res.returncode == 0, f"--all failed:\n{res.stderr}\n{res.stdout}"
 
     def test_cli_single_doc_execution(self, project_root: Path):
-        cmd = [sys.executable, str(project_root / "scripts" / "citation_engine.py"), "--doc-id", "ND96-2026"]
+        cmd = [sys.executable, str(project_root / "scripts" / "citation_engine.py"), "--doc-id", "ND96-2026-CP"]
         env = {**os.environ, "PYTHONUTF8": "1"}
         res = subprocess.run(cmd, cwd=project_root, env=env, capture_output=True, text=True)
         assert res.returncode == 0, f"--doc-id failed:\n{res.stderr}\n{res.stdout}"
@@ -577,7 +577,7 @@ class TestMutationSensitivity:
             "source": {"node": target_sdd.get("source_node"), "block": 0},
             "text": target_sdd.get("span"),
             "status": "VALIDATED",
-            "targets": [f"{target_sdd.get('source_doc', 'L143-2025')}::D1"],
+            "targets": [f"{target_sdd.get('source_doc', 'L143-2025-QH15')}::D1"],
         }
         evaluator = TestGoldSetVerification()
         passed, failures = evaluator._evaluate_cases([target_sdd], [mutated_cit])
@@ -597,7 +597,7 @@ class TestMutationSensitivity:
             "source": {"node": target_neg.get("source_node"), "block": 0},
             "text": target_neg.get("span"),
             "status": "VALIDATED",
-            "targets": ["L143-2025::D1"],
+            "targets": ["L143-2025-QH15::D1"],
         }
         evaluator = TestGoldSetVerification()
         passed, failures = evaluator._evaluate_cases([target_neg], [mutated_cit])
@@ -622,8 +622,8 @@ class TestMutationSensitivity:
         """MUT-CIT-4: Inject orphan target node into graph edge -> verify target existence check catches it."""
         mutated_graph = copy.deepcopy(citation_graph_data)
         mutated_graph.setdefault("edges", []).append({
-            "source": "ND96-2026::D4",
-            "target": "L143-2025::D99999",
+            "source": "ND96-2026-CP::D4",
+            "target": "L143-2025-QH15::D99999",
             "status": "VALIDATED",
         })
         errors = audit_graph_integrity(mutated_graph, all_canonical_nodes)
@@ -666,7 +666,7 @@ class TestMutationSensitivity:
             output_dir=project_root / "data" / "citations",
         )
         engine.alias_map["luật kiểm thử trùng lặp"] = "COLLISION"
-        doc_id, status, reason = engine.resolve_docref("luật kiểm thử trùng lặp", "ND96-2026", next_token="")
+        doc_id, status, reason = engine.resolve_docref("luật kiểm thử trùng lặp", "ND96-2026-CP", next_token="")
         assert status == "AMBIGUOUS", f"Engine failed to flag alias collision! Got status={status}"
         assert reason == "alias_collision", f"Engine failed to set reason alias_collision! Got {reason}"
         assert doc_id is None, f"Engine leaked doc_id on alias collision! Got {doc_id}"
@@ -681,7 +681,7 @@ class TestMutationSensitivity:
         if "luật đầu tư" in engine.alias_map:
             del engine.alias_map["luật đầu tư"]
         for tok in ["số", "năm", "ngày"]:
-            doc_id, status, reason = engine.resolve_docref("Luật Đầu tư", "ND96-2026", next_token=tok)
+            doc_id, status, reason = engine.resolve_docref("Luật Đầu tư", "ND96-2026-CP", next_token=tok)
             assert status == "AMBIGUOUS", f"Forbidden follower '{tok}' was not rejected as AMBIGUOUS! Got {status}"
             assert reason in ("unknown_follower", "forbidden_follower"), f"Expected forbidden/unknown follower reason, got {reason}"
             assert doc_id is None, f"Forbidden follower '{tok}' leaked doc_id {doc_id}!"
@@ -732,7 +732,7 @@ def run_mutation_checks(
                 "source": {"node": target_sdd.get("source_node"), "block": 0},
                 "text": target_sdd.get("span"),
                 "status": "VALIDATED",
-                "targets": [f"{target_sdd.get('source_doc', 'L143-2025')}::D1"],
+                "targets": [f"{target_sdd.get('source_doc', 'L143-2025-QH15')}::D1"],
             }
             passed, failures = evaluator._evaluate_cases([target_sdd], [mutated_cit1])
             if failures and any("Status mismatch" in f for f in failures):
@@ -754,7 +754,7 @@ def run_mutation_checks(
                 "source": {"node": target_neg.get("source_node"), "block": 0},
                 "text": target_neg.get("span"),
                 "status": "VALIDATED",
-                "targets": ["L143-2025::D1"],
+                "targets": ["L143-2025-QH15::D1"],
             }
             passed, failures = evaluator._evaluate_cases([target_neg], [mutated_cit2])
             if failures and any("misclassified as VALIDATED" in f for f in failures):
@@ -784,8 +784,8 @@ def run_mutation_checks(
     try:
         mutated_graph = copy.deepcopy(citation_graph_data)
         mutated_graph.setdefault("edges", []).append({
-            "source": "ND96-2026::D4",
-            "target": "L143-2025::D99999",
+            "source": "ND96-2026-CP::D4",
+            "target": "L143-2025-QH15::D99999",
             "status": "VALIDATED",
         })
         errors = audit_graph_integrity(mutated_graph, all_canonical_nodes)
@@ -836,7 +836,7 @@ def run_mutation_checks(
             output_dir=project_root / "data" / "citations",
         )
         engine.alias_map["luật kiểm thử trùng lặp"] = "COLLISION"
-        doc_id, status, reason = engine.resolve_docref("luật kiểm thử trùng lặp", "ND96-2026", next_token="")
+        doc_id, status, reason = engine.resolve_docref("luật kiểm thử trùng lặp", "ND96-2026-CP", next_token="")
         if status == "AMBIGUOUS" and reason == "alias_collision" and doc_id is None:
             matrix["MUT-CIT-7_alias_collision_leak"] = "CAUGHT"
         else:
@@ -855,7 +855,7 @@ def run_mutation_checks(
             del engine.alias_map["luật đầu tư"]
         caught_all = True
         for tok in ["số", "năm", "ngày"]:
-            doc_id, status, reason = engine.resolve_docref("Luật Đầu tư", "ND96-2026", next_token=tok)
+            doc_id, status, reason = engine.resolve_docref("Luật Đầu tư", "ND96-2026-CP", next_token=tok)
             if not (status == "AMBIGUOUS" and reason in ("unknown_follower", "forbidden_follower") and doc_id is None):
                 caught_all = False
                 break

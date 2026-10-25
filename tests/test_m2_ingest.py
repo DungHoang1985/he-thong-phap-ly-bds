@@ -24,7 +24,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 import scripts.ids as ids
 
-CORPUS_DOCS = ["L143-2025", "ND96-2026", "TT55-2026"]
+CORPUS_DOCS = ["L143-2025-QH15", "ND96-2026-CP", "TT55-2026-BTC"]
 
 
 # ==============================================================================
@@ -57,7 +57,7 @@ class TestIngestE2E:
 
     def test_ingest_single_document_cli(self):
         """Tests that ingest.py --doc-id <doc_id> succeeds independently."""
-        doc_id = "L143-2025"
+        doc_id = "L143-2025-QH15"
         cmd = [sys.executable, str(PROJECT_ROOT / "scripts" / "ingest.py"), "--doc-id", doc_id]
         env = {**os.environ, "PYTHONUTF8": "1"}
         res = subprocess.run(cmd, cwd=PROJECT_ROOT, env=env, capture_output=True, text=True)
@@ -210,7 +210,7 @@ class TestValidatorMutations:
     to prove that scripts/validate_structure.py fails (exit 1) on corruptions.
     """
 
-    def _run_mutation(self, mutator_fn, doc_id: str = "L143-2025") -> subprocess.CompletedProcess:
+    def _run_mutation(self, mutator_fn, doc_id: str = "L143-2025-QH15") -> subprocess.CompletedProcess:
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp = Path(tmpdir)
             for folder in ["data", "source", "scripts"]:
@@ -233,7 +233,7 @@ class TestValidatorMutations:
     def test_mutation_1_altered_character_in_text(self):
         """MUT-1: Altered character in text must cause Gate 1 to FAIL (0-diff violation)."""
         def mutate(tmp: Path):
-            p = tmp / "data" / "documents" / "L143-2025.json"
+            p = tmp / "data" / "documents" / "L143-2025-QH15.json"
             with open(p, "r", encoding="utf-8") as f:
                 data = json.load(f)
             found = False
@@ -255,7 +255,7 @@ class TestValidatorMutations:
     def test_mutation_2_missing_article(self):
         """MUT-2: Missing Article 2 must cause Gate 1 to FAIL (article sequence break)."""
         def mutate(tmp: Path):
-            p = tmp / "data" / "documents" / "L143-2025.json"
+            p = tmp / "data" / "documents" / "L143-2025-QH15.json"
             with open(p, "r", encoding="utf-8") as f:
                 data = json.load(f)
             for n in data["nodes"]:
@@ -273,7 +273,7 @@ class TestValidatorMutations:
     def test_mutation_3_dropped_table(self):
         """MUT-3: Dropped table in Appendix I must cause Gate 1 to FAIL (table count mismatch)."""
         def mutate(tmp: Path):
-            p = tmp / "data" / "documents" / "L143-2025.json"
+            p = tmp / "data" / "documents" / "L143-2025-QH15.json"
             with open(p, "r", encoding="utf-8") as f:
                 data = json.load(f)
             for n in data["nodes"]:
@@ -290,7 +290,7 @@ class TestValidatorMutations:
     def test_mutation_4_clause_sequence_jump(self):
         """MUT-4: Clause sequence jump (1 -> 5) must cause Gate 1 to FAIL (clause continuity)."""
         def mutate(tmp: Path):
-            p = tmp / "data" / "documents" / "L143-2025.json"
+            p = tmp / "data" / "documents" / "L143-2025-QH15.json"
             with open(p, "r", encoding="utf-8") as f:
                 data = json.load(f)
             modified = False
@@ -313,7 +313,7 @@ class TestValidatorMutations:
     def test_mutation_5_point_sequence_jump(self):
         """MUT-5: Point sequence jump (a -> d) must cause Gate 1 to FAIL (point continuity)."""
         def mutate(tmp: Path):
-            p = tmp / "data" / "documents" / "L143-2025.json"
+            p = tmp / "data" / "documents" / "L143-2025-QH15.json"
             with open(p, "r", encoding="utf-8") as f:
                 data = json.load(f)
             modified = False
@@ -339,7 +339,7 @@ class TestValidatorMutations:
     def test_mutation_6_corrupted_table_grid_cols(self):
         """MUT-6: Row sum(colspan) != grid_cols must cause Gate 1 to FAIL (table matrix integrity)."""
         def mutate(tmp: Path):
-            p = tmp / "data" / "documents" / "L143-2025.json"
+            p = tmp / "data" / "documents" / "L143-2025-QH15.json"
             with open(p, "r", encoding="utf-8") as f:
                 data = json.load(f)
             corrupted = False
@@ -364,7 +364,7 @@ class TestValidatorMutations:
             p = tmp / "data" / "config" / "metadata.json"
             with open(p, "r", encoding="utf-8") as f:
                 meta = json.load(f)
-            meta["L143-2025"]["sha256"] = "0" * 64
+            meta["L143-2025-QH15"]["sha256"] = "0" * 64
             with open(p, "w", encoding="utf-8") as f:
                 json.dump(meta, f, ensure_ascii=False, indent=2)
 
@@ -378,7 +378,7 @@ class TestValidatorMutations:
             p = tmp / "data" / "config" / "metadata.json"
             with open(p, "r", encoding="utf-8") as f:
                 meta = json.load(f)
-            meta["L143-2025"]["counts_verified_by_human"] = False
+            meta["L143-2025-QH15"]["counts_verified_by_human"] = False
             with open(p, "w", encoding="utf-8") as f:
                 json.dump(meta, f, ensure_ascii=False, indent=2)
 
@@ -389,7 +389,7 @@ class TestValidatorMutations:
     def test_mutation_9_corrupt_chapter_sequence(self):
         """MUT-9: Corrupt Chapter sequence (I -> III) must cause Gate 1 to FAIL (chapter continuity)."""
         def mutate(tmp: Path):
-            p = tmp / "data" / "documents" / "L143-2025.json"
+            p = tmp / "data" / "documents" / "L143-2025-QH15.json"
             with open(p, "r", encoding="utf-8") as f:
                 data = json.load(f)
             corrupted = False
@@ -409,7 +409,7 @@ class TestValidatorMutations:
     def test_mutation_10_duplicate_anchor(self):
         """MUT-10: Injected duplicate anchor and anchor mismatch must cause Gate 1 to FAIL."""
         def mutate(tmp: Path):
-            p = tmp / "data" / "documents" / "L143-2025.json"
+            p = tmp / "data" / "documents" / "L143-2025-QH15.json"
             with open(p, "r", encoding="utf-8") as f:
                 data = json.load(f)
             articles = []

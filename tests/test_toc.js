@@ -33,10 +33,10 @@ function runTest(name, fn) {
 }
 
 // -------------------------------------------------------------
-// Test 1: DOM Completeness for ND96-2026.html
+// Test 1: DOM Completeness for ND96-2026-CP.html
 // -------------------------------------------------------------
-runTest('ND96-2026.html TOC DOM contains all 136+ headings (D1 to D112, Appendices)', () => {
-  const htmlPath = path.join(PROJECT_ROOT, 'site', 'luat-dau-tu', 'ND96-2026.html');
+runTest('ND96-2026-CP.html TOC DOM contains all 136+ headings (D1 to D112, Appendices)', () => {
+  const htmlPath = path.join(PROJECT_ROOT, 'site', 'luat-dau-tu', 'ND96-2026-CP.html');
   assert(fs.existsSync(htmlPath), `File not found: ${htmlPath}`);
   const html = fs.readFileSync(htmlPath, 'utf8');
 
@@ -58,19 +58,19 @@ runTest('ND96-2026.html TOC DOM contains all 136+ headings (D1 to D112, Appendic
 
   // Check all 112 Điều
   for (let i = 1; i <= 112; i++) {
-    const expected = `#ND96-2026-D${i}`;
+    const expected = `#ND96-2026-CP-D${i}`;
     assert(hrefSet.has(expected), `Missing TOC link for ${expected}`);
   }
 
   // Check Chapters
-  for (const ch of ['#ND96-2026-CH-I', '#ND96-2026-CH-II', '#ND96-2026-CH-III', '#ND96-2026-CH-IV',
-                    '#ND96-2026-CH-V', '#ND96-2026-CH-VI', '#ND96-2026-CH-VII', '#ND96-2026-CH-VIII']) {
+  for (const ch of ['#ND96-2026-CP-CH-I', '#ND96-2026-CP-CH-II', '#ND96-2026-CP-CH-III', '#ND96-2026-CP-CH-IV',
+                    '#ND96-2026-CP-CH-V', '#ND96-2026-CP-CH-VI', '#ND96-2026-CP-CH-VII', '#ND96-2026-CP-CH-VIII']) {
     assert(hrefSet.has(ch), `Missing Chapter TOC link for ${ch}`);
   }
 
   // Check Appendices
-  assert(hrefSet.has('#ND96-2026-PL-I'), 'Missing Phụ lục I in TOC');
-  assert(hrefSet.has('#ND96-2026-PL-II'), 'Missing Phụ lục II in TOC');
+  assert(hrefSet.has('#ND96-2026-CP-PL-I'), 'Missing Phụ lục I in TOC');
+  assert(hrefSet.has('#ND96-2026-CP-PL-II'), 'Missing Phụ lục II in TOC');
 });
 
 // -------------------------------------------------------------
@@ -137,7 +137,7 @@ runTest('Initial visible items calculation >= 10 and scrollability to Điều 10
   const initiallyVisibleItems = Math.floor(scrollwrapHeight / avgItemHeight);
   assert(initiallyVisibleItems >= 10, `Expected initially visible items >= 10, got ${initiallyVisibleItems}`);
 
-  // Total items in ND96-2026: 136 items
+  // Total items in ND96-2026-CP: 136 items
   const totalItems = 136;
   const totalScrollHeight = totalItems * avgItemHeight + 40; // ~3576px
   const maxScrollTop = totalScrollHeight - scrollwrapHeight; // ~2740px

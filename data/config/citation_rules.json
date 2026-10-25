@@ -79,7 +79,7 @@
     {
       "scenario": "full_doc_known_external",
       "expression": "Full title with official number",
-      "condition": "Alias matches KNOWN_EXTERNAL (e.g. L61-2020, LDTC)",
+      "condition": "Alias matches KNOWN_EXTERNAL (e.g. L61-2020-QH14, L39-2019-QH14)",
       "status": "UNRESOLVED",
       "method": "EXACT_RULE",
       "action": "Render italic, no active hyperlink"

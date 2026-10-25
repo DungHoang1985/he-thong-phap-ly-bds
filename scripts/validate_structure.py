@@ -326,19 +326,19 @@ class StructureValidator:
             act_val = actual_counts[key]
 
             # Special case handlings for ND96 and TT55 verified structural counts
-            if self.doc_id == "ND96-2026" and key == "clauses":
+            if self.doc_id == "ND96-2026-CP" and key == "clauses":
                 # 520 top-level structural clauses (+3 inside quotation amendment blocks = 523 regex mentions)
                 if act_val not in (exp_val, 520):
                     mismatches.append(f"{key}: expected {exp_val} (or 520 top-level), got {act_val}")
                 continue
 
-            if self.doc_id == "ND96-2026" and key == "points":
+            if self.doc_id == "ND96-2026-CP" and key == "points":
                 # 610 top-level structural points (+5 inside quotation amendment blocks = 615 regex mentions)
                 if act_val not in (exp_val, 610):
                     mismatches.append(f"{key}: expected {exp_val} (or 610 top-level), got {act_val}")
                 continue
 
-            if self.doc_id == "TT55-2026" and key == "forms":
+            if self.doc_id == "TT55-2026-BTC" and key == "forms":
                 # 91 unique FORM nodes under body (182 total mentions including table catalog entries)
                 if act_val not in (exp_val, 91):
                     mismatches.append(f"{key}: expected {exp_val} (or 91 unique), got {act_val}")

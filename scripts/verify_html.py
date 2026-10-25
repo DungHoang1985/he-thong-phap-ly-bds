@@ -470,9 +470,9 @@ class Gate4Verifier:
 
     CORPUS_REQUIRED_FILES = [
         "index.html",
-        "luat-dau-tu/L143-2025.html",
-        "luat-dau-tu/ND96-2026.html",
-        "luat-dau-tu/TT55-2026.html",
+        "luat-dau-tu/L143-2025-QH15.html",
+        "luat-dau-tu/ND96-2026-CP.html",
+        "luat-dau-tu/TT55-2026-BTC.html",
     ]
 
     def __init__(

@@ -40,11 +40,11 @@ if str(PROJECT_ROOT) not in sys.path:
 
 import scripts.ids as ids
 
-CORPUS_DOCS = ["L143-2025", "ND96-2026", "TT55-2026"]
+CORPUS_DOCS = ["L143-2025-QH15", "ND96-2026-CP", "TT55-2026-BTC"]
 EXPECTED_TABLE_COUNTS = {
-    "L143-2025": 11,
-    "ND96-2026": 2,
-    "TT55-2026": 230,
+    "L143-2025-QH15": 11,
+    "ND96-2026-CP": 2,
+    "TT55-2026-BTC": 230,
 }
 TOTAL_TABLES = 243
 
@@ -220,11 +220,11 @@ class TestPortalTier2BoundaryCornerCases:
         )
         raw_mentions = engine.detect_and_normalize(
             "Căn cứ Điều 53 Luật Đầu tư.",
-            source_node="ND96-2026::D1",
+            source_node="ND96-2026-CP::D1",
             block_idx=0,
         )
         assert raw_mentions, "Failed to detect mention in synthetic sentence"
-        res = engine.resolve_and_validate(raw_mentions[0], source_doc="ND96-2026")
+        res = engine.resolve_and_validate(raw_mentions[0], source_doc="ND96-2026-CP")
         assert res["status"] == "AMBIGUOUS", f"Expected AMBIGUOUS, got {res['status']}"
         assert res["reason"] == "target_not_found", f"Expected reason target_not_found, got {res['reason']}"
         assert res["targets"] == []

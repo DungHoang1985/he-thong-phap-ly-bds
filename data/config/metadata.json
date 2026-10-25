@@ -1,6 +1,6 @@
 {
-  "L143-2025": {
-    "document_id": "L143-2025",
+  "L143-2025-QH15": {
+    "document_id": "L143-2025-QH15",
     "field": "luat-dau-tu",
     "document_type": "LUAT",
     "type": "LUAT",
@@ -15,11 +15,11 @@
     "dates": {
       "promulgated": {
         "value": "2025-12-11",
-        "evidence_node": "L143-2025::PRE"
+        "evidence_node": "L143-2025-QH15::PRE"
       },
       "effective": {
         "value": "2026-03-01",
-        "evidence_node": "L143-2025::D51::K1"
+        "evidence_node": "L143-2025-QH15::D51::K1"
       }
     },
     "expected_counts": {
@@ -34,8 +34,8 @@
     },
     "counts_verified_by_human": true
   },
-  "ND96-2026": {
-    "document_id": "ND96-2026",
+  "ND96-2026-CP": {
+    "document_id": "ND96-2026-CP",
     "field": "luat-dau-tu",
     "document_type": "NGHI_DINH",
     "type": "NGHI_DINH",
@@ -50,11 +50,11 @@
     "dates": {
       "promulgated": {
         "value": "2026-03-31",
-        "evidence_node": "ND96-2026::PRE"
+        "evidence_node": "ND96-2026-CP::PRE"
       },
       "effective": {
         "value": "2026-03-31",
-        "evidence_node": "ND96-2026::D111::K1"
+        "evidence_node": "ND96-2026-CP::D111::K1"
       }
     },
     "expected_counts": {
@@ -69,8 +69,8 @@
     },
     "counts_verified_by_human": true
   },
-  "TT55-2026": {
-    "document_id": "TT55-2026",
+  "TT55-2026-BTC": {
+    "document_id": "TT55-2026-BTC",
     "field": "luat-dau-tu",
     "document_type": "THONG_TU",
     "type": "THONG_TU",
@@ -85,11 +85,11 @@
     "dates": {
       "promulgated": {
         "value": "2026-05-15",
-        "evidence_node": "TT55-2026::PRE"
+        "evidence_node": "TT55-2026-BTC::PRE"
       },
       "effective": {
         "value": "2026-05-15",
-        "evidence_node": "TT55-2026::D5::K1"
+        "evidence_node": "TT55-2026-BTC::D5::K1"
       }
     },
     "expected_counts": {

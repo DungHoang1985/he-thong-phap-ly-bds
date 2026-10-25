@@ -4,7 +4,7 @@ Milestone 7 Empirical Challenge & Adversarial Test Suite
 Author: challenger_m7_1
 
 Stress tests:
-1. DOM completeness & anchor target integrity across ND96-2026, L143-2025, TT55-2026.
+1. DOM completeness & anchor target integrity across ND96-2026-CP, L143-2025-QH15, TT55-2026-BTC.
 2. Viewport bounding matrix across resolutions:
    - 1366x768 (window-size 1366,861 -> innerHeight 768)
    - 1400x900 (window-size 1400,900 -> innerHeight 807)
@@ -13,9 +13,9 @@ Stress tests:
 3. Viewport scroll bounding: wrapRect bottom <= innerHeight, zero bottom clipping.
 4. Sticky boundary when scrolled: sidebar bottom <= innerHeight.
 5. Initial visible items >= 10 on viewports >= 768px innerHeight.
-6. Reachability and visibility of Điều 101, Điều 112, Phụ lục II in ND96-2026.
-7. Reachability of Điều 52, Phụ lục IV in L143-2025.
-8. TT55-2026 secondary sidebar rendering.
+6. Reachability and visibility of Điều 101, Điều 112, Phụ lục II in ND96-2026-CP.
+7. Reachability of Điều 52, Phụ lục IV in L143-2025-QH15.
+8. TT55-2026-BTC secondary sidebar rendering.
 9. Main page scroll vs sticky sidebar interaction (window.scrollTo).
 10. Anchor click navigation and active link highlight in light and dark mode.
 11. Horizontal overflow check (scrollWidth <= clientWidth).
@@ -175,9 +175,9 @@ def launch_edge_tab(url, window_size="1400,900", inner_height=None):
 def test_dom_completeness_and_anchors():
     print("\n--- TEST 1: DOM Completeness & Anchor Integrity ---")
     docs_to_check = [
-        ("ND96-2026.html", 136, 112, 2),
-        ("L143-2025.html", 66, 52, 4),
-        ("TT55-2026.html", 7, 5, 2),
+        ("ND96-2026-CP.html", 136, 112, 2),
+        ("L143-2025-QH15.html", 66, 52, 4),
+        ("TT55-2026-BTC.html", 7, 5, 2),
     ]
 
     for doc_name, min_links, expected_dieus, expected_pls in docs_to_check:
@@ -220,7 +220,7 @@ def test_dom_completeness_and_anchors():
 # TEST 2: Viewport Bounding Matrix & Scroll Geometry across Resolutions
 # =========================================================================
 def test_viewport_bounding_matrix():
-    print("\n--- TEST 2: Viewport Bounding Matrix & Scroll Geometry (ND96-2026) ---")
+    print("\n--- TEST 2: Viewport Bounding Matrix & Scroll Geometry (ND96-2026-CP) ---")
     # Chromium headless sets outer window dimensions; window.innerHeight is approx outerHeight - 93px (or -94px)
     # Using window-size so innerHeight matches standard device breakpoints:
     # '1366,861' -> innerHeight 768 (standard laptop)
@@ -234,7 +234,7 @@ def test_viewport_bounding_matrix():
         ("2560,1440", 1347, 14),    # QHD desktop viewport
     ]
 
-    file_url = site_page_url("ND96-2026")
+    file_url = site_page_url("ND96-2026-CP")
 
     for res_str, expected_inner_h, min_visible in resolutions:
         proc, ws, user_dir = launch_edge_tab(file_url, window_size=res_str, inner_height=expected_inner_h)
@@ -264,7 +264,7 @@ def test_viewport_bounding_matrix():
                 const wRectSticky = scrollwrap.getBoundingClientRect();
 
                 // Check Điều 101 scrollability inside TOC
-                const link101 = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-D101"]');
+                const link101 = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-CP-D101"]');
                 let d101Ok = false;
                 if (link101) {
                     link101.scrollIntoView({ block: "center" });
@@ -273,7 +273,7 @@ def test_viewport_bounding_matrix():
                 }
 
                 // Check Điều 112 scrollability inside TOC
-                const link112 = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-D112"]');
+                const link112 = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-CP-D112"]');
                 let d112Ok = false;
                 if (link112) {
                     link112.scrollIntoView({ block: "center" });
@@ -282,7 +282,7 @@ def test_viewport_bounding_matrix():
                 }
 
                 // Check Phụ lục II (bottom-most) scrollability inside TOC
-                const linkPL2 = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-PL-II"]');
+                const linkPL2 = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-CP-PL-II"]');
                 let pl2Ok = false;
                 let pl2BottomOffset = -1;
                 if (linkPL2) {
@@ -348,7 +348,7 @@ def test_viewport_bounding_matrix():
 # =========================================================================
 def test_responsive_narrow_breakpoint():
     print("\n--- TEST 3: Responsive Breakpoint Test (800x1024) ---")
-    file_url = site_page_url("ND96-2026")
+    file_url = site_page_url("ND96-2026-CP")
     proc, ws, user_dir = launch_edge_tab(file_url, window_size="800,1024")
     try:
         expr = """
@@ -372,13 +372,13 @@ def test_responsive_narrow_breakpoint():
 
 
 # =========================================================================
-# TEST 4: Cross-Document Browser Geometry (L143-2025 & TT55-2026)
+# TEST 4: Cross-Document Browser Geometry (L143-2025-QH15 & TT55-2026-BTC)
 # =========================================================================
 def test_cross_document_browser():
     print("\n--- TEST 4: Cross-Document Browser Geometry (L143 & TT55) ---")
 
-    # 4A: L143-2025.html
-    l143_url = site_page_url("L143-2025")
+    # 4A: L143-2025-QH15.html
+    l143_url = site_page_url("L143-2025-QH15")
     proc, ws, user_dir = launch_edge_tab(l143_url, window_size="1400,900")
     try:
         expr = """
@@ -397,7 +397,7 @@ def test_cross_document_browser():
             }
 
             // Scroll to Điều 52
-            const link52 = document.querySelector('.md-sidebar--secondary a[href="#L143-2025-D52"]');
+            const link52 = document.querySelector('.md-sidebar--secondary a[href="#L143-2025-QH15-D52"]');
             let d52Ok = false;
             if (link52) {
                 link52.scrollIntoView({ block: "center" });
@@ -406,7 +406,7 @@ def test_cross_document_browser():
             }
 
             // Scroll to Phụ lục IV
-            const linkPL4 = document.querySelector('.md-sidebar--secondary a[href="#L143-2025-PL-IV"]');
+            const linkPL4 = document.querySelector('.md-sidebar--secondary a[href="#L143-2025-QH15-PL-IV"]');
             let pl4Ok = false;
             if (linkPL4) {
                 linkPL4.scrollIntoView({ block: "center" });
@@ -424,18 +424,18 @@ def test_cross_document_browser():
         })()
         """
         res = _eval_cdp(ws, expr, 1)
-        print(f"[L143-2025] totalLinks={res['totalLinks']}, visibleCount={res['visibleCount']}, maxScrollTop={res['maxScrollTop']}, d52Ok={res['d52Ok']}, pl4Ok={res['pl4Ok']}")
+        print(f"[L143-2025-QH15] totalLinks={res['totalLinks']}, visibleCount={res['visibleCount']}, maxScrollTop={res['maxScrollTop']}, d52Ok={res['d52Ok']}, pl4Ok={res['pl4Ok']}")
         assert res['totalLinks'] == 66
         assert res['visibleCount'] >= 10
         assert res['d52Ok'] is True
         assert res['pl4Ok'] is True
-        print("[L143-2025] PASS: All 66 links functional and bottom items reachable!")
+        print("[L143-2025-QH15] PASS: All 66 links functional and bottom items reachable!")
     finally:
         ws.close()
         proc.close()
 
-    # 4B: TT55-2026.html
-    tt55_url = site_page_url("TT55-2026")
+    # 4B: TT55-2026-BTC.html
+    tt55_url = site_page_url("TT55-2026-BTC")
     proc, ws, user_dir = launch_edge_tab(tt55_url, window_size="1400,900")
     try:
         expr = """
@@ -452,10 +452,10 @@ def test_cross_document_browser():
         })()
         """
         res = _eval_cdp(ws, expr, 1)
-        print(f"[TT55-2026] totalLinks={res['totalLinks']}, scrollHeight={res['scrollHeight']}, clientHeight={res['clientHeight']}, horizOverflow={res['isHorizOverflow']}")
+        print(f"[TT55-2026-BTC] totalLinks={res['totalLinks']}, scrollHeight={res['scrollHeight']}, clientHeight={res['clientHeight']}, horizOverflow={res['isHorizOverflow']}")
         assert res['totalLinks'] == 7
         assert res['isHorizOverflow'] is False
-        print("[TT55-2026] PASS: Clean rendering for compact document without distortion!")
+        print("[TT55-2026-BTC] PASS: Clean rendering for compact document without distortion!")
     finally:
         ws.close()
         proc.close()
@@ -466,7 +466,7 @@ def test_cross_document_browser():
 # =========================================================================
 def test_sticky_behavior_during_page_scroll():
     print("\n--- TEST 5: Sticky Behavior During Main Page Scrolling ---")
-    file_url = site_page_url("ND96-2026")
+    file_url = site_page_url("ND96-2026-CP")
     proc, ws, user_dir = launch_edge_tab(file_url, window_size="1400,900")
     try:
         expr = """
@@ -481,7 +481,7 @@ def test_sticky_behavior_during_page_scroll():
 
             // While page is scrolled down, attempt to scroll TOC
             scrollwrap.scrollTop = 2500;
-            const link50 = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-D50"]');
+            const link50 = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-CP-D50"]');
             link50.scrollIntoView({ block: "center" });
             const r50 = link50.getBoundingClientRect();
             const d50Ok = (r50.top >= wRect.top - 2 && r50.bottom <= wRect.bottom + 2);
@@ -513,7 +513,7 @@ def test_sticky_behavior_during_page_scroll():
 # =========================================================================
 def test_anchor_click_and_active_styling():
     print("\n--- TEST 6: Anchor Click Navigation & Active Link Styling ---")
-    file_url = site_page_url("ND96-2026")
+    file_url = site_page_url("ND96-2026-CP")
     proc, ws, user_dir = launch_edge_tab(file_url, window_size="1400,900")
     try:
         # Material gives .md-nav__link "transition: color 0.125s": a colour read in the same
@@ -522,9 +522,9 @@ def test_anchor_click_and_active_styling():
         transition_wait = 0.5
         expr = """
         (() => {
-            const link = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-D15"]');
+            const link = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-CP-D15"]');
             link.click();
-            const target = document.getElementById('ND96-2026-D15');
+            const target = document.getElementById('ND96-2026-CP-D15');
             const targetRect = target.getBoundingClientRect();
 
             // Check active link style in light mode
@@ -540,7 +540,7 @@ def test_anchor_click_and_active_styling():
         time.sleep(transition_wait)
         res["activeColorLight"] = _eval_cdp(ws, """
         (() => {
-            const link = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-D15"]');
+            const link = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-CP-D15"]');
             const activeColor = window.getComputedStyle(link).color;
 
             // Switch to slate dark mode
@@ -551,7 +551,7 @@ def test_anchor_click_and_active_styling():
         time.sleep(transition_wait)
         res.update(_eval_cdp(ws, """
         (() => {
-            const link = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-D15"]');
+            const link = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-CP-D15"]');
             const darkActiveColor = window.getComputedStyle(link).color;
             const scrollwrap = document.querySelector('.md-sidebar--secondary .md-sidebar__scrollwrap');
             const darkScrollbarColor = window.getComputedStyle(scrollwrap).scrollbarColor;

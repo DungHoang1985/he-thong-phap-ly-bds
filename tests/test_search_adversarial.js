@@ -14,7 +14,7 @@ function setupEnvironment() {
   const domElements = {};
   const windowMock = {
     location: {
-      pathname: 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/L143-2025.html',
+      pathname: 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/L143-2025-QH15.html',
       hash: ''
     },
     sessionStorage: {
@@ -139,7 +139,7 @@ caseQueries.forEach(q => {
   if (!res || res.length === 0) {
     allCasesMatchedTop1 = false;
     caseMismatches.push(`${q}: no results`);
-  } else if (res[0].doc.doc_id !== 'L143-2025' || !res[0].doc.title.includes('Điều 14')) {
+  } else if (res[0].doc.doc_id !== 'L143-2025-QH15' || !res[0].doc.title.includes('Điều 14')) {
     allCasesMatchedTop1 = false;
     caseMismatches.push(`${q} -> top 1 was [${res[0].doc.doc_id}] ${res[0].doc.title}`);
   }
@@ -195,11 +195,11 @@ recordTest('Whitespace', 'Tab/newline whitespace query does not crash and return
 
 // 2.3 Punctuation in queries: "ưu đãi, đầu tư!", "Điều 14.", "Điều 14:"
 const resPunct1 = searchIndex('Điều 14.', 10);
-const punct1Ok = resPunct1.length > 0 && resPunct1[0].doc.doc_id === 'L143-2025' && resPunct1[0].doc.title.includes('Điều 14');
+const punct1Ok = resPunct1.length > 0 && resPunct1[0].doc.doc_id === 'L143-2025-QH15' && resPunct1[0].doc.title.includes('Điều 14');
 recordTest('Punctuation', 'Trailing dot query "Điều 14." resolves to L143 Điều 14', punct1Ok, resPunct1[0]?.doc?.title);
 
 const resPunct2 = searchIndex('Điều 14:', 10);
-const punct2Ok = resPunct2.length > 0 && resPunct2[0].doc.doc_id === 'L143-2025' && resPunct2[0].doc.title.includes('Điều 14');
+const punct2Ok = resPunct2.length > 0 && resPunct2[0].doc.doc_id === 'L143-2025-QH15' && resPunct2[0].doc.title.includes('Điều 14');
 recordTest('Punctuation', 'Trailing colon query "Điều 14:" resolves to L143 Điều 14', punct2Ok, resPunct2[0]?.doc?.title);
 
 const resPhraseDot = searchIndex('ưu đãi đầu tư.', 20);
@@ -249,8 +249,8 @@ console.log('\n--- 3. Ranking Stability & Article Isolation ---');
 
 // 3.1 Does "Điều 1" return Điều 1 L143 as top result?
 const resD1 = searchIndex('Điều 1', 25);
-const d1Top1IsL143D1 = resD1.length > 0 && resD1[0].doc.doc_id === 'L143-2025' && resD1[0].doc.location.endsWith('#L143-2025-D1');
-recordTest('Ranking', '"Điều 1" returns Điều 1 L143-2025 as top #1 result', d1Top1IsL143D1, `Top 1: [${resD1[0]?.doc?.doc_id}] ${resD1[0]?.doc?.title} (${resD1[0]?.doc?.location})`);
+const d1Top1IsL143D1 = resD1.length > 0 && resD1[0].doc.doc_id === 'L143-2025-QH15' && resD1[0].doc.location.endsWith('#L143-2025-QH15-D1');
+recordTest('Ranking', '"Điều 1" returns Điều 1 L143-2025-QH15 as top #1 result', d1Top1IsL143D1, `Top 1: [${resD1[0]?.doc?.doc_id}] ${resD1[0]?.doc?.title} (${resD1[0]?.doc?.location})`);
 
 // 3.2 Does "Điều 1" match Điều 10, Điều 11? Check Article number boundary isolation
 const d10Matches = resD1.filter(r => r.doc.title.match(/Điều 10[\.\s:]/i));
@@ -295,12 +295,12 @@ recordTest('Ranking', '"Điều 14" cleanly distinguishes from non-existent "Đi
 
 // 3.5 Check ranking order: Law L143 > Decree ND96 > Circular TT55 for Điều 1
 const d1Docs = resD1.filter(r => r.doc.title.match(/Điều 1[\.\s:]/i));
-const d1OrderCorrect = d1Docs.length >= 2 && d1Docs[0].doc.doc_id === 'L143-2025' && (d1Docs[1].doc.doc_id === 'ND96-2026' || d1Docs[1].doc.doc_id === 'TT55-2026');
+const d1OrderCorrect = d1Docs.length >= 2 && d1Docs[0].doc.doc_id === 'L143-2025-QH15' && (d1Docs[1].doc.doc_id === 'ND96-2026-CP' || d1Docs[1].doc.doc_id === 'TT55-2026-BTC');
 recordTest('Ranking', 'Document hierarchy precedence for Điều 1: Law > Decree > Circular', d1OrderCorrect, `Order: ${d1Docs.map(d => d.doc.doc_id).join(' > ')}`);
 
 // 3.6 Check relevance order: Điều > Khoản
 const resUuDai = searchIndex('ưu đãi đầu tư', 25);
-const d14Idx = resUuDai.findIndex(r => r.doc.doc_id === 'L143-2025' && r.doc.title.includes('Điều 14'));
+const d14Idx = resUuDai.findIndex(r => r.doc.doc_id === 'L143-2025-QH15' && r.doc.title.includes('Điều 14'));
 const clauseOnlyIdx = resUuDai.findIndex(r => !r.doc.title.toLowerCase().includes('ưu đãi') && r.doc.text.toLowerCase().includes('ưu đãi'));
 const dieuAboveKhoan = d14Idx !== -1 && clauseOnlyIdx !== -1 && d14Idx < clauseOnlyIdx;
 recordTest('Ranking', 'Relevance order: Title match (Điều) ranks strictly above body match (Khoản)', dieuAboveKhoan, `Title rank: #${d14Idx+1}, Body rank: #${clauseOnlyIdx+1}`);

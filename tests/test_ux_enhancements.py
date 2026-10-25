@@ -58,9 +58,9 @@ def test_css_ux_enhancements_and_dark_mode():
         assert ".lsr-group-header" in css, f"Missing .lsr-group-header in {css_rel}"
         assert ".lsr-group-title" in css, f"Missing .lsr-group-title in {css_rel}"
         assert ".lsr-group-count" in css, f"Missing .lsr-group-count in {css_rel}"
-        assert ".lsr-doc-L143-2025" in css, f"Missing L143 badge class in {css_rel}"
-        assert ".lsr-doc-ND96-2026" in css, f"Missing ND96 badge class in {css_rel}"
-        assert ".lsr-doc-TT55-2026" in css, f"Missing TT55 badge class in {css_rel}"
+        assert ".lsr-doc-L143-2025-QH15" in css, f"Missing L143 badge class in {css_rel}"
+        assert ".lsr-doc-ND96-2026-CP" in css, f"Missing ND96 badge class in {css_rel}"
+        assert ".lsr-doc-TT55-2026-BTC" in css, f"Missing TT55 badge class in {css_rel}"
 
         # 3. In-page search highlight mark
         assert "mark.legal-search-highlight" in css, f"Missing mark.legal-search-highlight in {css_rel}"
@@ -81,9 +81,9 @@ def test_site_html_offline_and_dark_mode_compliance():
     """Verify built HTML files in site/ for palette toggles, script inclusion, and no external font calls."""
     html_files = [
         "site/index.html",
-        "site/luat-dau-tu/L143-2025.html",
-        "site/luat-dau-tu/ND96-2026.html",
-        "site/luat-dau-tu/TT55-2026.html"
+        "site/luat-dau-tu/L143-2025-QH15.html",
+        "site/luat-dau-tu/ND96-2026-CP.html",
+        "site/luat-dau-tu/TT55-2026-BTC.html"
     ]
     for rel in html_files:
         p = os.path.join(PROJECT_ROOT, rel)

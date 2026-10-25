@@ -66,7 +66,7 @@ function createNavSandbox(customDoc = null, customLocalStorage = {}) {
 
   const sandbox = {
     window: {
-      location: { pathname: '/site/luat-dau-tu/L143-2025.html', search: '', hash: '' },
+      location: { pathname: '/site/luat-dau-tu/L143-2025-QH15.html', search: '', hash: '' },
       addEventListener(evt, fn) { winListeners[evt] = fn; },
       removeEventListener(evt, fn) { delete winListeners[evt]; },
       __listeners: winListeners
@@ -322,7 +322,7 @@ runStress('TreeWalker DOM Safety: Preserves Hyperlinks, Anchor IDs, Attributes a
 
   // 1. Heading with anchor ID
   const h2 = new DOMNode(1, 'h2');
-  h2.id = 'L143-2025-D14';
+  h2.id = 'L143-2025-QH15-D14';
   h2.appendChild(new DOMNode(3, null, 'Điều 14. Ngành nghề ưu đãi đầu tư'));
   container.appendChild(h2);
 
@@ -332,7 +332,7 @@ runStress('TreeWalker DOM Safety: Preserves Hyperlinks, Anchor IDs, Attributes a
   const link = new DOMNode(1, 'a');
   link.id = 'cite-link-1';
   link.className = 'legal-link';
-  link.setAttribute('href', 'ND96-2026.html#ND96-2026-D20');
+  link.setAttribute('href', 'ND96-2026-CP.html#ND96-2026-CP-D20');
   link.appendChild(new DOMNode(3, null, 'Điều 20 Nghị định 96/2026 về ưu đãi đầu tư'));
   p.appendChild(link);
   p.appendChild(new DOMNode(3, null, ' để biết thêm chi tiết.'));
@@ -401,11 +401,11 @@ runStress('TreeWalker DOM Safety: Preserves Hyperlinks, Anchor IDs, Attributes a
   highlightInPage('uu dai dau tu');
 
   // ASSERTION 1: Heading H2 ID is preserved intact
-  assert.strictEqual(h2.id, 'L143-2025-D14', 'Heading H2 anchor ID must be preserved!');
+  assert.strictEqual(h2.id, 'L143-2025-QH15-D14', 'Heading H2 anchor ID must be preserved!');
 
   // ASSERTION 2: Hyperlink element properties are preserved
   assert.strictEqual(link.id, 'cite-link-1', 'Citation link ID must be preserved!');
-  assert.strictEqual(link.getAttribute('href'), 'ND96-2026.html#ND96-2026-D20', 'Citation link href must be preserved!');
+  assert.strictEqual(link.getAttribute('href'), 'ND96-2026-CP.html#ND96-2026-CP-D20', 'Citation link href must be preserved!');
   assert.strictEqual(link.className, 'legal-link', 'Citation link class must be preserved!');
 
   // ASSERTION 3: Link contains highlighted mark without breaking link
@@ -819,15 +819,15 @@ runStress('Anchor Flashing: Target Centering, Empty Anchors, & Missing Target Re
     }
   }
 
-  // Setup: empty <a id="ND96-2026-D14"></a> followed by <h3>Heading</h3>
-  const emptyAnchor = new ElementWithScroll('a', 'ND96-2026-D14');
+  // Setup: empty <a id="ND96-2026-CP-D14"></a> followed by <h3>Heading</h3>
+  const emptyAnchor = new ElementWithScroll('a', 'ND96-2026-CP-D14');
   emptyAnchor.textContent = '   '; // empty text
   const targetHeading = new ElementWithScroll('h3', 'heading-1');
   targetHeading.textContent = 'Điều 14. Ưu đãi đầu tư';
   emptyAnchor.nextElementSibling = targetHeading;
 
   const elements = {
-    'ND96-2026-D14': emptyAnchor,
+    'ND96-2026-CP-D14': emptyAnchor,
     'heading-1': targetHeading
   };
 
@@ -842,7 +842,7 @@ runStress('Anchor Flashing: Target Centering, Empty Anchors, & Missing Target Re
   const { flashTargetAnchor } = sb.window.__LEGAL_NAV__;
 
   // 1. Target with empty anchor resolves to nextElementSibling (targetHeading)
-  flashTargetAnchor('ND96-2026-D14');
+  flashTargetAnchor('ND96-2026-CP-D14');
   assert.strictEqual(targetHeading.classList.contains('legal-anchor-highlight'), true, 'Heading next to empty anchor must receive legal-anchor-highlight');
   assert.strictEqual(scrolled, true, 'scrollIntoView must be called');
   assert.strictEqual(scrollBlock, 'center', 'scrollIntoView block must be "center"');
@@ -854,9 +854,9 @@ runStress('Anchor Flashing: Target Centering, Empty Anchors, & Missing Target Re
   timer.fn();
   assert.strictEqual(targetHeading.classList.contains('legal-anchor-highlight'), false, 'Highlight must be removed after 3000ms timeout');
 
-  // 2. Query param stripped from anchor: "ND96-2026-D14?highlight=abc#foo"
+  // 2. Query param stripped from anchor: "ND96-2026-CP-D14?highlight=abc#foo"
   scrolled = false;
-  flashTargetAnchor('#ND96-2026-D14?highlight=abc');
+  flashTargetAnchor('#ND96-2026-CP-D14?highlight=abc');
   assert.strictEqual(scrolled, true, 'Target must resolve cleanly when query params or hash prefixes are attached');
 
   // 3. Non-existent anchor ID fails gracefully without error

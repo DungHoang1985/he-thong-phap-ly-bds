@@ -73,12 +73,12 @@ def make_canonical_id(
     
     Ho tro ca 2 cach goi:
     1. Keyword arguments:
-       make_canonical_id("L143-2025", article="12", clause="4", point="a")
-       -> "L143-2025::D12::K4::P-a"
-       make_canonical_id("L143-2025", article="12", clause="4", point="đ")
-       -> "L143-2025::D12::K4::P-dd"
+       make_canonical_id("L143-2025-QH15", article="12", clause="4", point="a")
+       -> "L143-2025-QH15::D12::K4::P-a"
+       make_canonical_id("L143-2025-QH15", article="12", clause="4", point="đ")
+       -> "L143-2025-QH15::D12::K4::P-dd"
     2. Positional segments (hoac mix):
-       make_canonical_id("L143-2025", "CH-I") -> "L143-2025::CH-I"
+       make_canonical_id("L143-2025-QH15", "CH-I") -> "L143-2025-QH15::CH-I"
     """
     segments: list[str] = []
 
@@ -158,9 +158,9 @@ _ANCHOR_TAG_PATTERN = re.compile(
 
 def parse_canonical_id(canonical_id: str) -> dict[str, Any]:
     """Phan tich Canonical ID thanh dictionary cau truc chi tiet (PROJECT.md §151).
-    Vi du: 'L143-2025::D12::K4::P-a' ->
+    Vi du: 'L143-2025-QH15::D12::K4::P-a' ->
     {
-        'doc_id': 'L143-2025', 'article': '12', 'clause': '4', 'point': 'a',
+        'doc_id': 'L143-2025-QH15', 'article': '12', 'clause': '4', 'point': 'a',
         'point_slug': 'a', 'type': 'POINT', 'segments': ['D12', 'K4', 'P-a']
     }
     """
@@ -220,7 +220,7 @@ def parse_canonical_id(canonical_id: str) -> dict[str, Any]:
 
 def parse_anchor(anchor: str) -> dict[str, Any]:
     """Phan tich HTML Anchor ID nguoc ve dictionary cau truc (PROJECT.md §152).
-    Xu ly an toan cho ca cac doc_id co dau '-' (nhu L143-2025, ND96-2026, TT55-2026).
+    Xu ly an toan cho ca cac doc_id co dau '-' (nhu L143-2025-QH15, ND96-2026-CP, TT55-2026-BTC).
     """
     res: dict[str, Any] = {
         "doc_id": None,

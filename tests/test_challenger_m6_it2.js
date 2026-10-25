@@ -18,7 +18,7 @@ function setupVM() {
   const domElements = {};
   const windowMock = {
     location: {
-      pathname: 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/ND96-2026.html',
+      pathname: 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/ND96-2026-CP.html',
       hash: ''
     },
     sessionStorage: {

@@ -243,7 +243,7 @@ function createDOMEnvironment() {
 
   const windowMock = {
     location: {
-      pathname: 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/L143-2025.html',
+      pathname: 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/L143-2025-QH15.html',
       search: '',
       hash: ''
     },
@@ -376,9 +376,9 @@ recordTest('R1-Offline', 'Strict file:// protocol compliance (0 workers, 0 fetch
 recordTest('R1-Offline', 'Built HTML pages contain 0 external Google Font or script requests', () => {
   const htmlPages = [
     'site/index.html',
-    'site/luat-dau-tu/L143-2025.html',
-    'site/luat-dau-tu/ND96-2026.html',
-    'site/luat-dau-tu/TT55-2026.html'
+    'site/luat-dau-tu/L143-2025-QH15.html',
+    'site/luat-dau-tu/ND96-2026-CP.html',
+    'site/luat-dau-tu/TT55-2026-BTC.html'
   ];
   for (const rel of htmlPages) {
     const html = fs.readFileSync(path.join(PROJECT_ROOT, rel), 'utf8');
@@ -419,13 +419,13 @@ recordTest('R1-Offline', 'URL resolution on file:// protocol for subpages and ro
   const { resolveResultUrl } = searchEngine;
 
   // From subpage
-  env.windowMock.location.pathname = 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/L143-2025.html';
-  assert.strictEqual(resolveResultUrl('luat-dau-tu/ND96-2026.html#ND96-2026-D14'), 'ND96-2026.html#ND96-2026-D14');
+  env.windowMock.location.pathname = 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/L143-2025-QH15.html';
+  assert.strictEqual(resolveResultUrl('luat-dau-tu/ND96-2026-CP.html#ND96-2026-CP-D14'), 'ND96-2026-CP.html#ND96-2026-CP-D14');
   assert.strictEqual(resolveResultUrl('index.html'), '../index.html');
 
   // From root page
   env.windowMock.location.pathname = 'D:/ANTIGRAVITY/project 7/legal-portal/site/index.html';
-  assert.strictEqual(resolveResultUrl('luat-dau-tu/L143-2025.html#L143-2025-D14'), 'luat-dau-tu/L143-2025.html#L143-2025-D14');
+  assert.strictEqual(resolveResultUrl('luat-dau-tu/L143-2025-QH15.html#L143-2025-QH15-D14'), 'luat-dau-tu/L143-2025-QH15.html#L143-2025-QH15-D14');
 });
 
 // =============================================================================
@@ -454,24 +454,24 @@ recordTest('R2-Diacritics', 'Mixed casing and diacritics variants resolve identi
   for (const v of variants) {
     const res = searchEngine.searchIndex(v, 5);
     assert(res.length > 0, `No results for variant "${v}"`);
-    assert.strictEqual(res[0].doc.doc_id, 'L143-2025', `Variant "${v}" top result was not L143-2025`);
-    assert.strictEqual(res[0].doc.location, 'luat-dau-tu/L143-2025.html#L143-2025-D14', `Variant "${v}" location mismatch`);
+    assert.strictEqual(res[0].doc.doc_id, 'L143-2025-QH15', `Variant "${v}" top result was not L143-2025-QH15`);
+    assert.strictEqual(res[0].doc.location, 'luat-dau-tu/L143-2025-QH15.html#L143-2025-QH15-D14', `Variant "${v}" location mismatch`);
   }
 });
 
-recordTest('R2-Diacritics', 'Query "Điều 14" yields Điều 14 in L143-2025 as top #1 result', () => {
+recordTest('R2-Diacritics', 'Query "Điều 14" yields Điều 14 in L143-2025-QH15 as top #1 result', () => {
   const res = searchEngine.searchIndex('Điều 14', 10);
   assert(res.length > 0, 'No results for "Điều 14"');
   const top1 = res[0];
-  assert.strictEqual(top1.doc.doc_id, 'L143-2025', 'Top #1 result must be in Law L143-2025');
+  assert.strictEqual(top1.doc.doc_id, 'L143-2025-QH15', 'Top #1 result must be in Law L143-2025-QH15');
   assert(top1.doc.title.includes('Điều 14'), 'Top #1 title must include Điều 14');
-  assert.strictEqual(top1.doc.location, 'luat-dau-tu/L143-2025.html#L143-2025-D14');
+  assert.strictEqual(top1.doc.location, 'luat-dau-tu/L143-2025-QH15.html#L143-2025-QH15-D14');
 });
 
 recordTest('R2-Diacritics', 'Legal hierarchy precedence: Law (L143) > Decree (ND96) > Circular (TT55)', () => {
   const res = searchEngine.searchIndex('Điều 14', 10);
-  const l143Idx = res.findIndex(r => r.doc.doc_id === 'L143-2025' && r.doc.title.includes('Điều 14'));
-  const nd96Idx = res.findIndex(r => r.doc.doc_id === 'ND96-2026' && r.doc.title.includes('Điều 14'));
+  const l143Idx = res.findIndex(r => r.doc.doc_id === 'L143-2025-QH15' && r.doc.title.includes('Điều 14'));
+  const nd96Idx = res.findIndex(r => r.doc.doc_id === 'ND96-2026-CP' && r.doc.title.includes('Điều 14'));
 
   assert(l143Idx !== -1 && nd96Idx !== -1, 'Both L143 and ND96 Điều 14 must be present');
   assert(l143Idx < nd96Idx, `L143 (rank #${l143Idx+1}) must rank higher than ND96 (rank #${nd96Idx+1})`);
@@ -479,7 +479,7 @@ recordTest('R2-Diacritics', 'Legal hierarchy precedence: Law (L143) > Decree (ND
 
 recordTest('R2-Diacritics', 'Relevance precedence: Article title match ranks strictly above body clause match', () => {
   const res = searchEngine.searchIndex('ưu đãi đầu tư', 25);
-  const titleMatchIdx = res.findIndex(r => r.doc.doc_id === 'L143-2025' && r.doc.title.includes('Điều 14'));
+  const titleMatchIdx = res.findIndex(r => r.doc.doc_id === 'L143-2025-QH15' && r.doc.title.includes('Điều 14'));
   const bodyMatchIdx = res.findIndex(r => !r.doc.title.toLowerCase().includes('ưu đãi') && r.doc.text.toLowerCase().includes('ưu đãi'));
 
   assert(titleMatchIdx !== -1, 'Title match Điều 14 must be found');
@@ -510,35 +510,35 @@ recordTest('R2-Diacritics', 'Single-digit article boundary isolation: 0 leaks ac
 // =============================================================================
 console.log('\n--- AREA 3: R3 TOC Full Scrollability ---');
 
-recordTest('R3-TOC', 'ND96-2026.html TOC DOM contains all 136+ headings down to Điều 112 and Phụ lục II', () => {
-  const htmlPath = path.join(PROJECT_ROOT, 'site', 'luat-dau-tu', 'ND96-2026.html');
+recordTest('R3-TOC', 'ND96-2026-CP.html TOC DOM contains all 136+ headings down to Điều 112 and Phụ lục II', () => {
+  const htmlPath = path.join(PROJECT_ROOT, 'site', 'luat-dau-tu', 'ND96-2026-CP.html');
   const html = fs.readFileSync(htmlPath, 'utf8');
 
   const sidebarIdx = html.indexOf('md-sidebar md-sidebar--secondary');
-  assert(sidebarIdx !== -1, 'Secondary sidebar missing in ND96-2026.html');
+  assert(sidebarIdx !== -1, 'Secondary sidebar missing in ND96-2026-CP.html');
   const sidebarHtml = html.substring(sidebarIdx);
 
-  const hrefRegex = /href="(#(?:ND96-2026-[^"]+))"/g;
+  const hrefRegex = /href="(#(?:ND96-2026-CP-[^"]+))"/g;
   const hrefs = new Set();
   let m;
   while ((m = hrefRegex.exec(sidebarHtml)) !== null) {
     hrefs.add(m[1]);
   }
 
-  assert(hrefs.size >= 136, `Expected >= 136 TOC headings in ND96-2026, found ${hrefs.size}`);
+  assert(hrefs.size >= 136, `Expected >= 136 TOC headings in ND96-2026-CP, found ${hrefs.size}`);
 
   // All 112 Điều
   for (let i = 1; i <= 112; i++) {
-    assert(hrefs.has(`#ND96-2026-D${i}`), `Missing #ND96-2026-D${i} in TOC`);
+    assert(hrefs.has(`#ND96-2026-CP-D${i}`), `Missing #ND96-2026-CP-D${i} in TOC`);
   }
 
   // Chapters & Appendices
   for (let c = 1; c <= 8; c++) {
     const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'][c - 1];
-    assert(hrefs.has(`#ND96-2026-CH-${roman}`), `Missing Chapter ${roman} in TOC`);
+    assert(hrefs.has(`#ND96-2026-CP-CH-${roman}`), `Missing Chapter ${roman} in TOC`);
   }
-  assert(hrefs.has('#ND96-2026-PL-I'), 'Missing Phụ lục I in TOC');
-  assert(hrefs.has('#ND96-2026-PL-II'), 'Missing Phụ lục II in TOC');
+  assert(hrefs.has('#ND96-2026-CP-PL-I'), 'Missing Phụ lục I in TOC');
+  assert(hrefs.has('#ND96-2026-CP-PL-II'), 'Missing Phụ lục II in TOC');
 });
 
 recordTest('R3-TOC', 'CSS rules in docs/css/legal.css and site/css/legal.css define full vertical scrollability', () => {
@@ -744,7 +744,7 @@ recordTest('R4-UX', 'Search results grouped by document with badges, counts, and
 
   const groupSandbox = {
     window: {
-      location: { pathname: 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/L143-2025.html', hash: '' },
+      location: { pathname: 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/L143-2025-QH15.html', hash: '' },
       addEventListener() {}
     },
     document: {
@@ -777,14 +777,14 @@ recordTest('R4-UX', 'Search results grouped by document with badges, counts, and
   assert.strictEqual(typeof withHighlightQuery, 'function', 'withHighlightQuery must be exported');
 
   // Test URL highlight generator
-  const url = withHighlightQuery('ND96-2026.html#ND96-2026-D14', 'uu dai dau tu');
-  assert.strictEqual(url, 'ND96-2026.html?highlight=uu%20dai%20dau%20tu#ND96-2026-D14');
+  const url = withHighlightQuery('ND96-2026-CP.html#ND96-2026-CP-D14', 'uu dai dau tu');
+  assert.strictEqual(url, 'ND96-2026-CP.html?highlight=uu%20dai%20dau%20tu#ND96-2026-CP-D14');
 
   const mockHits = [
     {
       doc: {
-        location: 'luat-dau-tu/L143-2025.html#L143-2025-D14',
-        doc_id: 'L143-2025',
+        location: 'luat-dau-tu/L143-2025-QH15.html#L143-2025-QH15-D14',
+        doc_id: 'L143-2025-QH15',
         title: 'Điều 14. Ưu đãi đầu tư và hỗ trợ đầu tư',
         text: 'Nội dung điều 14...',
         norm_title: 'dieu 14. uu dai dau tu va ho tro dau tu',
@@ -794,8 +794,8 @@ recordTest('R4-UX', 'Search results grouped by document with badges, counts, and
     },
     {
       doc: {
-        location: 'luat-dau-tu/ND96-2026.html#ND96-2026-D20',
-        doc_id: 'ND96-2026',
+        location: 'luat-dau-tu/ND96-2026-CP.html#ND96-2026-CP-D20',
+        doc_id: 'ND96-2026-CP',
         title: 'Điều 20. Nguyên tắc áp dụng ưu đãi đầu tư',
         text: 'Nội dung điều 20...',
         norm_title: 'dieu 20. nguyen tac ap dung uu dai dau tu',

@@ -14,7 +14,7 @@ Validates live inside real Chromium rendering engine over file:/// protocol:
    - Navigation via URL query ?highlight=uu%20dai%20dau%20tu
    - Diacritic-insensitive matching wraps target text in <mark class="legal-search-highlight">
    - Original document casing & accented characters preserved ("ưu đãi đầu tư")
-   - TreeWalker DOM safety: heading anchors (#L143-2025-D14) and citation links intact
+   - TreeWalker DOM safety: heading anchors (#L143-2025-QH15-D14) and citation links intact
 4. Special character query highlighting (?highlight=100%25)
 5. Live Anchor Flashing & Centering:
    - Activation of .legal-anchor-highlight class
@@ -148,18 +148,18 @@ def navigate_to(ws, url):
 
 
 class LivePage:
-    """L143-2025.html in a headless browser (binary, port, flags, profile: browser_helper)."""
+    """L143-2025-QH15.html in a headless browser (binary, port, flags, profile: browser_helper)."""
 
     def __init__(self):
         print("======================================================================")
         print("LAUNCHING HEADLESS EDGE VIA CDP: LIVE EMPIRICAL BROWSER VERIFICATION")
         print("======================================================================\n")
-        self.proc = BrowserProcess(site_page_url("L143-2025"), window_size="1400,900")
+        self.proc = BrowserProcess(site_page_url("L143-2025-QH15"), window_size="1400,900")
         self.ws = None
         try:
             host, port, path = self.proc.ws_endpoint()
             self.ws = SimpleWebSocket(host, port, path)
-            assert wait_until(lambda e: eval_js(self.ws, e), PAGE_READY_JS), "L143-2025 did not finish loading"
+            assert wait_until(lambda e: eval_js(self.ws, e), PAGE_READY_JS), "L143-2025-QH15 did not finish loading"
             time.sleep(1)
         except BaseException:
             self.close()
@@ -313,14 +313,14 @@ def test_2_dark_mode_toggle_and_reload_persistence(live):
 def test_3_in_page_diacritic_highlight(live):
     ws = live.ws
     print("\n-> [TEST 3] Live In-Page Diacritic Highlighting & DOM Integrity via URL Query...")
-    target_highlight_url = site_page_url("L143-2025", query="highlight=uu%20dai%20dau%20tu", fragment="L143-2025-D14")
+    target_highlight_url = site_page_url("L143-2025-QH15", query="highlight=uu%20dai%20dau%20tu", fragment="L143-2025-QH15-D14")
     navigate_to(ws, target_highlight_url)
     time.sleep(2.0)
 
     highlight_data = eval_js(ws, """
     (() => {
         const marks = Array.from(document.querySelectorAll('mark.legal-search-highlight'));
-        const heading = document.getElementById('L143-2025-D14');
+        const heading = document.getElementById('L143-2025-QH15-D14');
         const allLinks = Array.from(document.querySelectorAll('a.legal-link'));
         const brokenLinks = allLinks.filter(a => !a.getAttribute('href'));
         const sampleMarkTexts = marks.slice(0, 5).map(m => m.textContent);
@@ -341,8 +341,8 @@ def test_3_in_page_diacritic_highlight(live):
     """)
 
     assert highlight_data.get("markCount") > 0, f"Expected highlighted marks, got {highlight_data.get('markCount')}"
-    assert highlight_data.get("headingFound") is True, "Target heading anchor #L143-2025-D14 must exist intact"
-    assert highlight_data.get("headingId") == "L143-2025-D14", "Heading anchor ID must be preserved"
+    assert highlight_data.get("headingFound") is True, "Target heading anchor #L143-2025-QH15-D14 must exist intact"
+    assert highlight_data.get("headingId") == "L143-2025-QH15-D14", "Heading anchor ID must be preserved"
     assert highlight_data.get("brokenLinksCount") == 0, f"TreeWalker corrupted {highlight_data.get('brokenLinksCount')} links!"
 
     # Verify diacritic insensitivity: unaccented query "uu dai dau tu" produced accented text "ưu đãi đầu tư"
@@ -353,11 +353,11 @@ def test_3_in_page_diacritic_highlight(live):
     print(f"   Total legal links: {highlight_data['totalLegalLinks']}, Broken links: {highlight_data['brokenLinksCount']}")
 
 
-    # ── TEST 4: Special Characters Highlighting (100% in ND96-2026) ────
+    # ── TEST 4: Special Characters Highlighting (100% in ND96-2026-CP) ────
 def test_4_special_character_highlight(live):
     ws = live.ws
-    print("\n-> [TEST 4] Live Special Character Highlighting (?highlight=100%25 in ND96-2026.html)...")
-    special_url = site_page_url("ND96-2026", query="highlight=100%25")
+    print("\n-> [TEST 4] Live Special Character Highlighting (?highlight=100%25 in ND96-2026-CP.html)...")
+    special_url = site_page_url("ND96-2026-CP", query="highlight=100%25")
     navigate_to(ws, special_url)
     time.sleep(2.0)
 
@@ -382,9 +382,9 @@ def test_5_anchor_flash(live):
     print("\n-> [TEST 5] Live Anchor Flashing & Smooth Centering...")
     flash_res = eval_js(ws, """
     (() => {
-        const h = document.getElementById('ND96-2026-D14');
+        const h = document.getElementById('ND96-2026-CP-D14');
         if (!h) return { found: false };
-        window.__LEGAL_NAV__.flashTargetAnchor('ND96-2026-D14');
+        window.__LEGAL_NAV__.flashTargetAnchor('ND96-2026-CP-D14');
         const hasClassImmediate = h.classList.contains('legal-anchor-highlight');
         return { found: true, hasClassImmediate: hasClassImmediate };
     })()
@@ -398,7 +398,7 @@ def test_5_anchor_flash(live):
     time.sleep(3.2)
     after_timeout = eval_js(ws, """
     (() => {
-        const h = document.getElementById('ND96-2026-D14');
+        const h = document.getElementById('ND96-2026-CP-D14');
         return { hasClassAfterTimeout: h.classList.contains('legal-anchor-highlight') };
     })()
     """)

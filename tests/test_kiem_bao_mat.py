@@ -163,7 +163,7 @@ def test_dot_bien_du_lieu_ca_nhan(cay, dong, quy_tac):
     "kiem-thu@example.invalid",
     "sha256 a0912345678b0012030045670f",
     "giá trị 0.912345678",
-    "mã nút TT55-2026::D5::K3 trang 0912345678.5",
+    "mã nút TT55-2026-BTC::D5::K3 trang 0912345678.5",
 ])
 def test_du_lieu_ca_nhan_khong_bat_nham(cay, dong):
     _them(cay["goc"] / "tests" / "du-lieu.md", dong)

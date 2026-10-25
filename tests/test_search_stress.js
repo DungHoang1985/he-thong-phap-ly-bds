@@ -6,7 +6,7 @@
  * 1. Performance & Latency Stress:
  *    - Modal open latency (cold start & 100 warm iterations; budget < 200ms).
  *    - Search query execution latency (battery of 45+ queries; target < 5ms).
- *    - TT55-2026 Appendix I long document stress (343k+ chars) & ReDoS resilience.
+ *    - TT55-2026-BTC Appendix I long document stress (343k+ chars) & ReDoS resilience.
  * 2. Highlighting & Character Slice Integrity:
  *    - 1:1 Character length invariance across entire 213-document index.
  *    - Complex multi-word, overlapping, nested, and duplicate token highlights.
@@ -104,7 +104,7 @@ function createMockElement(tag) {
 
 const windowMock = {
   location: {
-    pathname: 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/ND96-2026.html',
+    pathname: 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/ND96-2026-CP.html',
     hash: ''
   },
   sessionStorage: {
@@ -301,13 +301,13 @@ assert(totalAvg < 5.0, `Average query latency ${totalAvg}ms exceeded 5ms!`);
 assert(p95 < 5.0, `P95 query latency ${p95}ms exceeded 5ms!`);
 console.log('✓ PASS: Search latency target < 5ms achieved across query battery.\n');
 
-// ── 5. Benchmark Suite 3: TT55-2026 Appendix I & ReDoS Stress ────────────────
+// ── 5. Benchmark Suite 3: TT55-2026-BTC Appendix I & ReDoS Stress ────────────────
 console.log('────────────────────────────────────────────────────────────────────────────────');
-console.log('BENCHMARK 3: Appendix I of TT55-2026 (~343k chars) & ReDoS Stress');
+console.log('BENCHMARK 3: Appendix I of TT55-2026-BTC (~343k chars) & ReDoS Stress');
 console.log('────────────────────────────────────────────────────────────────────────────────');
 
-const appendix1 = rawDocs.find(d => d.doc_id === 'TT55-2026' && (d.title.includes('PHỤ LỤC I') || d.location.includes('PL-I')));
-assert(appendix1, 'TT55-2026 Appendix I must be present in search index');
+const appendix1 = rawDocs.find(d => d.doc_id === 'TT55-2026-BTC' && (d.title.includes('PHỤ LỤC I') || d.location.includes('PL-I')));
+assert(appendix1, 'TT55-2026-BTC Appendix I must be present in search index');
 const app1Len = (appendix1.text || '').length;
 console.log(`Appendix I location: ${appendix1.location}`);
 console.log(`Appendix I title:    ${appendix1.title}`);
@@ -461,25 +461,25 @@ console.log('──────────────────────�
 const urlScenarios = [
   // Subpage in luat-dau-tu/ (Linux forward slashes)
   {
-    current: 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/ND96-2026.html',
-    target: 'luat-dau-tu/ND96-2026.html#ND96-2026-D14',
-    expected: 'ND96-2026.html#ND96-2026-D14',
+    current: 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/ND96-2026-CP.html',
+    target: 'luat-dau-tu/ND96-2026-CP.html#ND96-2026-CP-D14',
+    expected: 'ND96-2026-CP.html#ND96-2026-CP-D14',
     desc: 'Subpage to same document'
   },
   {
-    current: 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/ND96-2026.html',
-    target: 'luat-dau-tu/L143-2025.html#L143-2025-D14',
-    expected: 'L143-2025.html#L143-2025-D14',
+    current: 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/ND96-2026-CP.html',
+    target: 'luat-dau-tu/L143-2025-QH15.html#L143-2025-QH15-D14',
+    expected: 'L143-2025-QH15.html#L143-2025-QH15-D14',
     desc: 'Subpage to peer document in same directory'
   },
   {
-    current: 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/ND96-2026.html',
-    target: 'luat-dau-tu/TT55-2026.html#TT55-2026-PL-I',
-    expected: 'TT55-2026.html#TT55-2026-PL-I',
+    current: 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/ND96-2026-CP.html',
+    target: 'luat-dau-tu/TT55-2026-BTC.html#TT55-2026-BTC-PL-I',
+    expected: 'TT55-2026-BTC.html#TT55-2026-BTC-PL-I',
     desc: 'Subpage to Circular Appendix in same directory'
   },
   {
-    current: 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/ND96-2026.html',
+    current: 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/ND96-2026-CP.html',
     target: 'index.html',
     expected: '../index.html',
     desc: 'Subpage to root portal index'
@@ -487,8 +487,8 @@ const urlScenarios = [
   // Root page in site/
   {
     current: 'D:/ANTIGRAVITY/project 7/legal-portal/site/index.html',
-    target: 'luat-dau-tu/L143-2025.html#L143-2025-D14',
-    expected: 'luat-dau-tu/L143-2025.html#L143-2025-D14',
+    target: 'luat-dau-tu/L143-2025-QH15.html#L143-2025-QH15-D14',
+    expected: 'luat-dau-tu/L143-2025-QH15.html#L143-2025-QH15-D14',
     desc: 'Root page to subpage document'
   },
   {
@@ -499,22 +499,22 @@ const urlScenarios = [
   },
   // Windows backslash format in pathname
   {
-    current: 'D:\\ANTIGRAVITY\\project 7\\legal-portal\\site\\luat-dau-tu\\ND96-2026.html',
-    target: 'luat-dau-tu/L143-2025.html#L143-2025-D14',
-    expected: 'L143-2025.html#L143-2025-D14',
+    current: 'D:\\ANTIGRAVITY\\project 7\\legal-portal\\site\\luat-dau-tu\\ND96-2026-CP.html',
+    target: 'luat-dau-tu/L143-2025-QH15.html#L143-2025-QH15-D14',
+    expected: 'L143-2025-QH15.html#L143-2025-QH15-D14',
     desc: 'Windows backslash path in subpage'
   },
   {
     current: 'D:\\ANTIGRAVITY\\project 7\\legal-portal\\site\\index.html',
-    target: 'luat-dau-tu/ND96-2026.html#ND96-2026-D14',
-    expected: 'luat-dau-tu/ND96-2026.html#ND96-2026-D14',
+    target: 'luat-dau-tu/ND96-2026-CP.html#ND96-2026-CP-D14',
+    expected: 'luat-dau-tu/ND96-2026-CP.html#ND96-2026-CP-D14',
     desc: 'Windows backslash path in root'
   },
   // URL encoded space in pathname (%20)
   {
-    current: 'D:/ANTIGRAVITY/project%207/legal-portal/site/luat-dau-tu/ND96-2026.html',
-    target: 'luat-dau-tu/TT55-2026.html#TT55-2026-D1',
-    expected: 'TT55-2026.html#TT55-2026-D1',
+    current: 'D:/ANTIGRAVITY/project%207/legal-portal/site/luat-dau-tu/ND96-2026-CP.html',
+    target: 'luat-dau-tu/TT55-2026-BTC.html#TT55-2026-BTC-D1',
+    expected: 'TT55-2026-BTC.html#TT55-2026-BTC-D1',
     desc: 'URL encoded %20 in subpage path'
   }
 ];
@@ -534,17 +534,17 @@ console.log('──────────────────────�
 
 // Test 1: Shared Article 14 (L143 vs ND96)
 const r14 = searchIndex('Điều 14', 10);
-const l143Rank = r14.findIndex(r => r.doc.doc_id === 'L143-2025' && r.doc.title.includes('Điều 14'));
-const nd96Rank = r14.findIndex(r => r.doc.doc_id === 'ND96-2026' && r.doc.title.includes('Điều 14'));
+const l143Rank = r14.findIndex(r => r.doc.doc_id === 'L143-2025-QH15' && r.doc.title.includes('Điều 14'));
+const nd96Rank = r14.findIndex(r => r.doc.doc_id === 'ND96-2026-CP' && r.doc.title.includes('Điều 14'));
 console.log(` "Điều 14": Law L143 rank = #${l143Rank + 1} (Score: ${r14[l143Rank].score}), Decree ND96 rank = #${nd96Rank + 1} (Score: ${r14[nd96Rank].score})`);
 assert(l143Rank === 0, 'Law L143 Điều 14 must be rank #1');
 assert(l143Rank < nd96Rank, 'Law L143 must rank ahead of Decree ND96');
 
 // Test 2: Shared Article 5 (present in L143, ND96, TT55)
 const r5 = searchIndex('Điều 5', 10);
-const l143_5 = r5.findIndex(r => r.doc.doc_id === 'L143-2025' && r.doc.title.includes('Điều 5'));
-const nd96_5 = r5.findIndex(r => r.doc.doc_id === 'ND96-2026' && r.doc.title.includes('Điều 5'));
-const tt55_5 = r5.findIndex(r => r.doc.doc_id === 'TT55-2026' && r.doc.title.includes('Điều 5'));
+const l143_5 = r5.findIndex(r => r.doc.doc_id === 'L143-2025-QH15' && r.doc.title.includes('Điều 5'));
+const nd96_5 = r5.findIndex(r => r.doc.doc_id === 'ND96-2026-CP' && r.doc.title.includes('Điều 5'));
+const tt55_5 = r5.findIndex(r => r.doc.doc_id === 'TT55-2026-BTC' && r.doc.title.includes('Điều 5'));
 console.log(` "Điều 5": Law L143 rank = #${l143_5 + 1} (${r5[l143_5]?.score}), Decree ND96 rank = #${nd96_5 + 1} (${r5[nd96_5]?.score}), Circular TT55 rank = #${tt55_5 + 1} (${r5[tt55_5]?.score})`);
 assert(l143_5 < nd96_5, 'Law L143 Điều 5 must rank ahead of Decree ND96 Điều 5');
 assert(nd96_5 < tt55_5, 'Decree ND96 Điều 5 must rank ahead of Circular TT55 Điều 5');
@@ -554,7 +554,7 @@ const rUudai = searchIndex('ưu đãi đầu tư', 20);
 assert(rUudai.length >= 5, 'Must return at least 5 results');
 const top1Uudai = rUudai[0];
 console.log(` "ưu đãi đầu tư" top #1: [${top1Uudai.doc.doc_id}] ${top1Uudai.doc.title} (Score: ${top1Uudai.score})`);
-assert.strictEqual(top1Uudai.doc.doc_id, 'L143-2025', 'Top result for "ưu đãi đầu tư" must be from Law L143-2025');
+assert.strictEqual(top1Uudai.doc.doc_id, 'L143-2025-QH15', 'Top result for "ưu đãi đầu tư" must be from Law L143-2025-QH15');
 
 console.log('✓ PASS: Legal hierarchy precedence (Law > Decree > Circular) rigorously verified.\n');
 

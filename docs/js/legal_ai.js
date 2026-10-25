@@ -62,9 +62,9 @@
   const store = { local: makeStore('localStorage'), session: makeStore('sessionStorage') };
 
   const DOC_LABELS = {
-    'L143-2025': 'Luật Đầu tư 143/2025/QH15',
-    'ND96-2026': 'Nghị định 96/2026/NĐ-CP',
-    'TT55-2026': 'Thông tư 55/2026/TT-BTC'
+    'L143-2025-QH15': 'Luật Đầu tư 143/2025/QH15',
+    'ND96-2026-CP': 'Nghị định 96/2026/NĐ-CP',
+    'TT55-2026-BTC': 'Thông tư 55/2026/TT-BTC'
   };
 
   const SYSTEM_PROMPT = [
@@ -153,9 +153,9 @@
     while ((m = re.exec(nq))) dieuRefs.push(m[1]);
 
     const docHints = new Set();
-    if (/luat dau tu|\b143\b/.test(nq)) docHints.add('L143-2025');
-    if (/nghi dinh|\b96\b/.test(nq)) docHints.add('ND96-2026');
-    if (/thong tu|\b55\b/.test(nq)) docHints.add('TT55-2026');
+    if (/luat dau tu|\b143\b/.test(nq)) docHints.add('L143-2025-QH15');
+    if (/nghi dinh|\b96\b/.test(nq)) docHints.add('ND96-2026-CP');
+    if (/thong tu|\b55\b/.test(nq)) docHints.add('TT55-2026-BTC');
 
     return { tokens, bigrams, dieuRefs, docHints };
   }

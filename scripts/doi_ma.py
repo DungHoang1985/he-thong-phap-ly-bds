@@ -1,4 +1,4 @@
-"""scripts/doi_ma.py
+"""scripts/doi_ma.py  [giữ mã cũ]
 Đợt đổi mã văn bản MỘT LẦN ở GĐ2a (KHO-02 1.4.0 mục 14, ngoại lệ duy nhất; quyết định L0 25/10/2026;
 QUY-TAC.md ngoại lệ E-GD2-01): mã kiểu cũ của Project 7 (L143-2025, LDTC…) → mã K1 có cơ quan ban hành
 (L143-2025-QH15, L39-2019-QH14…). Bảng ánh xạ: ids.MA_CU.
@@ -17,6 +17,7 @@ Dùng:
   python scripts/doi_ma.py --xem          # liệt kê tệp, số chỗ đổi, không ghi
   python scripts/doi_ma.py --ap-dung      # đổi, ghi sổ sửa đổi ca vàng, in bảng kết quả
   python scripts/doi_ma.py --kiem         # 0 mã cũ còn lại ngoài tệp lịch sử → thoát 0
+[hết giữ mã cũ]
 """
 
 from __future__ import annotations
@@ -42,11 +43,11 @@ TEP_LICH_SU = {
     "kiem-tay/gd1-30-lien-ket.json", "kiem-tay/gd1-30-lien-ket_lan1.json", "QUY-TAC.md",
 }
 DUOI_NHI_PHAN = {".docx", ".doc", ".png", ".jpg", ".jpeg", ".gif", ".ico", ".woff", ".woff2", ".ttf", ".zip", ".pyc"}
-# Mã cũ dài trước (ND19-2026 trước ND19…): sắp theo độ dài giảm.
+# Mã cũ dài trước: sắp theo độ dài giảm. [giữ mã cũ]
 _MA = sorted(ids.MA_CU, key=len, reverse=True)
 RE_RANH_GIOI = re.compile(r"(?<![A-Za-z0-9_])(" + "|".join(map(re.escape, _MA)) + r")(?![A-Za-z0-9_])")
 # 'L143-2025' trong 'L143-2025-QH15': ký tự sau là '-' nên thỏa ranh giới → phải loại riêng bằng lookahead mã mới.
-_HAU_MOI = {cu: moi[len(cu):] for cu, moi in ids.MA_CU.items()}  # 'L143-2025' → '-QH15'
+_HAU_MOI = {cu: moi[len(cu):] for cu, moi in ids.MA_CU.items()}  # 'L143-2025' → '-QH15'  [hết giữ mã cũ]
 
 
 DAU_GIU, CUOI_GIU = "[giữ mã cũ]", "[hết giữ mã cũ]"

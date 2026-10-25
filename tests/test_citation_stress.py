@@ -41,22 +41,22 @@ class TestNegativeTerms:
 
     def test_negative_phrase_dieu_kien_dau_tu(self, engine):
         text = "Nhà đầu tư phải đáp ứng điều kiện đầu tư theo quy định đối với ngành nghề kinh doanh."
-        mentions = engine.detect_and_normalize(text, "L143-2025::D5", 0)
+        mentions = engine.detect_and_normalize(text, "L143-2025-QH15::D5", 0)
         assert len(mentions) == 0, f"Expected 0 citations, got: {mentions}"
 
     def test_negative_phrase_khoan_tien_giai_ngan(self, engine):
         text = "Khoản tiền giải ngân cho dự án phải được chuyển vào tài khoản vốn đầu tư trực tiếp."
-        mentions = engine.detect_and_normalize(text, "L143-2025::D5", 0)
+        mentions = engine.detect_and_normalize(text, "L143-2025-QH15::D5", 0)
         assert len(mentions) == 0, f"Expected 0 citations, got: {mentions}"
 
     def test_negative_phrase_luat_su_tu_van(self, engine):
         text = "Căn cứ ý kiến của Luật sư tư vấn, doanh nghiệp thực hiện thủ tục đăng ký."
-        mentions = engine.detect_and_normalize(text, "L143-2025::D5", 0)
+        mentions = engine.detect_and_normalize(text, "L143-2025-QH15::D5", 0)
         assert len(mentions) == 0, f"Expected 0 citations, got: {mentions}"
 
     def test_negative_phrase_luat_tuc(self, engine):
         text = "Áp dụng luật tục trong cộng đồng dân tộc thiểu số tại địa phương."
-        mentions = engine.detect_and_normalize(text, "L143-2025::D5", 0)
+        mentions = engine.detect_and_normalize(text, "L143-2025-QH15::D5", 0)
         assert len(mentions) == 0, f"Expected 0 citations, got: {mentions}"
 
     def test_negative_starters_comprehensive(self, engine):
@@ -67,14 +67,14 @@ class TestNegativeTerms:
             "thời điểm có hiệu lực", "quan điểm chỉ đạo", "địa điểm thực hiện dự án"
         ]
         for p in phrases:
-            m = engine.detect_and_normalize(f"Xem xét {p} của nhà đầu tư.", "L143-2025::D5", 0)
+            m = engine.detect_and_normalize(f"Xem xét {p} của nhà đầu tư.", "L143-2025-QH15::D5", 0)
             assert len(m) == 0, f"False positive extraction on: '{p}': {m}"
 
     def test_private_contract_exclusion(self, engine):
         text = "Các bên thực hiện theo quy định tại Điều 5 của Hợp đồng hợp tác kinh doanh (BCC)."
-        mentions = engine.detect_and_normalize(text, "L143-2025::D5", 0)
+        mentions = engine.detect_and_normalize(text, "L143-2025-QH15::D5", 0)
         assert len(mentions) == 1
-        res = engine.resolve_and_validate(mentions[0], "L143-2025")
+        res = engine.resolve_and_validate(mentions[0], "L143-2025-QH15")
         assert res["status"] == "NOT_A_CITATION", f"Expected NOT_A_CITATION, got: {res}"
         assert res["method"] == "EXCLUSION_RULE"
         assert res["targets"] == []
@@ -89,21 +89,21 @@ class TestAmbiguousMentions:
 
     def test_ambiguous_phrase_theo_quy_dinh_phap_luat(self, engine):
         text = "Doanh nghiệp có nghĩa vụ nộp thuế theo quy định của pháp luật."
-        mentions = engine.detect_and_normalize(text, "L143-2025::D5", 0)
+        mentions = engine.detect_and_normalize(text, "L143-2025-QH15::D5", 0)
         assert len(mentions) == 0, f"Expected 0 citations, got: {mentions}"
 
     def test_ambiguous_phrase_theo_quy_dinh_hien_hanh(self, engine):
         text = "Trình tự thủ tục được thực hiện theo quy định hiện hành."
-        mentions = engine.detect_and_normalize(text, "L143-2025::D5", 0)
+        mentions = engine.detect_and_normalize(text, "L143-2025-QH15::D5", 0)
         assert len(mentions) == 0, f"Expected 0 citations, got: {mentions}"
 
     def test_ambiguous_phrase_in_context_of_valid_citation(self, engine):
         text = "Thực hiện theo quy định tại Điều 5 theo quy định của pháp luật hiện hành."
-        mentions = engine.detect_and_normalize(text, "ND96-2026::D1", 0)
+        mentions = engine.detect_and_normalize(text, "ND96-2026-CP::D1", 0)
         assert len(mentions) == 1
-        res = engine.resolve_and_validate(mentions[0], "ND96-2026")
+        res = engine.resolve_and_validate(mentions[0], "ND96-2026-CP")
         assert res["status"] == "SAME_DOC_DEFAULT"
-        assert res["targets"] == ["ND96-2026::D5"]
+        assert res["targets"] == ["ND96-2026-CP::D5"]
 
 
 # ==============================================================================
@@ -115,38 +115,38 @@ class TestFollowerBoundaryTraps:
 
     def test_trap_dieu_so(self, engine):
         text = "Căn cứ quy định tại Điều 3 số 143/2025/QH15 của Quốc hội."
-        mentions = engine.detect_and_normalize(text, "ND96-2026::D1", 0)
+        mentions = engine.detect_and_normalize(text, "ND96-2026-CP::D1", 0)
         assert len(mentions) == 1
         m = mentions[0]
         assert m["items_part"] == "Điều 3"
         assert "số" not in m["items_part"]
-        res = engine.resolve_and_validate(m, "ND96-2026")
+        res = engine.resolve_and_validate(m, "ND96-2026-CP")
         assert res["status"] == "VALIDATED"
-        assert res["targets"] == ["L143-2025::D3"]
+        assert res["targets"] == ["L143-2025-QH15::D3"]
 
     def test_trap_khoan_ngay(self, engine):
         text = "Hồ sơ quy định tại khoản 2 ngày 11/12/2025 được phê duyệt."
-        mentions = engine.detect_and_normalize(text, "ND96-2026::D1", 0)
+        mentions = engine.detect_and_normalize(text, "ND96-2026-CP::D1", 0)
         assert len(mentions) == 1
         m = mentions[0]
         assert m["items_part"] == "khoan 2" or m["items_part"] == "khoản 2"
         assert m["next_token"] == "ngày"
         assert "ngày" not in m["items_part"]
-        res = engine.resolve_and_validate(m, "ND96-2026")
+        res = engine.resolve_and_validate(m, "ND96-2026-CP")
         assert res["status"] == "SAME_DOC_DEFAULT"
-        assert res["targets"] == ["ND96-2026::D1::K2"]
+        assert res["targets"] == ["ND96-2026-CP::D1::K2"]
 
     def test_trap_dieu_nam(self, engine):
         text = "Dự án quy định tại Điều 5 năm 2026 thuộc thẩm quyền Thủ tướng."
-        mentions = engine.detect_and_normalize(text, "ND96-2026::D1", 0)
+        mentions = engine.detect_and_normalize(text, "ND96-2026-CP::D1", 0)
         assert len(mentions) == 1
         m = mentions[0]
         assert m["items_part"] == "Điều 5"
         assert m["next_token"] == "năm"
         assert "năm" not in m["items_part"]
-        res = engine.resolve_and_validate(m, "ND96-2026")
+        res = engine.resolve_and_validate(m, "ND96-2026-CP")
         assert res["status"] == "SAME_DOC_DEFAULT"
-        assert res["targets"] == ["ND96-2026::D5"]
+        assert res["targets"] == ["ND96-2026-CP::D5"]
 
 
 # ==============================================================================
@@ -161,24 +161,24 @@ class TestSameDocIsolation:
         and NEVER leak as graph edges.
         """
         text = "Hồ sơ quy định tại khoản 1 Điều này được nộp cho cơ quan đăng ký đầu tư."
-        source_node = "L143-2025::D5::K2"
+        source_node = "L143-2025-QH15::D5::K2"
         mentions = engine.detect_and_normalize(text, source_node, 0)
 
-        cites = [engine.resolve_and_validate(m, "L143-2025") for m in mentions]
+        cites = [engine.resolve_and_validate(m, "L143-2025-QH15") for m in mentions]
         graph = engine.generate_graph(cites)
 
-        # 1. Must resolve to current document context (L143-2025)
+        # 1. Must resolve to current document context (L143-2025-QH15)
         for c in cites:
             doc_ref = c.get("doc_ref")
-            assert doc_ref == "L143-2025" or any(t.startswith("L143-2025") for t in c.get("targets", []))
+            assert doc_ref == "L143-2025-QH15" or any(t.startswith("L143-2025-QH15") for t in c.get("targets", []))
 
         # 2. v2.1 §6 CAUTION: "khoản 1 Điều này" is an explicit structural reference -> VALIDATED,
         #    exactly one edge to clause 1 of the CURRENT article (D5), never to another article/document.
         #    (Changed 2026-10-24, exception E-GD1-02 in QUY-TAC.md: previously asserted "no edge".)
         assert [c.get("status") for c in cites] == ["VALIDATED"], cites
-        assert cites[0].get("targets") == ["L143-2025::D5::K1"], cites[0]
+        assert cites[0].get("targets") == ["L143-2025-QH15::D5::K1"], cites[0]
         edges = [(e["source"], e["target"]) for e in graph.get("edges", [])]
-        assert edges == [("L143-2025::D5::K2", "L143-2025::D5::K1")], (
+        assert edges == [("L143-2025-QH15::D5::K2", "L143-2025-QH15::D5::K1")], (
             f"Expected exactly one edge D5::K2 -> D5::K1, got {edges}"
         )
 
@@ -187,17 +187,17 @@ class TestSameDocIsolation:
         Verifies that 'khoản 2 Điều 10' is not silently dropped when 'Điều này' is present.
         """
         text = "Thực hiện theo quy định tại khoản 1 Điều này và khoản 2 Điều 10 của Luật Đầu tư."
-        source_node = "ND96-2026::D1"
+        source_node = "ND96-2026-CP::D1"
         mentions = engine.detect_and_normalize(text, source_node, 0)
-        cites = [engine.resolve_and_validate(m, "ND96-2026") for m in mentions]
+        cites = [engine.resolve_and_validate(m, "ND96-2026-CP") for m in mentions]
 
         all_targets = []
         for c in cites:
             all_targets.extend(c.get("targets", []))
 
-        # Expected to include L143-2025::D10::K2 from external reference
-        assert "L143-2025::D10::K2" in all_targets, (
-            f"SILENT DROPPING DEFECT: External target 'L143-2025::D10::K2' was dropped from compound citation! "
+        # Expected to include L143-2025-QH15::D10::K2 from external reference
+        assert "L143-2025-QH15::D10::K2" in all_targets, (
+            f"SILENT DROPPING DEFECT: External target 'L143-2025-QH15::D10::K2' was dropped from compound citation! "
             f"Got targets: {all_targets}"
         )
 
@@ -250,9 +250,9 @@ class TestSupersededLawReferences:
 
     def test_superseded_luat_dau_tu_2020(self, engine):
         text = "Áp dụng ưu đãi đầu tư theo quy định của Luật Đầu tư năm 2020 và các văn bản hướng dẫn."
-        mentions = engine.detect_and_normalize(text, "ND96-2026::D1", 0)
+        mentions = engine.detect_and_normalize(text, "ND96-2026-CP::D1", 0)
         assert len(mentions) == 1
-        res = engine.resolve_and_validate(mentions[0], "ND96-2026")
+        res = engine.resolve_and_validate(mentions[0], "ND96-2026-CP")
         assert res["status"] == "AMBIGUOUS"
         assert res["reason"] == "unknown_follower"
         assert res["targets"] == []
@@ -260,33 +260,33 @@ class TestSupersededLawReferences:
 
     def test_superseded_with_article_luat_dau_tu_2020(self, engine):
         text = "Thực hiện thủ tục theo Điều 5 của Luật Đầu tư năm 2020."
-        mentions = engine.detect_and_normalize(text, "ND96-2026::D1", 0)
+        mentions = engine.detect_and_normalize(text, "ND96-2026-CP::D1", 0)
         assert len(mentions) == 1
-        res = engine.resolve_and_validate(mentions[0], "ND96-2026")
+        res = engine.resolve_and_validate(mentions[0], "ND96-2026-CP")
         assert res["status"] == "AMBIGUOUS"
         assert res["reason"] == "unknown_follower"
         assert res["targets"] == []
 
     def test_superseded_with_official_number_61_2020(self, engine):
         text = "Căn cứ Điều 10 của Luật Đầu tư số 61/2020/QH14 của Quốc hội."
-        mentions = engine.detect_and_normalize(text, "ND96-2026::D1", 0)
+        mentions = engine.detect_and_normalize(text, "ND96-2026-CP::D1", 0)
         assert len(mentions) == 1
-        res = engine.resolve_and_validate(mentions[0], "ND96-2026")
+        res = engine.resolve_and_validate(mentions[0], "ND96-2026-CP")
         assert res["status"] == "UNRESOLVED"
-        assert res["doc_ref"] == "L61-2020"
+        assert res["doc_ref"] == "L61-2020-QH14"
         assert res["targets"] == []
 
     def test_active_luat_dau_tu_2025(self, engine):
-        """'Luật Đầu tư năm 2025' was added as an alias in registry.json for L143-2025.
-        It should resolve to L143-2025.
+        """'Luật Đầu tư năm 2025' was added as an alias in registry.json for L143-2025-QH15.
+        It should resolve to L143-2025-QH15.
         """
         text = "Căn cứ quy định tại Điều 10 của Luật Đầu tư năm 2025."
-        mentions = engine.detect_and_normalize(text, "ND96-2026::D1", 0)
+        mentions = engine.detect_and_normalize(text, "ND96-2026-CP::D1", 0)
         assert len(mentions) == 1
-        res = engine.resolve_and_validate(mentions[0], "ND96-2026")
+        res = engine.resolve_and_validate(mentions[0], "ND96-2026-CP")
         assert res["status"] == "VALIDATED", f"Expected VALIDATED, got: {res}"
-        assert res["doc_ref"] == "L143-2025"
-        assert res["targets"] == ["L143-2025::D10"]
+        assert res["doc_ref"] == "L143-2025-QH15"
+        assert res["targets"] == ["L143-2025-QH15::D10"]
 
 
 if __name__ == "__main__":

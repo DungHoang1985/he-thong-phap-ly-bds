@@ -83,7 +83,7 @@ def eval_js(ws, expr, msg_id=1):
 def main():
     # Manual layout probe (python tests/cdp_eval.py). Importing this module only provides
     # SimpleWebSocket and eval_js; the browser, port and profile come from browser_helper.
-    proc = BrowserProcess(site_page_url("ND96-2026"), window_size="1400,900")
+    proc = BrowserProcess(site_page_url("ND96-2026-CP"), window_size="1400,900")
     try:
         host, port, path = proc.ws_endpoint()
         ws = SimpleWebSocket(host, port, path)
@@ -95,8 +95,8 @@ def main():
         (() => {
             const sidebar = document.querySelector('.md-sidebar--secondary');
             const scrollwrap = document.querySelector('.md-sidebar--secondary .md-sidebar__scrollwrap');
-            const lastLink = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-D112"]');
-            const link101 = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-D101"]');
+            const lastLink = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-CP-D112"]');
+            const link101 = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-CP-D101"]');
         
             return {
                 sidebarStyle: sidebar ? {
@@ -130,7 +130,7 @@ def main():
         scroll_test = """
         (() => {
             const scrollwrap = document.querySelector('.md-sidebar--secondary .md-sidebar__scrollwrap');
-            const link101 = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-D101"]');
+            const link101 = document.querySelector('.md-sidebar--secondary a[href="#ND96-2026-CP-D101"]');
             if (!scrollwrap || !link101) return { error: "no scrollwrap or link101" };
         
             link101.scrollIntoView({ block: "center" });

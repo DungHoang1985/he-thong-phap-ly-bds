@@ -1,7 +1,7 @@
 """tests/test_live_cdp_m7.py
 Challenger M7-2 Live Headless Edge CDP Verification Suite.
 Validates:
-1. Native compiled CSS in site/luat-dau-tu/ND96-2026.html, L143-2025.html, TT55-2026.html over file:///
+1. Native compiled CSS in site/luat-dau-tu/ND96-2026-CP.html, L143-2025-QH15.html, TT55-2026-BTC.html over file:///
 2. Sidebar geometry, sticky positioning, height
 3. Scrollwrap overflow, 8px scrollbar, scrollbar-color
 4. Full vertical scrolling to Điều 101, Điều 112, and Phụ lục II
@@ -22,22 +22,22 @@ from browser_helper import BrowserProcess, PAGE_READY_JS, site_page_url, wait_un
 
 DOCS_TO_TEST = [
     {
-        "name": "ND96-2026",
+        "name": "ND96-2026-CP",
         "expected_toc_min": 130,
-        "target_article": "#ND96-2026-D101",
-        "bottom_article": "#ND96-2026-PL-II"
+        "target_article": "#ND96-2026-CP-D101",
+        "bottom_article": "#ND96-2026-CP-PL-II"
     },
     {
-        "name": "L143-2025",
+        "name": "L143-2025-QH15",
         "expected_toc_min": 60,
-        "target_article": "#L143-2025-D50",
-        "bottom_article": "#L143-2025-D60"
+        "target_article": "#L143-2025-QH15-D50",
+        "bottom_article": "#L143-2025-QH15-D60"
     },
     {
-        "name": "TT55-2026",
+        "name": "TT55-2026-BTC",
         "expected_toc_min": 6,
-        "target_article": "#TT55-2026-D3",
-        "bottom_article": "#TT55-2026-PL-II"
+        "target_article": "#TT55-2026-BTC-D3",
+        "bottom_article": "#TT55-2026-BTC-PL-II"
     }
 ]
 

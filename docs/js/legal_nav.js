@@ -48,10 +48,15 @@
   // ── Anchor → readable label ─────────────────────────────────────────────
   function anchorToLabel(anchor) {
     if (!anchor) return '';
-    // L143-2025-D8-K2-P-a → strip doc prefix
+    // L143-2025-QH15-D8-K2-P-a → bỏ tiền tố văn bản (mã loại, số, năm, cơ quan, tỉnh theo quy tắc K1),
+    // giữ từ phần cấu trúc đầu tiên (CH, SEC, D<n>, K<n>, P, PL, FM, T<n>, PRE, TRL).
     const m = anchor.match(/^[A-Z]{1,4}\d+-\d{4}-(.+)$/);
     if (!m) return anchor;
-    return m[1].split('-').map(p => {
+    const parts = m[1].split('-');
+    const isStruct = p => /^(CH|SEC|PL|FM|PRE|TRL|P)$/.test(p) || /^[DKT]\d+[a-z]?$/.test(p);
+    const start = parts.findIndex(isStruct);
+    if (start < 0) return anchor;
+    return parts.slice(start).map(p => {
       if (p.startsWith('D') && /^\d+$/.test(p.slice(1)))  return 'Điều ' + p.slice(1);
       if (p.startsWith('K') && /^\d+$/.test(p.slice(1)))  return 'Khoản ' + p.slice(1);
       if (p === 'P') return null; // handled with next part

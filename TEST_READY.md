@@ -16,7 +16,7 @@
 | **Working Directory** | `D:\ANTIGRAVITY\project 7\legal-portal` | Validated Root |
 | **Python Version** | Python 3.14 / Python 3.12 (`.python-version`) | Verified UTF-8 |
 | **Dependencies** | `python-docx==1.1.0`, `lxml==5.2.2`, `mkdocs==1.6.0`, `mkdocs-material==9.5.31`, `beautifulsoup4==4.12.3`, `pytest` | Locked in `requirements.txt` |
-| **Corpus Documents** | `L143-2025` (Luật Đầu tư 2025), `ND96-2026` (Nghị định 96/2026/NĐ-CP), `TT55-2026` (Thông tư 55/2026/TT-BTC) | 3/3 Documents Ingested |
+| **Corpus Documents** | `L143-2025-QH15` (Luật Đầu tư 2025), `ND96-2026-CP` (Nghị định 96/2026/NĐ-CP), `TT55-2026-BTC` (Thông tư 55/2026/TT-BTC) | 3/3 Documents Ingested |
 | **Total Canonical Nodes** | 2,207 structural nodes (Articles, Clauses, Points, Tables, Appendices) | 100% Unique Anchors |
 | **Total Citation Graph Edges** | 865 VALIDATED directed edges ($A \to B$) | 100% Symmetrical Backlinks |
 | **Total Tables** | 243 tables (11 in L143, 2 in ND96, 230 in TT55) | 100% Wrapped in `.table-wrap` |
@@ -98,14 +98,14 @@ All 8 locked system mutations from Plan v2.1 §19 are implemented in `tests/test
 
 | Mutation ID | Intentional Defect Injected | Target Component | Verifier / Gate | Detection Mechanism | Status |
 |:---:|---|---|---|---|:---:|
-| **MUT-1** | Remove 1 paragraph from JSON | `data/documents/L143-2025.json` | `validate_structure.py` (Gate 1 #5) | `_check_text_invariant`: 1:1 diff against `docx_text` produces diff lines | **CAUGHT** (0.17s) |
-| **MUT-2** | Swap table and paragraph order | `data/documents/L143-2025.json` | `validate_structure.py` (Gate 1 #5/#6) | `_check_text_invariant`: DFS sequence inverted vs WordprocessingML order | **CAUGHT** (0.15s) |
-| **MUT-3** | Change Clause 3 $\to$ Clause 5 | `data/documents/L143-2025.json` | `validate_structure.py` (Gate 1 #3) | `_check_structural_continuity`: Sequence discontinuity ($c_{idx} + 1 \neq 5$) | **CAUGHT** (0.10s) |
-| **MUT-4** | Break 1 anchor in HTML | `site/luat-dau-tu/L143-2025.html` | `verify_html.py` (Gate 2 / Gate 4) | `_check_canonical_anchors`: Missing anchor detected; Gate 2 fails | **CAUGHT** (0.67s) |
+| **MUT-1** | Remove 1 paragraph from JSON | `data/documents/L143-2025-QH15.json` | `validate_structure.py` (Gate 1 #5) | `_check_text_invariant`: 1:1 diff against `docx_text` produces diff lines | **CAUGHT** (0.17s) |
+| **MUT-2** | Swap table and paragraph order | `data/documents/L143-2025-QH15.json` | `validate_structure.py` (Gate 1 #5/#6) | `_check_text_invariant`: DFS sequence inverted vs WordprocessingML order | **CAUGHT** (0.15s) |
+| **MUT-3** | Change Clause 3 $\to$ Clause 5 | `data/documents/L143-2025-QH15.json` | `validate_structure.py` (Gate 1 #3) | `_check_structural_continuity`: Sequence discontinuity ($c_{idx} + 1 \neq 5$) | **CAUGHT** (0.10s) |
+| **MUT-4** | Break 1 anchor in HTML | `site/luat-dau-tu/L143-2025-QH15.html` | `verify_html.py` (Gate 2 / Gate 4) | `_check_canonical_anchors`: Missing anchor detected; Gate 2 fails | **CAUGHT** (0.67s) |
 | **MUT-5** | Engine drops 1 mention | `data/citations/citations.json` | `citation_engine.py --coverage-audit` | `audit_coverage`: `total_citations != len(citations)` (dropped span) | **CAUGHT** (0.02s) |
 | **MUT-6** | Swap alias L143 $\leftrightarrow$ L61 | `data/config/registry.json` | `test_citation_cases.py` (Gold Set) | `_evaluate_cases`: Expected `VALIDATED` becomes `UNRESOLVED` | **CAUGHT** (0.09s) |
-| **MUT-7** | Delete 1 backlink from HTML | `site/luat-dau-tu/L143-2025.html` | `verify_html.py` (Gate 4 #2) | `_check_graph_roundtrip_symmetry`: Missing backlink in target node | **CAUGHT** (0.79s) |
-| **MUT-8** | Render `SAME_DOC_DEFAULT` as `<a>` | `site/luat-dau-tu/L143-2025.html` | `verify_html.py` (Gate 4 #4) | `_check_non_link_restrictions`: Illegal `<a>` ancestor on `.cite-default` | **CAUGHT** (0.19s) |
+| **MUT-7** | Delete 1 backlink from HTML | `site/luat-dau-tu/L143-2025-QH15.html` | `verify_html.py` (Gate 4 #2) | `_check_graph_roundtrip_symmetry`: Missing backlink in target node | **CAUGHT** (0.79s) |
+| **MUT-8** | Render `SAME_DOC_DEFAULT` as `<a>` | `site/luat-dau-tu/L143-2025-QH15.html` | `verify_html.py` (Gate 4 #4) | `_check_non_link_restrictions`: Illegal `<a>` ancestor on `.cite-default` | **CAUGHT** (0.19s) |
 
 **Sensitivity Verdict:** **8/8 Mutations Caught (100.0%)** in **2.18s**.
 

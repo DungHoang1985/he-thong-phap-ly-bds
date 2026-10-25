@@ -31,7 +31,7 @@ GOLD_PATH = ROOT / "tests" / "gold_set_citations.json"
 BASELINE_PATH = ROOT / "tests" / "gold_set_baseline_sha256.json"
 DOCS_DIR = ROOT / "data" / "documents"
 
-CORPUS_DOCS = ("L143-2025", "ND96-2026", "TT55-2026")
+CORPUS_DOCS = ("L143-2025-QH15", "ND96-2026-CP", "TT55-2026-BTC")
 GD1_PREFIX = "GOLD-GD1-"
 ND96_NUMBER = "96/2026/NĐ-CP"
 BASELINE_COUNT = 133
@@ -217,7 +217,7 @@ class TestBaseline133Locked:
 
 def _nd96_targets_only(case: dict[str, Any]) -> bool:
     targets = case.get("expected_targets") or []
-    return bool(targets) and all(t.startswith("ND96-2026::") for t in targets)
+    return bool(targets) and all(t.startswith("ND96-2026-CP::") for t in targets)
 
 
 class TestGD1MinimumCounts:
@@ -226,7 +226,7 @@ class TestGD1MinimumCounts:
         to_nd96 = [c for c in ndcp if c["expected_status"] == "VALIDATED" and _nd96_targets_only(c)]
         external = [c for c in ndcp if c["expected_status"] == "UNRESOLVED" and ND96_NUMBER not in c["span"]]
         assert len(ndcp) >= 10, f"Chỉ có {len(ndcp)} ca GĐ1 có 'NĐ-CP' trong span (cần >= 10)"
-        assert len(to_nd96) >= 6, f"Chỉ có {len(to_nd96)} ca 'NĐ-CP' VALIDATED trỏ ND96-2026 (cần >= 6)"
+        assert len(to_nd96) >= 6, f"Chỉ có {len(to_nd96)} ca 'NĐ-CP' VALIDATED trỏ ND96-2026-CP (cần >= 6)"
         assert len(external) >= 2, f"Chỉ có {len(external)} ca 'NĐ-CP' ngoài corpus UNRESOLVED (cần >= 2)"
         assert len({c["source_doc"] for c in ndcp}) >= 2, "Ca 'NĐ-CP' phải lấy từ hơn một văn bản nguồn"
 
@@ -235,24 +235,24 @@ class TestGD1MinimumCounts:
         offenders = [
             c["id"] for c in gd1_cases
             if "NĐ-CP" in c["span"]
-            and any(t.startswith("ND96-2026::") for t in c["expected_targets"])
+            and any(t.startswith("ND96-2026-CP::") for t in c["expected_targets"])
             and ND96_NUMBER not in c["span"]
         ]
         assert not offenders, f"Ca trỏ ND96 nhưng span thiếu '{ND96_NUMBER}': {offenders}"
 
     def test_tt55_cases_total_at_least_40(self, gold_cases: list[dict[str, Any]]):
-        total = sum(1 for c in gold_cases if c.get("source_doc") == "TT55-2026")
-        assert total >= 40, f"Chỉ có {total} ca nguồn TT55-2026 (cần >= 40, tính cả 8 ca gốc)"
+        total = sum(1 for c in gold_cases if c.get("source_doc") == "TT55-2026-BTC")
+        assert total >= 40, f"Chỉ có {total} ca nguồn TT55-2026-BTC (cần >= 40, tính cả 8 ca gốc)"
 
     def test_tt55_gd1_cases_spread_over_categories(self, gd1_cases: list[dict[str, Any]]):
-        tt55 = [c for c in gd1_cases if c["source_doc"] == "TT55-2026"]
+        tt55 = [c for c in gd1_cases if c["source_doc"] == "TT55-2026-BTC"]
         cats = Counter(c["category"] for c in tt55)
         for cat in ("POSITIVE", "SAME_DOC_DEFAULT", "UNRESOLVED", "NEGATIVE"):
             assert cats[cat] >= 1, f"Ca GĐ1 nguồn TT55 thiếu loại {cat}: {dict(cats)}"
         target_docs = {
             t.split("::")[0] for c in tt55 if c["category"] == "POSITIVE" for t in c["expected_targets"]
         }
-        missing = {"TT55-2026", "ND96-2026", "L143-2025"} - target_docs
+        missing = {"TT55-2026-BTC", "ND96-2026-CP", "L143-2025-QH15"} - target_docs
         assert not missing, f"Ca POSITIVE nguồn TT55 chưa có đích tới: {sorted(missing)}"
 
     def test_at_least_5_table_cell_cases(self, gd1_cases: list[dict[str, Any]]):

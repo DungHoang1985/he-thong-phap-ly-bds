@@ -285,9 +285,9 @@ def kiem_ca_vang(moc: str) -> dict:
             mat_hoac_doi.append(c.get("id"))
     ndcp = [c for c in ca if "NĐ-CP" in (c.get("span") or c.get("mention_text") or "")]
     ndcp_nd96 = [c for c in ndcp if c.get("expected_status") == "VALIDATED"
-                 and any(str(t).startswith("ND96-2026") for t in c.get("expected_targets") or [])]
+                 and any(str(t).startswith("ND96-2026-CP") for t in c.get("expected_targets") or [])]
     ndcp_ngoai = [c for c in ndcp if c.get("expected_status") == "UNRESOLVED"]
-    tt55 = [c for c in ca if c.get("source_doc") == "TT55-2026"]
+    tt55 = [c for c in ca if c.get("source_doc") == "TT55-2026-BTC"]
     bang = [c for c in ca if la_ca_trong_bang(c)]
     ok = (len(ndcp) >= 10 and len(ndcp_nd96) >= 6 and len(ndcp_ngoai) >= 2 and len(tt55) >= 40
           and len(bang) >= 5 and not mat_hoac_doi and len(goc) == 133)

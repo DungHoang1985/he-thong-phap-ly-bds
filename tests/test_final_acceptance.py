@@ -111,9 +111,9 @@ def test_r1_offline_html_pages_have_zero_external_requests():
     """Verify built HTML pages contain no external font or script requests."""
     pages = [
         "site/index.html",
-        "site/luat-dau-tu/L143-2025.html",
-        "site/luat-dau-tu/ND96-2026.html",
-        "site/luat-dau-tu/TT55-2026.html",
+        "site/luat-dau-tu/L143-2025-QH15.html",
+        "site/luat-dau-tu/ND96-2026-CP.html",
+        "site/luat-dau-tu/TT55-2026-BTC.html",
     ]
     for rel in pages:
         p = os.path.join(PROJECT_ROOT, rel)
@@ -138,7 +138,7 @@ def test_r2_vietnamese_diacritics_and_article_isolation_via_node():
     const assert = require('assert');
 
     const sandbox = {
-      window: { location: { pathname: 'luat-dau-tu/L143-2025.html' } },
+      window: { location: { pathname: 'luat-dau-tu/L143-2025-QH15.html' } },
       document: { readyState: 'complete', addEventListener: () => {}, querySelector: () => null, querySelectorAll: () => [], createElement: () => ({ classList: { add() {} }, addEventListener: () => {} }), body: { appendChild() {} }, getElementById: () => null },
       sessionStorage: { getItem: () => null, setItem: () => {} },
       performance: { now: () => Date.now() },
@@ -151,11 +151,11 @@ def test_r2_vietnamese_diacritics_and_article_isolation_via_node():
 
     const { searchIndex } = sandbox.window.__LEGAL_SEARCH__;
 
-    // 1. "Điều 14" top 1 is L143-2025 Điều 14
+    // 1. "Điều 14" top 1 is L143-2025-QH15 Điều 14
     const resD14 = searchIndex('Điều 14', 10);
     assert(resD14.length > 0, 'No results for Điều 14');
-    assert.strictEqual(resD14[0].doc.doc_id, 'L143-2025');
-    assert.strictEqual(resD14[0].doc.location, 'luat-dau-tu/L143-2025.html#L143-2025-D14');
+    assert.strictEqual(resD14[0].doc.doc_id, 'L143-2025-QH15');
+    assert.strictEqual(resD14[0].doc.location, 'luat-dau-tu/L143-2025-QH15.html#L143-2025-QH15-D14');
 
     // 2. Unaccented vs accented exact parity
     const unacc = searchIndex('uu dai dau tu', 25);
@@ -198,9 +198,9 @@ def test_r2_vietnamese_diacritics_and_article_isolation_via_node():
 # =============================================================================
 
 def test_r3_toc_nd96_all_136_headings_present():
-    """Verify site/luat-dau-tu/ND96-2026.html contains all 136+ headings down to Điều 112 & Phụ lục II."""
-    html_path = os.path.join(PROJECT_ROOT, "site", "luat-dau-tu", "ND96-2026.html")
-    assert os.path.exists(html_path), "ND96-2026.html missing"
+    """Verify site/luat-dau-tu/ND96-2026-CP.html contains all 136+ headings down to Điều 112 & Phụ lục II."""
+    html_path = os.path.join(PROJECT_ROOT, "site", "luat-dau-tu", "ND96-2026-CP.html")
+    assert os.path.exists(html_path), "ND96-2026-CP.html missing"
 
     with open(html_path, "r", encoding="utf-8") as f:
         soup = BeautifulSoup(f.read(), "html.parser")
@@ -215,15 +215,15 @@ def test_r3_toc_nd96_all_136_headings_present():
 
     # All 112 Điều
     for i in range(1, 113):
-        assert f"#ND96-2026-D{i}" in hrefs, f"Missing #ND96-2026-D{i} in TOC"
+        assert f"#ND96-2026-CP-D{i}" in hrefs, f"Missing #ND96-2026-CP-D{i} in TOC"
 
     # All 8 Chapters
     for roman in ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"]:
-        assert f"#ND96-2026-CH-{roman}" in hrefs, f"Missing Chapter {roman} in TOC"
+        assert f"#ND96-2026-CP-CH-{roman}" in hrefs, f"Missing Chapter {roman} in TOC"
 
     # Both Appendices
-    assert "#ND96-2026-PL-I" in hrefs, "Missing Phụ lục I in TOC"
-    assert "#ND96-2026-PL-II" in hrefs, "Missing Phụ lục II in TOC"
+    assert "#ND96-2026-CP-PL-I" in hrefs, "Missing Phụ lục I in TOC"
+    assert "#ND96-2026-CP-PL-II" in hrefs, "Missing Phụ lục II in TOC"
 
 
 def test_r3_toc_css_scrollability_and_scrollbar_rules():
@@ -300,9 +300,9 @@ def test_r4_ux_header_search_and_grouping_css():
     assert ".lsr-group" in css
     assert ".lsr-group-header" in css
     assert ".lsr-group-count" in css
-    assert ".lsr-doc-L143-2025" in css
-    assert ".lsr-doc-ND96-2026" in css
-    assert ".lsr-doc-TT55-2026" in css
+    assert ".lsr-doc-L143-2025-QH15" in css
+    assert ".lsr-doc-ND96-2026-CP" in css
+    assert ".lsr-doc-TT55-2026-BTC" in css
     assert "mark.legal-search-highlight" in css
 
 

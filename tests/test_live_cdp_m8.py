@@ -262,10 +262,10 @@ def set_device_metrics(ws, w, h, mid):
 
 
 class LivePage:
-    """ND96-2026.html in a headless browser (binary, port, flags, profile: browser_helper)."""
+    """ND96-2026-CP.html in a headless browser (binary, port, flags, profile: browser_helper)."""
 
     def __init__(self):
-        target_url = site_page_url("ND96-2026")
+        target_url = site_page_url("ND96-2026-CP")
         print("\n=================================================================")
         print(f"STARTING LIVE CDP TEST ON: {target_url}")
         print("=================================================================")
@@ -273,7 +273,7 @@ class LivePage:
         try:
             host, port, path = self.proc.ws_endpoint()
             self.ws = SimpleWebSocket(host, port, path)
-            assert wait_until(lambda e: eval_js(self.ws, e, 90), PAGE_READY_JS), "ND96-2026 did not finish loading"
+            assert wait_until(lambda e: eval_js(self.ws, e, 90), PAGE_READY_JS), "ND96-2026-CP did not finish loading"
             time.sleep(1)
         except BaseException:
             self.proc.close()

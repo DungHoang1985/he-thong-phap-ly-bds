@@ -158,9 +158,9 @@
       const loc = doc.location || '';
       let docId = doc.doc_id;
       if (!docId) {
-        if (loc.includes('L143')) docId = 'L143-2025';
-        else if (loc.includes('ND96')) docId = 'ND96-2026';
-        else if (loc.includes('TT55')) docId = 'TT55-2026';
+        if (loc.includes('L143')) docId = 'L143-2025-QH15';
+        else if (loc.includes('ND96')) docId = 'ND96-2026-CP';
+        else if (loc.includes('TT55')) docId = 'TT55-2026-BTC';
         else docId = 'PORTAL';
       }
       const title = doc.title || '';
@@ -224,8 +224,8 @@
       let score = 0;
 
       // Legal Document Hierarchy Precedence Boost:
-      // Law (L143-2025: +500) > Decree (ND96-2026: +300) > Circular (TT55-2026: +100)
-      const docBoost = doc.doc_id === 'L143-2025' ? 500 : (doc.doc_id === 'ND96-2026' ? 300 : (doc.doc_id === 'TT55-2026' ? 100 : 0));
+      // Law (L143-2025-QH15: +500) > Decree (ND96-2026-CP: +300) > Circular (TT55-2026-BTC: +100)
+      const docBoost = doc.doc_id === 'L143-2025-QH15' ? 500 : (doc.doc_id === 'ND96-2026-CP' ? 300 : (doc.doc_id === 'TT55-2026-BTC' ? 100 : 0));
 
       // Tier 1: Target Article regex boost (+10,000 / +5,000)
       let isTargetMatch = false;
@@ -293,7 +293,7 @@
     }
 
     // Sort by score DESC, tie-break by document priority
-    const docRank = { 'L143-2025': 3, 'ND96-2026': 2, 'TT55-2026': 1, 'PORTAL': 0 };
+    const docRank = { 'L143-2025-QH15': 3, 'ND96-2026-CP': 2, 'TT55-2026-BTC': 1, 'PORTAL': 0 };
     scored.sort((a, b) => {
       if (b.score !== a.score) return b.score - a.score;
       const rA = docRank[a.doc.doc_id] || 0;
@@ -405,16 +405,16 @@
   }
 
   function docBadge(docId) {
-    if (docId === 'L143-2025') return 'L143';
-    if (docId === 'ND96-2026') return 'NĐ96';
-    if (docId === 'TT55-2026') return 'TT55';
+    if (docId === 'L143-2025-QH15') return 'L143';
+    if (docId === 'ND96-2026-CP') return 'NĐ96';
+    if (docId === 'TT55-2026-BTC') return 'TT55';
     return docId;
   }
 
   const DOC_TITLES = {
-    'L143-2025': 'Luật Đầu tư (L143-2025)',
-    'ND96-2026': 'Nghị định 96/2026/NĐ-CP',
-    'TT55-2026': 'Thông tư 55/2026/TT-BKHĐT',
+    'L143-2025-QH15': 'Luật Đầu tư 143/2025/QH15',
+    'ND96-2026-CP': 'Nghị định 96/2026/NĐ-CP',
+    'TT55-2026-BTC': 'Thông tư 55/2026/TT-BTC',
     'PORTAL':    'Cổng Tra cứu'
   };
 
@@ -598,9 +598,9 @@
       return;
     }
 
-    // Group results by document (L143-2025, ND96-2026, TT55-2026)
+    // Group results by document (L143-2025-QH15, ND96-2026-CP, TT55-2026-BTC)
     const docGroups = {};
-    const groupOrder = ['L143-2025', 'ND96-2026', 'TT55-2026'];
+    const groupOrder = ['L143-2025-QH15', 'ND96-2026-CP', 'TT55-2026-BTC'];
     rawResults.forEach(item => {
       const docId = item.doc.doc_id || 'PORTAL';
       if (!docGroups[docId]) {
@@ -726,9 +726,9 @@
     const currentPath = (window.location && window.location.pathname) ? window.location.pathname.replace(/\\/g, '/') : '';
     const isCurrentDoc = (
       (currentPath.endsWith('/index.html') && resolvedUrl.startsWith('index.html')) ||
-      (currentPath.includes('L143-2025.html') && resolvedUrl.includes('L143-2025.html')) ||
-      (currentPath.includes('ND96-2026.html') && resolvedUrl.includes('ND96-2026.html')) ||
-      (currentPath.includes('TT55-2026.html') && resolvedUrl.includes('TT55-2026.html'))
+      (currentPath.includes('L143-2025-QH15.html') && resolvedUrl.includes('L143-2025-QH15.html')) ||
+      (currentPath.includes('ND96-2026-CP.html') && resolvedUrl.includes('ND96-2026-CP.html')) ||
+      (currentPath.includes('TT55-2026-BTC.html') && resolvedUrl.includes('TT55-2026-BTC.html'))
     );
 
     if (isCurrentDoc && hashIdx !== -1) {

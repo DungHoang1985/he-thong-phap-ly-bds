@@ -40,7 +40,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 # Baseline Constants from Input Miner & Plan v2.1
 CORPUS_DOCS = {
-    "L143-2025": {
+    "L143-2025-QH15": {
         "filename": "143_2025_QH15_681550.docx",
         "sha256": "a80da45926e36d1013fa631c7e62ca3a788a4c816d94477dd7bc669837ecc414",
         "size_bytes": 72121,
@@ -55,7 +55,7 @@ CORPUS_DOCS = {
         },
         "raw_paragraphs": 2296,
     },
-    "ND96-2026": {
+    "ND96-2026-CP": {
         "filename": "96_2026_ND-CP_690303.docx",
         "sha256": "1372042ac97e6881057fd26a195bb35fc4bb358d5fa2951f777dc64c3a5041db",
         "size_bytes": 93140,
@@ -70,7 +70,7 @@ CORPUS_DOCS = {
         },
         "raw_paragraphs": 1584,
     },
-    "TT55-2026": {
+    "TT55-2026-BTC": {
         "filename": "55_2026_TT-BTC_705723.docx",
         "sha256": "e7d0eda99ef1b877122ef22824d0e57276884838ca5bb70241860b4b6c6f86e9",
         "size_bytes": 372269,
@@ -187,42 +187,42 @@ class TestIdsCanonicalIdGeneration:
 
     def test_make_id_arbitrary_segments(self):
         import scripts.ids as ids
-        assert ids.make_id("L143-2025") == "L143-2025"
-        assert ids.make_id("L143-2025", "CH-I") == "L143-2025::CH-I"
-        assert ids.make_id("L143-2025", "D12", "K4", "P-a") == "L143-2025::D12::K4::P-a"
-        assert ids.make_id("L143-2025", "D12", "K4", "P-dd") == "L143-2025::D12::K4::P-dd"
-        assert ids.make_id("L143-2025", "D4", "T1") == "L143-2025::D4::T1"
-        assert ids.make_id("TT55-2026", "PL-I", "FM-I.1.1") == "TT55-2026::PL-I::FM-I.1.1"
-        assert ids.make_id("L143-2025", "PRE") == "L143-2025::PRE"
-        assert ids.make_id("L143-2025", "TRL") == "L143-2025::TRL"
+        assert ids.make_id("L143-2025-QH15") == "L143-2025-QH15"
+        assert ids.make_id("L143-2025-QH15", "CH-I") == "L143-2025-QH15::CH-I"
+        assert ids.make_id("L143-2025-QH15", "D12", "K4", "P-a") == "L143-2025-QH15::D12::K4::P-a"
+        assert ids.make_id("L143-2025-QH15", "D12", "K4", "P-dd") == "L143-2025-QH15::D12::K4::P-dd"
+        assert ids.make_id("L143-2025-QH15", "D4", "T1") == "L143-2025-QH15::D4::T1"
+        assert ids.make_id("TT55-2026-BTC", "PL-I", "FM-I.1.1") == "TT55-2026-BTC::PL-I::FM-I.1.1"
+        assert ids.make_id("L143-2025-QH15", "PRE") == "L143-2025-QH15::PRE"
+        assert ids.make_id("L143-2025-QH15", "TRL") == "L143-2025-QH15::TRL"
 
     def test_make_canonical_id_helper(self):
         import scripts.ids as ids
-        assert ids.make_canonical_id("L143-2025") == "L143-2025"
-        assert ids.make_canonical_id("L143-2025", article="12") == "L143-2025::D12"
-        assert ids.make_canonical_id("L143-2025", article="12a") == "L143-2025::D12a"
-        assert ids.make_canonical_id("L143-2025", article="12", clause="4") == "L143-2025::D12::K4"
-        assert ids.make_canonical_id("L143-2025", article="12", clause="4", point="a") == "L143-2025::D12::K4::P-a"
+        assert ids.make_canonical_id("L143-2025-QH15") == "L143-2025-QH15"
+        assert ids.make_canonical_id("L143-2025-QH15", article="12") == "L143-2025-QH15::D12"
+        assert ids.make_canonical_id("L143-2025-QH15", article="12a") == "L143-2025-QH15::D12a"
+        assert ids.make_canonical_id("L143-2025-QH15", article="12", clause="4") == "L143-2025-QH15::D12::K4"
+        assert ids.make_canonical_id("L143-2025-QH15", article="12", clause="4", point="a") == "L143-2025-QH15::D12::K4::P-a"
         # Automatic 'đ' -> 'dd' conversion
-        assert ids.make_canonical_id("L143-2025", article="12", clause="4", point="đ") == "L143-2025::D12::K4::P-dd"
+        assert ids.make_canonical_id("L143-2025-QH15", article="12", clause="4", point="đ") == "L143-2025-QH15::D12::K4::P-dd"
 
     def test_to_anchor_delimiter_and_sanitization(self):
         import scripts.ids as ids
-        assert ids.to_anchor("L143-2025") == "L143-2025"
-        assert ids.to_anchor("L143-2025::CH-I") == "L143-2025-CH-I"
-        assert ids.to_anchor("L143-2025::D12") == "L143-2025-D12"
-        assert ids.to_anchor("L143-2025::D12::K4") == "L143-2025-D12-K4"
-        assert ids.to_anchor("L143-2025::D12::K4::P-a") == "L143-2025-D12-K4-P-a"
-        assert ids.to_anchor("L143-2025::D12::K4::P-dd") == "L143-2025-D12-K4-P-dd"
+        assert ids.to_anchor("L143-2025-QH15") == "L143-2025-QH15"
+        assert ids.to_anchor("L143-2025-QH15::CH-I") == "L143-2025-QH15-CH-I"
+        assert ids.to_anchor("L143-2025-QH15::D12") == "L143-2025-QH15-D12"
+        assert ids.to_anchor("L143-2025-QH15::D12::K4") == "L143-2025-QH15-D12-K4"
+        assert ids.to_anchor("L143-2025-QH15::D12::K4::P-a") == "L143-2025-QH15-D12-K4-P-a"
+        assert ids.to_anchor("L143-2025-QH15::D12::K4::P-dd") == "L143-2025-QH15-D12-K4-P-dd"
 
         # Sanitization: dots, slashes, spaces converted to underscore '_'
-        assert ids.to_anchor("TT55-2026::PL-I::FM-I.1.1") == "TT55-2026-PL-I-FM-I_1_1"
-        assert ids.to_anchor("TT55-2026::PL-I::FM-I/1") == "TT55-2026-PL-I-FM-I_1"
+        assert ids.to_anchor("TT55-2026-BTC::PL-I::FM-I.1.1") == "TT55-2026-BTC-PL-I-FM-I_1_1"
+        assert ids.to_anchor("TT55-2026-BTC::PL-I::FM-I/1") == "TT55-2026-BTC-PL-I-FM-I_1"
         assert ids.to_anchor("TEST::Mẫu 1") == "TEST-M_u_1"
 
     def test_make_anchor_helper(self):
         import scripts.ids as ids
-        assert ids.make_anchor("L143-2025", article="12", clause="4", point="đ") == "L143-2025-D12-K4-P-dd"
+        assert ids.make_anchor("L143-2025-QH15", article="12", clause="4", point="đ") == "L143-2025-QH15-D12-K4-P-dd"
 
 
 class TestIdsUniquenessAndCollisions:
@@ -231,13 +231,13 @@ class TestIdsUniquenessAndCollisions:
     def test_assert_unique_success(self):
         import scripts.ids as ids
         canonical_ids = [
-            "L143-2025",
-            "L143-2025::CH-I",
-            "L143-2025::D1",
-            "L143-2025::D1::K1",
-            "L143-2025::D1::K1::P-a",
-            "L143-2025::D1::K1::P-dd",
-            "L143-2025::D2",
+            "L143-2025-QH15",
+            "L143-2025-QH15::CH-I",
+            "L143-2025-QH15::D1",
+            "L143-2025-QH15::D1::K1",
+            "L143-2025-QH15::D1::K1::P-a",
+            "L143-2025-QH15::D1::K1::P-dd",
+            "L143-2025-QH15::D2",
         ]
         # Should not raise
         ids.assert_unique(canonical_ids)
@@ -245,9 +245,9 @@ class TestIdsUniquenessAndCollisions:
     def test_assert_unique_detects_duplicate_canonical_id(self):
         import scripts.ids as ids
         duplicate_list = [
-            "L143-2025::D12",
-            "L143-2025::D13",
-            "L143-2025::D12",  # Duplicate
+            "L143-2025-QH15::D12",
+            "L143-2025-QH15::D13",
+            "L143-2025-QH15::D12",  # Duplicate
         ]
         with pytest.raises(ValueError, match="Duplicate canonical ID"):
             ids.assert_unique(duplicate_list)
@@ -256,8 +256,8 @@ class TestIdsUniquenessAndCollisions:
         import scripts.ids as ids
         # Two distinct canonical IDs that produce identical HTML anchors
         colliding_list = [
-            "TT55-2026::PL-I::FM-I.1",  # to_anchor -> TT55-2026-PL-I-FM-I_1
-            "TT55-2026::PL-I::FM-I_1",  # to_anchor -> TT55-2026-PL-I-FM-I_1
+            "TT55-2026-BTC::PL-I::FM-I.1",  # to_anchor -> TT55-2026-BTC-PL-I-FM-I_1
+            "TT55-2026-BTC::PL-I::FM-I_1",  # to_anchor -> TT55-2026-BTC-PL-I-FM-I_1
         ]
         with pytest.raises(ValueError, match="Anchor collision"):
             ids.assert_unique(colliding_list)
@@ -268,37 +268,37 @@ class TestIdsRoundTripParsing:
 
     def test_parse_canonical_id(self):
         import scripts.ids as ids
-        p1 = ids.parse_canonical_id("L143-2025")
-        assert p1["doc_id"] == "L143-2025"
+        p1 = ids.parse_canonical_id("L143-2025-QH15")
+        assert p1["doc_id"] == "L143-2025-QH15"
         assert p1.get("article") is None
 
-        p2 = ids.parse_canonical_id("L143-2025::D12")
-        assert p2["doc_id"] == "L143-2025"
+        p2 = ids.parse_canonical_id("L143-2025-QH15::D12")
+        assert p2["doc_id"] == "L143-2025-QH15"
         assert p2["article"] == "12"
         assert p2.get("clause") is None
 
-        p3 = ids.parse_canonical_id("L143-2025::D12::K4")
-        assert p3["doc_id"] == "L143-2025"
+        p3 = ids.parse_canonical_id("L143-2025-QH15::D12::K4")
+        assert p3["doc_id"] == "L143-2025-QH15"
         assert p3["article"] == "12"
         assert p3["clause"] == "4"
         assert p3.get("point") is None
 
-        p4 = ids.parse_canonical_id("L143-2025::D12::K4::P-a")
-        assert p4["doc_id"] == "L143-2025"
+        p4 = ids.parse_canonical_id("L143-2025-QH15::D12::K4::P-a")
+        assert p4["doc_id"] == "L143-2025-QH15"
         assert p4["article"] == "12"
         assert p4["clause"] == "4"
         assert p4["point"] == "a"
 
-        p5 = ids.parse_canonical_id("L143-2025::D12::K4::P-dd")
-        assert p5["doc_id"] == "L143-2025"
+        p5 = ids.parse_canonical_id("L143-2025-QH15::D12::K4::P-dd")
+        assert p5["doc_id"] == "L143-2025-QH15"
         assert p5["article"] == "12"
         assert p5["clause"] == "4"
         assert p5["point"] == "đ", "Slug 'dd' must restore back to 'đ' on parse"
 
     def test_parse_anchor(self):
         import scripts.ids as ids
-        p = ids.parse_anchor("L143-2025-D12-K4-P-dd")
-        assert p["doc_id"] == "L143-2025"
+        p = ids.parse_anchor("L143-2025-QH15-D12-K4-P-dd")
+        assert p["doc_id"] == "L143-2025-QH15"
         assert p["article"] == "12"
         assert p["clause"] == "4"
         assert p["point"] == "đ"
@@ -306,12 +306,12 @@ class TestIdsRoundTripParsing:
     def test_round_trip_invariant(self):
         import scripts.ids as ids
         cases = [
-            ("L143-2025", None, None, None),
-            ("L143-2025", "5", None, None),
-            ("L143-2025", "12a", None, None),
-            ("L143-2025", "12", "4", None),
-            ("L143-2025", "12", "4", "a"),
-            ("L143-2025", "12", "4", "đ"),
+            ("L143-2025-QH15", None, None, None),
+            ("L143-2025-QH15", "5", None, None),
+            ("L143-2025-QH15", "12a", None, None),
+            ("L143-2025-QH15", "12", "4", None),
+            ("L143-2025-QH15", "12", "4", "a"),
+            ("L143-2025-QH15", "12", "4", "đ"),
         ]
         for doc_id, art, cls, pt in cases:
             cid = ids.make_canonical_id(doc_id, article=art, clause=cls, point=pt)
@@ -336,20 +336,20 @@ class TestIdsUrlFor:
     @pytest.fixture
     def sample_registry(self):
         return {
-            "L143-2025": {"path": "luat-dau-tu/L143-2025.html"},
-            "ND96-2026": {"path": "luat-dau-tu/ND96-2026.html"},
-            "TT55-2026": {"path": "luat-dau-tu/TT55-2026.html"},
+            "L143-2025-QH15": {"path": "luat-dau-tu/L143-2025-QH15.html"},
+            "ND96-2026-CP": {"path": "luat-dau-tu/ND96-2026-CP.html"},
+            "TT55-2026-BTC": {"path": "luat-dau-tu/TT55-2026-BTC.html"},
         }
 
     def test_url_for_same_document(self, sample_registry):
         import scripts.ids as ids
-        url = ids.url_for("L143-2025::D12::K4", from_doc_id="L143-2025", registry=sample_registry)
-        assert url == "#L143-2025-D12-K4", "Same document must produce a pure fragment '#anchor'"
+        url = ids.url_for("L143-2025-QH15::D12::K4", from_doc_id="L143-2025-QH15", registry=sample_registry)
+        assert url == "#L143-2025-QH15-D12-K4", "Same document must produce a pure fragment '#anchor'"
 
     def test_url_for_different_document_same_directory(self, sample_registry):
         import scripts.ids as ids
-        url = ids.url_for("L143-2025::D12::K4", from_doc_id="ND96-2026", registry=sample_registry)
-        assert url == "L143-2025.html#L143-2025-D12-K4"
+        url = ids.url_for("L143-2025-QH15::D12::K4", from_doc_id="ND96-2026-CP", registry=sample_registry)
+        assert url == "L143-2025-QH15.html#L143-2025-QH15-D12-K4"
         assert not url.startswith("/"), "Must be relative for offline file:// compatibility"
         assert not url.endswith(".md"), "Must point to .html, NEVER .md"
 

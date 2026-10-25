@@ -51,9 +51,9 @@ legal-portal/
 │   │   ├── ingest_rules.json
 │   │   └── citation_rules.json
 │   ├── documents/
-│   │   ├── L143-2025.json
-│   │   ├── ND96-2026.json
-│   │   └── TT55-2026.json
+│   │   ├── L143-2025-QH15.json
+│   │   ├── ND96-2026-CP.json
+│   │   └── TT55-2026-BTC.json
 │   ├── citations/
 │   │   ├── citations.json
 │   │   ├── citation_graph.json
@@ -68,9 +68,9 @@ legal-portal/
 │   ├── assets/
 │   │   └── extra.css
 │   └── luat-dau-tu/
-│       ├── L143-2025.md
-│       ├── ND96-2026.md
-│       └── TT55-2026.md
+│       ├── L143-2025-QH15.md
+│       ├── ND96-2026-CP.md
+│       └── TT55-2026-BTC.md
 ├── scripts/
 │   ├── ids.py
 │   ├── docx_text.py
@@ -82,9 +82,9 @@ legal-portal/
 │   └── build_all.py
 ├── source/
 │   └── luat-dau-tu/
-│       ├── L143-2025/original.docx
-│       ├── ND96-2026/original.docx
-│       └── TT55-2026/original.docx
+│       ├── L143-2025-QH15/original.docx
+│       ├── ND96-2026-CP/original.docx
+│       └── TT55-2026-BTC/original.docx
 ├── tests/
 │   ├── gold_set_citations.json
 │   ├── test_citation_cases.py
@@ -169,20 +169,20 @@ def url_for(canonical_id: str, current_doc_id: str = None) -> str: ...
 ### 2. Canonical JSON Schema (`data/documents/<doc_id>.json`)
 ```json
 {
-  "doc_id": "L143-2025",
+  "doc_id": "L143-2025-QH15",
   "meta": { "title": "Luật Đầu tư", "official_number": "143/2025/QH15", "issue_date": "2025-12-11" },
   "body": [
     {
       "type": "CHAPTER | SECTION | ARTICLE | TABLE | APPENDIX",
-      "canonical_id": "L143-2025::dieu-1",
-      "anchor": "L143-2025-dieu-1",
+      "canonical_id": "L143-2025-QH15::dieu-1",
+      "anchor": "L143-2025-QH15-dieu-1",
       "title": "Điều 1. Phạm vi điều chỉnh",
       "text": "...",
       "clauses": [
         {
           "type": "CLAUSE",
-          "canonical_id": "L143-2025::dieu-1::khoan-1",
-          "anchor": "L143-2025-dieu-1-khoan-1",
+          "canonical_id": "L143-2025-QH15::dieu-1::khoan-1",
+          "anchor": "L143-2025-QH15-dieu-1-khoan-1",
           "number": "1",
           "text": "...",
           "points": [...]
@@ -197,22 +197,22 @@ def url_for(canonical_id: str, current_doc_id: str = None) -> str: ...
 ```json
 {
   "nodes": {
-    "L143-2025::dieu-12::khoan-4": { "title": "Khoản 4 Điều 12 Luật Đầu tư", "doc_id": "L143-2025" }
+    "L143-2025-QH15::dieu-12::khoan-4": { "title": "Khoản 4 Điều 12 Luật Đầu tư", "doc_id": "L143-2025-QH15" }
   },
   "edges": [
     {
-      "source": "ND96-2026::dieu-5::khoan-1",
-      "target": "L143-2025::dieu-12::khoan-4",
+      "source": "ND96-2026-CP::dieu-5::khoan-1",
+      "target": "L143-2025-QH15::dieu-12::khoan-4",
       "status": "VALIDATED",
       "text": "khoản 4 Điều 12 Luật Đầu tư"
     }
   ],
   "backlinks": {
-    "L143-2025::dieu-12::khoan-4": [
+    "L143-2025-QH15::dieu-12::khoan-4": [
       {
-        "source": "ND96-2026::dieu-5::khoan-1",
-        "anchor": "ND96-2026-dieu-5-khoan-1",
-        "doc_id": "ND96-2026",
+        "source": "ND96-2026-CP::dieu-5::khoan-1",
+        "anchor": "ND96-2026-CP-dieu-5-khoan-1",
+        "doc_id": "ND96-2026-CP",
         "citation_text": "khoản 4 Điều 12 Luật Đầu tư"
       }
     ]

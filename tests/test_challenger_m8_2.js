@@ -5,7 +5,7 @@
  * Scope:
  *  1. Header Search Button (#legal-search-btn) lifecycle, idempotence, reparenting, fallback, & accessibility.
  *  2. CSS Responsive Breakpoints (768px, 480px), styling rules, and Slate Dark Mode contrast overrides.
- *  3. Document Grouping Engine (L143-2025, ND96-2026, TT55-2026, PORTAL), badges, and counts breakdown.
+ *  3. Document Grouping Engine (L143-2025-QH15, ND96-2026-CP, TT55-2026-BTC, PORTAL), badges, and counts breakdown.
  *  4. Keyboard Arrow Navigation (ArrowDown, ArrowUp, Enter, boundary wrapping, cross-group traversal, mouseenter sync).
  *  5. Query Parameter Injection (?highlight=) & Fragment URL safety under special characters.
  *  6. Offline Search Engine & Index Integrity against real data.
@@ -454,7 +454,7 @@ function createSearchHarness() {
 
   const sandbox = {
     window: {
-      location: { pathname: 'luat-dau-tu/L143-2025.html', search: '', hash: '' },
+      location: { pathname: 'luat-dau-tu/L143-2025-QH15.html', search: '', hash: '' },
       addEventListener() {}
     },
     document: {
@@ -486,15 +486,15 @@ function createSearchHarness() {
   };
 }
 
-challenge('renderResults groups results into legal hierarchy (L143-2025 -> ND96-2026 -> TT55-2026)', () => {
+challenge('renderResults groups results into legal hierarchy (L143-2025-QH15 -> ND96-2026-CP -> TT55-2026-BTC)', () => {
   const { search, resultsContainer, statusEl } = createSearchHarness();
 
   // Adversarially feed unordered items: TT55 first, ND96 second, L143 third
   const mockResults = [
     {
       doc: {
-        location: 'luat-dau-tu/TT55-2026.html#TT55-2026-D1',
-        doc_id: 'TT55-2026',
+        location: 'luat-dau-tu/TT55-2026-BTC.html#TT55-2026-BTC-D1',
+        doc_id: 'TT55-2026-BTC',
         title: 'Điều 1. Phạm vi điều chỉnh TT55',
         text: 'Nội dung thông tư.',
         norm_title: 'dieu 1. pham vi dieu chinh tt55',
@@ -504,8 +504,8 @@ challenge('renderResults groups results into legal hierarchy (L143-2025 -> ND96-
     },
     {
       doc: {
-        location: 'luat-dau-tu/ND96-2026.html#ND96-2026-D10',
-        doc_id: 'ND96-2026',
+        location: 'luat-dau-tu/ND96-2026-CP.html#ND96-2026-CP-D10',
+        doc_id: 'ND96-2026-CP',
         title: 'Điều 10. Nguyên tắc ND96',
         text: 'Nội dung nghị định.',
         norm_title: 'dieu 10. nguyen tac nd96',
@@ -515,8 +515,8 @@ challenge('renderResults groups results into legal hierarchy (L143-2025 -> ND96-
     },
     {
       doc: {
-        location: 'luat-dau-tu/L143-2025.html#L143-2025-D5',
-        doc_id: 'L143-2025',
+        location: 'luat-dau-tu/L143-2025-QH15.html#L143-2025-QH15-D5',
+        doc_id: 'L143-2025-QH15',
         title: 'Điều 5. Chính sách đầu tư L143',
         text: 'Nội dung luật đầu tư.',
         norm_title: 'dieu 5. chinh sach dau tu l143',
@@ -532,26 +532,26 @@ challenge('renderResults groups results into legal hierarchy (L143-2025 -> ND96-
   const groups = resultsContainer.children.filter(c => c.className === 'lsr-group');
   assert.strictEqual(groups.length, 3, `Expected 3 groups, found ${groups.length}`);
 
-  // Group 0 must be L143-2025
+  // Group 0 must be L143-2025-QH15
   const g0Header = groups[0].children.find(c => c.className === 'lsr-group-header');
   assert(g0Header, 'Group 0 must have header');
-  assert(g0Header.innerHTML.includes('L143-2025'), `Group 0 header must include L143-2025: ${g0Header.innerHTML}`);
+  assert(g0Header.innerHTML.includes('L143-2025-QH15'), `Group 0 header must include L143-2025-QH15: ${g0Header.innerHTML}`);
   assert(g0Header.innerHTML.includes('1 kết quả'), `Group 0 count badge must say 1 kết quả`);
 
-  // Group 1 must be ND96-2026
+  // Group 1 must be ND96-2026-CP
   const g1Header = groups[1].children.find(c => c.className === 'lsr-group-header');
   assert(g1Header, 'Group 1 must have header');
-  assert(g1Header.innerHTML.includes('ND96-2026'), `Group 1 header must include ND96-2026: ${g1Header.innerHTML}`);
+  assert(g1Header.innerHTML.includes('ND96-2026-CP'), `Group 1 header must include ND96-2026-CP: ${g1Header.innerHTML}`);
   assert(g1Header.innerHTML.includes('1 kết quả'), `Group 1 count badge must say 1 kết quả`);
 
-  // Group 2 must be TT55-2026
+  // Group 2 must be TT55-2026-BTC
   const g2Header = groups[2].children.find(c => c.className === 'lsr-group-header');
   assert(g2Header, 'Group 2 must have header');
-  assert(g2Header.innerHTML.includes('TT55-2026'), `Group 2 header must include TT55-2026: ${g2Header.innerHTML}`);
+  assert(g2Header.innerHTML.includes('TT55-2026-BTC'), `Group 2 header must include TT55-2026-BTC: ${g2Header.innerHTML}`);
   assert(g2Header.innerHTML.includes('1 kết quả'), `Group 2 count badge must say 1 kết quả`);
 
   // Verify status summary includes counts of all 3
-  assert(statusEl.textContent.includes('Tìm thấy 3 kết quả: L143-2025 (1) • ND96-2026 (1) • TT55-2026 (1)'), `Status mismatch: ${statusEl.textContent}`);
+  assert(statusEl.textContent.includes('Tìm thấy 3 kết quả: L143-2025-QH15 (1) • ND96-2026-CP (1) • TT55-2026-BTC (1)'), `Status mismatch: ${statusEl.textContent}`);
 });
 
 challenge('renderResults handles empty search results with .lsr-empty and escapes special chars', () => {
@@ -581,8 +581,8 @@ challenge('Keyboard navigation seamlessly crosses document group boundaries', ()
   const mockResults = [
     {
       doc: {
-        location: 'luat-dau-tu/L143-2025.html#D1',
-        doc_id: 'L143-2025',
+        location: 'luat-dau-tu/L143-2025-QH15.html#D1',
+        doc_id: 'L143-2025-QH15',
         title: 'L143 Điều 1',
         text: 'Nội dung điều 1',
         norm_title: 'l143 dieu 1',
@@ -591,8 +591,8 @@ challenge('Keyboard navigation seamlessly crosses document group boundaries', ()
     },
     {
       doc: {
-        location: 'luat-dau-tu/L143-2025.html#D2',
-        doc_id: 'L143-2025',
+        location: 'luat-dau-tu/L143-2025-QH15.html#D2',
+        doc_id: 'L143-2025-QH15',
         title: 'L143 Điều 2',
         text: 'Nội dung điều 2',
         norm_title: 'l143 dieu 2',
@@ -601,8 +601,8 @@ challenge('Keyboard navigation seamlessly crosses document group boundaries', ()
     },
     {
       doc: {
-        location: 'luat-dau-tu/ND96-2026.html#D10',
-        doc_id: 'ND96-2026',
+        location: 'luat-dau-tu/ND96-2026-CP.html#D10',
+        doc_id: 'ND96-2026-CP',
         title: 'ND96 Điều 10',
         text: 'Nội dung điều 10',
         norm_title: 'nd96 dieu 10',
@@ -611,8 +611,8 @@ challenge('Keyboard navigation seamlessly crosses document group boundaries', ()
     },
     {
       doc: {
-        location: 'luat-dau-tu/ND96-2026.html#D11',
-        doc_id: 'ND96-2026',
+        location: 'luat-dau-tu/ND96-2026-CP.html#D11',
+        doc_id: 'ND96-2026-CP',
         title: 'ND96 Điều 11',
         text: 'Nội dung điều 11',
         norm_title: 'nd96 dieu 11',
@@ -669,9 +669,9 @@ challenge('Mouseenter hover updates active index and keyboard continues smoothly
   const { search, resultsContainer, inputEl } = harness;
 
   const mockResults = [
-    { doc: { location: 'L143-2025.html#D1', doc_id: 'L143-2025', title: 'D1', text: 'T1', norm_title: 'd1', norm_text: 't1' } },
-    { doc: { location: 'L143-2025.html#D2', doc_id: 'L143-2025', title: 'D2', text: 'T2', norm_title: 'd2', norm_text: 't2' } },
-    { doc: { location: 'ND96-2026.html#D3', doc_id: 'ND96-2026', title: 'D3', text: 'T3', norm_title: 'd3', norm_text: 't3' } }
+    { doc: { location: 'L143-2025-QH15.html#D1', doc_id: 'L143-2025-QH15', title: 'D1', text: 'T1', norm_title: 'd1', norm_text: 't1' } },
+    { doc: { location: 'L143-2025-QH15.html#D2', doc_id: 'L143-2025-QH15', title: 'D2', text: 'T2', norm_title: 'd2', norm_text: 't2' } },
+    { doc: { location: 'ND96-2026-CP.html#D3', doc_id: 'ND96-2026-CP', title: 'D3', text: 'T3', norm_title: 'd3', norm_text: 't3' } }
   ];
 
   search.renderResults(mockResults, 'd', '0.2');
@@ -708,14 +708,14 @@ challenge('withHighlightQuery correctly places ?highlight= before #anchor fragme
 
   const testCases = [
     {
-      url: 'ND96-2026.html#ND96-2026-D14',
+      url: 'ND96-2026-CP.html#ND96-2026-CP-D14',
       q: 'uu dai',
-      expected: 'ND96-2026.html?highlight=uu%20dai#ND96-2026-D14'
+      expected: 'ND96-2026-CP.html?highlight=uu%20dai#ND96-2026-CP-D14'
     },
     {
-      url: 'luat-dau-tu/L143-2025.html#L143-2025-D1',
+      url: 'luat-dau-tu/L143-2025-QH15.html#L143-2025-QH15-D1',
       q: 'ưu đãi đầu tư',
-      expected: 'luat-dau-tu/L143-2025.html?highlight=%C6%B0u%20%C4%91%C3%A3i%20%C4%91%E1%BA%A7u%20t%C6%B0#L143-2025-D1'
+      expected: 'luat-dau-tu/L143-2025-QH15.html?highlight=%C6%B0u%20%C4%91%C3%A3i%20%C4%91%E1%BA%A7u%20t%C6%B0#L143-2025-QH15-D1'
     },
     {
       url: 'doc.html?filter=all#frag',
@@ -777,9 +777,9 @@ challenge('Search index site/search/search_index.json exists, >= 1.8MB, valid JS
   const hasND96 = parsed.docs.some(d => (d.location || '').includes('ND96'));
   const hasTT55 = parsed.docs.some(d => (d.location || '').includes('TT55'));
 
-  assert(hasL143, 'search_index.json must contain L143-2025 entries');
-  assert(hasND96, 'search_index.json must contain ND96-2026 entries');
-  assert(hasTT55, 'search_index.json must contain TT55-2026 entries');
+  assert(hasL143, 'search_index.json must contain L143-2025-QH15 entries');
+  assert(hasND96, 'search_index.json must contain ND96-2026-CP entries');
+  assert(hasTT55, 'search_index.json must contain TT55-2026-BTC entries');
 });
 
 challenge('Live search on search_index.js generates multi-document groups with correct count badges', () => {

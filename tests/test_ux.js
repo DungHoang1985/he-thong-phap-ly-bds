@@ -78,9 +78,9 @@ function verifyUxCss(filePath) {
   assert(css.includes('.lsr-group-header {'), 'Missing .lsr-group-header styling');
   assert(css.includes('.lsr-group-title {'), 'Missing .lsr-group-title styling');
   assert(css.includes('.lsr-group-count {'), 'Missing .lsr-group-count styling');
-  assert(css.includes('.lsr-doc-L143-2025'), 'Missing .lsr-doc-L143-2025 badge');
-  assert(css.includes('.lsr-doc-ND96-2026'), 'Missing .lsr-doc-ND96-2026 badge');
-  assert(css.includes('.lsr-doc-TT55-2026'), 'Missing .lsr-doc-TT55-2026 badge');
+  assert(css.includes('.lsr-doc-L143-2025-QH15'), 'Missing .lsr-doc-L143-2025-QH15 badge');
+  assert(css.includes('.lsr-doc-ND96-2026-CP'), 'Missing .lsr-doc-ND96-2026-CP badge');
+  assert(css.includes('.lsr-doc-TT55-2026-BTC'), 'Missing .lsr-doc-TT55-2026-BTC badge');
 
   // 3. In-page search highlight mark
   assert(css.includes('mark.legal-search-highlight'), 'Missing mark.legal-search-highlight styling');
@@ -453,7 +453,7 @@ runTest('renderResults groups results by document with badges & counts, and appe
 
   const sandbox = {
     window: {
-      location: { pathname: 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/L143-2025.html', hash: '' },
+      location: { pathname: 'D:/ANTIGRAVITY/project 7/legal-portal/site/luat-dau-tu/L143-2025-QH15.html', hash: '' },
       addEventListener() {}
     },
     document: {
@@ -486,18 +486,18 @@ runTest('renderResults groups results by document with badges & counts, and appe
   assert.strictEqual(typeof withHighlightQuery, 'function', 'withHighlightQuery must be exported');
 
   // Test URL with highlight
-  const url1 = withHighlightQuery('ND96-2026.html#ND96-2026-D14', 'uu dai dau tu');
-  assert.strictEqual(url1, 'ND96-2026.html?highlight=uu%20dai%20dau%20tu#ND96-2026-D14');
+  const url1 = withHighlightQuery('ND96-2026-CP.html#ND96-2026-CP-D14', 'uu dai dau tu');
+  assert.strictEqual(url1, 'ND96-2026-CP.html?highlight=uu%20dai%20dau%20tu#ND96-2026-CP-D14');
 
   const url2 = withHighlightQuery('../index.html', 'uu dai');
   assert.strictEqual(url2, '../index.html?highlight=uu%20dai');
 
-  // Mock search results spanning 2 documents: L143-2025 and ND96-2026
+  // Mock search results spanning 2 documents: L143-2025-QH15 and ND96-2026-CP
   const mockResults = [
     {
       doc: {
-        location: 'luat-dau-tu/L143-2025.html#L143-2025-D14',
-        doc_id: 'L143-2025',
+        location: 'luat-dau-tu/L143-2025-QH15.html#L143-2025-QH15-D14',
+        doc_id: 'L143-2025-QH15',
         title: 'Điều 14. Ưu đãi đầu tư',
         text: 'Chính sách ưu đãi đầu tư đối với dự án.',
         norm_title: 'dieu 14. uu dai dau tu',
@@ -507,8 +507,8 @@ runTest('renderResults groups results by document with badges & counts, and appe
     },
     {
       doc: {
-        location: 'luat-dau-tu/ND96-2026.html#ND96-2026-D20',
-        doc_id: 'ND96-2026',
+        location: 'luat-dau-tu/ND96-2026-CP.html#ND96-2026-CP-D20',
+        doc_id: 'ND96-2026-CP',
         title: 'Điều 20. Nguyên tắc áp dụng ưu đãi',
         text: 'Nguyên tắc ưu đãi đầu tư và thủ tục.',
         norm_title: 'dieu 20. nguyen tac ap dung uu dai',
@@ -518,8 +518,8 @@ runTest('renderResults groups results by document with badges & counts, and appe
     },
     {
       doc: {
-        location: 'luat-dau-tu/L143-2025.html#L143-2025-D15',
-        doc_id: 'L143-2025',
+        location: 'luat-dau-tu/L143-2025-QH15.html#L143-2025-QH15-D15',
+        doc_id: 'L143-2025-QH15',
         title: 'Điều 15. Ngành nghề ưu đãi đầu tư',
         text: 'Danh mục ngành nghề ưu đãi đầu tư.',
         norm_title: 'dieu 15. nganh nghe uu dai dau tu',
@@ -535,13 +535,13 @@ runTest('renderResults groups results by document with badges & counts, and appe
   const groups = resultsContainer.children.filter(c => c.className === 'lsr-group');
   assert.strictEqual(groups.length, 2, `Expected 2 document groups (L143 and ND96), found ${groups.length}`);
 
-  // Group 1: L143-2025 with 2 items
+  // Group 1: L143-2025-QH15 with 2 items
   const g1Header = groups[0].children.find(c => c.className === 'lsr-group-header');
   assert(g1Header, 'Group 1 must contain a .lsr-group-header');
   assert(g1Header.innerHTML.includes('2 kết quả'), 'Group 1 count badge must show 2 kết quả');
   assert(g1Header.innerHTML.includes('L143'), 'Group 1 badge must include L143');
 
-  // Group 2: ND96-2026 with 1 item
+  // Group 2: ND96-2026-CP with 1 item
   const g2Header = groups[1].children.find(c => c.className === 'lsr-group-header');
   assert(g2Header, 'Group 2 must contain a .lsr-group-header');
   assert(g2Header.innerHTML.includes('1 kết quả'), 'Group 2 count badge must show 1 kết quả');
@@ -554,8 +554,8 @@ runTest('renderResults groups results by document with badges & counts, and appe
   }
 
   // Verify status bar summary
-  assert(statusEl.textContent.includes('L143-2025 (2)'), 'Status must include L143-2025 (2)');
-  assert(statusEl.textContent.includes('ND96-2026 (1)'), 'Status must include ND96-2026 (1)');
+  assert(statusEl.textContent.includes('L143-2025-QH15 (2)'), 'Status must include L143-2025-QH15 (2)');
+  assert(statusEl.textContent.includes('ND96-2026-CP (1)'), 'Status must include ND96-2026-CP (1)');
 });
 
 console.log(`\n===============================================================`);

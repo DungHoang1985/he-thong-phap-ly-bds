@@ -3,11 +3,11 @@ Automated Verification Suite for Milestone 6: Offline Full-Text Search and Vietn
 
 Verifies:
 1. Generation and validity of docs/js/search_index.js and site/js/search_index.js.
-2. Index content: all 3 documents (L143-2025, ND96-2026, TT55-2026) indexed with location, title, clean text.
+2. Index content: all 3 documents (L143-2025-QH15, ND96-2026-CP, TT55-2026-BTC) indexed with location, title, clean text.
 3. MkDocs configuration extra_javascript registration.
 4. Generated HTML script tag injection with relative paths.
 5. End-to-end acceptance conditions via Node.js runtime simulation:
-   - Condition 1: 'Điều 14' -> result #1 is Điều 14 in L143-2025.
+   - Condition 1: 'Điều 14' -> result #1 is Điều 14 in L143-2025-QH15.
    - Condition 2: 'uu dai dau tu' -> >= 5 results from >= 2 documents.
    - Condition 3: 'ưu đãi đầu tư' -> identical ranked results to unaccented query without lost results.
    - 1:1 NFC character-length preservation and <mark> keyword highlighting.
@@ -53,15 +53,15 @@ def test_search_index_payload_validity():
     assert len(docs) >= 200, f"Expected >= 200 docs, found {len(docs)}"
 
     doc_ids = set(d.get("doc_id") for d in docs)
-    assert "L143-2025" in doc_ids, "L143-2025 must be in indexed doc_ids"
-    assert "ND96-2026" in doc_ids, "ND96-2026 must be in indexed doc_ids"
-    assert "TT55-2026" in doc_ids, "TT55-2026 must be in indexed doc_ids"
+    assert "L143-2025-QH15" in doc_ids, "L143-2025-QH15 must be in indexed doc_ids"
+    assert "ND96-2026-CP" in doc_ids, "ND96-2026-CP must be in indexed doc_ids"
+    assert "TT55-2026-BTC" in doc_ids, "TT55-2026-BTC must be in indexed doc_ids"
 
     # Spot-check Article 14
-    d14_matches = [d for d in docs if "Điều 14" in d.get("title", "") and d.get("doc_id") == "L143-2025"]
-    assert len(d14_matches) == 1, "Must find exactly 1 Điều 14 entry in L143-2025"
+    d14_matches = [d for d in docs if "Điều 14" in d.get("title", "") and d.get("doc_id") == "L143-2025-QH15"]
+    assert len(d14_matches) == 1, "Must find exactly 1 Điều 14 entry in L143-2025-QH15"
     d14 = d14_matches[0]
-    assert d14["location"] == "luat-dau-tu/L143-2025.html#L143-2025-D14"
+    assert d14["location"] == "luat-dau-tu/L143-2025-QH15.html#L143-2025-QH15-D14"
     assert "ưu đãi đầu tư" in d14["title"].lower()
 
     # Verify no raw HTML tags in indexed text
@@ -99,7 +99,7 @@ def test_mkdocs_extra_javascript_registered():
 
 def test_built_html_script_tags():
     """Verify built HTML pages include script tags with proper relative paths."""
-    subpage_file = PROJECT_ROOT / "site" / "luat-dau-tu" / "L143-2025.html"
+    subpage_file = PROJECT_ROOT / "site" / "luat-dau-tu" / "L143-2025-QH15.html"
     index_file = PROJECT_ROOT / "site" / "index.html"
 
     assert subpage_file.exists(), f"Missing {subpage_file}"
@@ -159,7 +159,7 @@ def test_node_search_stress_execution():
     assert "ALL EMPIRICAL CHALLENGER STRESS TESTS COMPLETED SUCCESSFULLY" in res.stdout
     assert "BENCHMARK 1: Modal Open Latency" in res.stdout
     assert "BENCHMARK 2: Search Query Execution Latency" in res.stdout
-    assert "BENCHMARK 3: Appendix I of TT55-2026" in res.stdout
+    assert "BENCHMARK 3: Appendix I of TT55-2026-BTC" in res.stdout
     assert "BENCHMARK 4: Highlighting & Character Slice Integrity" in res.stdout
     assert "BENCHMARK 5: Cross-Document URL Resolution" in res.stdout
     assert "BENCHMARK 6: Multi-tier Legal Hierarchy Precedence" in res.stdout

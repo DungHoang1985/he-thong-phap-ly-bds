@@ -25,7 +25,7 @@ if str(ROOT) not in sys.path:
 from scripts.ingest import W_NS, DocumentStateMachine
 
 DOCS = ROOT / "data" / "documents"
-VAN_BAN = ("L143-2025", "ND96-2026", "TT55-2026")
+VAN_BAN = ("L143-2025-QH15", "ND96-2026-CP", "TT55-2026-BTC")
 RE_PHAN_CUOI = re.compile(r"^(Nơi nhận:|TM\.\s+CHÍNH PHỦ|THỦ TƯỚNG|KT\.\s+BỘ TRƯỞNG|BỘ TRƯỞNG|THỨ TRƯỞNG)")
 
 
@@ -73,25 +73,25 @@ def test_khong_nut_than_van_ban_nao_chua_bang_noi_nhan(doc_id):
 
 
 def test_tt55_dieu5_khoan3_chi_con_noi_dung_cua_khoan():
-    d = _tai("TT55-2026")
-    k3 = next(n for n in _duyet_nut(d["nodes"]) if n["id"] == "TT55-2026::D5::K3")
+    d = _tai("TT55-2026-BTC")
+    k3 = next(n for n in _duyet_nut(d["nodes"]) if n["id"] == "TT55-2026-BTC::D5::K3")
     assert [b["kind"] for b in k3["blocks"]] == ["para"], "khoản 3 Điều 5 TT 55 chỉ có một đoạn chữ"
     assert k3["blocks"][0]["text"].startswith("3. Trong quá trình thực hiện Thông tư này")
 
 
 def test_tt55_danh_muc_mau_thuoc_phan_cuoi():
-    d = _tai("TT55-2026")
-    trl = next(n for n in d["nodes"] if n["id"] == "TT55-2026::TRL")
+    d = _tai("TT55-2026-BTC")
+    trl = next(n for n in d["nodes"] if n["id"] == "TT55-2026-BTC::TRL")
     chu = [b.get("text", "") for b in trl["blocks"] if b["kind"] == "para"]
     assert "DANH MỤC" in chu
     bang = [b for b in trl["blocks"] if b["kind"] == "table"]
-    assert [b["id"] for b in bang] == ["TT55-2026::TRL::T1", "TT55-2026::TRL::T2"]
+    assert [b["id"] for b in bang] == ["TT55-2026-BTC::TRL::T1", "TT55-2026-BTC::TRL::T2"]
     assert len(bang[1]["rows"]) == 102, "bảng Danh mục mẫu có 102 dòng"
 
 
 def test_nd96_dieu112_khoan3_khong_con_bang():
-    d = _tai("ND96-2026")
-    k3 = next(n for n in _duyet_nut(d["nodes"]) if n["id"] == "ND96-2026::D112::K3")
+    d = _tai("ND96-2026-CP")
+    k3 = next(n for n in _duyet_nut(d["nodes"]) if n["id"] == "ND96-2026-CP::D112::K3")
     assert all(b["kind"] == "para" for b in k3["blocks"]), "khoản 3 Điều 112 NĐ 96 không được chứa bảng"
 
 
