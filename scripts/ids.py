@@ -349,3 +349,156 @@ def url_for(
 
     # 3. Fallback mac dinh khi cung thu muc output:
     return f"{target_doc}.html#{anchor}"
+
+
+# ==============================================================================
+# 6. MÃ VĂN BẢN THEO QUY TẮC K1 (KHO-02 mục 14): số hiệu ↔ doc_id ↔ thư mục
+# ==============================================================================
+# Hàm DUY NHẤT của hệ thống đổi giữa số hiệu văn bản, mã văn bản (doc_id) và tên thư mục
+# trong thư viện D:\CLAUDE\van-ban-phap-luat. Khi hàm và thẻ văn bản khác nhau, thẻ là căn cứ
+# (kiểm thử tests/test_ids.py đối chiếu với mọi thẻ).
+#
+#   doc_id  = <mã loại><số>-<năm>-<ký hiệu cơ quan>[-<mã tỉnh>]     L143-2025-QH15, ND96-2026-CP
+#   thư mục = số hiệu đổi "/" thành "-", bỏ dấu                     143-2025-QH15, 96-2026-ND-CP
+#
+# Ký hiệu cơ quan lấy đúng từ số hiệu: bỏ phần trùng mã loại, bỏ dấu, viết hoa. Không lập bảng mã bộ.
+
+import unicodedata
+
+MA_LOAI: dict[str, str] = {
+    "Luật": "L", "Bộ luật": "BL", "Nghị quyết": "NQ", "Pháp lệnh": "PL", "Nghị định": "ND",
+    "Quyết định": "QD", "Thông tư": "TT", "Thông tư liên tịch": "TTLT", "Chỉ thị": "CT",
+    "Công văn": "CV", "Thông báo": "TB", "Hướng dẫn": "HD", "Văn bản hợp nhất": "VBHN",
+}
+MA_TINH: dict[str, str] = {
+    "Hà Nội": "HN", "Hải Phòng": "HP", "Quảng Trị": "QT", "Đồng Nai": "DNAI",
+    "Cần Thơ": "CT", "Cà Mau": "CM", "Thành phố Hồ Chí Minh": "HCM",
+}
+# Đợt đổi một lần ở GĐ2a (KHO-02 mục 14, ngoại lệ duy nhất): mã kiểu cũ của Project 7 → mã K1.
+# Chỉ scripts/doi_ma.py đọc bảng này; không dùng ở chỗ khác. [giữ mã cũ]
+MA_CU: dict[str, str] = {
+    "L143-2025": "L143-2025-QH15",
+    "ND96-2026": "ND96-2026-CP",
+    "TT55-2026": "TT55-2026-BTC",
+    "L61-2020": "L61-2020-QH14",
+    "LDTC": "L39-2019-QH14",
+    "LDN-2020": "L59-2020-QH14",
+    "LKDBDS-2023": "L29-2023-QH15",
+    "ND31-2021": "ND31-2021-CP",
+    "ND19-2025": "ND19-2025-CP",
+    "ND19-2026": "ND19-2026-CP",
+    "ND239-2025": "ND239-2025-CP",
+    "TT03-2021": "TT03-2021-BKHDT",
+    "TT25-2023": "TT25-2023-BKHDT",
+    "TT06-2025": "TT06-2025-BKHDT",
+}  # [hết giữ mã cũ]
+_RE_DOC_ID = re.compile(r"^(L|BL|NQ|PL|ND|QD|TT|TTLT|CT|CV|TB|HD|VBHN)(\d+)-(\d{4})-([A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*?)(?:-(" + "|".join(sorted(set(MA_TINH.values()), key=len, reverse=True)) + r"))?(?:-(\d+))?$")
+_RE_SO_HIEU = re.compile(r"^\s*(\d+[A-Za-z]?)\s*/\s*(?:(\d{4})\s*/\s*)?([^/\s]+)\s*$")
+_KY_HIEU_KHONG_CHEN_LOAI = ("QH",)  # Luật, Nghị quyết của Quốc hội: số hiệu không mang mã loại
+
+
+def bo_dau(s: str) -> str:
+    """Bỏ dấu tiếng Việt, 'Đ/đ' → 'D/d'. Dùng cho ký hiệu cơ quan và tên thư mục."""
+    s = str(s).replace("Đ", "D").replace("đ", "d")
+    return "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
+
+
+def phan_tich_so_hieu(so_hieu: str) -> dict[str, str | None]:
+    """'96/2026/NĐ-CP' → {'so': '96', 'nam': '2026', 'ky_hieu': 'NĐ-CP'}; công văn '1234/BXD-QLN' → nam None."""
+    m = _RE_SO_HIEU.match(str(so_hieu))
+    if not m:
+        raise ValueError(f"Số hiệu không đúng dạng <số>/<năm>/<ký hiệu>: {so_hieu!r}")
+    return {"so": m.group(1), "nam": m.group(2), "ky_hieu": m.group(3)}
+
+
+def ky_hieu_co_quan(ky_hieu: str, ma_loai: str) -> str:
+    """'NĐ-CP' + 'ND' → 'CP'; 'TT-BKHĐT' → 'BKHDT'; 'QĐ-TTg' → 'TTG'; 'QH15' → 'QH15'; 'BXD-QLN' (CV) → 'BXD-QLN'."""
+    phan = [bo_dau(p).upper() for p in ky_hieu.split("-") if p]
+    con = [p for p in phan if p != ma_loai]
+    if not con:
+        raise ValueError(f"Ký hiệu {ky_hieu!r} không có cơ quan ban hành")
+    return "-".join(con)
+
+
+def ma_loai_tu_loai(loai: str) -> str:
+    try:
+        return MA_LOAI[str(loai).strip()]
+    except KeyError:
+        raise ValueError(f"Loại văn bản chưa có mã (thêm qua phiếu): {loai!r}") from None
+
+
+def ma_tinh_tu_dia_gioi(dia_gioi: str | None) -> str | None:
+    dg = (dia_gioi or "toàn quốc").strip()
+    if dg.lower() == "toàn quốc":
+        return None
+    try:
+        return MA_TINH[dg]
+    except KeyError:
+        raise ValueError(f"Tỉnh chưa có mã (thêm qua phiếu): {dia_gioi!r}") from None
+
+
+def doc_id_tu_so_hieu(so_hieu: str, loai: str, dia_gioi: str | None = "toàn quốc",
+                      nam_ban_hanh: str | None = None, hau_to: str | None = None) -> str:
+    """Số hiệu + loại (+ địa giới) → doc_id theo K1.
+    ('143/2025/QH15', 'Luật') → 'L143-2025-QH15'; ('12/2026/QĐ-UBND', 'Quyết định', 'Hà Nội') → 'QD12-2026-UBND-HN'.
+    Công văn không có năm trong số hiệu: dùng nam_ban_hanh ('YYYY' hoặc 'YYYY-MM-DD').
+    hau_to: '-2', '-3' khi trùng mã (hiếm)."""
+    ml = ma_loai_tu_loai(loai)
+    p = phan_tich_so_hieu(so_hieu)
+    nam = p["nam"] or (str(nam_ban_hanh)[:4] if nam_ban_hanh else None)
+    if not nam or not re.fullmatch(r"\d{4}", nam):
+        raise ValueError(f"Thiếu năm cho số hiệu {so_hieu!r} (cần nam_ban_hanh)")
+    doc_id = f"{ml}{p['so']}-{nam}-{ky_hieu_co_quan(p['ky_hieu'], ml)}"
+    mt = ma_tinh_tu_dia_gioi(dia_gioi)
+    if mt:
+        doc_id += f"-{mt}"
+    if hau_to:
+        doc_id += f"-{int(hau_to)}"
+    kiem_doc_id(doc_id)
+    return doc_id
+
+
+def thu_muc_tu_so_hieu(so_hieu: str, nam_ban_hanh: str | None = None) -> str:
+    """'96/2026/NĐ-CP' → '96-2026-ND-CP'; '1234/BXD-QLN' + 2026 → '1234-2026-BXD-QLN'."""
+    p = phan_tich_so_hieu(so_hieu)
+    nam = p["nam"] or (str(nam_ban_hanh)[:4] if nam_ban_hanh else None)
+    if not nam:
+        raise ValueError(f"Thiếu năm cho số hiệu {so_hieu!r} (cần nam_ban_hanh)")
+    return bo_dau(f"{p['so']}-{nam}-{p['ky_hieu']}").upper()
+
+
+def kiem_doc_id(doc_id: str) -> re.Match:
+    """Ném ValueError khi doc_id không theo quy tắc K1."""
+    m = _RE_DOC_ID.match(str(doc_id))
+    if not m:
+        raise ValueError(f"doc_id không theo quy tắc K1 <loại><số>-<năm>-<cơ quan>[-<tỉnh>]: {doc_id!r}")
+    return m
+
+
+def la_doc_id_hop_le(doc_id: str) -> bool:
+    return _RE_DOC_ID.match(str(doc_id)) is not None
+
+
+def phan_tich_doc_id(doc_id: str) -> dict[str, str | None]:
+    """'QD12-2026-UBND-HN' → {'ma_loai': 'QD', 'so': '12', 'nam': '2026', 'co_quan': 'UBND', 'ma_tinh': 'HN', 'hau_to': None}."""
+    m = kiem_doc_id(doc_id)
+    return {"ma_loai": m.group(1), "so": m.group(2), "nam": m.group(3), "co_quan": m.group(4),
+            "ma_tinh": m.group(5), "hau_to": m.group(6)}
+
+
+def thu_muc_tu_doc_id(doc_id: str) -> str:
+    """'ND96-2026-CP' → '96-2026-ND-CP'; 'L143-2025-QH15' → '143-2025-QH15'; 'QD12-2026-UBND-HN' → '12-2026-QD-UBND'.
+    Ký hiệu bắt đầu bằng QH (văn bản của Quốc hội) không chèn mã loại; công văn (CV) cũng không."""
+    p = phan_tich_doc_id(doc_id)
+    cq = p["co_quan"]
+    if cq.startswith(_KY_HIEU_KHONG_CHEN_LOAI) or p["ma_loai"] == "CV":
+        ky_hieu = cq
+    else:
+        ky_hieu = f"{p['ma_loai']}-{cq}"
+    return f"{p['so']}-{p['nam']}-{ky_hieu}"
+
+
+def doc_id_tu_the(the: dict[str, Any]) -> str:
+    """doc_id tính từ các trường của thẻ văn bản (so_hieu, loai, dia_gioi, ngay_ban_hanh)."""
+    return doc_id_tu_so_hieu(the["so_hieu"], the["loai"], the.get("dia_gioi") or "toàn quốc",
+                             the.get("ngay_ban_hanh") or None)

@@ -1,4 +1,11 @@
 {
+  "thu_vien": {
+    "duong_dan": "D:/CLAUDE/van-ban-phap-luat",
+    "bien_moi_truong": "THU_VIEN_VBPL",
+    "tep_goc": "original.docx",
+    "them": [],
+    "ghi_chu": "Đường ống đọc tệp gốc từ thư viện của kho (KHO-02 mục 14), không giữ bản riêng. Máy khác đặt biến môi trường THU_VIEN_VBPL. `them`: thư mục thẻ bổ sung (bản xem trước phiếu chưa thực hiện), tương đối từ gốc mã nguồn."
+  },
   "common": {
     "chapter_pattern": "^Chương\\s+([IVXLC]+)\\b",
     "section_pattern": "^Mục\\s+(\\d+)\\b",
@@ -20,8 +27,16 @@
     "table_wrapper_html": "<div class=\"table-wrap\" style=\"overflow-x:auto\">"
   },
   "quotation_rules": {
-    "quote_open_chars": ["“", "\"", "«"],
-    "quote_close_chars": ["”", "\"", "»"],
+    "quote_open_chars": [
+      "“",
+      "\"",
+      "«"
+    ],
+    "quote_close_chars": [
+      "”",
+      "\"",
+      "»"
+    ],
     "amendment_clause_behavior": "continuation_block",
     "track_in_quotation": true,
     "rules": [

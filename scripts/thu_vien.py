@@ -1,0 +1,168 @@
+"""scripts/thu_vien.py
+Đọc thư viện văn bản pháp luật của kho (KHO-02 mục 14): tìm gốc thư viện, đọc thẻ văn bản (YAML đầu tệp
+ghi chú), tìm tệp gốc của một văn bản. Đường ống đọc tệp gốc từ thư viện, không giữ bản riêng.
+
+Gốc thư viện, theo thứ tự ưu tiên:
+  1. biến môi trường THU_VIEN_VBPL (máy khác máy anh Dũng, ví dụ chỗ làm việc của Claude);
+  2. khóa `thu_vien.duong_dan` trong data/config/ingest_rules.json (máy anh Dũng: D:/CLAUDE/van-ban-phap-luat).
+Thẻ bổ sung (bản xem trước của phiếu chưa thực hiện) đọc từ `thu_vien.them` (danh sách thư mục, đường dẫn
+tương đối tính từ gốc mã nguồn). Một doc_id xuất hiện ở hai nơi là lỗi.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+import re
+from typing import Any
+
+import yaml
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+RULES_PATH = PROJECT_ROOT / "data" / "config" / "ingest_rules.json"
+BIEN_MOI_TRUONG = "THU_VIEN_VBPL"
+TEP_GOC = "original.docx"
+NHOM = ("1-qppl", "2-van-ban-ap-dung", "3-huong-dan-giai-dap")
+# Trường bắt buộc của thẻ văn bản theo KHO-02 mục 14 (du_kien* không bắt buộc).
+TRUONG_BAT_BUOC = (
+    "so_hieu", "ten", "loai", "co_quan", "doc_id", "ngay_ban_hanh", "ngay_hieu_luc", "ngay_het_hieu_luc",
+    "tinh_trang", "thu_bac", "nhom", "chu_de_chinh", "chu_de_phu", "dia_gioi", "sua_doi", "bi_sua_doi_boi",
+    "thay_the", "bi_thay_the_boi", "huong_dan", "duoc_huong_dan_boi", "nguon_tep", "bac_nguon", "sha256",
+    "ngay_kiem_tra", "nguoi_duyet", "so_phieu",
+)
+TINH_TRANG = ("chưa hiệu lực", "còn hiệu lực", "hết hiệu lực một phần", "hết hiệu lực")
+_RE_FRONTMATTER = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n", re.S)
+
+
+class LoiThuVien(Exception):
+    """Thư viện không tìm thấy hoặc thẻ sai."""
+
+
+def doc_quy_tac(rules_path: Path = RULES_PATH) -> dict[str, Any]:
+    with open(rules_path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def cau_hinh(rules: dict[str, Any] | None = None) -> dict[str, Any]:
+    rules = rules if rules is not None else doc_quy_tac()
+    tv = rules.get("thu_vien")
+    if not isinstance(tv, dict) or not tv.get("duong_dan"):
+        raise LoiThuVien("ingest_rules.json thiếu khóa thu_vien.duong_dan (đường ống đọc văn bản từ thư viện)")
+    return tv
+
+
+def goc_thu_vien(rules: dict[str, Any] | None = None, env: dict[str, str] | None = None) -> Path:
+    """Gốc thư viện: biến môi trường THU_VIEN_VBPL, rồi ingest_rules.json. Phải là thư mục có thật."""
+    env = os.environ if env is None else env
+    tv = cau_hinh(rules)
+    duong_dan = env.get(BIEN_MOI_TRUONG) or tv["duong_dan"]
+    goc = Path(duong_dan)
+    if not goc.is_dir():
+        raise LoiThuVien(f"Không thấy thư viện văn bản pháp luật tại {goc} (đặt {BIEN_MOI_TRUONG} nếu ở máy khác)")
+    return goc
+
+
+def goc_bo_sung(rules: dict[str, Any] | None = None, project_root: Path = PROJECT_ROOT) -> list[Path]:
+    """Thư mục thẻ bổ sung (bản xem trước phiếu): `thu_vien.them`, tương đối tính từ gốc mã nguồn."""
+    tv = cau_hinh(rules)
+    ra: list[Path] = []
+    for x in tv.get("them") or []:
+        p = Path(x)
+        p = p if p.is_absolute() else (project_root / p)
+        if not p.is_dir():
+            raise LoiThuVien(f"Thư mục thẻ bổ sung không tồn tại: {p}")
+        ra.append(p)
+    return ra
+
+
+def doc_the(tep: Path) -> dict[str, Any]:
+    """Đọc thẻ văn bản (YAML phẳng đầu tệp ghi chú). Trả về dict có thêm `_tep` (đường dẫn ghi chú)."""
+    van_ban = tep.read_text(encoding="utf-8-sig")
+    m = _RE_FRONTMATTER.match(van_ban)
+    if not m:
+        raise LoiThuVien(f"Thiếu khối YAML đầu tệp: {tep}")
+    try:
+        the = yaml.safe_load(m.group(1))
+    except yaml.YAMLError as exc:
+        raise LoiThuVien(f"YAML lỗi trong {tep}: {exc}") from exc
+    if not isinstance(the, dict):
+        raise LoiThuVien(f"Thẻ không phải bảng khóa–giá trị: {tep}")
+    the = {k: ("" if v is None else v) for k, v in the.items()}
+    the["_tep"] = tep
+    return the
+
+
+def tim_tep_the(goc: Path) -> list[Path]:
+    """Ghi chú mang thẻ: <goc>/<chu-de>/<nhom>/<so-nam-ky-hieu>/<so-nam-ky-hieu>.md"""
+    ra: list[Path] = []
+    for chu_de in sorted(p for p in goc.iterdir() if p.is_dir() and not p.name.startswith(("_", ".", "chu-de"))):
+        for nhom in sorted(p for p in chu_de.iterdir() if p.is_dir() and p.name in NHOM):
+            for tm in sorted(p for p in nhom.iterdir() if p.is_dir()):
+                tep = tm / f"{tm.name}.md"
+                if tep.is_file():
+                    ra.append(tep)
+    return ra
+
+
+def kiem_the(the: dict[str, Any]) -> list[str]:
+    """Lỗi hình thức của một thẻ (không kiểm nội dung pháp lý)."""
+    loi: list[str] = []
+    for k in TRUONG_BAT_BUOC:
+        if k not in the:
+            loi.append(f"thiếu trường {k}")
+    for k in ("so_hieu", "ten", "loai", "co_quan", "doc_id", "nhom", "chu_de_chinh", "dia_gioi"):
+        if k in the and not str(the[k]).strip():
+            loi.append(f"trường {k} rỗng")
+    for k in ("sua_doi", "bi_sua_doi_boi", "thay_the", "bi_thay_the_boi", "huong_dan", "duoc_huong_dan_boi", "chu_de_phu"):
+        if k in the and not isinstance(the[k], list):
+            loi.append(f"trường {k} phải là danh sách")
+    if the.get("nhom") and the["nhom"] not in NHOM:
+        loi.append(f"nhom không hợp lệ: {the['nhom']!r}")
+    if the.get("tinh_trang") and the["tinh_trang"] not in TINH_TRANG:
+        loi.append(f"tinh_trang không hợp lệ: {the['tinh_trang']!r}")
+    for k in ("ngay_ban_hanh", "ngay_hieu_luc", "ngay_het_hieu_luc", "ngay_kiem_tra"):
+        v = str(the.get(k, "")).strip()
+        if v and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", v):
+            loi.append(f"{k} không theo YYYY-MM-DD: {v!r}")
+    tep = the.get("_tep")
+    if tep is not None:
+        tm = Path(tep).parent
+        if Path(tep).stem != tm.name:
+            loi.append(f"tên ghi chú {Path(tep).name} khác tên thư mục {tm.name}")
+        if the.get("nhom") and tm.parent.name != the["nhom"]:
+            loi.append(f"nhom {the['nhom']!r} khác thư mục {tm.parent.name!r}")
+        if the.get("chu_de_chinh") and tm.parent.parent.name != the["chu_de_chinh"]:
+            loi.append(f"chu_de_chinh {the['chu_de_chinh']!r} khác thư mục {tm.parent.parent.name!r}")
+    return loi
+
+
+def doc_tat_ca_the(rules: dict[str, Any] | None = None, env: dict[str, str] | None = None,
+                   goc: Path | None = None, them: list[Path] | None = None) -> dict[str, dict[str, Any]]:
+    """Mọi thẻ của thư viện (và thư mục bổ sung) theo doc_id. Trùng doc_id → lỗi."""
+    rules = rules if rules is not None else doc_quy_tac()
+    goc = goc or goc_thu_vien(rules, env)
+    them = goc_bo_sung(rules) if them is None else them
+    ra: dict[str, dict[str, Any]] = {}
+    for g in [goc, *them]:
+        for tep in tim_tep_the(g):
+            the = doc_the(tep)
+            loi = kiem_the(the)
+            if loi:
+                raise LoiThuVien(f"Thẻ {tep} sai: " + "; ".join(loi))
+            did = str(the["doc_id"])
+            if did in ra:
+                raise LoiThuVien(f"doc_id {did} có ở hai nơi: {ra[did]['_tep']} và {tep}")
+            ra[did] = the
+    if not ra:
+        raise LoiThuVien(f"Thư viện {goc} không có thẻ văn bản nào")
+    return ra
+
+
+def tep_goc_cua(the: dict[str, Any]) -> Path:
+    """Tệp gốc original.docx nằm cùng thư mục ghi chú."""
+    return Path(the["_tep"]).parent / TEP_GOC
+
+
+def co_tep_goc(the: dict[str, Any]) -> bool:
+    return tep_goc_cua(the).is_file()
