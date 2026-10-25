@@ -867,6 +867,18 @@ a.lai-source:hover { background: #0d47a1; }
 .lai-key-actions { display: flex; gap: 8px; margin: 10px 0 6px; }
 .lai-key-msg { min-height: 1.2em; color: #c62828; font-size: 0.75rem; }
 .lai-key-note { font-size: 0.7rem; opacity: 0.7; }
+/* QD-HT-04: cảnh báo không nhập thông tin dự án, luôn hiện */
+.lai-canh-bao {
+  display: block;
+  padding: 6px 12px;
+  background: #fff3e0;
+  color: #8a4b00;
+  border-bottom: 1px solid #ffcc80;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  flex-shrink: 0;
+}
+[data-md-color-scheme="slate"] .lai-canh-bao { background: #3e2a12; color: #ffd8a8; border-bottom-color: #8a5a1a; }
 
 .lai-btn {
   border: 1px solid #90caf9;

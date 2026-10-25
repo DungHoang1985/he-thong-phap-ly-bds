@@ -34,6 +34,11 @@
   const MAX_STORED_MESSAGES = 30;
   const REQUEST_TIMEOUT_MS = 60000;
 
+  // QD-HT-04: trợ lý chỉ hỏi đáp văn bản công khai; câu hỏi được gửi ra máy chủ AI bên ngoài.
+  const CANH_BAO_DU_AN =
+    '⚠ Không nhập thông tin dự án (tên dự án, địa điểm, công ty, người, số liệu). ' +
+    'Trợ lý chỉ dùng để hỏi đáp văn bản pháp luật công khai; câu hỏi được gửi tới máy chủ AI bên ngoài.';
+
   // ── Safe storage (falls back to memory when the browser blocks Web Storage) ──
   const memory = {};
   function makeStore(kind) {
@@ -606,6 +611,7 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
     const header = el('div', { class: 'lai-header' }, [title, keyBtn, clearBtn, closeBtn]);
 
     els.messages = el('div', { class: 'lai-messages', 'aria-live': 'polite' });
+    els.warning = el('div', { class: 'lai-canh-bao', role: 'note', text: CANH_BAO_DU_AN });
 
     els.providerSelect = el('select', { class: 'lai-select' }, [
       el('option', { value: 'gemini', text: 'Google Gemini (Mặc định)' }),
@@ -697,7 +703,7 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
     const sendBtn = el('button', { type: 'button', class: 'lai-btn lai-btn-primary lai-send', text: 'Gửi' });
     els.footer = el('div', { class: 'lai-footer' }, [els.input, sendBtn]);
 
-    els.panel = el('div', { id: 'legal-ai-panel', role: 'dialog', 'aria-label': 'Trợ lý Pháp lý AI' }, [header, els.messages, els.keybox, els.footer]);
+    els.panel = el('div', { id: 'legal-ai-panel', role: 'dialog', 'aria-label': 'Trợ lý Pháp lý AI' }, [header, els.warning, els.messages, els.keybox, els.footer]);
 
     document.body.appendChild(els.btn);
     document.body.appendChild(els.panel);
@@ -761,7 +767,7 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
   }
 
   // ── Exports & bootstrap ──────────────────────────────────────────────────
-  const api = { stripVN, extractQuery, retrieve, buildContext, buildUrl, renderMarkdown, isSafeUrl, classifyHttpError, SYSTEM_PROMPT };
+  const api = { stripVN, extractQuery, retrieve, buildContext, buildUrl, renderMarkdown, isSafeUrl, classifyHttpError, SYSTEM_PROMPT, CANH_BAO_DU_AN };
   if (typeof window !== 'undefined') window.LegalAI = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 
