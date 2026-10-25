@@ -1,0 +1,29 @@
+{
+  "mo_ta": "Cấu hình scripts/kiem_bao_mat.py (GĐ2a, K7). Chỉ nới bằng cách thêm dòng có căn cứ; mỗi lần thêm là một lần lưu Git nêu lý do.",
+  "host_luon_duoc_phep": ["localhost", "127.0.0.1"],
+  "host_duoc_phep": {
+    "docs/js/legal_ai.js": {
+      "hosts": ["generativelanguage.googleapis.com", "openrouter.ai", "aistudio.google.com"],
+      "can_cu": "QUY-TAC E-GD1-05 (quyết định 4 của phương án): trợ lý chat gọi dịch vụ AI; QD-HT-04"
+    },
+    "scripts/docx_text.py": {
+      "hosts": ["schemas.openxmlformats.org"],
+      "can_cu": "không gian tên XML của Word, là định danh, không truy cập mạng"
+    },
+    "scripts/ingest.py": {
+      "hosts": ["schemas.openxmlformats.org", "json-schema.org"],
+      "can_cu": "không gian tên XML của Word và định danh $schema, không truy cập mạng"
+    },
+    "scripts/verify_html.py": {
+      "hosts": ["fonts.googleapis.com"],
+      "can_cu": "mẫu đột biến của Gate 2 (trang giả có tài nguyên ngoài để kiểm Gate 2 bắt được), không truy cập mạng"
+    }
+  },
+  "api_mang_duoc_phep": {
+    "docs/js/legal_ai.js": "QUY-TAC E-GD1-05: fetch tới dịch vụ AI khi người dùng đã nhập key"
+  },
+  "mien_du_lieu_ca_nhan": {
+    "ten_mien_email_du_tru": ["example.invalid", "example.com", "example.org", "example.net", "anthropic.com"],
+    "can_cu": "tên miền dành riêng cho ví dụ (RFC 2606) và địa chỉ ghi công của công cụ AI trong lịch sử Git"
+  }
+}
