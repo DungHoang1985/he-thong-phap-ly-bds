@@ -49,6 +49,21 @@ Lập: 15/10/2026 · Kỹ sư trưởng: Claude · Người giao việc: anh Dũ
 
 Phần chênh đã biết: v2.1 (Gate 3 #4) đòi duyệt tay ≥ 50 cạnh mỗi cặp văn bản; GĐ1 kiểm 30 liên kết theo phương án 1.2. Ghi ở vấn đề mở của sổ theo dõi, tính lại ở GĐ2.
 
+## 3a. Cổng giai đoạn 2a — máy kiểm bằng `python scripts/kiem_cong.py --gd 2a`
+
+Theo phương án 1.3 (bảng cổng GĐ2a). Máy chạy lại toàn bộ C1–C11 và H1 của mục 3, rồi các tiêu chí dưới. "CHƯA KIỂM" tính là chưa đạt; tiêu chí làm ở bước sau báo "CHƯA KIỂM" cho tới khi có máy kiểm. Báo cáo: `data/reports/cong_gd2a.json`.
+
+| Mã | Tiêu chí | Ngưỡng | Nguồn đo |
+|---|---|---|---|
+| A1 | C1–C11 của GĐ1 vẫn đạt khi đọc văn bản từ thư viện | C1–C11 đạt; `ingest_rules.json` có khóa `thu_vien` | `kiem_cong.py` (đọc thư viện: L4) |
+| A2 | `registry.json`, `metadata.json` khớp thẻ văn bản | 100% khớp; kiểm thử đột biến bị bắt | `sinh_registry.py` (L4) |
+| A3 | 3 thẻ văn bản đủ trường, `sha256` khớp tệp, `bac_nguon` theo nguồn đã đối chiếu | 3/3 | L3 |
+| A4 | 20 ca "tại ngày X" cấp văn bản: anh chọn ngày, người chưa xem kết quả máy viết đáp án, anh duyệt, khóa băm trước lần chạy đầu | 20/20 đạt | L4 |
+| A5 | `kiem_bao_mat.py` | 0 vi phạm; đã nạp danh sách từ cấm (ở vùng dữ liệu thật, ngoài Project và kho) | `kiem_bao_mat.py --tu-cam` |
+| A6 | Mỗi công cụ mới có kiểm thử đột biến | mọi công cụ trong `CONG_CU_MOI` có tệp kiểm thử có ca đột biến, đạt mọi lần chạy; công cụ mới chưa đăng ký → không đạt | `kiem_cong.py` |
+| A7 | Bundle Git khớp cây làm việc | KHỚP (nhánh `main`, mốc `goc-project7`, `quy-tac-gd1`, `cong-gd1-dat`; 0 tệp khác, thiếu, thừa) | `kiem_bundle.py` |
+| A8 | `TINH-TRANG.md` tự sinh, khớp nguồn | `sinh_tinh_trang.py --kiem` khớp | `sinh_tinh_trang.py` |
+
 ## 4. Ngoại lệ đã duyệt
 
 Mỗi dòng: kiểm thử hoặc quy tắc bị nới, lý do, điều kiện thay thế (phải chặt bằng hoặc hơn về nội dung), người duyệt.
@@ -77,7 +92,11 @@ python -m venv .venv
 .venv\Scripts\pip install -r requirements.lock      (Windows)
 .venv/bin/pip install -r requirements.lock          (Linux, macOS)
 python scripts/build_all.py --clean
-python scripts/kiem_cong.py                          (cổng đầy đủ)
+python scripts/kiem_cong.py                          (cổng GĐ1 đầy đủ)
+python scripts/kiem_cong.py --gd 2a --tu-cam <tệp>   (cổng GĐ2a)
+python scripts/kiem_bundle.py <bundle> --cay .       (bundle khớp cây làm việc)
+python scripts/kiem_bao_mat.py --tu-cam <tệp>        (bảo mật)
+python scripts/sinh_tinh_trang.py --kho D:\CLAUDE --so-theo-doi ..\SO-THEO-DOI.md --bundle ..\00-ban-giao\ma-nguon-git.bundle
 ```
 
 Kiểm thử trình duyệt dùng Edge hoặc Chrome. Đặt biến môi trường `LEGAL_PORTAL_BROWSER` trỏ tới tệp chạy trình duyệt nếu máy không ở chỗ mặc định.

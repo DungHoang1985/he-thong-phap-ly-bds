@@ -1,0 +1,248 @@
+"""
+tests/test_kiem_cong_gd.py — kiểm thử đột biến cho phần theo giai đoạn của scripts/kiem_cong.py (bước L2).
+
+Không chạy cả cổng (chậm); kiểm từng hàm quyết định của GĐ2a trên dữ liệu giả: kết luận, A1, A5, A6, A7, A8,
+tham số --gd. Mỗi đột biến (một tiêu chí CHƯA KIỂM, C hỏng, kiểm thử công cụ hỏng một lần, thiếu ca đột biến,
+công cụ mới chưa đăng ký, khóa bí mật cấy vào mã, bundle lệch, trang tình trạng cũ) phải làm cổng không đạt.
+"""
+
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+kc = __import__("kiem_cong")
+
+DAT, KHONG_DAT, CHUA_KIEM = kc.DAT, kc.KHONG_DAT, kc.CHUA_KIEM
+
+
+def _tc(ma, kq=DAT):
+    return {"ma": ma, "ten": ma, "nguong": "", "ket_qua": kq, "bang_chung": {}}
+
+
+def _gd1(kq=DAT):
+    return [_tc(f"C{i}", kq) for i in range(1, 12)] + [_tc("H1")]
+
+
+# ------------------------------------------------------------ tham số, kết luận
+
+def test_tham_so_gd_mac_dinh_la_1_va_ten_bao_cao():
+    a = kc.tao_tham_so().parse_args([])
+    assert a.gd == "1"
+    assert kc.duong_ra_mac_dinh("1").name == "cong_gd1.json"
+    assert kc.duong_ra_mac_dinh("2a").name == "cong_gd2a.json"
+    assert kc.tao_tham_so().parse_args(["--gd", "2a"]).gd == "2a"
+
+
+def test_dot_bien_gd_khong_co_bi_tu_choi():
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "kiem_cong.py"), "--gd", "2b"],
+                       capture_output=True, text=True, encoding="utf-8", cwd=str(ROOT))
+    assert r.returncode == 2 and "invalid choice" in r.stderr
+
+
+def test_ket_luan_gd1_khong_doi():
+    assert kc.ket_luan(_gd1()) is True
+    tc = _gd1()
+    tc[-1]["ket_qua"] = CHUA_KIEM  # H1 là kiểm tay, không vào kết luận phần máy (như trước L2)
+    assert kc.ket_luan(tc) is True
+
+
+@pytest.mark.parametrize("ma,kq", [("C3", KHONG_DAT), ("C10", CHUA_KIEM), ("A4", CHUA_KIEM), ("A6", KHONG_DAT)])
+def test_dot_bien_ket_luan_mot_tieu_chi_chua_dat(ma, kq):
+    tc = _gd1() + [_tc(f"A{i}") for i in range(1, 9)]
+    assert kc.ket_luan(tc) is True
+    next(x for x in tc if x["ma"] == ma)["ket_qua"] = kq
+    assert kc.ket_luan(tc) is False
+
+
+def test_thu_tu_c_h_a():
+    tc = [_tc("A2"), _tc("H1"), _tc("C10"), _tc("A1"), _tc("C2")]
+    assert [x["ma"] for x in sorted(tc, key=kc.thu_tu)] == ["C2", "C10", "H1", "A1", "A2"]
+
+
+# ------------------------------------------------------------ A1
+
+def test_a1_chua_doc_thu_vien_la_chua_kiem():
+    assert kc.a1_gd1_doc_thu_vien(_gd1())["ket_qua"] == CHUA_KIEM
+
+
+def test_dot_bien_a1_c_hong_la_khong_dat():
+    tc = _gd1()
+    tc[4]["ket_qua"] = KHONG_DAT
+    r = kc.a1_gd1_doc_thu_vien(tc)
+    assert r["ket_qua"] == KHONG_DAT and r["bang_chung"]["c1_c11_chua_dat"] == ["C5"]
+
+
+def test_a1_dat_khi_doc_thu_vien(tmp_path):
+    (tmp_path / "data" / "config").mkdir(parents=True)
+    (tmp_path / "data" / "config" / "ingest_rules.json").write_text('{"thu_vien": "D:/CLAUDE/van-ban-phap-luat"}',
+                                                                    encoding="utf-8")
+    assert kc.a1_gd1_doc_thu_vien(_gd1(), tmp_path)["ket_qua"] == DAT
+
+
+# ------------------------------------------------------------ A5
+
+@pytest.fixture()
+def cay(tmp_path):
+    goc = tmp_path / "du-an" / "ma-nguon"
+    for ten in ("scripts", "docs/js", "data/config"):
+        shutil.copytree(ROOT / ten, goc / ten, ignore=shutil.ignore_patterns("__pycache__", "search_index.js"))
+    ds = tmp_path / "vung-that" / "tu-cam.txt"
+    ds.parent.mkdir()
+    ds.write_text("Từ Cấm Giả " + "Định Một\n", encoding="utf-8")
+    return goc, ds
+
+
+def test_a5_dat_khi_sach_va_da_nap_tu_cam(cay):
+    goc, ds = cay
+    assert kc.a5_bao_mat(goc, ds)["ket_qua"] == DAT
+
+
+def test_a5_chua_nap_tu_cam_la_chua_kiem(cay):
+    goc, _ = cay
+    assert kc.a5_bao_mat(goc, None)["ket_qua"] == CHUA_KIEM
+
+
+def test_dot_bien_a5_khoa_bi_mat_la_khong_dat(cay):
+    goc, ds = cay
+    p = goc / "scripts" / "build_all.py"
+    p.write_text(p.read_text(encoding="utf-8") + "\nK = '" + "AI" + "za" + "B" * 35 + "'\n", encoding="utf-8")
+    assert kc.a5_bao_mat(goc, ds)["ket_qua"] == KHONG_DAT
+
+
+# ------------------------------------------------------------ A6
+
+CONG_CU = {"scripts/kiem_bundle.py": "tests/test_kiem_bundle.py", "docs/js/legal_ai.js": "tests/test_canh_bao_ai.js"}
+
+
+def _ket_qua(lan=3, hong=None):
+    kq = []
+    for i in range(lan):
+        d = {"tests.test_kiem_bundle::test_cay_nguyen_ven_khop": "passed",
+             "tests.test_kiem_bundle::test_dot_bien_xoa_tep": "passed"}
+        if hong and i == hong[0]:
+            d[hong[1]] = "failed"
+        kq.append(d)
+    return kq
+
+
+JS_DAT = {"test_canh_bao_ai.js": {"ma_thoat": 0}}
+
+
+def test_a6_dat():
+    r = kc.a6_kiem_thu_dot_bien(_ket_qua(), JS_DAT, [], ROOT, CONG_CU)
+    assert r["ket_qua"] == DAT, r["bang_chung"]["loi"]
+
+
+def test_a6_bang_cong_cu_that_khop_tep_trong_ma():
+    for tool, test in kc.CONG_CU_MOI.items():
+        assert (ROOT / tool).exists() and (ROOT / test).exists(), (tool, test)
+
+
+def test_dot_bien_a6_kiem_thu_hong_mot_lan():
+    r = kc.a6_kiem_thu_dot_bien(_ket_qua(hong=(1, "tests.test_kiem_bundle::test_dot_bien_xoa_tep")), JS_DAT, [],
+                                ROOT, CONG_CU)
+    assert r["ket_qua"] == KHONG_DAT
+
+
+def test_dot_bien_a6_js_hong():
+    r = kc.a6_kiem_thu_dot_bien(_ket_qua(), {"test_canh_bao_ai.js": {"ma_thoat": 1}}, [], ROOT, CONG_CU)
+    assert r["ket_qua"] == KHONG_DAT
+
+
+def test_dot_bien_a6_khong_co_ca_dot_bien_chay():
+    kq = [{"tests.test_kiem_bundle::test_cay_nguyen_ven_khop": "passed"} for _ in range(3)]
+    r = kc.a6_kiem_thu_dot_bien(kq, JS_DAT, [], ROOT, CONG_CU)
+    assert r["ket_qua"] == KHONG_DAT
+
+
+def test_dot_bien_a6_thieu_tep_kiem_thu():
+    r = kc.a6_kiem_thu_dot_bien(_ket_qua(), JS_DAT, [], ROOT,
+                                {**CONG_CU, "scripts/kiem_bao_mat.py": "tests/test_khong_ton_tai.py"})
+    assert r["ket_qua"] == KHONG_DAT
+
+
+def test_dot_bien_a6_cong_cu_moi_chua_dang_ky():
+    r = kc.a6_kiem_thu_dot_bien(_ket_qua(), JS_DAT, ["scripts/cong_cu_moi.py"], ROOT, CONG_CU)
+    assert r["ket_qua"] == KHONG_DAT
+    assert any("cong_cu_moi.py" in x for x in r["bang_chung"]["loi"])
+
+
+def test_dot_bien_a6_tep_kiem_thu_khong_co_ca_dot_bien(tmp_path):
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "scripts" / "x.py").write_text("x = 1\n", encoding="utf-8")
+    (tmp_path / "tests" / "test_x.py").write_text("def test_x():\n    assert True\n", encoding="utf-8")
+    kq = [{"tests.test_x::test_x": "passed"}]
+    r = kc.a6_kiem_thu_dot_bien(kq, {}, [], tmp_path, {"scripts/x.py": "tests/test_x.py"})
+    assert r["ket_qua"] == KHONG_DAT
+
+
+# ------------------------------------------------------------ A7, A8
+
+def test_a7_khong_co_bundle_la_chua_kiem(tmp_path):
+    assert kc.a7_bundle(None)["ket_qua"] == CHUA_KIEM
+    assert kc.a7_bundle(tmp_path / "khong-co.bundle")["ket_qua"] == CHUA_KIEM
+
+
+def _repo_bundle(tmp_path):
+    repo = tmp_path / "repo"
+    shutil.copytree(ROOT / "scripts", repo / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
+    for lenh in (["init", "-q", "-b", "main"], ["config", "user.email", "kiem-thu@example.invalid"],
+                 ["config", "user.name", "kiem thu"], ["config", "core.autocrlf", "false"], ["add", "-A"],
+                 ["commit", "-q", "-m", "a"], ["tag", "goc-project7"], ["tag", "quy-tac-gd1"], ["tag", "cong-gd1-dat"]):
+        subprocess.run(["git", *lenh], cwd=repo, check=True, capture_output=True)
+    b = tmp_path / "b.bundle"
+    subprocess.run(["git", "bundle", "create", str(b), "HEAD", "main", "--tags"], cwd=repo, check=True,
+                   capture_output=True)
+    cay = tmp_path / "cay"
+    shutil.copytree(repo, cay, ignore=shutil.ignore_patterns(".git"))
+    return b, cay
+
+
+def test_a7_khop_va_dot_bien_lech(tmp_path):
+    b, cay = _repo_bundle(tmp_path)
+    assert kc.a7_bundle(b, cay)["ket_qua"] == DAT
+    (cay / "scripts" / "build_all.py").write_text("# đã sửa\n", encoding="utf-8")
+    r = kc.a7_bundle(b, cay)
+    assert r["ket_qua"] == KHONG_DAT and r["bang_chung"]["tep_sua"] == ["scripts/build_all.py"]
+
+
+@pytest.fixture()
+def kho_nho(tmp_path):
+    kho = tmp_path / "kho"
+    (kho / "hs").mkdir(parents=True)
+    (kho / "hs" / "a.md").write_text('---\nthe_ho_so:\n  ma: GD-TT-01\n  ten: "A"\n  phien_ban: "1.0.0"\n'
+                                     '  trang_thai: "đã khóa"\n  cap_nhat: "2026-10-01"\n---\n', encoding="utf-8")
+    so = tmp_path / "SO-THEO-DOI.md"
+    so.write_text("Cập nhật lần cuối: 25/10/2026\n\n## 3. Câu hỏi mở\n\n5. Một.\n", encoding="utf-8")
+    mn = tmp_path / "mn"
+    (mn / "data" / "reports").mkdir(parents=True)
+    return kho, so, mn, tmp_path / "TINH-TRANG.md"
+
+
+def test_a8_khong_co_kho_la_chua_kiem(tmp_path):
+    assert kc.a8_tinh_trang(None, None, tmp_path / "T.md", None, [])["ket_qua"] == CHUA_KIEM
+
+
+def test_a8_khop_va_dot_bien_trang_cu(kho_nho):
+    kho, so, mn, tt = kho_nho
+    stt = __import__("sinh_tinh_trang")
+    assert kc.a8_tinh_trang(kho, so, tt, None, [], mn)["ket_qua"] == KHONG_DAT  # chưa có trang
+    tt.write_text(stt.sinh(kho, so, mn), encoding="utf-8")
+    assert kc.a8_tinh_trang(kho, so, tt, None, [], mn)["ket_qua"] == DAT
+    (kho / "hs" / "a.md").write_text((kho / "hs" / "a.md").read_text(encoding="utf-8").replace("1.0.0", "1.1.0"),
+                                     encoding="utf-8")
+    assert kc.a8_tinh_trang(kho, so, tt, None, [], mn)["ket_qua"] == KHONG_DAT
+
+
+def test_bao_cao_gd2a_cu_khong_lam_hong_doc_json(tmp_path):
+    """Báo cáo cong_gd2a.json là JSON hợp lệ khi ghi bằng cùng cấu trúc tieu_chi()."""
+    tc = _gd1() + [kc.a_chua_lam("A2", "x", "y", "L4")]
+    s = json.dumps({"cong": "GĐ2a", "tieu_chi": tc}, ensure_ascii=False)
+    assert json.loads(s)["tieu_chi"][-1]["ket_qua"] == CHUA_KIEM
