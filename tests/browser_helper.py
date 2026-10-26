@@ -245,6 +245,12 @@ class _Attempt:
         self.user_data_dir = tempfile.mkdtemp(prefix="legal_portal_browser_")
         self.handed_off = False
         self.leftover: list[dict] = []
+        # Timeline (seconds since start) for assertion messages: when the launched process was
+        # seen to exit and when DevTools answered. Hand-off is decided by the launched process
+        # exiting 0 on its own, whether that is seen before or after DevTools answers (L5 lần 9).
+        self.started_at = time.monotonic()
+        self.exit_seen_after: float | None = None
+        self.page_after: float | None = None
         cmd = [
             executable,
             headless,
@@ -279,12 +285,14 @@ class _Attempt:
                 if code != 0:
                     return None, f"exited with code {code}: {self.stderr_tail()}"
                 self.handed_off = True
+                self.exit_seen_after = time.monotonic() - self.started_at
                 deadline = min(deadline, time.monotonic() + HANDOFF_GRACE)
             try:
                 with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/json", timeout=2) as resp:
                     pages = json.loads(resp.read().decode())
                 for page in pages:
                     if page.get("type") == "page" and page.get("url", "").startswith("file:"):
+                        self.page_after = time.monotonic() - self.started_at
                         return page, ""
             except OSError as exc:
                 last_error = exc
@@ -293,16 +301,30 @@ class _Attempt:
             return None, f"exited with code 0 and no DevTools within {HANDOFF_GRACE}s: {self.stderr_tail()}"
         return None, f"no DevTools page target within {timeout}s (last error: {last_error})"
 
+    def timeline(self) -> str:
+        """One line for assertion messages: when the launched process exited and DevTools answered."""
+        exited = (f"{self.exit_seen_after:.2f}s" if self.exit_seen_after is not None
+                  else f"not before close (poll={self.proc.poll()})")
+        page = f"{self.page_after:.2f}s" if self.page_after is not None else "never"
+        return f"launched process exited 0 at {exited}; DevTools page at {page}; handed_off={self.handed_off}"
+
     def close(self) -> None:
-        if self.proc.poll() is None:
+        code = self.proc.poll()
+        if code == 0 and not self.handed_off:
+            # The launched process exited 0 by itself, only after DevTools had answered: a hand-off
+            # all the same (on Windows a launcher can outlive the browser start-up, L5 lần 9).
+            self.handed_off = True
+            self.exit_seen_after = time.monotonic() - self.started_at
+        elif code is None:
             self.proc.terminate()
             try:
                 self.proc.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 self.proc.kill()
                 self.proc.wait(timeout=5)
-        if self.handed_off:
-            self.leftover = _kill_by_profile(self.user_data_dir, exclude_pids=[self.proc.pid])
+        # Always clean by profile, not only after a hand-off: the browser serving DevTools, or
+        # children it left, need not be the process started here (L5 lần 9).
+        self.leftover = _kill_by_profile(self.user_data_dir, exclude_pids=[self.proc.pid])
         self.stderr_file.close()
         shutil.rmtree(self.user_data_dir, ignore_errors=True)
 

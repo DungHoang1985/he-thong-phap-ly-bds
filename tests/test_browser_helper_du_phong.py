@@ -28,28 +28,52 @@ def _fake_launcher(tmp_path, exit_code: int) -> str:
     return str(path)
 
 
+_HANDOFF_SPAWNER = """
+import subprocess, sys
+# The real browser becomes a detached grandchild; this process exits 0 at once.
+flags = 0
+kw = {}
+if sys.platform == "win32":
+    flags = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
+else:
+    kw["start_new_session"] = True
+subprocess.Popen([REAL, *sys.argv[1:]], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                 stderr=subprocess.DEVNULL, close_fds=True, creationflags=flags, **kw)
+"""
+
+
 def _handoff_launcher(tmp_path, real: str) -> str:
-    """Starts the real browser as a detached process and exits 0 at once (what Edge does on Windows)."""
+    """Starts the real browser as a detached process and exits 0 at once (what Edge does on Windows).
+
+    The browser is started by a small Python script, not by cmd.exe `start`: on Windows `start`
+    goes through ShellExecute and can return only after the browser is up, so the launcher
+    outlived the DevTools start-up and the hand-off went unnoticed (L5 lần 8 on anh's machine).
+    """
+    spawner = tmp_path / "handoff_spawner.py"
+    spawner.write_bytes((f"REAL = {real!r}\n" + _HANDOFF_SPAWNER).encode("utf-8"))
     if sys.platform == "win32":
         path = tmp_path / "handoff_browser.cmd"
-        path.write_text(f'@start "" "{real}" %*\r\n@exit /b 0\r\n', encoding="utf-8")
+        path.write_bytes(f'@"{sys.executable}" "{spawner}" %*\r\n@exit /b 0\r\n'.encode("utf-8"))
     else:
         path = tmp_path / "handoff_browser.sh"
-        path.write_text(f'#!/bin/sh\n"{real}" "$@" >/dev/null 2>&1 &\nexit 0\n', encoding="utf-8")
+        path.write_bytes(f'#!/bin/sh\nexec "{sys.executable}" "{spawner}" "$@"\n'.encode("utf-8"))
         path.chmod(path.stat().st_mode | stat.S_IXUSR)
     return str(path)
 
 
 @pytest.fixture
 def reset_choice(monkeypatch):
+    """Fresh browser choice; yields the real browser of this run (LEGAL_PORTAL_BROWSER when set,
+    read before the variable is removed so the fallback tests use the same browser as the suite)."""
+    real = bh.require_browser()
     monkeypatch.setattr(bh, "_WORKING", None)
     monkeypatch.setattr(bh, "HANDOFF_GRACE", 1.0)
     monkeypatch.delenv(bh.ENV_VAR, raising=False)
-    yield
+    yield real
 
 
 def test_launcher_exit_0_falls_back_to_next_browser(tmp_path, monkeypatch, reset_choice):
-    real = bh.require_browser()
+    real = reset_choice
     fake0 = _fake_launcher(tmp_path, 0)
     fake3 = _fake_launcher(tmp_path, 3)
     monkeypatch.setattr(bh, "browser_candidates", lambda: [fake0, fake3, real])
@@ -64,7 +88,7 @@ def test_launcher_exit_0_falls_back_to_next_browser(tmp_path, monkeypatch, reset
 
 
 def test_launcher_handing_off_with_exit_0_is_accepted_and_cleaned_up(tmp_path, monkeypatch, reset_choice):
-    real = bh.require_browser()
+    real = reset_choice
     if sys.platform != "win32" and not shutil.which("ps"):
         raise AssertionError("ps is needed to check that the relaunched browser was ended")
     monkeypatch.setattr(bh, "HANDOFF_GRACE", 15.0)
@@ -76,18 +100,25 @@ def test_launcher_handing_off_with_exit_0_is_accepted_and_cleaned_up(tmp_path, m
     launcher_pid = proc.proc.pid
     try:
         assert proc.executable == launcher
-        assert proc._attempt.handed_off is True
+        # The launcher must really hand off: exit 0 on its own, whether before or after DevTools answered.
+        try:
+            code = proc.proc.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            raise AssertionError("launcher still running 10 s after DevTools answered — it waits for the "
+                                 "browser instead of handing off\n" + proc._attempt.timeline())
+        assert code == 0, f"launcher exited with {code}\n" + proc._attempt.timeline()
         alive = bh.profile_processes(marker, exclude_pids=[launcher_pid])
-        assert len(alive) > 0, "relaunched browser not found by profile"
+        assert len(alive) > 0, "relaunched browser not found by profile\n" + proc._attempt.timeline()
     finally:
         proc.close()
+    assert proc._attempt.handed_off is True, proc._attempt.timeline()
     left = bh.profile_processes(marker, exclude_pids=[launcher_pid])
     assert left == [], ("browser processes still alive after close():\n" + bh.describe_processes(left)
-                        + "\nreported by close():\n" + bh.describe_processes(proc._attempt.leftover))
+                        + "\nreported by close():\n" + bh.describe_processes(proc._attempt.leftover)
+                        + "\n" + proc._attempt.timeline())
 
 
 def test_no_working_browser_reports_every_attempt(tmp_path, monkeypatch, reset_choice):
-    bh.require_browser()
     fake0 = _fake_launcher(tmp_path, 0)
     monkeypatch.setattr(bh, "browser_candidates", lambda: [fake0])
     with pytest.raises(RuntimeError) as info:
@@ -152,16 +183,33 @@ def test_kill_by_profile_ends_main_first_and_rechecks(tmp_path):
         _end(main, marker)
 
 
+def _kill_one_no_tree(pid: int) -> None:
+    """End one process only, as the old clean-up did (Stop-Process per PID). `bh._kill_one` ends the
+    whole tree on Windows (taskkill /T), which would also end the child a main process had just
+    restarted and hide the mutation (L5 lần 8 on anh's machine)."""
+    if sys.platform == "win32":
+        subprocess.run(["taskkill", "/F", "/PID", str(pid)], stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL, timeout=30, check=False)
+    else:
+        try:
+            os.kill(pid, 9)
+        except OSError:
+            pass
+
+
 def test_dot_bien_kill_one_pass_children_first_is_caught(tmp_path):
-    """Đột biến (cách dọn cũ): một lượt, tiến trình con trước, chờ cố định 0,5 s, không kiểm lại
+    """Đột biến (cách dọn cũ): một lượt, từng tiến trình, con trước, chờ cố định 0,5 s, không kiểm lại
     → phải còn sót, tức kiểm thử trên bắt được cách dọn cũ."""
     main, marker = _start_respawning_browser(tmp_path)
     try:
-        for p in sorted(bh.profile_processes(marker), key=lambda p: "--type=" not in p["cmd"]):
-            bh._kill_one(p["pid"])
+        procs = bh.profile_processes(marker)
+        for p in sorted(procs, key=lambda p: "--type=" not in p["cmd"]):
+            _kill_one_no_tree(p["pid"])
             time.sleep(0.3)
         time.sleep(0.5)
-        assert bh.profile_processes(marker) != [], "mutation not caught: one pass left nothing behind"
+        left = bh.profile_processes(marker)
+        assert left != [], ("mutation not caught: one pass left nothing behind\nbefore:\n"
+                            + bh.describe_processes(procs))
     finally:
         _end(main, marker)
 
