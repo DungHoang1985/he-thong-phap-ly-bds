@@ -8,6 +8,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -39,16 +40,6 @@ def _handoff_launcher(tmp_path, real: str) -> str:
     return str(path)
 
 
-def _profile_processes(marker: str) -> int:
-    if sys.platform == "win32":
-        out = subprocess.run(["powershell", "-NoProfile", "-Command",
-                              "(" + bh.windows_profile_query(marker) + " | Measure-Object).Count"],
-                             capture_output=True, text=True).stdout.strip()
-        return int(out or 0)
-    out = subprocess.run(["pgrep", "-f", marker], capture_output=True, text=True).stdout.split()
-    return len(out)
-
-
 @pytest.fixture
 def reset_choice(monkeypatch):
     monkeypatch.setattr(bh, "_WORKING", None)
@@ -74,20 +65,25 @@ def test_launcher_exit_0_falls_back_to_next_browser(tmp_path, monkeypatch, reset
 
 def test_launcher_handing_off_with_exit_0_is_accepted_and_cleaned_up(tmp_path, monkeypatch, reset_choice):
     real = bh.require_browser()
-    if sys.platform != "win32" and not shutil.which("pgrep"):
-        raise AssertionError("pgrep is needed to check that the relaunched browser was ended")
+    if sys.platform != "win32" and not shutil.which("ps"):
+        raise AssertionError("ps is needed to check that the relaunched browser was ended")
     monkeypatch.setattr(bh, "HANDOFF_GRACE", 15.0)
     launcher = _handoff_launcher(tmp_path, real)
     monkeypatch.setattr(bh, "browser_candidates", lambda: [launcher])
     proc = bh.BrowserProcess(bh.site_page_url("ND96-2026-CP"), startup_timeout=20.0)
     marker = Path(proc.user_data_dir).name
+    # The exited launcher (cmd.exe on Windows) also has the profile in its command line: not the browser.
+    launcher_pid = proc.proc.pid
     try:
         assert proc.executable == launcher
         assert proc._attempt.handed_off is True
-        assert _profile_processes(marker) > 0
+        alive = bh.profile_processes(marker, exclude_pids=[launcher_pid])
+        assert len(alive) > 0, "relaunched browser not found by profile"
     finally:
         proc.close()
-    assert _profile_processes(marker) == 0
+    left = bh.profile_processes(marker, exclude_pids=[launcher_pid])
+    assert left == [], ("browser processes still alive after close():\n" + bh.describe_processes(left)
+                        + "\nreported by close():\n" + bh.describe_processes(proc._attempt.leftover))
 
 
 def test_no_working_browser_reports_every_attempt(tmp_path, monkeypatch, reset_choice):
@@ -112,3 +108,69 @@ def test_windows_truy_van_tien_trinh_loai_chinh_no():
     q = bh.windows_profile_query("legal_portal_browser_abc")
     assert "$_.ProcessId -ne $PID" in q
     assert "*legal_portal_browser_abc*" in q
+
+
+_RESPAWNER = """
+import subprocess, sys, time
+marker = sys.argv[1]
+child = None
+while True:
+    if child is None or child.poll() is not None:
+        child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)", "--type=renderer", marker])
+    time.sleep(0.02)
+"""
+
+
+def _start_respawning_browser(tmp_path) -> tuple[subprocess.Popen, str]:
+    """A fake browser: a main process that restarts its child as soon as the child ends (like Chromium)."""
+    marker = f"legal_portal_browser_gia_{os.getpid()}_{tmp_path.name}"
+    script = tmp_path / "respawner.py"
+    script.write_bytes(_RESPAWNER.encode("utf-8"))
+    main = subprocess.Popen([sys.executable, str(script), marker])
+    deadline = time.monotonic() + 10
+    while len(bh.profile_processes(marker)) < 2 and time.monotonic() < deadline:
+        time.sleep(0.1)
+    assert len(bh.profile_processes(marker)) >= 2, "fake browser did not start its child"
+    return main, marker
+
+
+def _end(main: subprocess.Popen, marker: str) -> None:
+    for p in bh.profile_processes(marker):
+        bh._kill_one(p["pid"])
+    main.kill()
+    main.wait(timeout=10)
+
+
+def test_kill_by_profile_ends_main_first_and_rechecks(tmp_path):
+    """L5 lần 8: một lượt dừng + chờ 0,5 s để sót tiến trình; bản mới dừng tiến trình chính trước, lặp tới khi hết."""
+    main, marker = _start_respawning_browser(tmp_path)
+    try:
+        left = bh._kill_by_profile(str(tmp_path / marker))
+        assert left == [], bh.describe_processes(left)
+        assert bh.profile_processes(marker) == []
+    finally:
+        _end(main, marker)
+
+
+def test_dot_bien_kill_one_pass_children_first_is_caught(tmp_path):
+    """Đột biến (cách dọn cũ): một lượt, tiến trình con trước, chờ cố định 0,5 s, không kiểm lại
+    → phải còn sót, tức kiểm thử trên bắt được cách dọn cũ."""
+    main, marker = _start_respawning_browser(tmp_path)
+    try:
+        for p in sorted(bh.profile_processes(marker), key=lambda p: "--type=" not in p["cmd"]):
+            bh._kill_one(p["pid"])
+            time.sleep(0.3)
+        time.sleep(0.5)
+        assert bh.profile_processes(marker) != [], "mutation not caught: one pass left nothing behind"
+    finally:
+        _end(main, marker)
+
+
+def test_profile_processes_bo_qua_tien_trinh_chi_dinh(tmp_path):
+    """Tiến trình trong exclude_pids (trình chạy đã thoát) không bị tính là trình duyệt còn sống."""
+    main, marker = _start_respawning_browser(tmp_path)
+    try:
+        assert main.pid in {p["pid"] for p in bh.profile_processes(marker)}
+        assert main.pid not in {p["pid"] for p in bh.profile_processes(marker, exclude_pids=[main.pid])}
+    finally:
+        _end(main, marker)

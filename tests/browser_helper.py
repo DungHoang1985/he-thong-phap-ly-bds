@@ -165,19 +165,74 @@ def windows_profile_query(marker: str) -> str:
             "$_.CommandLine -like '*" + marker + "*' }")
 
 
-def _kill_by_profile(user_data_dir: str) -> None:
-    """End browser processes started with this profile (a relaunched browser is not our child)."""
-    marker = Path(user_data_dir).name.replace("'", "")
+KILL_TIMEOUT = 15.0  # seconds _kill_by_profile keeps ending processes until none is left (L5 lần 8)
+
+
+def profile_processes(marker: str, exclude_pids=()) -> list[dict]:
+    """Live processes whose command line holds `marker`: [{pid, ppid, name, cmd}].
+
+    `exclude_pids`: processes that are not the browser, e.g. our own launcher (cmd.exe of a
+    .cmd hand-off) that has exited but may still be listed while Python holds its handle.
+    """
+    marker = marker.replace("'", "")
+    skip = {int(x) for x in exclude_pids}
+    found: list[dict] = []
     if sys.platform == "win32":
         script = (windows_profile_query(marker)
-                  + " | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }")
-        cmd = ["powershell", "-NoProfile", "-Command", script]
-    elif shutil.which("pkill"):
-        cmd = ["pkill", "-f", marker]
+                  + " | ForEach-Object { '{0}|{1}|{2}|{3}' -f $_.ProcessId, $_.ParentProcessId, $_.Name, $_.CommandLine }")
+        out = subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True,
+                             text=True, errors="replace", timeout=60, check=False).stdout
+        for line in out.splitlines():
+            parts = line.strip().split("|", 3)
+            if len(parts) == 4 and parts[0].isdigit():
+                found.append({"pid": int(parts[0]), "ppid": int(parts[1] or 0), "name": parts[2], "cmd": parts[3]})
     else:
-        return
-    subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30, check=False)
-    time.sleep(0.5)
+        out = subprocess.run(["ps", "-eo", "pid=,ppid=,stat=,comm=,args="], capture_output=True, text=True,
+                             errors="replace", timeout=60, check=False).stdout
+        for line in out.splitlines():
+            parts = line.split(None, 4)
+            if len(parts) == 5 and marker in parts[4] and not parts[2].startswith("Z"):
+                found.append({"pid": int(parts[0]), "ppid": int(parts[1]), "name": parts[3], "cmd": parts[4]})
+    return [p for p in found if p["pid"] not in skip and p["pid"] != os.getpid()]
+
+
+def describe_processes(procs: list[dict]) -> str:
+    """One line per process (pid, parent, name, start of command line) for assertion messages."""
+    return "\n".join(f"  pid={p['pid']} cha={p['ppid']} {p['name']}: {p['cmd'][:160]}" for p in procs)
+
+
+def _kill_order(procs: list[dict]) -> list[dict]:
+    """Browser main processes (no --type=) first: a live main process restarts the children ended before it."""
+    return sorted(procs, key=lambda p: "--type=" in p["cmd"])
+
+
+def _kill_one(pid: int) -> None:
+    if sys.platform == "win32":
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)], stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL, timeout=30, check=False)
+    else:
+        try:
+            os.kill(pid, 9)
+        except OSError:
+            pass
+
+
+def _kill_by_profile(user_data_dir: str, exclude_pids=()) -> list[dict]:
+    """End browser processes started with this profile (a relaunched browser is not our child).
+
+    Ends the main process first, then looks again until nothing is left or KILL_TIMEOUT
+    passes (one pass and a fixed 0.5 s wait left processes behind on Windows, L5 lần 8).
+    Returns the processes still alive at the end (empty when cleaned up).
+    """
+    marker = Path(user_data_dir).name
+    deadline = time.monotonic() + KILL_TIMEOUT
+    while True:
+        procs = profile_processes(marker, exclude_pids)
+        if not procs or time.monotonic() >= deadline:
+            return procs
+        for p in _kill_order(procs):
+            _kill_one(p["pid"])
+        time.sleep(0.3)
 
 
 class _Attempt:
@@ -189,6 +244,7 @@ class _Attempt:
         self.port = free_port()
         self.user_data_dir = tempfile.mkdtemp(prefix="legal_portal_browser_")
         self.handed_off = False
+        self.leftover: list[dict] = []
         cmd = [
             executable,
             headless,
@@ -246,7 +302,7 @@ class _Attempt:
                 self.proc.kill()
                 self.proc.wait(timeout=5)
         if self.handed_off:
-            _kill_by_profile(self.user_data_dir)
+            self.leftover = _kill_by_profile(self.user_data_dir, exclude_pids=[self.proc.pid])
         self.stderr_file.close()
         shutil.rmtree(self.user_data_dir, ignore_errors=True)
 

@@ -203,18 +203,27 @@ def anh_san_pham() -> dict[str, str]:
 
 # ------------------------------------------------------------------ C6, C7
 
-def chay_pytest(lan: int, thu_muc_tam: Path) -> dict:
+def chay_pytest(lan: int, thu_muc_tam: Path, giu_lai: Path | None = None) -> dict:
+    """Một lần pytest. `giu_lai`: thư mục chép junit-c6-<lần>.xml để còn bằng chứng khi hỏng (L5 lần 8).
+    --basetemp riêng mỗi lần: pytest không dọn thư mục chung pytest-current (WinError 5 trên máy anh)."""
     xml = thu_muc_tam / f"junit-{lan}.xml"
     rc, out, giay = chay([PY, "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider",
-                          f"--junitxml={xml}"], timeout=3600)
+                          f"--basetemp={thu_muc_tam / f'pt-{lan}'}", f"--junitxml={xml}"], timeout=3600)
     if not xml.exists():
         raise KhongChayDuoc(f"pytest không sinh {xml.name}: {out[-800:]}")
+    if giu_lai is not None:
+        giu_lai.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(xml, giu_lai / f"junit-c6-{lan}.xml")
     goc = ET.parse(xml).getroot()
     suites = [goc] if goc.tag == "testsuite" else list(goc.iter("testsuite"))
     ket_qua: dict[str, str] = {}
     bo_qua: dict[str, str] = {}
+    chi_tiet_loi: dict[str, str] = {}
     for tc in goc.iter("testcase"):
         ten = f"{tc.get('classname')}::{tc.get('name')}"
+        loi = tc.find("failure") if tc.find("failure") is not None else tc.find("error")
+        if loi is not None:
+            chi_tiet_loi[ten] = ((loi.get("message") or "") + "\n" + (loi.text or ""))[-1500:]
         if tc.find("failure") is not None:
             ket_qua[ten] = "failed"
         elif tc.find("error") is not None:
@@ -227,7 +236,7 @@ def chay_pytest(lan: int, thu_muc_tam: Path) -> dict:
     dem = {k: sum(int(s.get(k, 0)) for s in suites) for k in ("tests", "failures", "errors", "skipped")}
     return {"lan": lan, "ma_thoat": rc, "giay": giay, **dem,
             "khong_dat": sorted(t for t, v in ket_qua.items() if v in ("failed", "error")),
-            "bo_qua": bo_qua, "_ket_qua": ket_qua}
+            "bo_qua": bo_qua, "chi_tiet_loi": chi_tiet_loi, "_ket_qua": ket_qua}
 
 
 def chay_node() -> dict:
@@ -836,7 +845,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="kiem-cong-") as tmp:
         lan_chay = []
         for i in range(1, so_lan + 1):
-            r = chay_pytest(i, Path(tmp))
+            r = chay_pytest(i, Path(tmp), giu_lai=Path(a.ra).resolve().parent)
             print(f"C6 pytest lần {i}: {r['tests']} kiểm thử, {r['failures']} hỏng, {r['errors']} lỗi, "
                   f"{r['skipped']} bỏ qua ({r['giay']} giây)", flush=True)
             lan_chay.append(r)
