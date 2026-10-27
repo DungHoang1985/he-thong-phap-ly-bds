@@ -41,10 +41,10 @@
         "ngay_het_hieu_luc": "",
         "ngay_kiem_tra": "2026-10-25",
         "bac_nguon": "1",
-        "du_kien": "Từ 01/3/2027 Luật số 24/2026/QH16 (ban hành 24/8/2026) sửa đổi, bổ sung một số điều và thay Phụ lục IV (Danh mục ngành, nghề đầu tư kinh doanh có điều kiện)",
-        "du_kien_nguon": "vanban.chinhphu.vn (thuộc tính Luật 24/2026/QH16: ngày hiệu lực 01-03-2027); xaydungchinhsach.chinhphu.vn 28/9/2026 (nội dung cơ bản Luật 24/2026/QH16)",
-        "du_kien_tin_cay": "trung bình",
-        "du_kien_ngay_ghi": "2026-10-25"
+        "du_kien": "Luật số 24/2026/QH16 (thông qua 24/8/2026) sửa đổi, bổ sung: điểm m khoản 1 và khoản 2a Điều 6 từ 01/01/2027; thay Phụ lục IV (Danh mục ngành, nghề đầu tư kinh doanh có điều kiện) từ 01/3/2027",
+        "du_kien_nguon": "Toàn văn Luật 24/2026/QH16 Điều 1, Điều 2 (thẻ văn bản 24/2026/QH16 trong thư viện, PĐX-2026-019); thay ghi chú dự kiến ngày 25/10/2026 (vanban.chinhphu.vn)",
+        "du_kien_tin_cay": "cao",
+        "du_kien_ngay_ghi": "2026-10-27"
       },
       "the_van_ban": {
         "thu_muc": "143-2025-QH15",
@@ -148,6 +148,46 @@
         "nhom": "1-qppl",
         "loai_the": "đầy đủ",
         "so_phieu": "PĐX-2026-015",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
+      "doc_id": "L24-2026-QH16",
+      "status": "KNOWN_EXTERNAL",
+      "type": "LUAT",
+      "number": "24/2026/QH16",
+      "official_number": "24/2026/QH16",
+      "title": "Luật sửa đổi, bổ sung một số điều của Luật Đầu tư",
+      "issuing_body": "Quốc hội",
+      "effective_date": "2027-03-01",
+      "short_names": [],
+      "aliases": [
+        "Luật số 24/2026/QH16",
+        "24/2026/QH16"
+      ],
+      "amends": [
+        "L143-2025-QH15",
+        "L135-2025-QH15",
+        "L35-2024-QH15"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "chưa hiệu lực",
+        "ngay_ban_hanh": "2026-08-24",
+        "ngay_hieu_luc": "2027-03-01",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-10-27",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "24-2026-QH16",
+        "chu_de_chinh": "dau-tu",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-019",
         "nguoi_duyet": "Dũng"
       }
     },
@@ -367,6 +407,86 @@
         "nhom": "1-qppl",
         "loai_the": "đầy đủ",
         "so_phieu": "PĐX-2026-018",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
+      "doc_id": "L64-2025-QH15",
+      "status": "KNOWN_EXTERNAL",
+      "type": "LUAT",
+      "number": "64/2025/QH15",
+      "official_number": "64/2025/QH15",
+      "title": "Luật Ban hành văn bản quy phạm pháp luật",
+      "issuing_body": "Quốc hội",
+      "effective_date": "2025-04-01",
+      "short_names": [],
+      "aliases": [
+        "Luật số 64/2025/QH15",
+        "64/2025/QH15"
+      ],
+      "supersedes": [
+        "L80-2015-QH13",
+        "L63-2020-QH14"
+      ],
+      "amended_by": [
+        "L87-2025-QH15"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2025-02-19",
+        "ngay_hieu_luc": "2025-04-01",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-10-27",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "64-2025-QH15",
+        "chu_de_chinh": "lien-linh-vuc",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-019",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
+      "doc_id": "L87-2025-QH15",
+      "status": "KNOWN_EXTERNAL",
+      "type": "LUAT",
+      "number": "87/2025/QH15",
+      "official_number": "87/2025/QH15",
+      "title": "Luật sửa đổi, bổ sung một số điều của Luật Ban hành văn bản quy phạm pháp luật",
+      "issuing_body": "Quốc hội",
+      "effective_date": "2025-07-01",
+      "short_names": [],
+      "aliases": [
+        "Luật số 87/2025/QH15",
+        "87/2025/QH15"
+      ],
+      "amends": [
+        "L64-2025-QH15"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2025-06-25",
+        "ngay_hieu_luc": "2025-07-01",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-10-27",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "87-2025-QH15",
+        "chu_de_chinh": "lien-linh-vuc",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-019",
         "nguoi_duyet": "Dũng"
       }
     },
