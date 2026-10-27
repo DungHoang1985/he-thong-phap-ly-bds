@@ -376,3 +376,24 @@ def test_dot_bien_a4_thieu_khoa_la_chua_kiem(tmp_path):
 def test_dot_bien_a4_sua_ca_sau_khi_khoa(tmp_path):
     r = kc.a4_tai_ngay(None, _cay_a4(tmp_path, sua_ca=True))
     assert r["ket_qua"] == KHONG_DAT and r["bang_chung"]["khoa_khop"] is False
+
+
+def test_a4_ban_chup_the_khop_manifest():
+    assert kc.kiem_ban_chup_the_a4(ROOT / kc.THU_MUC_THE_A4) == []
+
+
+def test_a4_doc_ban_chup_khong_doc_thu_vien_song(monkeypatch, tmp_path):
+    # PĐX-2026-018: thư viện sống đổi sau T1; A4 phải chỉ đọc bản chụp tests/the_gd2a (thư viện trỏ tới chỗ không có vẫn đạt).
+    monkeypatch.setenv("THU_VIEN_VBPL", str(tmp_path / "khong-co-thu-vien"))
+    r = kc.a4_tai_ngay(None)
+    assert r["ket_qua"] == DAT, r["bang_chung"]
+
+
+def test_dot_bien_a4_sua_ban_chup_the(tmp_path):
+    import shutil
+    goc = _cay_a4(tmp_path)
+    shutil.copytree(ROOT / kc.THU_MUC_THE_A4, goc / kc.THU_MUC_THE_A4)
+    p = goc / kc.THU_MUC_THE_A4 / "dau-tu" / "1-qppl" / "39-2019-QH14" / "39-2019-QH14.md"
+    p.write_text(p.read_text(encoding="utf-8").replace('tinh_trang: ""', 'tinh_trang: "hết hiệu lực"', 1), encoding="utf-8")
+    r = kc.a4_tai_ngay(None, goc)
+    assert r["ket_qua"] == KHONG_DAT and "lệch mã băm" in r["bang_chung"]["ly_do"]

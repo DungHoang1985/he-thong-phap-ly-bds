@@ -107,3 +107,9 @@ def test_thu_vien_tam_dung_ban_sao(tmp_path):
         assert p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == m["sha256"]
     ban_sao = tvt.chep_thu_vien_tam(tmp_path)
     assert (ban_sao / "dau-tu" / "1-qppl" / "143-2025-QH15" / "original.docx").is_file()
+
+
+def test_ban_chup_the_gd2a_la_lich_su_khong_doi_ma():
+    # PĐX-2026-018: bản chụp thẻ cho A4 giữ nguyên từng byte (có mã đường ống cũ trong ghi chú) → không quét, không đổi.
+    assert not [t for t in doi_ma.tep_can_doi() if t.startswith("tests/the_gd2a/")]
+    assert [t for t in doi_ma.tep_theo_doi() if t.startswith("tests/the_gd2a/")]

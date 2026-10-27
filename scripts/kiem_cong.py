@@ -497,6 +497,9 @@ CONG_CU_MOI = {
 }
 TEP_CA_A4 = "tests/ca_tai_ngay_a4.json"
 TEP_KHOA_A4 = "tests/ca_tai_ngay_a4_khoa.json"
+# Ca A4 viết mù theo thẻ thư viện tại mốc cong-gd2a-dat; từ PĐX-2026-018 (đợt T1) thẻ thư viện đổi nên A4 đọc bản chụp này
+# (anh Dũng chọn 27/10/2026). Mã băm từng thẻ khóa ở MANIFEST-SHA256.txt.
+THU_MUC_THE_A4 = "tests/the_gd2a"
 RE_TEN_DOT_BIEN = re.compile(r"dot_bien|đột biến", re.I)
 
 
@@ -642,6 +645,23 @@ def a_chua_lam(ma: str, ten: str, nguong: str, buoc: str) -> dict:
     return tieu_chi(ma, ten, nguong, CHUA_KIEM, {"ly_do": f"chưa có máy kiểm — làm ở {buoc}"})
 
 
+def kiem_ban_chup_the_a4(thu_muc: Path) -> list[str]:
+    """So mọi thẻ trong bản chụp A4 với MANIFEST-SHA256.txt: thiếu, thừa hoặc lệch mã băm → lỗi."""
+    manifest = thu_muc / "MANIFEST-SHA256.txt"
+    if not manifest.is_file():
+        return [f"không có {manifest}"]
+    ky_vong = {}
+    for dong in manifest.read_text(encoding="utf-8").splitlines():
+        if dong.strip():
+            bam, ten = dong.split(maxsplit=1)
+            ky_vong[ten.strip()] = bam.lower()
+    thuc = {p.relative_to(thu_muc).as_posix(): sha256_tep(p) for p in thu_muc.rglob("*.md") if p.name != "GHI-CHU.md"}
+    loi = [f"thiếu {t}" for t in sorted(set(ky_vong) - set(thuc))]
+    loi += [f"thừa {t}" for t in sorted(set(thuc) - set(ky_vong))]
+    loi += [f"lệch mã băm {t}" for t in sorted(set(ky_vong) & set(thuc)) if ky_vong[t] != thuc[t]]
+    return loi
+
+
 def a4_tai_ngay(ket_qua_py: list[dict] | None = None, goc: Path = ROOT) -> dict:
     """A4: 20 ca "tại ngày X" cấp văn bản — tệp ca khớp mã băm đã khóa (có người duyệt), máy (scripts/hieu_luc.py) trả
     đúng mọi trường so sánh ở 20/20 ca; các ca đột biến của tests/test_hieu_luc_tai_ngay.py đạt mọi lần chạy."""
@@ -653,7 +673,11 @@ def a4_tai_ngay(ket_qua_py: list[dict] | None = None, goc: Path = ROOT) -> dict:
     hl = nap_cong_cu("hieu_luc")
     tv = nap_cong_cu("thu_vien")
     try:
-        cac_the = tv.doc_tat_ca_the(tv.doc_quy_tac(goc / "data" / "config" / "ingest_rules.json"))
+        ban_chup = goc / THU_MUC_THE_A4 if (goc / THU_MUC_THE_A4).is_dir() else ROOT / THU_MUC_THE_A4
+        loi_chup = kiem_ban_chup_the_a4(ban_chup)
+        if loi_chup:
+            raise ValueError("bản chụp thẻ A4 lệch MANIFEST-SHA256.txt: " + "; ".join(loi_chup))
+        cac_the = tv.doc_tat_ca_the(tv.doc_quy_tac(goc / "data" / "config" / "ingest_rules.json"), goc=ban_chup, them=[])
         bc = hl.kiem_ca(ca, khoa, cac_the)
     except Exception as exc:
         return tieu_chi("A4", ten, nguong, KHONG_DAT, {"ly_do": f"hieu_luc.kiem_ca lỗi: {exc}"})

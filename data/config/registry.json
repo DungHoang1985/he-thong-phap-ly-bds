@@ -159,6 +159,7 @@
       "official_number": "29/2023/QH15",
       "title": "Luật Kinh doanh bất động sản",
       "issuing_body": "Quốc hội",
+      "effective_date": "2024-08-01",
       "short_names": [
         "Luật Kinh doanh bất động sản"
       ],
@@ -167,13 +168,20 @@
         "Luật Kinh doanh bất động sản số 29/2023/QH15",
         "29/2023/QH15"
       ],
+      "supersedes": [
+        "L66-2014-QH13"
+      ],
+      "amended_by": [
+        "L43-2024-QH15",
+        "L47-2024-QH15"
+      ],
       "hieu_luc": {
-        "tinh_trang": "",
-        "ngay_ban_hanh": "",
-        "ngay_hieu_luc": "",
+        "tinh_trang": "hết hiệu lực một phần",
+        "ngay_ban_hanh": "2023-11-28",
+        "ngay_hieu_luc": "2024-08-01",
         "ngay_het_hieu_luc": "",
-        "ngay_kiem_tra": "",
-        "bac_nguon": "",
+        "ngay_kiem_tra": "2026-10-27",
+        "bac_nguon": "1",
         "du_kien": "",
         "du_kien_nguon": "",
         "du_kien_tin_cay": "",
@@ -183,8 +191,8 @@
         "thu_muc": "29-2023-QH15",
         "chu_de_chinh": "kinh-doanh-bds",
         "nhom": "1-qppl",
-        "loai_the": "rút gọn",
-        "so_phieu": "PĐX-2026-016",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-018",
         "nguoi_duyet": "Dũng"
       }
     },
@@ -205,14 +213,28 @@
         "Luật Đầu tư công số 39/2019/QH14",
         "39/2019/QH14"
       ],
+      "supersedes": [
+        "L49-2014-QH13"
+      ],
+      "superseded_by": "L58-2024-QH15",
+      "amends": [
+        "L55-2014-QH13"
+      ],
+      "amended_by": [
+        "L64-2020-QH14",
+        "L72-2020-QH14",
+        "L03-2022-QH15",
+        "L27-2023-QH15",
+        "L38-2024-QH15"
+      ],
       "note": "Bắt buộc có để chặn nhầm với L143-2025-QH15 khi gặp cụm 'Luật Đầu tư công'",
       "hieu_luc": {
-        "tinh_trang": "",
-        "ngay_ban_hanh": "",
+        "tinh_trang": "hết hiệu lực",
+        "ngay_ban_hanh": "2019-06-13",
         "ngay_hieu_luc": "2020-01-01",
-        "ngay_het_hieu_luc": "",
-        "ngay_kiem_tra": "",
-        "bac_nguon": "",
+        "ngay_het_hieu_luc": "2025-01-01",
+        "ngay_kiem_tra": "2026-10-27",
+        "bac_nguon": "1",
         "du_kien": "",
         "du_kien_nguon": "",
         "du_kien_tin_cay": "",
@@ -222,8 +244,8 @@
         "thu_muc": "39-2019-QH14",
         "chu_de_chinh": "dau-tu",
         "nhom": "1-qppl",
-        "loai_the": "rút gọn",
-        "so_phieu": "PĐX-2026-016",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-018",
         "nguoi_duyet": "Dũng"
       }
     },
@@ -235,6 +257,7 @@
       "official_number": "59/2020/QH14",
       "title": "Luật Doanh nghiệp",
       "issuing_body": "Quốc hội",
+      "effective_date": "2021-01-01",
       "short_names": [
         "Luật Doanh nghiệp"
       ],
@@ -243,13 +266,23 @@
         "Luật Doanh nghiệp số 59/2020/QH14",
         "59/2020/QH14"
       ],
+      "supersedes": [
+        "L68-2014-QH13"
+      ],
+      "amended_by": [
+        "L03-2022-QH15",
+        "L19-2023-QH15",
+        "L56-2024-QH15",
+        "L76-2025-QH15",
+        "L136-2025-QH15"
+      ],
       "hieu_luc": {
-        "tinh_trang": "",
+        "tinh_trang": "hết hiệu lực một phần",
         "ngay_ban_hanh": "2020-06-17",
-        "ngay_hieu_luc": "",
+        "ngay_hieu_luc": "2021-01-01",
         "ngay_het_hieu_luc": "",
-        "ngay_kiem_tra": "",
-        "bac_nguon": "",
+        "ngay_kiem_tra": "2026-10-27",
+        "bac_nguon": "1",
         "du_kien": "",
         "du_kien_nguon": "",
         "du_kien_tin_cay": "",
@@ -259,8 +292,8 @@
         "thu_muc": "59-2020-QH14",
         "chu_de_chinh": "lien-linh-vuc",
         "nhom": "1-qppl",
-        "loai_the": "rút gọn",
-        "so_phieu": "PĐX-2026-016",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-018",
         "nguoi_duyet": "Dũng"
       }
     },
@@ -282,9 +315,38 @@
         "61/2020/QH14",
         "Luật số 61/2020/QH14"
       ],
+      "supersedes": [
+        "L67-2014-QH13"
+      ],
       "superseded_by": "L143-2025-QH15",
+      "amends": [
+        "L65-2014-QH13",
+        "L66-2014-QH13",
+        "L55-2014-QH13",
+        "L14-2008-QH12",
+        "L62-2006-QH11",
+        "L30-2009-QH12"
+      ],
+      "amended_by": [
+        "L72-2020-QH14",
+        "L03-2022-QH15",
+        "L05-2022-QH15",
+        "L08-2022-QH15",
+        "L09-2022-QH15",
+        "L20-2023-QH15",
+        "L26-2023-QH15",
+        "L27-2023-QH15",
+        "L28-2023-QH15",
+        "L31-2024-QH15",
+        "L33-2024-QH15",
+        "L43-2024-QH15",
+        "L57-2024-QH15",
+        "L90-2025-QH15"
+      ],
       "guided_by": [
-        "ND31-2021-CP"
+        "ND31-2021-CP",
+        "ND19-2025-CP",
+        "TT03-2021-BKHDT"
       ],
       "note": "Bắt buộc có để chặn nhầm với L143-2025-QH15 khi dẫn chiếu văn bản cũ",
       "hieu_luc": {
@@ -292,8 +354,8 @@
         "ngay_ban_hanh": "2020-06-17",
         "ngay_hieu_luc": "2021-01-01",
         "ngay_het_hieu_luc": "2026-03-01",
-        "ngay_kiem_tra": "2026-10-25",
-        "bac_nguon": "",
+        "ngay_kiem_tra": "2026-10-27",
+        "bac_nguon": "1",
         "du_kien": "",
         "du_kien_nguon": "",
         "du_kien_tin_cay": "",
@@ -303,8 +365,8 @@
         "thu_muc": "61-2020-QH14",
         "chu_de_chinh": "dau-tu",
         "nhom": "1-qppl",
-        "loai_the": "rút gọn",
-        "so_phieu": "PĐX-2026-016",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-018",
         "nguoi_duyet": "Dũng"
       }
     },
@@ -316,20 +378,27 @@
       "official_number": "19/2025/NĐ-CP",
       "title": "Nghị định quy định chi tiết Luật Đầu tư về thủ tục đầu tư đặc biệt",
       "issuing_body": "Chính phủ",
+      "effective_date": "2025-02-10",
       "short_names": [],
       "aliases": [
         "Nghị định số 19/2025/NĐ-CP",
         "19/2025/NĐ-CP"
       ],
       "superseded_by": "ND96-2026-CP",
+      "amends": [
+        "ND31-2021-CP"
+      ],
+      "guides": [
+        "L61-2020-QH14"
+      ],
       "note": "Thêm ở L4a (câu hỏi mở 11): bị ND 96/2026 thay thế; không nhầm với 19/2026/NĐ-CP",
       "hieu_luc": {
         "tinh_trang": "hết hiệu lực",
         "ngay_ban_hanh": "2025-02-10",
-        "ngay_hieu_luc": "",
+        "ngay_hieu_luc": "2025-02-10",
         "ngay_het_hieu_luc": "2026-03-01",
-        "ngay_kiem_tra": "2026-10-25",
-        "bac_nguon": "",
+        "ngay_kiem_tra": "2026-10-27",
+        "bac_nguon": "1",
         "du_kien": "",
         "du_kien_nguon": "",
         "du_kien_tin_cay": "",
@@ -339,8 +408,8 @@
         "thu_muc": "19-2025-ND-CP",
         "chu_de_chinh": "dau-tu",
         "nhom": "1-qppl",
-        "loai_the": "rút gọn",
-        "so_phieu": "PĐX-2026-016",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-018",
         "nguoi_duyet": "Dũng"
       }
     },
@@ -350,23 +419,27 @@
       "type": "NGHI_DINH",
       "number": "19/2026/NĐ-CP",
       "official_number": "19/2026/NĐ-CP",
-      "title": "Nghị định về trình tự, thủ tục thẩm định dự án quan trọng quốc gia và giám sát, đánh giá đầu tư",
+      "title": "Nghị định quy định về trình tự, thủ tục thẩm định dự án quan trọng quốc gia và giám sát, đánh giá đầu tư",
       "issuing_body": "Chính phủ",
+      "effective_date": "2026-01-14",
       "short_names": [],
       "aliases": [
         "Nghị định số 19/2026/NĐ-CP",
         "19/2026/NĐ-CP"
       ],
+      "supersedes": [
+        "ND29-2021-CP"
+      ],
       "amended_by": [
         "ND96-2026-CP"
       ],
       "hieu_luc": {
-        "tinh_trang": "",
+        "tinh_trang": "còn hiệu lực",
         "ngay_ban_hanh": "2026-01-14",
-        "ngay_hieu_luc": "",
+        "ngay_hieu_luc": "2026-01-14",
         "ngay_het_hieu_luc": "",
-        "ngay_kiem_tra": "",
-        "bac_nguon": "",
+        "ngay_kiem_tra": "2026-10-27",
+        "bac_nguon": "1",
         "du_kien": "",
         "du_kien_nguon": "",
         "du_kien_tin_cay": "",
@@ -376,8 +449,8 @@
         "thu_muc": "19-2026-ND-CP",
         "chu_de_chinh": "dau-tu",
         "nhom": "1-qppl",
-        "loai_the": "rút gọn",
-        "so_phieu": "PĐX-2026-016",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-018",
         "nguoi_duyet": "Dũng"
       }
     },
@@ -428,22 +501,51 @@
       "official_number": "31/2021/NĐ-CP",
       "title": "Nghị định quy định chi tiết và hướng dẫn thi hành một số điều của Luật Đầu tư",
       "issuing_body": "Chính phủ",
+      "effective_date": "2021-03-26",
       "short_names": [],
       "aliases": [
         "Nghị định số 31/2021/NĐ-CP",
         "31/2021/NĐ-CP"
       ],
+      "supersedes": [
+        "ND118-2015-CP",
+        "ND37-2020-CP",
+        "ND83-2015-CP",
+        "ND104-2007-CP",
+        "ND69-2016-CP",
+        "ND79-2016-CP"
+      ],
       "superseded_by": "ND96-2026-CP",
+      "amends": [
+        "ND46-2014-CP",
+        "ND52-2020-CP",
+        "ND25-2020-CP",
+        "ND96-2016-CP",
+        "ND82-2018-CP",
+        "ND11-2013-CP",
+        "ND99-2003-CP",
+        "ND94-2020-CP"
+      ],
+      "amended_by": [
+        "ND19-2025-CP",
+        "ND239-2025-CP",
+        "ND35-2022-CP",
+        "ND05-2025-CP",
+        "ND168-2025-CP"
+      ],
       "guides": [
         "L61-2020-QH14"
+      ],
+      "guided_by": [
+        "TT03-2021-BKHDT"
       ],
       "hieu_luc": {
         "tinh_trang": "hết hiệu lực",
         "ngay_ban_hanh": "2021-03-26",
-        "ngay_hieu_luc": "",
+        "ngay_hieu_luc": "2021-03-26",
         "ngay_het_hieu_luc": "2026-03-01",
-        "ngay_kiem_tra": "2026-10-25",
-        "bac_nguon": "",
+        "ngay_kiem_tra": "2026-10-27",
+        "bac_nguon": "1",
         "du_kien": "",
         "du_kien_nguon": "",
         "du_kien_tin_cay": "",
@@ -453,8 +555,8 @@
         "thu_muc": "31-2021-ND-CP",
         "chu_de_chinh": "dau-tu",
         "nhom": "1-qppl",
-        "loai_the": "rút gọn",
-        "so_phieu": "PĐX-2026-016",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-018",
         "nguoi_duyet": "Dũng"
       }
     },
@@ -466,22 +568,31 @@
       "official_number": "03/2021/TT-BKHĐT",
       "title": "Thông tư quy định mẫu văn bản, báo cáo liên quan đến hoạt động đầu tư tại Việt Nam, đầu tư từ Việt Nam ra nước ngoài và xúc tiến đầu tư",
       "issuing_body": "Bộ Kế hoạch và Đầu tư",
+      "effective_date": "2021-04-09",
       "short_names": [],
       "aliases": [
         "Thông tư số 03/2021/TT-BKHĐT",
         "03/2021/TT-BKHĐT"
       ],
+      "supersedes": [
+        "TT16-2015-BKHDT",
+        "TT03-2018-BKHDT"
+      ],
       "superseded_by": "TT55-2026-BTC",
       "amended_by": [
         "TT25-2023-BKHDT"
       ],
+      "guides": [
+        "L61-2020-QH14",
+        "ND31-2021-CP"
+      ],
       "hieu_luc": {
         "tinh_trang": "hết hiệu lực",
         "ngay_ban_hanh": "2021-04-09",
-        "ngay_hieu_luc": "",
+        "ngay_hieu_luc": "2021-04-09",
         "ngay_het_hieu_luc": "2026-05-15",
-        "ngay_kiem_tra": "2026-10-25",
-        "bac_nguon": "",
+        "ngay_kiem_tra": "2026-10-27",
+        "bac_nguon": "1",
         "du_kien": "",
         "du_kien_nguon": "",
         "du_kien_tin_cay": "",
@@ -491,8 +602,8 @@
         "thu_muc": "03-2021-TT-BKHDT",
         "chu_de_chinh": "dau-tu",
         "nhom": "1-qppl",
-        "loai_the": "rút gọn",
-        "so_phieu": "PĐX-2026-016",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-018",
         "nguoi_duyet": "Dũng"
       }
     }

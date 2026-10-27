@@ -42,6 +42,8 @@ TEP_LICH_SU = {
     "tests/gold_set_sua_doi.json", "tests/gold_set_baseline_sha256.json", "tests/gold_set_khoa_gd1.json",
     "kiem-tay/gd1-30-lien-ket.json", "kiem-tay/gd1-30-lien-ket_lan1.json", "QUY-TAC.md",
 }
+# Bản chụp thẻ thư viện ở mốc cong-gd2a-dat cho ca A4 (PĐX-2026-018): giữ nguyên từng byte, khóa MANIFEST-SHA256.txt.
+THU_MUC_LICH_SU = ("tests/the_gd2a/",)
 DUOI_NHI_PHAN = {".docx", ".doc", ".png", ".jpg", ".jpeg", ".gif", ".ico", ".woff", ".woff2", ".ttf", ".zip", ".pyc"}
 # Mã cũ dài trước: sắp theo độ dài giảm. [giữ mã cũ]
 _MA = sorted(ids.MA_CU, key=len, reverse=True)
@@ -125,7 +127,7 @@ def tep_theo_doi(goc: Path = ROOT) -> list[str]:
 
 def tep_can_doi(goc: Path = ROOT) -> list[str]:
     return [t for t in tep_theo_doi(goc) if t not in TEP_LICH_SU and Path(t).suffix.lower() not in DUOI_NHI_PHAN
-            and not t.startswith("source/")]
+            and not t.startswith("source/") and not t.startswith(THU_MUC_LICH_SU)]
 
 
 def case_sha256(case: dict) -> str:
