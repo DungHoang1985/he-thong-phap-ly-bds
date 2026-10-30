@@ -152,6 +152,53 @@
       }
     },
     {
+      "doc_id": "L135-2025-QH15",
+      "status": "KNOWN_EXTERNAL",
+      "type": "LUAT",
+      "number": "135/2025/QH15",
+      "official_number": "135/2025/QH15",
+      "title": "Luật Xây dựng",
+      "issuing_body": "Quốc hội",
+      "effective_date": "2026-07-01",
+      "short_names": [],
+      "aliases": [
+        "Luật số 135/2025/QH15",
+        "135/2025/QH15"
+      ],
+      "supersedes": [
+        "L50-2014-QH13"
+      ],
+      "amends": [
+        "L58-2024-QH15",
+        "L55-2024-QH15",
+        "L61-2024-QH15",
+        "L95-2025-QH15"
+      ],
+      "amended_by": [
+        "L24-2026-QH16"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2025-12-10",
+        "ngay_hieu_luc": "2026-07-01",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-10-30",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "135-2025-QH15",
+        "chu_de_chinh": "xay-dung",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-020",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
       "doc_id": "L24-2026-QH16",
       "status": "KNOWN_EXTERNAL",
       "type": "LUAT",
@@ -453,6 +500,89 @@
       }
     },
     {
+      "doc_id": "L67-2025-QH15",
+      "status": "KNOWN_EXTERNAL",
+      "type": "LUAT",
+      "number": "67/2025/QH15",
+      "official_number": "67/2025/QH15",
+      "title": "Luật Thuế thu nhập doanh nghiệp",
+      "issuing_body": "Quốc hội",
+      "effective_date": "2025-10-01",
+      "short_names": [],
+      "aliases": [
+        "Luật số 67/2025/QH15",
+        "67/2025/QH15"
+      ],
+      "supersedes": [
+        "L14-2008-QH12"
+      ],
+      "amended_by": [
+        "L116-2025-QH15",
+        "L127-2025-QH15",
+        "L133-2025-QH15",
+        "L141-2025-QH15",
+        "L143-2025-QH15"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2025-06-14",
+        "ngay_hieu_luc": "2025-10-01",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-10-30",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "67-2025-QH15",
+        "chu_de_chinh": "lien-linh-vuc",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-020",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
+      "doc_id": "L76-2025-QH15",
+      "status": "KNOWN_EXTERNAL",
+      "type": "LUAT",
+      "number": "76/2025/QH15",
+      "official_number": "76/2025/QH15",
+      "title": "Luật sửa đổi, bổ sung một số điều của Luật Doanh nghiệp",
+      "issuing_body": "Quốc hội",
+      "effective_date": "2025-07-01",
+      "short_names": [],
+      "aliases": [
+        "Luật số 76/2025/QH15",
+        "76/2025/QH15"
+      ],
+      "amends": [
+        "L59-2020-QH14"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2025-06-17",
+        "ngay_hieu_luc": "2025-07-01",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-10-30",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "76-2025-QH15",
+        "chu_de_chinh": "lien-linh-vuc",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-020",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
       "doc_id": "L87-2025-QH15",
       "status": "KNOWN_EXTERNAL",
       "type": "LUAT",
@@ -487,6 +617,44 @@
         "nhom": "1-qppl",
         "loai_the": "đầy đủ",
         "so_phieu": "PĐX-2026-019",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
+      "doc_id": "ND166-2025-CP",
+      "status": "KNOWN_EXTERNAL",
+      "type": "NGHI_DINH",
+      "number": "166/2025/NĐ-CP",
+      "official_number": "166/2025/NĐ-CP",
+      "title": "Nghị định sửa đổi, bổ sung một số điều của Nghị định số 29/2025/NĐ-CP ngày 24 tháng 02 năm 2025 của Chính phủ quy định chức năng, nhiệm vụ, quyền hạn và cơ cấu tổ chức của Bộ Tài chính",
+      "issuing_body": "Chính phủ",
+      "effective_date": "2025-07-01",
+      "short_names": [],
+      "aliases": [
+        "Nghị định số 166/2025/NĐ-CP",
+        "166/2025/NĐ-CP"
+      ],
+      "amends": [
+        "ND29-2025-CP"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2025-06-30",
+        "ngay_hieu_luc": "2025-07-01",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-10-30",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "166-2025-ND-CP",
+        "chu_de_chinh": "lien-linh-vuc",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-020",
         "nguoi_duyet": "Dũng"
       }
     },
@@ -571,6 +739,89 @@
         "nhom": "1-qppl",
         "loai_the": "đầy đủ",
         "so_phieu": "PĐX-2026-018",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
+      "doc_id": "ND239-2025-CP",
+      "status": "KNOWN_EXTERNAL",
+      "type": "NGHI_DINH",
+      "number": "239/2025/NĐ-CP",
+      "official_number": "239/2025/NĐ-CP",
+      "title": "Nghị định sửa đổi, bổ sung một số điều của Nghị định số 31/2021/NĐ-CP ngày 26 tháng 3 năm 2021 của Chính phủ quy định chi tiết và hướng dẫn thi hành một số điều của Luật Đầu tư",
+      "issuing_body": "Chính phủ",
+      "effective_date": "2025-09-03",
+      "short_names": [],
+      "aliases": [
+        "Nghị định số 239/2025/NĐ-CP",
+        "239/2025/NĐ-CP"
+      ],
+      "superseded_by": "ND96-2026-CP",
+      "amends": [
+        "ND31-2021-CP"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "hết hiệu lực",
+        "ngay_ban_hanh": "2025-09-03",
+        "ngay_hieu_luc": "2025-09-03",
+        "ngay_het_hieu_luc": "2026-03-01",
+        "ngay_kiem_tra": "2026-10-30",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "239-2025-ND-CP",
+        "chu_de_chinh": "dau-tu",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-020",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
+      "doc_id": "ND29-2025-CP",
+      "status": "KNOWN_EXTERNAL",
+      "type": "NGHI_DINH",
+      "number": "29/2025/NĐ-CP",
+      "official_number": "29/2025/NĐ-CP",
+      "title": "Nghị định quy định chức năng, nhiệm vụ, quyền hạn và cơ cấu tổ chức của Bộ Tài chính",
+      "issuing_body": "Chính phủ",
+      "effective_date": "2025-03-01",
+      "short_names": [],
+      "aliases": [
+        "Nghị định số 29/2025/NĐ-CP",
+        "29/2025/NĐ-CP"
+      ],
+      "supersedes": [
+        "ND14-2023-CP",
+        "ND89-2022-CP",
+        "ND89-2020-CP",
+        "ND36-2015-CP"
+      ],
+      "amended_by": [
+        "ND166-2025-CP"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2025-02-24",
+        "ngay_hieu_luc": "2025-03-01",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-10-30",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "29-2025-ND-CP",
+        "chu_de_chinh": "lien-linh-vuc",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-020",
         "nguoi_duyet": "Dũng"
       }
     },
@@ -681,6 +932,78 @@
       }
     },
     {
+      "doc_id": "ND38-2003-CP",
+      "status": "KNOWN_EXTERNAL",
+      "type": "NGHI_DINH",
+      "number": "38/2003/NĐ-CP",
+      "official_number": "38/2003/NĐ-CP",
+      "title": "Nghị định về việc chuyển đổi một số doanh nghiệp có vốn đầu tư nước ngoài sang hoạt động theo hình thức công ty cổ phần",
+      "issuing_body": "Chính phủ",
+      "short_names": [],
+      "aliases": [
+        "Nghị định số 38/2003/NĐ-CP",
+        "38/2003/NĐ-CP"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "",
+        "ngay_ban_hanh": "2003-04-15",
+        "ngay_hieu_luc": "",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "",
+        "bac_nguon": "",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "38-2003-ND-CP",
+        "chu_de_chinh": "dau-tu",
+        "nhom": "1-qppl",
+        "loai_the": "rút gọn",
+        "so_phieu": "PĐX-2026-020",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
+      "doc_id": "QD36-2025-TTG",
+      "status": "KNOWN_EXTERNAL",
+      "type": "QUYET_DINH",
+      "number": "36/2025/QĐ-TTg",
+      "official_number": "36/2025/QĐ-TTg",
+      "title": "Quyết định ban hành Hệ thống ngành kinh tế Việt Nam",
+      "issuing_body": "Thủ tướng Chính phủ",
+      "effective_date": "2025-11-15",
+      "short_names": [],
+      "aliases": [
+        "Quyết định số 36/2025/QĐ-TTg",
+        "36/2025/QĐ-TTg"
+      ],
+      "supersedes": [
+        "QD27-2018-TTG"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2025-09-29",
+        "ngay_hieu_luc": "2025-11-15",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-10-30",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "36-2025-QD-TTG",
+        "chu_de_chinh": "lien-linh-vuc",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-020",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
       "doc_id": "TT03-2021-BKHDT",
       "status": "KNOWN_EXTERNAL",
       "type": "THONG_TU",
@@ -724,6 +1047,81 @@
         "nhom": "1-qppl",
         "loai_the": "đầy đủ",
         "so_phieu": "PĐX-2026-018",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
+      "doc_id": "TT06-2025-BKHDT",
+      "status": "KNOWN_EXTERNAL",
+      "type": "THONG_TU",
+      "number": "06/2025/TT-BKHĐT",
+      "official_number": "06/2025/TT-BKHĐT",
+      "title": "Thông tư quy định mẫu văn bản liên quan đến thủ tục đầu tư đặc biệt",
+      "issuing_body": "Bộ Kế hoạch và Đầu tư",
+      "effective_date": "2025-02-12",
+      "short_names": [],
+      "aliases": [
+        "Thông tư số 06/2025/TT-BKHĐT",
+        "06/2025/TT-BKHĐT"
+      ],
+      "superseded_by": "TT55-2026-BTC",
+      "hieu_luc": {
+        "tinh_trang": "hết hiệu lực",
+        "ngay_ban_hanh": "2025-02-12",
+        "ngay_hieu_luc": "2025-02-12",
+        "ngay_het_hieu_luc": "2026-05-15",
+        "ngay_kiem_tra": "2026-10-30",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "06-2025-TT-BKHDT",
+        "chu_de_chinh": "dau-tu",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-020",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
+      "doc_id": "TT25-2023-BKHDT",
+      "status": "KNOWN_EXTERNAL",
+      "type": "THONG_TU",
+      "number": "25/2023/TT-BKHĐT",
+      "official_number": "25/2023/TT-BKHĐT",
+      "title": "Thông tư sửa đổi, bổ sung một số Điều của Thông tư số 03/2021/TT-BKHĐT ngày 09 tháng 4 năm 2021 của Bộ trưởng Bộ Kế hoạch và Đầu tư quy định mẫu văn bản, báo cáo liên quan đến hoạt động đầu tư tại Việt Nam, đầu tư từ Việt Nam ra nước ngoài và xúc tiến đầu tư",
+      "issuing_body": "Bộ Kế hoạch và Đầu tư",
+      "effective_date": "2024-02-15",
+      "short_names": [],
+      "aliases": [
+        "Thông tư số 25/2023/TT-BKHĐT",
+        "25/2023/TT-BKHĐT"
+      ],
+      "superseded_by": "TT55-2026-BTC",
+      "amends": [
+        "TT03-2021-BKHDT"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "hết hiệu lực",
+        "ngay_ban_hanh": "2023-12-31",
+        "ngay_hieu_luc": "2024-02-15",
+        "ngay_het_hieu_luc": "2026-05-15",
+        "ngay_kiem_tra": "2026-10-30",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "25-2023-TT-BKHDT",
+        "chu_de_chinh": "dau-tu",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-020",
         "nguoi_duyet": "Dũng"
       }
     }
