@@ -152,6 +152,52 @@
       }
     },
     {
+      "doc_id": "L03-2022-QH15",
+      "status": "KNOWN_EXTERNAL",
+      "type": "LUAT",
+      "number": "03/2022/QH15",
+      "official_number": "03/2022/QH15",
+      "title": "Luật sửa đổi, bổ sung một số điều của Luật Đầu tư công, Luật Đầu tư theo phương thức đối tác công tư, Luật Đầu tư, Luật Nhà ở, Luật Đấu thầu, Luật Điện lực, Luật Doanh nghiệp, Luật Thuế tiêu thụ đặc biệt và Luật Thi hành án dân sự",
+      "issuing_body": "Quốc hội",
+      "effective_date": "2022-03-01",
+      "short_names": [],
+      "aliases": [
+        "Luật số 03/2022/QH15",
+        "03/2022/QH15"
+      ],
+      "amends": [
+        "L39-2019-QH14",
+        "L64-2020-QH14",
+        "L61-2020-QH14",
+        "L65-2014-QH13",
+        "L43-2013-QH13",
+        "L28-2004-QH11",
+        "L59-2020-QH14",
+        "L27-2008-QH12",
+        "L26-2008-QH12"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2022-01-11",
+        "ngay_hieu_luc": "2022-03-01",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-10-31",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "03-2022-QH15",
+        "chu_de_chinh": "lien-linh-vuc",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-029",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
       "doc_id": "L135-2025-QH15",
       "status": "KNOWN_EXTERNAL",
       "type": "LUAT",
@@ -195,6 +241,44 @@
         "nhom": "1-qppl",
         "loai_the": "đầy đủ",
         "so_phieu": "PĐX-2026-020",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
+      "doc_id": "L144-2025-QH15",
+      "status": "KNOWN_EXTERNAL",
+      "type": "LUAT",
+      "number": "144/2025/QH15",
+      "official_number": "144/2025/QH15",
+      "title": "Luật sửa đổi, bổ sung một số điều của Luật Quy hoạch đô thị và nông thôn",
+      "issuing_body": "Quốc hội",
+      "effective_date": "2026-01-01",
+      "short_names": [],
+      "aliases": [
+        "Luật số 144/2025/QH15",
+        "144/2025/QH15"
+      ],
+      "amends": [
+        "L47-2024-QH15"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2025-12-11",
+        "ngay_hieu_luc": "2026-01-01",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-10-31",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "144-2025-QH15",
+        "chu_de_chinh": "quy-hoach",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-029",
         "nguoi_duyet": "Dũng"
       }
     },
@@ -582,6 +666,47 @@
         "nhom": "1-qppl",
         "loai_the": "đầy đủ",
         "so_phieu": "PĐX-2026-025",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
+      "doc_id": "L57-2024-QH15",
+      "status": "KNOWN_EXTERNAL",
+      "type": "LUAT",
+      "number": "57/2024/QH15",
+      "official_number": "57/2024/QH15",
+      "title": "Luật sửa đổi, bổ sung một số điều của Luật Quy hoạch, Luật Đầu tư, Luật Đầu tư theo phương thức đối tác công tư và Luật Đấu thầu",
+      "issuing_body": "Quốc hội",
+      "effective_date": "2025-01-15",
+      "short_names": [],
+      "aliases": [
+        "Luật số 57/2024/QH15",
+        "57/2024/QH15"
+      ],
+      "amends": [
+        "L21-2017-QH14",
+        "L61-2020-QH14",
+        "L64-2020-QH14",
+        "L22-2023-QH15"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2024-11-29",
+        "ngay_hieu_luc": "2025-01-15",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-10-31",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "57-2024-QH15",
+        "chu_de_chinh": "lien-linh-vuc",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-029",
         "nguoi_duyet": "Dũng"
       }
     },
