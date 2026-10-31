@@ -239,6 +239,51 @@
       }
     },
     {
+      "doc_id": "L27-2023-QH15",
+      "status": "KNOWN_EXTERNAL",
+      "type": "LUAT",
+      "number": "27/2023/QH15",
+      "official_number": "27/2023/QH15",
+      "title": "Luật Nhà ở",
+      "issuing_body": "Quốc hội",
+      "effective_date": "2024-08-01",
+      "short_names": [],
+      "aliases": [
+        "Luật số 27/2023/QH15",
+        "27/2023/QH15"
+      ],
+      "supersedes": [
+        "L65-2014-QH13"
+      ],
+      "amended_by": [
+        "L43-2024-QH15",
+        "L47-2024-QH15",
+        "L84-2025-QH15",
+        "L90-2025-QH15",
+        "L93-2025-QH15"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2023-11-27",
+        "ngay_hieu_luc": "2024-08-01",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-10-31",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "27-2023-QH15",
+        "chu_de_chinh": "nha-o",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-022",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
       "doc_id": "L29-2023-QH15",
       "status": "KNOWN_EXTERNAL",
       "type": "LUAT",
@@ -280,6 +325,58 @@
         "nhom": "1-qppl",
         "loai_the": "đầy đủ",
         "so_phieu": "PĐX-2026-018",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
+      "doc_id": "L31-2024-QH15",
+      "status": "KNOWN_EXTERNAL",
+      "type": "LUAT",
+      "number": "31/2024/QH15",
+      "official_number": "31/2024/QH15",
+      "title": "Luật Đất đai",
+      "issuing_body": "Quốc hội",
+      "effective_date": "2024-08-01",
+      "short_names": [],
+      "aliases": [
+        "Luật số 31/2024/QH15",
+        "31/2024/QH15"
+      ],
+      "supersedes": [
+        "L45-2013-QH13"
+      ],
+      "amended_by": [
+        "L43-2024-QH15",
+        "L47-2024-QH15",
+        "L58-2024-QH15",
+        "L71-2025-QH15",
+        "L84-2025-QH15",
+        "L93-2025-QH15",
+        "L95-2025-QH15",
+        "L116-2025-QH15",
+        "L130-2025-QH15",
+        "L142-2025-QH15",
+        "L146-2025-QH15",
+        "L147-2025-QH15"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2024-01-18",
+        "ngay_hieu_luc": "2024-08-01",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-10-31",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "31-2024-QH15",
+        "chu_de_chinh": "dat-dai",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-022",
         "nguoi_duyet": "Dũng"
       }
     },
@@ -962,6 +1059,41 @@
         "nhom": "1-qppl",
         "loai_the": "rút gọn",
         "so_phieu": "PĐX-2026-020",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
+      "doc_id": "QD35-2026-TTG",
+      "status": "KNOWN_EXTERNAL",
+      "type": "QUYET_DINH",
+      "number": "35/2026/QĐ-TTg",
+      "official_number": "35/2026/QĐ-TTg",
+      "title": "Quyết định ban hành Quy chế quản lý, vận hành, khai thác Cổng Pháp luật quốc gia",
+      "issuing_body": "Thủ tướng Chính phủ",
+      "effective_date": "2026-09-01",
+      "short_names": [],
+      "aliases": [
+        "Quyết định số 35/2026/QĐ-TTg",
+        "35/2026/QĐ-TTg"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2026-07-13",
+        "ngay_hieu_luc": "2026-09-01",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-10-31",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "35-2026-QD-TTG",
+        "chu_de_chinh": "lien-linh-vuc",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-022",
         "nguoi_duyet": "Dũng"
       }
     },
