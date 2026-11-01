@@ -152,6 +152,40 @@
       }
     },
     {
+      "doc_id": "CV1153-2026-BNNMT-QLDD",
+      "status": "KNOWN_EXTERNAL",
+      "type": "CONG_VAN",
+      "number": "1153/BNNMT-QLĐĐ",
+      "official_number": "1153/BNNMT-QLĐĐ",
+      "title": "Công văn về việc triển khai Nghị định số 49/2026/NĐ-CP của Chính phủ",
+      "issuing_body": "Bộ Nông nghiệp và Môi trường",
+      "short_names": [],
+      "aliases": [
+        "Công văn số 1153/BNNMT-QLĐĐ",
+        "1153/BNNMT-QLĐĐ"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2026-02-03",
+        "ngay_hieu_luc": "",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-11-01",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "1153-2026-BNNMT-QLDD",
+        "chu_de_chinh": "dat-dai",
+        "nhom": "3-huong-dan-giai-dap",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-030",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
       "doc_id": "L03-2022-QH15",
       "status": "KNOWN_EXTERNAL",
       "type": "LUAT",
@@ -496,6 +530,11 @@
         "L146-2025-QH15",
         "L147-2025-QH15"
       ],
+      "guided_by": [
+        "ND88-2024-CP",
+        "ND102-2024-CP",
+        "ND103-2024-CP"
+      ],
       "hieu_luc": {
         "tinh_trang": "còn hiệu lực",
         "ngay_ban_hanh": "2024-01-18",
@@ -784,6 +823,9 @@
         "L76-2025-QH15",
         "L136-2025-QH15"
       ],
+      "guided_by": [
+        "ND168-2025-CP"
+      ],
       "hieu_luc": {
         "tinh_trang": "hết hiệu lực một phần",
         "ngay_ban_hanh": "2020-06-17",
@@ -942,7 +984,8 @@
         "L127-2025-QH15",
         "L133-2025-QH15",
         "L141-2025-QH15",
-        "L143-2025-QH15"
+        "L143-2025-QH15",
+        "L09-2026-QH16"
       ],
       "hieu_luc": {
         "tinh_trang": "còn hiệu lực",
@@ -1089,6 +1132,148 @@
       }
     },
     {
+      "doc_id": "ND102-2024-CP",
+      "status": "KNOWN_EXTERNAL",
+      "type": "NGHI_DINH",
+      "number": "102/2024/NĐ-CP",
+      "official_number": "102/2024/NĐ-CP",
+      "title": "Nghị định quy định chi tiết thi hành một số điều của Luật Đất đai",
+      "issuing_body": "Chính phủ",
+      "effective_date": "2024-08-01",
+      "short_names": [],
+      "aliases": [
+        "Nghị định số 102/2024/NĐ-CP",
+        "102/2024/NĐ-CP"
+      ],
+      "supersedes": [
+        "ND43-2014-CP",
+        "ND01-2017-CP",
+        "ND148-2020-CP",
+        "ND10-2023-CP",
+        "ND42-2024-CP"
+      ],
+      "amended_by": [
+        "ND151-2025-CP",
+        "ND226-2025-CP",
+        "ND49-2026-CP"
+      ],
+      "guides": [
+        "L31-2024-QH15"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "hết hiệu lực một phần",
+        "ngay_ban_hanh": "2024-07-30",
+        "ngay_hieu_luc": "2024-08-01",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-11-01",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "102-2024-ND-CP",
+        "chu_de_chinh": "dat-dai",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-030",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
+      "doc_id": "ND103-2024-CP",
+      "status": "KNOWN_EXTERNAL",
+      "type": "NGHI_DINH",
+      "number": "103/2024/NĐ-CP",
+      "official_number": "103/2024/NĐ-CP",
+      "title": "Nghị định quy định về tiền sử dụng đất, tiền thuê đất",
+      "issuing_body": "Chính phủ",
+      "effective_date": "2024-08-01",
+      "short_names": [],
+      "aliases": [
+        "Nghị định số 103/2024/NĐ-CP",
+        "103/2024/NĐ-CP"
+      ],
+      "supersedes": [
+        "ND45-2014-CP",
+        "ND46-2014-CP",
+        "ND135-2016-CP",
+        "ND123-2017-CP",
+        "ND35-2017-CP",
+        "ND79-2019-CP"
+      ],
+      "amended_by": [
+        "ND291-2025-CP",
+        "ND50-2026-CP"
+      ],
+      "guides": [
+        "L31-2024-QH15"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "hết hiệu lực một phần",
+        "ngay_ban_hanh": "2024-07-30",
+        "ngay_hieu_luc": "2024-08-01",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-11-01",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "103-2024-ND-CP",
+        "chu_de_chinh": "dat-dai",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-030",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
+      "doc_id": "ND151-2025-CP",
+      "status": "KNOWN_EXTERNAL",
+      "type": "NGHI_DINH",
+      "number": "151/2025/NĐ-CP",
+      "official_number": "151/2025/NĐ-CP",
+      "title": "Nghị định quy định về phân định thẩm quyền của chính quyền địa phương 02 cấp, phân quyền, phân cấp trong lĩnh vực đất đai",
+      "issuing_body": "Chính phủ",
+      "effective_date": "2025-07-01",
+      "short_names": [],
+      "aliases": [
+        "Nghị định số 151/2025/NĐ-CP",
+        "151/2025/NĐ-CP"
+      ],
+      "amends": [
+        "ND88-2024-CP",
+        "ND102-2024-CP"
+      ],
+      "amended_by": [
+        "ND226-2025-CP"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2025-06-12",
+        "ngay_hieu_luc": "2025-07-01",
+        "ngay_het_hieu_luc": "2027-03-01",
+        "ngay_kiem_tra": "2026-11-01",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "151-2025-ND-CP",
+        "chu_de_chinh": "dat-dai",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-030",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
       "doc_id": "ND166-2025-CP",
       "status": "KNOWN_EXTERNAL",
       "type": "NGHI_DINH",
@@ -1123,6 +1308,51 @@
         "nhom": "1-qppl",
         "loai_the": "đầy đủ",
         "so_phieu": "PĐX-2026-020",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
+      "doc_id": "ND168-2025-CP",
+      "status": "KNOWN_EXTERNAL",
+      "type": "NGHI_DINH",
+      "number": "168/2025/NĐ-CP",
+      "official_number": "168/2025/NĐ-CP",
+      "title": "Nghị định về đăng ký doanh nghiệp",
+      "issuing_body": "Chính phủ",
+      "effective_date": "2025-07-01",
+      "short_names": [],
+      "aliases": [
+        "Nghị định số 168/2025/NĐ-CP",
+        "168/2025/NĐ-CP"
+      ],
+      "supersedes": [
+        "ND01-2021-CP",
+        "ND122-2020-CP"
+      ],
+      "amends": [
+        "ND31-2021-CP"
+      ],
+      "guides": [
+        "L59-2020-QH14"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2025-06-30",
+        "ngay_hieu_luc": "2025-07-01",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-11-01",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "168-2025-ND-CP",
+        "chu_de_chinh": "lien-linh-vuc",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-030",
         "nguoi_duyet": "Dũng"
       }
     },
@@ -1211,6 +1441,50 @@
       }
     },
     {
+      "doc_id": "ND226-2025-CP",
+      "status": "KNOWN_EXTERNAL",
+      "type": "NGHI_DINH",
+      "number": "226/2025/NĐ-CP",
+      "official_number": "226/2025/NĐ-CP",
+      "title": "Nghị định sửa đổi, bổ sung một số điều của các nghị định quy định chi tiết thi hành Luật Đất đai",
+      "issuing_body": "Chính phủ",
+      "effective_date": "2025-08-15",
+      "short_names": [],
+      "aliases": [
+        "Nghị định số 226/2025/NĐ-CP",
+        "226/2025/NĐ-CP"
+      ],
+      "supersedes": [
+        "ND96-2019-CP",
+        "ND26-2021-CP"
+      ],
+      "amends": [
+        "ND88-2024-CP",
+        "ND102-2024-CP",
+        "ND151-2025-CP"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2025-08-15",
+        "ngay_hieu_luc": "2025-08-15",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-11-01",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "226-2025-ND-CP",
+        "chu_de_chinh": "dat-dai",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-030",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
       "doc_id": "ND239-2025-CP",
       "status": "KNOWN_EXTERNAL",
       "type": "NGHI_DINH",
@@ -1294,6 +1568,44 @@
       }
     },
     {
+      "doc_id": "ND291-2025-CP",
+      "status": "KNOWN_EXTERNAL",
+      "type": "NGHI_DINH",
+      "number": "291/2025/NĐ-CP",
+      "official_number": "291/2025/NĐ-CP",
+      "title": "Nghị định sửa đổi, bổ sung một số điều của Nghị định số 103/2024/NĐ-CP quy định về tiền sử dụng đất, tiền thuê đất và Nghị định số 104/2024/NĐ-CP quy định về Quỹ phát triển đất",
+      "issuing_body": "Chính phủ",
+      "effective_date": "2025-11-06",
+      "short_names": [],
+      "aliases": [
+        "Nghị định số 291/2025/NĐ-CP",
+        "291/2025/NĐ-CP"
+      ],
+      "amends": [
+        "ND103-2024-CP"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2025-11-06",
+        "ngay_hieu_luc": "2025-11-06",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-11-01",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "291-2025-ND-CP",
+        "chu_de_chinh": "dat-dai",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-030",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
       "doc_id": "ND30-2020-CP",
       "status": "KNOWN_EXTERNAL",
       "type": "NGHI_DINH",
@@ -1370,6 +1682,7 @@
         "ND239-2025-CP",
         "ND35-2022-CP",
         "ND05-2025-CP",
+        "ND168-2025-CP",
         "ND168-2025-CP"
       ],
       "guides": [
@@ -1430,6 +1743,245 @@
         "nhom": "1-qppl",
         "loai_the": "rút gọn",
         "so_phieu": "PĐX-2026-020",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
+      "doc_id": "ND49-2026-CP",
+      "status": "KNOWN_EXTERNAL",
+      "type": "NGHI_DINH",
+      "number": "49/2026/NĐ-CP",
+      "official_number": "49/2026/NĐ-CP",
+      "title": "Nghị định quy định chi tiết và hướng dẫn một số điều của Nghị quyết số 254/2025/QH15 của Quốc hội quy định một số cơ chế, chính sách tháo gỡ khó khăn, vướng mắc trong tổ chức thi hành Luật Đất đai",
+      "issuing_body": "Chính phủ",
+      "effective_date": "2026-01-31",
+      "short_names": [],
+      "aliases": [
+        "Nghị định số 49/2026/NĐ-CP",
+        "49/2026/NĐ-CP"
+      ],
+      "amends": [
+        "ND88-2024-CP",
+        "ND102-2024-CP"
+      ],
+      "guides": [
+        "NQ254-2025-QH15"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2026-01-31",
+        "ngay_hieu_luc": "2026-01-31",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-11-01",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "49-2026-ND-CP",
+        "chu_de_chinh": "dat-dai",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-030",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
+      "doc_id": "ND50-2026-CP",
+      "status": "KNOWN_EXTERNAL",
+      "type": "NGHI_DINH",
+      "number": "50/2026/NĐ-CP",
+      "official_number": "50/2026/NĐ-CP",
+      "title": "Nghị định quy định chi tiết một số điều của Nghị quyết số 254/2025/QH15 ngày 11 tháng 12 năm 2025 của Quốc hội quy định một số cơ chế, chính sách tháo gỡ khó khăn, vướng mắc trong tổ chức thi hành Luật Đất đai",
+      "issuing_body": "Chính phủ",
+      "effective_date": "2026-01-31",
+      "short_names": [],
+      "aliases": [
+        "Nghị định số 50/2026/NĐ-CP",
+        "50/2026/NĐ-CP"
+      ],
+      "amends": [
+        "ND103-2024-CP"
+      ],
+      "guides": [
+        "NQ254-2025-QH15"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2026-01-31",
+        "ngay_hieu_luc": "2026-01-31",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-11-01",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "50-2026-ND-CP",
+        "chu_de_chinh": "dat-dai",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-030",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
+      "doc_id": "ND88-2024-CP",
+      "status": "KNOWN_EXTERNAL",
+      "type": "NGHI_DINH",
+      "number": "88/2024/NĐ-CP",
+      "official_number": "88/2024/NĐ-CP",
+      "title": "Nghị định quy định về bồi thường, hỗ trợ, tái định cư khi Nhà nước thu hồi đất",
+      "issuing_body": "Chính phủ",
+      "effective_date": "2024-08-01",
+      "short_names": [],
+      "aliases": [
+        "Nghị định số 88/2024/NĐ-CP",
+        "88/2024/NĐ-CP"
+      ],
+      "supersedes": [
+        "ND47-2014-CP",
+        "ND06-2020-CP"
+      ],
+      "amended_by": [
+        "ND151-2025-CP",
+        "ND226-2025-CP",
+        "ND49-2026-CP"
+      ],
+      "guides": [
+        "L31-2024-QH15"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2024-07-15",
+        "ngay_hieu_luc": "2024-08-01",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-11-01",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "88-2024-ND-CP",
+        "chu_de_chinh": "dat-dai",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-030",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
+      "doc_id": "NQ17-2026-CP",
+      "status": "KNOWN_EXTERNAL",
+      "type": "NGHI_QUYET",
+      "number": "17/NQ-CP",
+      "official_number": "17/NQ-CP",
+      "title": "Nghị quyết triển khai tháo gỡ khó khăn, vướng mắc cho các dự án tồn đọng kéo dài",
+      "issuing_body": "Chính phủ",
+      "effective_date": "2026-01-26",
+      "short_names": [],
+      "aliases": [
+        "Nghị quyết số 17/NQ-CP",
+        "17/NQ-CP"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2026-01-26",
+        "ngay_hieu_luc": "2026-01-26",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-11-01",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "17-2026-NQ-CP",
+        "chu_de_chinh": "dau-tu",
+        "nhom": "2-van-ban-ap-dung",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-030",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
+      "doc_id": "NQ254-2025-QH15",
+      "status": "KNOWN_EXTERNAL",
+      "type": "NGHI_QUYET",
+      "number": "254/2025/QH15",
+      "official_number": "254/2025/QH15",
+      "title": "Nghị quyết quy định một số cơ chế, chính sách tháo gỡ khó khăn, vướng mắc trong tổ chức thi hành Luật Đất đai",
+      "issuing_body": "Quốc hội",
+      "effective_date": "2026-01-01",
+      "short_names": [],
+      "aliases": [
+        "Nghị quyết số 254/2025/QH15",
+        "254/2025/QH15"
+      ],
+      "guided_by": [
+        "ND49-2026-CP",
+        "ND50-2026-CP"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2025-12-11",
+        "ngay_hieu_luc": "2026-01-01",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-11-01",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "254-2025-QH15",
+        "chu_de_chinh": "dat-dai",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-030",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
+      "doc_id": "QD222-2024-TTG",
+      "status": "KNOWN_EXTERNAL",
+      "type": "QUYET_DINH",
+      "number": "222/QĐ-TTg",
+      "official_number": "222/QĐ-TTg",
+      "title": "Quyết định ban hành Kế hoạch triển khai thi hành Luật Đất đai số 31/2024/QH15",
+      "issuing_body": "Thủ tướng Chính phủ",
+      "effective_date": "2024-03-05",
+      "short_names": [],
+      "aliases": [
+        "Quyết định số 222/QĐ-TTg",
+        "222/QĐ-TTg"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2024-03-05",
+        "ngay_hieu_luc": "2024-03-05",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-11-01",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "222-2024-QD-TTG",
+        "chu_de_chinh": "dat-dai",
+        "nhom": "2-van-ban-ap-dung",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-030",
         "nguoi_duyet": "Dũng"
       }
     },
