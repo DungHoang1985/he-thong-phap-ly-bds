@@ -1712,6 +1712,30 @@
       "sha256_moi": "1ae7370cba89e24b6fa3d1aa6e4bd565e8387f3f4ef6b473e99677397b4ffa99",
       "thay_doi": "đổi mã văn bản kiểu cũ → mã K1 có cơ quan ban hành trong source_doc, source_node, expected_targets (chỉ đổi mã; ngữ cảnh, đích, trạng thái giữ nguyên)",
       "ly_do": "Đợt đổi mã một lần GĐ2a (KHO-02 1.4.0 mục 14; quyết định L0 25/10/2026); bảng ánh xạ ids.MA_CU"
+    },
+    {
+      "id": "GOLD-UNR-008",
+      "ngoai_le": "E-GD2-03",
+      "sha256_cu": "f6f01ad5319c1409c5611f563c0550e67d8ffa6cfa43a537224272b892bbf1ed",
+      "sha256_moi": "83a350b172cb977b6b28a14310a108821b774eebbbce366fc7664d7c8efa2db0"
+    },
+    {
+      "id": "GOLD-UNR-009",
+      "ngoai_le": "E-GD2-03",
+      "sha256_cu": "f00c194ab5c00bedea8a3453965030bdbe2b4248964e172320d4bc3e6efa629f",
+      "sha256_moi": "2814c98f5bbad35c15d69c0a534df7e00e44b49fc4f671fd8999f6135f86d34e"
+    },
+    {
+      "id": "GOLD-UNR-017",
+      "ngoai_le": "E-GD2-03",
+      "sha256_cu": "18fff835bfed31e0db7d52da08715ff70111dd07d5c266c9edf5f46d2da3c055",
+      "sha256_moi": "bcf8f173e2bd1e4145a39a35d972306b2c6908f488287394942c8342e4639252"
+    },
+    {
+      "id": "GOLD-GD1-042",
+      "ngoai_le": "E-GD2-03",
+      "sha256_cu": "bde22dfc06a5911e0796d87ed1d7cb872916d781d40faa27d2427e1176fcd40f",
+      "sha256_moi": "6366debe0d518305d2de081faff632ded320f2856635dfb381f0236e41e20f26"
     }
   ]
 }

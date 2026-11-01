@@ -93,6 +93,305 @@
           "nut": "TT55-2026-BTC::D5::K1"
         }
       }
+    },
+    "L31-2024-QH15": {
+      "field": "luat-dau-tu",
+      "expected_counts": {
+        "chapters": 16,
+        "sections": 28,
+        "articles": 260,
+        "clauses": 1244,
+        "points": 1090,
+        "appendices": 0,
+        "tables_total": 2,
+        "tables": 2
+      },
+      "counts_verified_by_human": true,
+      "bang_chung_ngay": {
+        "ban_hanh": {
+          "nut": "L31-2024-QH15::TRL"
+        },
+        "hieu_luc": {
+          "nut": "L31-2024-QH15::D252::K1"
+        }
+      },
+      "ghi_chu_kiem_dem": "Anh Dũng giao Claude tự kiểm (01/11/2026, câu trả lời L6b). Đếm hai cách: máy dựng nút và đếm độc lập trên chữ thô, khớp đủ chương, mục, điều, khoản, điểm; số Điều khớp thẻ. Chưa có mẫu người kiểm tay."
+    },
+    "L59-2020-QH14": {
+      "field": "luat-dau-tu",
+      "expected_counts": {
+        "chapters": 10,
+        "sections": 2,
+        "articles": 218,
+        "clauses": 897,
+        "points": 822,
+        "appendices": 0,
+        "tables_total": 1,
+        "tables": 1
+      },
+      "counts_verified_by_human": true,
+      "bang_chung_ngay": {
+        "ban_hanh": {
+          "nut": "L59-2020-QH14::TRL"
+        },
+        "hieu_luc": {
+          "nut": "L59-2020-QH14::D217::K1"
+        }
+      },
+      "ghi_chu_kiem_dem": "Anh Dũng giao Claude tự kiểm (01/11/2026, câu trả lời L6b). Đếm hai cách: máy dựng nút và đếm độc lập trên chữ thô, khớp đủ chương, mục, điều, khoản, điểm; số Điều khớp thẻ. Chưa có mẫu người kiểm tay."
+    },
+    "L67-2025-QH15": {
+      "field": "luat-dau-tu",
+      "expected_counts": {
+        "chapters": 4,
+        "sections": 0,
+        "articles": 20,
+        "clauses": 85,
+        "points": 112,
+        "appendices": 0,
+        "tables_total": 4,
+        "tables": 4
+      },
+      "counts_verified_by_human": true,
+      "bang_chung_ngay": {
+        "ban_hanh": {
+          "nut": "L67-2025-QH15::TRL"
+        },
+        "hieu_luc": {
+          "nut": "L67-2025-QH15::D19::K1"
+        }
+      },
+      "ghi_chu_kiem_dem": "Anh Dũng giao Claude tự kiểm (01/11/2026, câu trả lời L6b). Đếm hai cách: máy dựng nút và đếm độc lập trên chữ thô, khớp đủ chương, mục, điều, khoản, điểm; số Điều khớp thẻ. Chưa có mẫu người kiểm tay."
+    },
+    "ND19-2026-CP": {
+      "field": "luat-dau-tu",
+      "expected_counts": {
+        "chapters": 11,
+        "sections": 14,
+        "articles": 100,
+        "clauses": 446,
+        "points": 488,
+        "appendices": 0,
+        "tables_total": 3,
+        "tables": 3
+      },
+      "counts_verified_by_human": true,
+      "bang_chung_ngay": {
+        "ban_hanh": {
+          "nut": "ND19-2026-CP::PRE"
+        },
+        "hieu_luc": {
+          "nut": "ND19-2026-CP::D99::K1"
+        }
+      },
+      "ghi_chu_kiem_dem": "Anh Dũng giao Claude tự kiểm (01/11/2026, câu trả lời L6b). Đếm hai cách: máy dựng nút và đếm độc lập trên chữ thô, khớp đủ chương, mục, điều, khoản, điểm; số Điều khớp thẻ. Chưa có mẫu người kiểm tay."
+    },
+    "L64-2025-QH15": {
+      "field": "luat-dau-tu",
+      "expected_counts": {
+        "chapters": 9,
+        "sections": 4,
+        "articles": 72,
+        "clauses": 256,
+        "points": 248,
+        "appendices": 0,
+        "tables_total": 2,
+        "tables": 2
+      },
+      "counts_verified_by_human": true,
+      "bang_chung_ngay": {
+        "ban_hanh": {
+          "nut": "L64-2025-QH15::TRL"
+        },
+        "hieu_luc": {
+          "nut": "L64-2025-QH15::D71::K1"
+        }
+      },
+      "ghi_chu_kiem_dem": "Anh Dũng giao Claude tự kiểm (01/11/2026, câu trả lời L6b). Đếm hai cách: máy dựng nút và đếm độc lập trên chữ thô, khớp đủ chương, mục, điều, khoản, điểm; số Điều khớp thẻ. Chưa có mẫu người kiểm tay."
+    },
+    "L27-2023-QH15": {
+      "field": "luat-dau-tu",
+      "expected_counts": {
+        "chapters": 13,
+        "sections": 36,
+        "articles": 198,
+        "clauses": 780,
+        "points": 609,
+        "appendices": 0,
+        "tables_total": 1,
+        "tables": 1
+      },
+      "counts_verified_by_human": true,
+      "bang_chung_ngay": {
+        "ban_hanh": {
+          "nut": "L27-2023-QH15::TRL"
+        },
+        "hieu_luc": {
+          "nut": "L27-2023-QH15::D197::K1"
+        }
+      },
+      "ghi_chu_kiem_dem": "Anh Dũng giao Claude tự kiểm (01/11/2026, câu trả lời L6b). Đếm hai cách: máy dựng nút và đếm độc lập trên chữ thô, khớp đủ chương, mục, điều, khoản, điểm; số Điều khớp thẻ. Chưa có mẫu người kiểm tay."
+    },
+    "L24-2026-QH16": {
+      "field": "luat-dau-tu",
+      "expected_counts": {
+        "chapters": 0,
+        "sections": 0,
+        "articles": 3,
+        "clauses": 10,
+        "points": 5,
+        "appendices": 0,
+        "tables_total": 3,
+        "tables": 3
+      },
+      "counts_verified_by_human": true,
+      "bang_chung_ngay": {
+        "ban_hanh": {
+          "nut": "L24-2026-QH16::TRL"
+        },
+        "hieu_luc": {
+          "nut": "L24-2026-QH16::D2::K1"
+        }
+      },
+      "ghi_chu_kiem_dem": "Anh Dũng giao Claude tự kiểm (01/11/2026, câu trả lời L6b). Đếm hai cách: máy dựng nút và đếm độc lập trên chữ thô, khớp đủ chương, mục, điều, khoản, điểm; số Điều khớp thẻ. Chưa có mẫu người kiểm tay."
+    },
+    "L87-2025-QH15": {
+      "field": "luat-dau-tu",
+      "expected_counts": {
+        "chapters": 0,
+        "sections": 0,
+        "articles": 3,
+        "clauses": 27,
+        "points": 15,
+        "appendices": 0,
+        "tables_total": 2,
+        "tables": 2
+      },
+      "counts_verified_by_human": true,
+      "bang_chung_ngay": {
+        "ban_hanh": {
+          "nut": "L87-2025-QH15::TRL"
+        },
+        "hieu_luc": {
+          "nut": "L87-2025-QH15::D2"
+        }
+      },
+      "ghi_chu_kiem_dem": "Anh Dũng giao Claude tự kiểm (01/11/2026, câu trả lời L6b). Đếm hai cách: máy dựng nút và đếm độc lập trên chữ thô, khớp đủ chương, mục, điều, khoản, điểm; số Điều khớp thẻ. Chưa có mẫu người kiểm tay."
+    },
+    "L43-2024-QH15": {
+      "field": "luat-dau-tu",
+      "expected_counts": {
+        "chapters": 0,
+        "sections": 0,
+        "articles": 5,
+        "clauses": 4,
+        "points": 0,
+        "appendices": 0,
+        "tables_total": 2,
+        "tables": 2
+      },
+      "counts_verified_by_human": true,
+      "bang_chung_ngay": {
+        "ban_hanh": {
+          "nut": "L43-2024-QH15::TRL"
+        },
+        "hieu_luc": {
+          "nut": "L43-2024-QH15::D5"
+        }
+      },
+      "ghi_chu_kiem_dem": "Anh Dũng giao Claude tự kiểm (01/11/2026, câu trả lời L6b). Đếm hai cách: máy dựng nút và đếm độc lập trên chữ thô, khớp đủ chương, mục, điều, khoản, điểm; số Điều khớp thẻ. Chưa có mẫu người kiểm tay."
+    },
+    "L47-2024-QH15": {
+      "field": "luat-dau-tu",
+      "expected_counts": {
+        "chapters": 5,
+        "sections": 7,
+        "articles": 59,
+        "clauses": 265,
+        "points": 300,
+        "appendices": 0,
+        "tables_total": 3,
+        "tables": 3
+      },
+      "counts_verified_by_human": true,
+      "bang_chung_ngay": {
+        "ban_hanh": {
+          "nut": "L47-2024-QH15::TRL"
+        },
+        "hieu_luc": {
+          "nut": "L47-2024-QH15::D58::K1"
+        }
+      },
+      "ghi_chu_kiem_dem": "Anh Dũng giao Claude tự kiểm (01/11/2026, câu trả lời L6b). Đếm hai cách: máy dựng nút và đếm độc lập trên chữ thô, khớp đủ chương, mục, điều, khoản, điểm; số Điều khớp thẻ. Chưa có mẫu người kiểm tay."
+    },
+    "L58-2024-QH15": {
+      "field": "luat-dau-tu",
+      "expected_counts": {
+        "chapters": 7,
+        "sections": 4,
+        "articles": 103,
+        "clauses": 487,
+        "points": 399,
+        "appendices": 0,
+        "tables_total": 1,
+        "tables": 1
+      },
+      "counts_verified_by_human": true,
+      "bang_chung_ngay": {
+        "ban_hanh": {
+          "nut": "L58-2024-QH15::TRL"
+        },
+        "hieu_luc": {
+          "nut": "L58-2024-QH15::D102::K1"
+        }
+      },
+      "ghi_chu_kiem_dem": "Anh Dũng giao Claude tự kiểm (01/11/2026, câu trả lời L6b). Đếm hai cách: máy dựng nút và đếm độc lập trên chữ thô, khớp đủ chương, mục, điều, khoản, điểm; số Điều khớp thẻ. Chưa có mẫu người kiểm tay."
+    },
+    "L90-2025-QH15": {
+      "field": "luat-dau-tu",
+      "expected_counts": {
+        "chapters": 0,
+        "sections": 0,
+        "articles": 10,
+        "clauses": 175,
+        "points": 193,
+        "appendices": 0,
+        "tables_total": 3,
+        "tables": 3
+      },
+      "counts_verified_by_human": true,
+      "bang_chung_ngay": {
+        "ban_hanh": {
+          "nut": "L90-2025-QH15::TRL"
+        },
+        "hieu_luc": {
+          "nut": "L90-2025-QH15::D9::K1"
+        }
+      },
+      "ghi_chu_kiem_dem": "Anh Dũng giao Claude tự kiểm (01/11/2026, câu trả lời L6b). Đếm hai cách: máy dựng nút và đếm độc lập trên chữ thô, khớp đủ chương, mục, điều, khoản, điểm; số Điều khớp thẻ. Chưa có mẫu người kiểm tay."
+    },
+    "L76-2025-QH15": {
+      "field": "luat-dau-tu",
+      "expected_counts": {
+        "chapters": 0,
+        "sections": 0,
+        "articles": 3,
+        "clauses": 30,
+        "points": 19,
+        "appendices": 0,
+        "tables_total": 2,
+        "tables": 2
+      },
+      "counts_verified_by_human": true,
+      "bang_chung_ngay": {
+        "ban_hanh": {
+          "nut": "L76-2025-QH15::TRL"
+        },
+        "hieu_luc": {
+          "nut": "L76-2025-QH15::D2"
+        }
+      },
+      "ghi_chu_kiem_dem": "Anh Dũng giao Claude tự kiểm (01/11/2026, câu trả lời L6b). Đếm hai cách: máy dựng nút và đếm độc lập trên chữ thô, khớp đủ chương, mục, điều, khoản, điểm; số Điều khớp thẻ. Chưa có mẫu người kiểm tay."
     }
   }
 }

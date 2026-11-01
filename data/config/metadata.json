@@ -169,5 +169,715 @@
       "du_kien_tin_cay": "",
       "du_kien_ngay_ghi": ""
     }
+  },
+  "L31-2024-QH15": {
+    "document_id": "L31-2024-QH15",
+    "field": "luat-dau-tu",
+    "document_type": "LUAT",
+    "type": "LUAT",
+    "title": "Luật Đất đai",
+    "official_number": "31/2024/QH15",
+    "number": "31/2024/QH15",
+    "issuing_body": "Quốc hội",
+    "nhom": "1-qppl",
+    "source_file": "dat-dai/1-qppl/31-2024-QH15/ban-chuyen-doi.1.docx",
+    "sha256": "6db3b47de90356e19d42d35e27667fcbe07be632d77f25c71c7a3356655fbabf",
+    "issue_date": "2024-01-18",
+    "effective_date": "2024-08-01",
+    "dates": {
+      "promulgated": {
+        "value": "2024-01-18",
+        "evidence_node": "L31-2024-QH15::TRL"
+      },
+      "effective": {
+        "value": "2024-08-01",
+        "evidence_node": "L31-2024-QH15::D252::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 16,
+      "sections": 28,
+      "articles": 260,
+      "clauses": 1244,
+      "points": 1090,
+      "appendices": 0,
+      "tables_total": 2,
+      "tables": 2
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2024-01-18",
+      "ngay_hieu_luc": "2024-08-01",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-10-31",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.1.docx",
+        "sha256": "d39185a47bebb26f3b1a55b75afe975c49529d6313dc7248790729af14c00603"
+      },
+      {
+        "tep": "ban-chuyen-doi.2.docx",
+        "sha256": "65d8730d5d9cad55f209f8cf40abc36a3e0e9f7e805b3259ede58b765ca3dc6e"
+      },
+      {
+        "tep": "ban-chuyen-doi.3.docx",
+        "sha256": "71efc13dafdd7677ce635d1b0405a881606ff93fe66cbacb192ead04b5ebc53b"
+      }
+    ]
+  },
+  "L59-2020-QH14": {
+    "document_id": "L59-2020-QH14",
+    "field": "luat-dau-tu",
+    "document_type": "LUAT",
+    "type": "LUAT",
+    "title": "Luật Doanh nghiệp",
+    "official_number": "59/2020/QH14",
+    "number": "59/2020/QH14",
+    "issuing_body": "Quốc hội",
+    "nhom": "1-qppl",
+    "source_file": "lien-linh-vuc/1-qppl/59-2020-QH14/ban-chuyen-doi.1.docx",
+    "sha256": "1f55a236f2ad23de3b22be0efb1dfbac3272ecfd581fb75a957afc12f82d3098",
+    "issue_date": "2020-06-17",
+    "effective_date": "2021-01-01",
+    "dates": {
+      "promulgated": {
+        "value": "2020-06-17",
+        "evidence_node": "L59-2020-QH14::TRL"
+      },
+      "effective": {
+        "value": "2021-01-01",
+        "evidence_node": "L59-2020-QH14::D217::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 10,
+      "sections": 2,
+      "articles": 218,
+      "clauses": 897,
+      "points": 822,
+      "appendices": 0,
+      "tables_total": 1,
+      "tables": 1
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "hết hiệu lực một phần",
+      "ngay_ban_hanh": "2020-06-17",
+      "ngay_hieu_luc": "2021-01-01",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-10-27",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.1.docx",
+        "sha256": "1c1e23ab1a2f049c386b92f5b2c33e225852af4237f80c6e7f876521157327a8"
+      },
+      {
+        "tep": "ban-chuyen-doi.2.docx",
+        "sha256": "727dc8b263620aabcfa875cf4610a63b550fd2a2e426c3a4aa64a5c32a66d41b"
+      }
+    ]
+  },
+  "L67-2025-QH15": {
+    "document_id": "L67-2025-QH15",
+    "field": "luat-dau-tu",
+    "document_type": "LUAT",
+    "type": "LUAT",
+    "title": "Luật Thuế thu nhập doanh nghiệp",
+    "official_number": "67/2025/QH15",
+    "number": "67/2025/QH15",
+    "issuing_body": "Quốc hội",
+    "nhom": "1-qppl",
+    "source_file": "lien-linh-vuc/1-qppl/67-2025-QH15/ban-chuyen-doi.docx",
+    "sha256": "e10418ae932e00bfa05a5bb2062e1955da32bf556360fca765f1cc1eff5b87af",
+    "issue_date": "2025-06-14",
+    "effective_date": "2025-10-01",
+    "dates": {
+      "promulgated": {
+        "value": "2025-06-14",
+        "evidence_node": "L67-2025-QH15::TRL"
+      },
+      "effective": {
+        "value": "2025-10-01",
+        "evidence_node": "L67-2025-QH15::D19::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 4,
+      "sections": 0,
+      "articles": 20,
+      "clauses": 85,
+      "points": 112,
+      "appendices": 0,
+      "tables_total": 4,
+      "tables": 4
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2025-06-14",
+      "ngay_hieu_luc": "2025-10-01",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-10-30",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.docx",
+        "sha256": "9c7297c3cfc93dfc8110b098fc0350158d5d016dec1f84defc7b48af3436f01e"
+      }
+    ]
+  },
+  "ND19-2026-CP": {
+    "document_id": "ND19-2026-CP",
+    "field": "luat-dau-tu",
+    "document_type": "NGHI_DINH",
+    "type": "NGHI_DINH",
+    "title": "Nghị định quy định về trình tự, thủ tục thẩm định dự án quan trọng quốc gia và giám sát, đánh giá đầu tư",
+    "official_number": "19/2026/NĐ-CP",
+    "number": "19/2026/NĐ-CP",
+    "issuing_body": "Chính phủ",
+    "nhom": "1-qppl",
+    "source_file": "dau-tu/1-qppl/19-2026-ND-CP/original.docx",
+    "sha256": "facc1c908193cf49837f8e5ed26393d22f48d7c94ab9fe3295c5ac8a928cb18e",
+    "issue_date": "2026-01-14",
+    "effective_date": "2026-01-14",
+    "dates": {
+      "promulgated": {
+        "value": "2026-01-14",
+        "evidence_node": "ND19-2026-CP::PRE"
+      },
+      "effective": {
+        "value": "2026-01-14",
+        "evidence_node": "ND19-2026-CP::D99::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 11,
+      "sections": 14,
+      "articles": 100,
+      "clauses": 446,
+      "points": 488,
+      "appendices": 0,
+      "tables_total": 3,
+      "tables": 3
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2026-01-14",
+      "ngay_hieu_luc": "2026-01-14",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-10-27",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    }
+  },
+  "L64-2025-QH15": {
+    "document_id": "L64-2025-QH15",
+    "field": "luat-dau-tu",
+    "document_type": "LUAT",
+    "type": "LUAT",
+    "title": "Luật Ban hành văn bản quy phạm pháp luật",
+    "official_number": "64/2025/QH15",
+    "number": "64/2025/QH15",
+    "issuing_body": "Quốc hội",
+    "nhom": "1-qppl",
+    "source_file": "lien-linh-vuc/1-qppl/64-2025-QH15/ban-chuyen-doi.docx",
+    "sha256": "ae04cc50bf77779f1242f77edc21d5ce04ae58ba7048409c4d68adae8f987c3b",
+    "issue_date": "2025-02-19",
+    "effective_date": "2025-04-01",
+    "dates": {
+      "promulgated": {
+        "value": "2025-02-19",
+        "evidence_node": "L64-2025-QH15::TRL"
+      },
+      "effective": {
+        "value": "2025-04-01",
+        "evidence_node": "L64-2025-QH15::D71::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 9,
+      "sections": 4,
+      "articles": 72,
+      "clauses": 256,
+      "points": 248,
+      "appendices": 0,
+      "tables_total": 2,
+      "tables": 2
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2025-02-19",
+      "ngay_hieu_luc": "2025-04-01",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-10-27",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.docx",
+        "sha256": "b4391a716186cd4884927f4c61bd1a796cb5f796cd904081614e000e3363f4c6"
+      }
+    ]
+  },
+  "L27-2023-QH15": {
+    "document_id": "L27-2023-QH15",
+    "field": "luat-dau-tu",
+    "document_type": "LUAT",
+    "type": "LUAT",
+    "title": "Luật Nhà ở",
+    "official_number": "27/2023/QH15",
+    "number": "27/2023/QH15",
+    "issuing_body": "Quốc hội",
+    "nhom": "1-qppl",
+    "source_file": "nha-o/1-qppl/27-2023-QH15/ban-chuyen-doi.1.docx",
+    "sha256": "94e8883fdff9ef1edf44c98d5aae8c6ceac45a46de1111f4052c6cc204f3c548",
+    "issue_date": "2023-11-27",
+    "effective_date": "2024-08-01",
+    "dates": {
+      "promulgated": {
+        "value": "2023-11-27",
+        "evidence_node": "L27-2023-QH15::TRL"
+      },
+      "effective": {
+        "value": "2024-08-01",
+        "evidence_node": "L27-2023-QH15::D197::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 13,
+      "sections": 36,
+      "articles": 198,
+      "clauses": 780,
+      "points": 609,
+      "appendices": 0,
+      "tables_total": 1,
+      "tables": 1
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2023-11-27",
+      "ngay_hieu_luc": "2024-08-01",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-10-31",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.1.docx",
+        "sha256": "69fac59dc0dd4a74a300ee93bba23e795ffa15b06cefe8c180e4e4a8919a89af"
+      },
+      {
+        "tep": "ban-chuyen-doi.2.docx",
+        "sha256": "b1524d781c8f1610c3c2b0075de817038e0054cea4ed3e7862389b38517ce277"
+      }
+    ]
+  },
+  "L24-2026-QH16": {
+    "document_id": "L24-2026-QH16",
+    "field": "luat-dau-tu",
+    "document_type": "LUAT",
+    "type": "LUAT",
+    "title": "Luật sửa đổi, bổ sung một số điều của Luật Đầu tư",
+    "official_number": "24/2026/QH16",
+    "number": "24/2026/QH16",
+    "issuing_body": "Quốc hội",
+    "nhom": "1-qppl",
+    "source_file": "dau-tu/1-qppl/24-2026-QH16/original.docx",
+    "sha256": "53aa395e545b75ac4da93f3a6b2392b2f3364df87fd71fe925447e57fddb12e3",
+    "issue_date": "2026-08-24",
+    "effective_date": "2027-03-01",
+    "dates": {
+      "promulgated": {
+        "value": "2026-08-24",
+        "evidence_node": "L24-2026-QH16::TRL"
+      },
+      "effective": {
+        "value": "2027-03-01",
+        "evidence_node": "L24-2026-QH16::D2::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 0,
+      "sections": 0,
+      "articles": 3,
+      "clauses": 10,
+      "points": 5,
+      "appendices": 0,
+      "tables_total": 3,
+      "tables": 3
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "chưa hiệu lực",
+      "ngay_ban_hanh": "2026-08-24",
+      "ngay_hieu_luc": "2027-03-01",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-10-27",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    }
+  },
+  "L87-2025-QH15": {
+    "document_id": "L87-2025-QH15",
+    "field": "luat-dau-tu",
+    "document_type": "LUAT",
+    "type": "LUAT",
+    "title": "Luật sửa đổi, bổ sung một số điều của Luật Ban hành văn bản quy phạm pháp luật",
+    "official_number": "87/2025/QH15",
+    "number": "87/2025/QH15",
+    "issuing_body": "Quốc hội",
+    "nhom": "1-qppl",
+    "source_file": "lien-linh-vuc/1-qppl/87-2025-QH15/ban-chuyen-doi.docx",
+    "sha256": "39648812711046a3fff1bb9f1ff43be157041728fd9b522d2db35a058e0917e2",
+    "issue_date": "2025-06-25",
+    "effective_date": "2025-07-01",
+    "dates": {
+      "promulgated": {
+        "value": "2025-06-25",
+        "evidence_node": "L87-2025-QH15::TRL"
+      },
+      "effective": {
+        "value": "2025-07-01",
+        "evidence_node": "L87-2025-QH15::D2"
+      }
+    },
+    "expected_counts": {
+      "chapters": 0,
+      "sections": 0,
+      "articles": 3,
+      "clauses": 27,
+      "points": 15,
+      "appendices": 0,
+      "tables_total": 2,
+      "tables": 2
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2025-06-25",
+      "ngay_hieu_luc": "2025-07-01",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-10-27",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.docx",
+        "sha256": "96ca8229e16ebab8ac0d5beafc5ab89cc90ce98a51be68091d3b0812cd8bde31"
+      }
+    ]
+  },
+  "L43-2024-QH15": {
+    "document_id": "L43-2024-QH15",
+    "field": "luat-dau-tu",
+    "document_type": "LUAT",
+    "type": "LUAT",
+    "title": "Luật sửa đổi, bổ sung một số điều của Luật Đất đai số 31/2024/QH15, Luật Nhà ở số 27/2023/QH15, Luật Kinh doanh bất động sản số 29/2023/QH15 và Luật Các tổ chức tín dụng số 32/2024/QH15",
+    "official_number": "43/2024/QH15",
+    "number": "43/2024/QH15",
+    "issuing_body": "Quốc hội",
+    "nhom": "1-qppl",
+    "source_file": "lien-linh-vuc/1-qppl/43-2024-QH15/ban-chuyen-doi.docx",
+    "sha256": "7d4995d99aa081a7cdeee8f5998e11c6727344d4b855143a1b5e301bad2678b5",
+    "issue_date": "2024-06-29",
+    "effective_date": "2024-08-01",
+    "dates": {
+      "promulgated": {
+        "value": "2024-06-29",
+        "evidence_node": "L43-2024-QH15::TRL"
+      },
+      "effective": {
+        "value": "2024-08-01",
+        "evidence_node": "L43-2024-QH15::D5"
+      }
+    },
+    "expected_counts": {
+      "chapters": 0,
+      "sections": 0,
+      "articles": 5,
+      "clauses": 4,
+      "points": 0,
+      "appendices": 0,
+      "tables_total": 2,
+      "tables": 2
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2024-06-29",
+      "ngay_hieu_luc": "2024-08-01",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-10-31",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.docx",
+        "sha256": "492197942cf1391257abffd7fa52f2dab86537591712772056d365cdfcea2764"
+      }
+    ]
+  },
+  "L47-2024-QH15": {
+    "document_id": "L47-2024-QH15",
+    "field": "luat-dau-tu",
+    "document_type": "LUAT",
+    "type": "LUAT",
+    "title": "Luật Quy hoạch đô thị và nông thôn",
+    "official_number": "47/2024/QH15",
+    "number": "47/2024/QH15",
+    "issuing_body": "Quốc hội",
+    "nhom": "1-qppl",
+    "source_file": "quy-hoach/1-qppl/47-2024-QH15/ban-chuyen-doi.docx",
+    "sha256": "b34a54c23c82f1e2900cae82a772c967aadf3b26b5f8651be45ddc21a8bb6a50",
+    "issue_date": "2024-11-26",
+    "effective_date": "2025-07-01",
+    "dates": {
+      "promulgated": {
+        "value": "2024-11-26",
+        "evidence_node": "L47-2024-QH15::TRL"
+      },
+      "effective": {
+        "value": "2025-07-01",
+        "evidence_node": "L47-2024-QH15::D58::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 5,
+      "sections": 7,
+      "articles": 59,
+      "clauses": 265,
+      "points": 300,
+      "appendices": 0,
+      "tables_total": 3,
+      "tables": 3
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2024-11-26",
+      "ngay_hieu_luc": "2025-07-01",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-10-31",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.docx",
+        "sha256": "4d82cd38d03c849e631ffc40eb53c1b4b3467a5bc23789cd8fdaef75e1280b36"
+      }
+    ]
+  },
+  "L58-2024-QH15": {
+    "document_id": "L58-2024-QH15",
+    "field": "luat-dau-tu",
+    "document_type": "LUAT",
+    "type": "LUAT",
+    "title": "Luật Đầu tư công",
+    "official_number": "58/2024/QH15",
+    "number": "58/2024/QH15",
+    "issuing_body": "Quốc hội",
+    "nhom": "1-qppl",
+    "source_file": "dau-tu/1-qppl/58-2024-QH15/ban-chuyen-doi.1.docx",
+    "sha256": "524dcea3187180a8c14bb9a709c79f1a0cf4e806a2ab3968e1685e4ba7568b49",
+    "issue_date": "2024-11-29",
+    "effective_date": "2025-01-01",
+    "dates": {
+      "promulgated": {
+        "value": "2024-11-29",
+        "evidence_node": "L58-2024-QH15::TRL"
+      },
+      "effective": {
+        "value": "2025-01-01",
+        "evidence_node": "L58-2024-QH15::D102::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 7,
+      "sections": 4,
+      "articles": 103,
+      "clauses": 487,
+      "points": 399,
+      "appendices": 0,
+      "tables_total": 1,
+      "tables": 1
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2024-11-29",
+      "ngay_hieu_luc": "2025-01-01",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-10-31",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.1.docx",
+        "sha256": "7ceb9abeeaa33fec073701b115fb726335c173f0166dd5802743901fd7c8760f"
+      },
+      {
+        "tep": "ban-chuyen-doi.2.docx",
+        "sha256": "572b91d9bb546ad0e3a1bb795e76fd6a1067737f10f07c86890286922fc97f0e"
+      }
+    ]
+  },
+  "L90-2025-QH15": {
+    "document_id": "L90-2025-QH15",
+    "field": "luat-dau-tu",
+    "document_type": "LUAT",
+    "type": "LUAT",
+    "title": "Luật sửa đổi, bổ sung một số điều của Luật Đấu thầu, Luật Đầu tư theo phương thức đối tác công tư, Luật Hải quan, Luật Thuế giá trị gia tăng, Luật Thuế xuất khẩu, thuế nhập khẩu, Luật Đầu tư, Luật Đầu tư công, Luật Quản lý, sử dụng tài sản công",
+    "official_number": "90/2025/QH15",
+    "number": "90/2025/QH15",
+    "issuing_body": "Quốc hội",
+    "nhom": "1-qppl",
+    "source_file": "lien-linh-vuc/1-qppl/90-2025-QH15/ban-chuyen-doi.docx",
+    "sha256": "aa9773944ffcae54690d8ad70a521cbe050c6f533c76f43968a2a20691b6fe16",
+    "issue_date": "2025-06-25",
+    "effective_date": "2025-07-01",
+    "dates": {
+      "promulgated": {
+        "value": "2025-06-25",
+        "evidence_node": "L90-2025-QH15::TRL"
+      },
+      "effective": {
+        "value": "2025-07-01",
+        "evidence_node": "L90-2025-QH15::D9::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 0,
+      "sections": 0,
+      "articles": 10,
+      "clauses": 175,
+      "points": 193,
+      "appendices": 0,
+      "tables_total": 3,
+      "tables": 3
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2025-06-25",
+      "ngay_hieu_luc": "2025-07-01",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-10-31",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.docx",
+        "sha256": "9aae90fbf3d7abbc119aefa944dcc420fa788fe64c7bfb424bed29524825d626"
+      }
+    ]
+  },
+  "L76-2025-QH15": {
+    "document_id": "L76-2025-QH15",
+    "field": "luat-dau-tu",
+    "document_type": "LUAT",
+    "type": "LUAT",
+    "title": "Luật sửa đổi, bổ sung một số điều của Luật Doanh nghiệp",
+    "official_number": "76/2025/QH15",
+    "number": "76/2025/QH15",
+    "issuing_body": "Quốc hội",
+    "nhom": "1-qppl",
+    "source_file": "lien-linh-vuc/1-qppl/76-2025-QH15/ban-chuyen-doi.docx",
+    "sha256": "1bd53dd2da2f91590964985f587e5147151f43ad3cfb4212807632d5f8b92faf",
+    "issue_date": "2025-06-17",
+    "effective_date": "2025-07-01",
+    "dates": {
+      "promulgated": {
+        "value": "2025-06-17",
+        "evidence_node": "L76-2025-QH15::TRL"
+      },
+      "effective": {
+        "value": "2025-07-01",
+        "evidence_node": "L76-2025-QH15::D2"
+      }
+    },
+    "expected_counts": {
+      "chapters": 0,
+      "sections": 0,
+      "articles": 3,
+      "clauses": 30,
+      "points": 19,
+      "appendices": 0,
+      "tables_total": 2,
+      "tables": 2
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2025-06-17",
+      "ngay_hieu_luc": "2025-07-01",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-10-30",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.docx",
+        "sha256": "a819c3b4238f3024bfd9c139354d4e90382481758fcc18103fceba9646e2b7b5"
+      }
+    ]
   }
 }

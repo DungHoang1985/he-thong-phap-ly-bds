@@ -1475,29 +1475,35 @@
   },
   {
     "id": "GOLD-UNR-008",
-    "category": "UNRESOLVED",
+    "category": "POSITIVE",
     "split": "dev",
     "source_doc": "L143-2025-QH15",
     "source_node": "L143-2025-QH15::D17::K3",
     "context_sentence": "Mức ưu đãi và thời hạn áp dụng ưu đãi đặc biệt thực hiện theo quy định của Luật Thuế thu nhập doanh nghiệp và pháp luật về đất đai.",
     "span": "Luật Thuế thu nhập doanh nghiệp",
     "mention_text": "Luật Thuế thu nhập doanh nghiệp",
-    "expected_status": "UNRESOLVED",
-    "expected_targets": [],
-    "reason": "not_in_registry"
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L67-2025-QH15::PRE"
+    ],
+    "reason": null,
+    "can_cu": "Văn bản đích vào kho ngữ liệu ở L6b nên tra được; ngoại lệ E-GD2-03."
   },
   {
     "id": "GOLD-UNR-009",
-    "category": "UNRESOLVED",
+    "category": "POSITIVE",
     "split": "holdout",
     "source_doc": "L143-2025-QH15",
     "source_node": "L143-2025-QH15::D23::K3::P-a",
     "context_sentence": "a) Đấu giá quyền sử dụng đất hai lần không thành theo quy định của Luật Đất đai;",
     "span": "Luật Đất đai",
     "mention_text": "Luật Đất đai",
-    "expected_status": "UNRESOLVED",
-    "expected_targets": [],
-    "reason": "not_in_registry"
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L31-2024-QH15::PRE"
+    ],
+    "reason": null,
+    "can_cu": "Văn bản đích vào kho ngữ liệu ở L6b nên tra được; ngoại lệ E-GD2-03."
   },
   {
     "id": "GOLD-UNR-010",
@@ -1592,16 +1598,19 @@
   },
   {
     "id": "GOLD-UNR-017",
-    "category": "UNRESOLVED",
+    "category": "POSITIVE",
     "split": "dev",
     "source_doc": "L143-2025-QH15",
     "source_node": "L143-2025-QH15::D50::K2",
     "context_sentence": "Sửa đổi, bổ sung điểm h khoản 2 Điều 12 của Luật Thuế thu nhập doanh nghiệp số 67/2025/QH15 đã được sửa đổi, bổ sung một số điều theo Luật số 116/2025/QH15, Luật số 127/2025/QH15, Luật số 133/2025/QH15 và Luật số 141/2025/QH15 như sau:",
     "span": "điểm h khoản 2 Điều 12 của Luật Thuế thu nhập doanh nghiệp số 67/2025/QH15",
     "mention_text": "điểm h khoản 2 Điều 12 của Luật Thuế thu nhập doanh nghiệp số 67/2025/QH15",
-    "expected_status": "UNRESOLVED",
-    "expected_targets": [],
-    "reason": "not_in_registry"
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L67-2025-QH15::D12::K2::P-h"
+    ],
+    "reason": null,
+    "can_cu": "Văn bản đích vào kho ngữ liệu ở L6b nên tra được; ngoại lệ E-GD2-03."
   },
   {
     "id": "GOLD-UNR-018",
@@ -2629,17 +2638,19 @@
   },
   {
     "id": "GOLD-GD1-042",
-    "category": "UNRESOLVED",
+    "category": "POSITIVE",
     "split": "dev",
     "source_doc": "ND96-2026-CP",
     "source_node": "ND96-2026-CP::D99",
     "context_sentence": "Điều 99. Sửa đổi, bổ sung, bãi bỏ một số điều của Nghị định số 19/2026/NĐ-CP ngày 14 tháng 01 năm 2026 của Chính phủ về trình tự, thủ tục thẩm định dự án quan trọng quốc gia và giám sát, đánh giá đầu tư",
     "span": "Nghị định số 19/2026/NĐ-CP",
     "mention_text": "Nghị định số 19/2026/NĐ-CP",
-    "expected_status": "UNRESOLVED",
-    "expected_targets": [],
-    "reason": "KNOWN_EXTERNAL",
-    "can_cu": "Tiêu đề Điều 99 nêu Nghị định số 19/2026/NĐ-CP, khớp mục KNOWN_EXTERNAL ND19-2026-CP trong registry, ngoài corpus nên UNRESOLVED."
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND19-2026-CP::PRE"
+    ],
+    "reason": null,
+    "can_cu": "Văn bản đích vào kho ngữ liệu ở L6b nên tra được; ngoại lệ E-GD2-03."
   },
   {
     "id": "GOLD-GD1-043",
