@@ -44,6 +44,7 @@ DAI_TU_VAN_BAN = ("luật này", "nghị định này", "thông tư này", "ngh�
 # Phân biệt hoa thường: "các luật có liên quan" (mỗi khoản sửa một luật) không thuộc nhóm này.
 RE_DIEU_SUA_DOI = re.compile(r"^Điều\s+\d+[a-z]?\.\s*(?:Sửa đổi|Bổ sung|Bãi bỏ|Thay thế)\b.*?\b(?:Luật|Bộ luật|Nghị định|Thông tư)\s")
 LY_DO_DIEU_SUA_DOI = "trong_dieu_sua_doi"
+LY_DO_BAN_CU_NGOAI_DANH_MUC = "ban_cu_ngoai_danh_muc"
 
 
 def norm_str(s: str) -> str:
@@ -85,6 +86,7 @@ class CitationEngine:
         self.canonical_docs: dict[str, Any] = {}  # doc_id -> raw json
         self.all_nodes: dict[str, dict[str, Any]] = {}  # canonical_id -> node info
         self.dieu_sua_doi: set[str] = set()  # mã Điều sửa đổi đúng một văn bản có tên
+        self.can_cu: dict[str, str] = {}  # doc_id -> các dòng "Căn cứ ..." ở đầu văn bản
 
         # Whitelists and safety lists from config
         self.followers_close: set[str] = set()
@@ -168,6 +170,13 @@ class CitationEngine:
                     continue
                 self.canonical_docs[d_id] = doc_data
                 self._index_nodes(doc_data.get("nodes", []), d_id)
+                self.can_cu[d_id] = "\n".join(
+                    norm_str(b.get("text", ""))
+                    for n in doc_data.get("nodes", [])
+                    if (n.get("canonical_id") or n.get("id") or "").endswith("::PRE")
+                    for b in n.get("blocks", [])
+                    if re.match(r"\s*Căn cứ", b.get("text", ""))
+                )
 
     def _index_nodes(self, nodes: list[dict[str, Any]], doc_id: str) -> None:
         """Recursively indexes canonical node IDs into all_nodes dictionary."""
@@ -532,6 +541,47 @@ class CitationEngine:
         # 5. External law not in registry
         return None, "UNRESOLVED", "not_in_registry"
 
+    def _ngay_ban_hanh(self, doc_id: str) -> str:
+        return (self.doc_map.get(doc_id, {}).get("hieu_luc") or {}).get("ngay_ban_hanh") or ""
+
+    def _ket_qua_doc(self, doc_id: str) -> Tuple[Optional[str], str, Optional[str]]:
+        if self.doc_map.get(doc_id, {}).get("status") == "IN_CORPUS":
+            return doc_id, "CORPUS", None
+        return doc_id, "EXTERNAL", None
+
+    def chon_ban_theo_nguon(
+        self, docref_text: str, source_doc: str, target_doc: str, res_type: str
+    ) -> Tuple[Optional[str], str, Optional[str]]:
+        """Tên văn bản không số hiệu chỉ bản mà văn bản nguồn căn cứ, không phải bản mới nhất
+        (anh Dũng, 02/11/2026; QUY-TAC mục 1.5): trước hết theo dòng "Căn cứ" đầu văn bản nguồn,
+        không có thì lấy bản đã ban hành tại thời điểm ban hành văn bản nguồn."""
+        giu = (target_doc, res_type, None)
+        ten = norm_str(docref_text)
+        if target_doc == source_doc or re.search(r"\d", ten):
+            return giu
+
+        m_cc = re.search(rf"\b{re.escape(ten)}\s+số\s+(\d+/\d+/[A-Z0-9Đ\-]+)", self.can_cu.get(source_doc, ""), re.IGNORECASE)
+        if m_cc:
+            ma = self.alias_map.get(m_cc.group(1).lower())
+            if ma == target_doc:
+                return giu
+            if ma and ma != "COLLISION":
+                return self._ket_qua_doc(ma)
+            return None, "UNRESOLVED", "not_in_registry"
+
+        ngay_nguon = self._ngay_ban_hanh(source_doc)
+        ngay_dich = self._ngay_ban_hanh(target_doc)
+        if not ngay_nguon or not ngay_dich or ngay_dich <= ngay_nguon:
+            return giu
+        cho_xet = list(self.doc_map[target_doc].get("supersedes") or [])
+        while cho_xet:
+            ma = cho_xet.pop(0)
+            ngay = self._ngay_ban_hanh(ma)
+            if ngay and ngay <= ngay_nguon:
+                return self._ket_qua_doc(ma)
+            cho_xet.extend(self.doc_map.get(ma, {}).get("supersedes") or [])
+        return None, "UNRESOLVED", LY_DO_BAN_CU_NGOAI_DANH_MUC
+
     def parse_items(self, items_text: Optional[str]) -> list[dict[str, Any]]:
         """Parses compound items string into list of individual item components.
         Fix Finding O5: Prevents cross-product propagation of clauses across unrelated articles.
@@ -799,6 +849,9 @@ class CitationEngine:
         target_doc, res_type, reason = self.resolve_docref(
             docref_text, source_doc, mention.get("next_token", "")
         )
+        # next_token "số": máy chỉ cắt tới tên, câu vẫn ghi số hiệu rõ ràng
+        if res_type in ("CORPUS", "EXTERNAL") and docref_text and mention.get("next_token") != "số":
+            target_doc, res_type, reason = self.chon_ban_theo_nguon(docref_text, source_doc, target_doc, res_type)
 
         if res_type == "AMBIGUOUS":
             return {

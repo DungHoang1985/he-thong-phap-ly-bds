@@ -149,3 +149,36 @@ class TestDieuSuaDoiVanBanKhac:
     def test_dieu_thuong_khong_doi(self, engine):
         c = _mot(engine, "Quy định tại khoản 2 Điều này không áp dụng", "L143-2025-QH15::D12::K3", "khoản 2 Điều này")
         assert (c["status"], c["targets"]) == ("VALIDATED", ["L143-2025-QH15::D12::K2"])
+
+
+class TestTenLuatTheoCanCuVaThoiDiem:
+    """Tên luật không số hiệu: theo phần Căn cứ, rồi theo thời điểm ban hành (anh Dũng, 02/11/2026)."""
+
+    def test_nghi_dinh_can_cu_luat_cu(self, engine):
+        c = _mot(engine, "theo quy định tại Điều 12 Luật Đầu tư;", "ND19-2026-CP::D98::K2", "Điều 12 Luật Đầu tư")
+        assert (c["status"], c["doc_ref"], c["targets"]) == ("UNRESOLVED", "L61-2020-QH14", [])
+
+    def test_ten_dai_hon_khong_nham_luat_khac(self, engine):
+        c = _mot(engine, "theo khoản 10 Điều 83 Luật Đầu tư công;", "ND19-2026-CP::D98::K2", "khoản 10 Điều 83 Luật Đầu tư công")
+        assert (c["status"], c["doc_ref"]) == ("VALIDATED", "L58-2024-QH15")
+
+    def test_nghi_dinh_can_cu_luat_moi_giu_lien_ket(self, engine):
+        c = _mot(engine, "theo khoản 1 Điều 30 Luật Đầu tư;", "ND96-2026-CP::D1", "khoản 1 Điều 30 Luật Đầu tư")
+        assert (c["status"], c["targets"]) == ("VALIDATED", ["L143-2025-QH15::D30::K1"])
+
+    @pytest.mark.parametrize("nut", ["L27-2023-QH15::D5", "L31-2024-QH15::D5", "L67-2025-QH15::D5", "L59-2020-QH14::D5"])
+    def test_luat_ban_hanh_truoc_143_chi_luat_61(self, engine, nut):
+        c = _mot(engine, "theo khoản 2 Điều 20 của Luật Đầu tư;", nut, "khoản 2 Điều 20 của Luật Đầu tư")
+        assert (c["status"], c["doc_ref"], c["targets"]) == ("UNRESOLVED", "L61-2020-QH14", [])
+
+    def test_luat_ban_hanh_sau_giu_lien_ket(self, engine):
+        c = _mot(engine, "theo quy định của Luật Đất đai;", "L143-2025-QH15::D5", "Luật Đất đai")
+        assert (c["status"], c["doc_ref"]) == ("VALIDATED", "L31-2024-QH15")
+
+    def test_khong_tim_duoc_ban_cu_thi_khong_lien_ket(self, engine):
+        c = _mot(engine, "theo quy định của Luật Đất đai;", "L27-2023-QH15::D5", "Luật Đất đai")
+        assert c["status"] == "UNRESOLVED" and c["targets"] == [] and c["doc_ref"] != "L31-2024-QH15"
+
+    def test_co_so_hieu_thi_theo_so_hieu(self, engine):
+        c = _mot(engine, "theo Luật Đất đai số 31/2024/QH15;", "L27-2023-QH15::D5", "Luật Đất đai")
+        assert (c["status"], c["doc_ref"]) == ("VALIDATED", "L31-2024-QH15")

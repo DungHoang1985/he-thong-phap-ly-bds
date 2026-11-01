@@ -16,6 +16,7 @@ Lập: 15/10/2026 · Kỹ sư trưởng: Claude · Người giao việc: anh Dũ
    - "Điều này", "khoản này", "điểm này" đứng một mình: không liên kết, không gắn [~]; ghi NOT_A_CITATION với reason `self_reference` — lệch v2.1 §6 vì liên kết trỏ về chính chỗ đang đọc (anh Dũng, 25/10/2026).
    - Mã biểu mẫu nêu trần ("Mẫu II.2.2") trong cùng văn bản: SAME_DOC_DEFAULT (kỹ sư trưởng phân xử, đội kiểm soát K2 đồng ý).
    - Trong Điều sửa đổi đúng một văn bản có tên ("Điều 1. Sửa đổi, bổ sung một số điều của Luật Thủy sản"), dẫn chiếu không nêu văn bản hoặc nêu "Luật này" chỉ văn bản bị sửa: UNRESOLVED, reason `trong_dieu_sua_doi`, không liên kết về văn bản đang đọc; đại từ đứng một mình vẫn NOT_A_CITATION. Điều sửa "các luật có liên quan" giữ nguyên xử lý, vì mỗi khoản sửa một luật. Liên kết tới văn bản bị sửa làm ở bảng sửa đổi (kỹ sư trưởng, siết quy tắc, 02/11/2026).
+   - Tên văn bản không số hiệu ("Luật Đầu tư") chỉ bản mà văn bản nguồn căn cứ: theo dòng "Căn cứ" đầu văn bản nguồn; không có thì lấy bản đã ban hành tại thời điểm ban hành văn bản nguồn, lần ngược theo `supersedes`. Bản đó ngoài kho ngữ liệu hoặc không tra được: UNRESOLVED, không liên kết tới bản mới (anh Dũng, 02/11/2026).
    - Tiêu đề điều của mẫu hợp đồng, quyết định trong biểu mẫu ("Điều 4. Quyền và nghĩa vụ…"): NOT_A_CITATION, explicit_exclusion (kỹ sư trưởng, theo tinh thần loại trừ văn bản tư của v2.1).
 
 ## 2. Sàn — luôn áp dụng, không ngoại lệ trừ khi có dòng ở mục 4
