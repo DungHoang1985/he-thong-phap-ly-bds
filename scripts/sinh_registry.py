@@ -146,7 +146,7 @@ def sinh(cac_the: dict[str, dict[str, Any]], cau_truc: dict[str, Any], bi_danh: 
             m: dict[str, Any] = {
                 "document_id": did, "field": ct["field"], "document_type": loai_type, "type": loai_type,
                 "title": the["ten"], "official_number": the["so_hieu"], "number": the["so_hieu"],
-                "issuing_body": the["co_quan"],
+                "issuing_body": the["co_quan"], "nhom": the["nhom"],
                 "source_file": f"{the['chu_de_chinh']}/{the['nhom']}/{ids.thu_muc_tu_doc_id(did)}/{tep_goc.name}",
                 "sha256": the["sha256"],
                 "issue_date": the["ngay_ban_hanh"], "effective_date": the["ngay_hieu_luc"],

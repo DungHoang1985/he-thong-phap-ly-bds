@@ -317,6 +317,7 @@ class StructureValidator:
             "points": len([n for n in all_nodes if n.get("type") == "POINT"]),
             "appendices": len([n for n in all_nodes if n.get("type") == "APPENDIX"]),
             "forms": len([n for n in all_nodes if n.get("type") == "FORM"]),
+            "doan": len([n for n in all_nodes if n.get("type") == "DOAN"]),
             "tables_total": count_tables_recursive(doc_json),
         }
 
@@ -387,6 +388,14 @@ class StructureValidator:
             val = int(m.group(1))
             if val != exp_val:
                 violations.append(f"Article out of sequence: got Điều {num_str}, expected Điều {exp_val}")
+
+        # Đoạn (1..N, chế độ chỉ tách đoạn: không lẫn Điều, Chương)
+        doan_nodes = [n for n in all_nodes if n.get("type") == "DOAN"]
+        for idx, dn in enumerate(doan_nodes):
+            if str(dn.get("number", "")).strip() != str(idx + 1):
+                violations.append(f"Paragraph out of sequence: got {dn.get('number')}, expected {idx + 1}")
+        if doan_nodes and (art_nodes or ch_nodes):
+            violations.append("DOAN nodes mixed with ARTICLE/CHAPTER nodes")
 
         # 3. Clauses (1..n within each Article)
         for art in art_nodes:

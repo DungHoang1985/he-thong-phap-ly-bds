@@ -151,7 +151,7 @@ _RE_CLAUSE = re.compile(r"^(?:khoan-|K)(.+)$", re.IGNORECASE)
 _RE_POINT = re.compile(r"^(?:diem-|P-)(.+)$", re.IGNORECASE)
 
 _ANCHOR_TAG_PATTERN = re.compile(
-    r"-(CH-[IVXLCDM]+|SEC-\d+|D\d+[a-z]?|dieu-\d+[a-z]?|K\d+|khoan-\d+|P-[a-z0-9đ]+|diem-[a-z0-9đ]+|PL-[IVXLCDM\d]+|FM-[A-Za-z0-9_]+|T\d+|PRE|TRL)(?=-|$)",
+    r"-(CH-[IVXLCDM]+|SEC-\d+|D\d+[a-z]?|dieu-\d+[a-z]?|K\d+|khoan-\d+|P-[a-z0-9đ]+|diem-[a-z0-9đ]+|PL-[IVXLCDM\d]+|FM-[A-Za-z0-9_]+|T\d+|PA-\d+|PRE|TRL)(?=-|$)",
     re.IGNORECASE
 )
 
@@ -177,6 +177,7 @@ def parse_canonical_id(canonical_id: str) -> dict[str, Any]:
         "appendix": None,
         "form": None,
         "table": None,
+        "paragraph": None,
         "type": "DOCUMENT",
         "segments": parts[1:],
     }
@@ -199,6 +200,9 @@ def parse_canonical_id(canonical_id: str) -> dict[str, Any]:
         elif seg_upper.startswith("FM-"):
             res["form"] = seg[3:]
             res["type"] = "FORM"
+        elif seg_upper.startswith("PA-"):
+            res["paragraph"] = seg[3:]
+            res["type"] = "DOAN"
         elif m := _RE_TABLE.match(seg):
             res["table"] = m.group(1)
             res["type"] = "TABLE"
@@ -233,6 +237,7 @@ def parse_anchor(anchor: str) -> dict[str, Any]:
         "appendix": None,
         "form": None,
         "table": None,
+        "paragraph": None,
         "type": "DOCUMENT",
         "raw_anchor": anchor,
     }
@@ -264,6 +269,9 @@ def parse_anchor(anchor: str) -> dict[str, Any]:
         elif tag_upper.startswith("FM-"):
             res["form"] = tag[3:]
             res["type"] = "FORM"
+        elif tag_upper.startswith("PA-"):
+            res["paragraph"] = tag[3:]
+            res["type"] = "DOAN"
         elif m_t := _RE_TABLE.match(tag):
             res["table"] = m_t.group(1)
             res["type"] = "TABLE"

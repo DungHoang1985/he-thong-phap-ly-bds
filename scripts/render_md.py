@@ -474,6 +474,15 @@ def generate_search_index(data_docs_dir: Path, output_file: Path):
                     "title": display,
                     "text": ch_text
                 })
+            elif t == "DOAN":
+                doan_text = " ".join(collect_node_plain_text(node))
+                if doan_text.strip():
+                    search_docs.append({
+                        "location": f"{field}/{doc_id}.html#{anchor}",
+                        "doc_id": doc_id,
+                        "title": f"{number or title} — đoạn {node.get('number')}",
+                        "text": doan_text
+                    })
             elif t == "SECTION":
                 sec_title = f"Mục {node_title}" if not node_title.startswith("Mục") else node_title
                 sec_text = " ".join(collect_node_plain_text(node))[:1500]

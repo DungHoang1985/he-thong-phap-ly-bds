@@ -29,10 +29,17 @@ import scripts.thu_vien as thu_vien
 
 W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 MC_NS = "http://schemas.openxmlformats.org/markup-compatibility/2006"
+# Nhóm 2, 3 của thư viện và mọi Công văn không dựng Chương/Điều/Khoản: mỗi đoạn, mỗi bảng là một nút DOAN (ke-hoach-L6.md mục 4).
+NHOM_CHI_TACH_DOAN = ("2-van-ban-ap-dung", "3-huong-dan-giai-dap")
 
 
 def _w(tag: str) -> str:
     return f"{{{W_NS}}}{tag}"
+
+
+def chi_tach_doan(doc_type: str, nhom: str | None) -> bool:
+    """True khi văn bản chỉ tách đoạn: thuộc nhóm 2, 3 hoặc là Công văn."""
+    return doc_type == "CONG_VAN" or nhom in NHOM_CHI_TACH_DOAN
 
 
 # ==============================================================================
@@ -204,10 +211,12 @@ class QuotationTracker:
 class DocumentStateMachine:
     """State machine processing paragraphs and tables sequentially according to legal hierarchy."""
 
-    def __init__(self, doc_id: str, doc_type: str, rules: dict[str, Any]):
+    def __init__(self, doc_id: str, doc_type: str, rules: dict[str, Any], tach_doan: bool = False):
         self.doc_id = doc_id
         self.doc_type = doc_type
         self.rules = rules
+        self.tach_doan = tach_doan
+        self.so_doan = 0
 
         self.nodes: list[dict[str, Any]] = []
         self.preamble_node: dict[str, Any] = {
@@ -265,7 +274,30 @@ class DocumentStateMachine:
             return bool(re.match(r"^(Nơi nhận:|TM\.\s+CHÍNH PHỦ|THỦ TƯỚNG)", text))
         if self.doc_type == "THONG_TU":
             return bool(re.match(r"^(Nơi nhận:|BỘ TRƯỞNG|KT\.\s+BỘ TRƯỞNG|THỨ TRƯỞNG)", text))
+        # Tên cơ quan ban hành đứng cả ở đầu văn bản ("THỦ TƯỚNG CHÍNH PHỦ"): chỉ tính sau khi đã có Điều.
+        if self.current_article is None:
+            return False
+        if self.doc_type == "NGHI_QUYET":
+            return bool(re.match(r"^(Nơi nhận:|Nghị quyết này (?:đã )?được Quốc hội|CHỦ TỊCH QUỐC HỘI|TM\.\s)", text))
+        if self.doc_type == "QUYET_DINH":
+            return bool(re.match(r"^(Nơi nhận:|(?:KT|TM|TL|Q)\.\s|THỦ TƯỚNG|BỘ TRƯỞNG|CHỦ TỊCH)", text))
         return False
+
+    def them_doan(self) -> dict[str, Any]:
+        """Thêm một nút DOAN mới vào cuối văn bản (chế độ chỉ tách đoạn)."""
+        self.so_doan += 1
+        pa_id = ids.make_id(self.doc_id, f"PA-{self.so_doan}")
+        nut = {
+            "id": pa_id,
+            "canonical_id": pa_id,
+            "anchor": ids.to_anchor(pa_id),
+            "type": "DOAN",
+            "number": str(self.so_doan),
+            "blocks": [],
+            "children": [],
+        }
+        self.nodes.append(nut)
+        return nut
 
     def start_trailer(self, first_blocks: list[dict[str, Any]]) -> None:
         """Mở nút phần cuối (TRL) và đóng mọi nút thân văn bản đang mở."""
@@ -288,6 +320,11 @@ class DocumentStateMachine:
 
     def feed_table(self, tbl_elem: etree._Element) -> None:
         """Processes a top-level table element in the document body."""
+        if self.tach_doan:
+            nut = self.them_doan()
+            self.table_counters[nut["id"]] = 1
+            nut["blocks"].append(XmlHelper.parse_table_xml(tbl_elem, ids.make_id(nut["id"], "T1"), self.table_counters))
+            return
         # Bảng "Nơi nhận / chữ ký" (NĐ 96, TT 55 đặt phần cuối trong bảng) mở nút TRL,
         # để phần cuối và danh mục kèm theo không bị gán vào khoản cuối của Điều cuối.
         if not self.in_appendix and not self.in_trailer:
@@ -308,6 +345,9 @@ class DocumentStateMachine:
         """Processes a paragraph element in the document body."""
         text = XmlHelper.extract_p_text(p_elem)
         if not text:
+            return
+        if self.tach_doan:
+            self.them_doan()["blocks"].append({"kind": "para", "text": text, "bullet": False})
             return
         bold = XmlHelper.is_p_bold(p_elem)
 
@@ -580,7 +620,8 @@ class IngestEngine:
             raise ValueError(f"word/document.xml has no <w:body> element in {doc_id}")
 
         doc_type = meta.get("type") or meta.get("document_type") or "LUAT"
-        sm = DocumentStateMachine(doc_id=doc_id, doc_type=doc_type, rules=rules)
+        sm = DocumentStateMachine(doc_id=doc_id, doc_type=doc_type, rules=rules,
+                                  tach_doan=chi_tach_doan(doc_type, meta.get("nhom")))
 
         for child in body:
             if child.tag == _w("tbl"):

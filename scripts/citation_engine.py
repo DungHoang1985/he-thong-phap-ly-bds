@@ -248,7 +248,13 @@ class CitationEngine:
         self.compound_items = rf"{self.single_item}(?:\s*(?:,|và|hoặc)\s*{self.single_item})*"
 
         # Document reference patterns
-        self.doc_pronouns = r"\b(?:Luật|luật|Nghị\s+định|nghị\s+định|Thông\s+tư|thông\s+tư)\s+này\b"
+        self.doc_pronouns = (
+            r"\b(?:Luật|luật|Nghị\s+định|nghị\s+định|Thông\s+tư|thông\s+tư"
+            r"|Nghị\s+quyết|nghị\s+quyết|Quyết\s+định|quyết\s+định|Công\s+văn|công\s+văn)\s+này\b"
+        )
+        # Số hiệu Nghị quyết, Quyết định, Công văn: có thể không có năm ("222/QĐ-TTg", "1153/BNNMT-QLĐĐ");
+        # ký hiệu bắt đầu bằng chữ hoa (bật lại phân biệt hoa thường) để không nhận "3/tháng".
+        so_hieu_vb = r"\d+/(?:\d{4}/)?(?-i:[A-ZĐ][A-Za-zĐ0-9\-]*)"
 
         # Official titles and external normative documents
         self.doc_names = (
@@ -275,6 +281,7 @@ class CitationEngine:
             r"|Nghị\s+định(?:\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+|\s+\d+/\d+)?"
             r"|Thông\s+tư(?:\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+|\s+\d+/\d+)?"
             r"|Quyết\s+định\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+"
+            rf"|(?:Nghị\s+quyết|Quyết\s+định|Công\s+văn)\s+(?:số\s+)?{so_hieu_vb}"
             r"|Luật\s+số\s+\d+/\d+/[A-Z0-9Đ\-]+"
             r"|(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+"
             r")"
@@ -287,7 +294,7 @@ class CitationEngine:
             rf"(?P<items>{self.compound_items})"
             rf"(?:\s*(?:(?P<conn>của|tại|theo|quy định tại|ban hành kèm theo)\s+)?(?P<docref>{self.full_docref}))?"
             rf"|(?P<standalone_conn>theo\s+quy\s+định\s+của|quy\s+định\s+tại|căn\s+cứ\s+(?:vào\s+)?|áp\s+dụng\s+(?:theo\s+)?quy\s+định\s+của|hướng\s+dẫn\s+thi\s+hành|thay\s+thế|bãi\s+bỏ(?:\s+toàn\s+bộ)?)\s+(?P<standalone_doc>{self.full_docref})"
-            rf"|(?P<formal_doc>Luật\s+số\s+\d+/\d+/[A-Z0-9Đ\-]+|Nghị\s+định\s+số\s+\d+/\d+/[A-Z0-9Đ\-]+|Thông\s+tư\s+số\s+\d+/\d+/[A-Z0-9Đ\-]+|Quyết\s+định\s+số\s+\d+/\d+/[A-Z0-9Đ\-]+|Bộ\s+luật\s+Dân\s+sự|Bộ\s+luật\s+Lao\s+động|Luật\s+Đất\s+đai|Luật\s+Xây\s+dựng|Luật\s+Đấu\s+thầu)",
+            rf"|(?P<formal_doc>Luật\s+số\s+\d+/\d+/[A-Z0-9Đ\-]+|Nghị\s+định\s+số\s+\d+/\d+/[A-Z0-9Đ\-]+|Thông\s+tư\s+số\s+\d+/\d+/[A-Z0-9Đ\-]+|Quyết\s+định\s+số\s+\d+/\d+/[A-Z0-9Đ\-]+|(?:Nghị\s+quyết|Quyết\s+định|Công\s+văn)\s+số\s+{so_hieu_vb}|Bộ\s+luật\s+Dân\s+sự|Bộ\s+luật\s+Lao\s+động|Luật\s+Đất\s+đai|Luật\s+Xây\s+dựng|Luật\s+Đấu\s+thầu)",
             re.IGNORECASE | re.UNICODE,
         )
 
@@ -312,7 +319,7 @@ class CitationEngine:
         """Checks if citation targets an excluded private document (Row 13)."""
         if docref_part:
             d_lower = docref_part.lower()
-            if any(term in d_lower for term in ["luật", "nghị định", "thông tư", "bộ luật"]):
+            if any(term in d_lower for term in ["luật", "nghị định", "thông tư", "bộ luật", "nghị quyết", "quyết định", "công văn"]):
                 return False
 
         window = text[start:min(len(text), end + 30)].lower()
@@ -386,6 +393,10 @@ class CitationEngine:
                     and re.fullmatch(r"Điều\s+\d+[a-z]?", raw_text, re.IGNORECASE)
                     and text[end:].lstrip()[:1] in (".", ":")):
                 is_excl = True
+            # "Quyết định này" trong mẫu văn bản chỉ chính mẫu đó, không phải văn bản chứa mẫu.
+            if ("::FM-" in source_node and docref_part
+                    and norm_str(docref_part).lower() in ("quyết định này", "nghị quyết này", "công văn này")):
+                is_excl = True
 
             mentions.append({
                 "raw_text": raw_text,
@@ -418,13 +429,16 @@ class CitationEngine:
         clean_lower = clean.lower()
 
         # 1. Document Pronouns: "Luật này", "Nghị định này", "Thông tư này"
-        if clean_lower in ("luật này", "nghị định này", "thông tư này"):
+        if clean_lower in ("luật này", "nghị định này", "thông tư này", "nghị quyết này", "quyết định này", "công văn này"):
             curr_doc_info = self.doc_map.get(source_doc, {})
             curr_type = curr_doc_info.get("type")
             expected_type = {
                 "luật này": "LUAT",
                 "nghị định này": "NGHI_DINH",
                 "thông tư này": "THONG_TU",
+                "nghị quyết này": "NGHI_QUYET",
+                "quyết định này": "QUYET_DINH",
+                "công văn này": "CONG_VAN",
             }.get(clean_lower)
 
             if curr_type == expected_type:
@@ -486,7 +500,7 @@ class CitationEngine:
                 return None, "AMBIGUOUS", "unknown_follower"
 
         # 4. Check if it contains an official number
-        m_num = re.search(r"\b\d+/\d+/[A-Z0-9Đ\-]+\b", clean)
+        m_num = re.search(r"\b\d+/(?:\d+/)?[A-Z0-9Đ][A-Za-z0-9Đ\-]*\b", clean)
         if m_num:
             num_str = m_num.group(0).lower()
             if num_str in self.alias_map:
