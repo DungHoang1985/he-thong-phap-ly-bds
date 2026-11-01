@@ -64,6 +64,23 @@ Theo phương án 1.3 (bảng cổng GĐ2a). Máy chạy lại toàn bộ C1–C
 | A7 | Bundle Git khớp cây làm việc | KHỚP (nhánh `main`, mốc `goc-project7`, `quy-tac-gd1`, `cong-gd1-dat`; 0 tệp khác, thiếu, thừa) | `kiem_bundle.py` |
 | A8 | `TINH-TRANG.md` tự sinh, khớp nguồn | `sinh_tinh_trang.py --kiem` khớp | `sinh_tinh_trang.py` |
 
+## 3b. Cổng giai đoạn 2b — máy kiểm bằng `python scripts/kiem_cong.py --gd 2b`
+
+Theo `ke-hoach-L6.md` mục 5 (anh Dũng duyệt 31/10/2026). Máy chạy lại C1–C11, H1, A1–A8 rồi các tiêu chí dưới. **Hiện là khung trống:** mọi B báo "CHƯA KIỂM" (tính là chưa đạt, nên cổng GĐ2b chưa thể đạt) cho tới khi bước ghi ở cột cuối lập máy kiểm. Báo cáo: `data/reports/cong_gd2b.json`.
+
+| Mã | Tiêu chí | Ngưỡng | Máy kiểm lập ở |
+|---|---|---|---|
+| B0 | C1–C11, H1, A1–A8 vẫn đạt trên kho ngữ liệu mới | đạt hết | L6d |
+| B1 | Văn bản mới qua Gate 1–4; đếm máy hai cách khớp; mẫu người kiểm | 100% | L6b |
+| B2 | Mã nút trong mọi sua-doi.yaml có thật; anh duyệt bảng | 100% | L6c |
+| B3 | Ca tại ngày X cấp điều khoản, viết mù, khóa băm | ≥ 20 ca, đạt hết | L6c |
+| B4 | Kiểm tay theo cặp, mẫu phân tầng | tổng 60 liên kết; 0 sai | L6d |
+| B5 | Kích thước chỉ mục, thời gian mở trang | theo ngưỡng chốt ở L6b | L6b |
+| B6 | tra_cuu.py, kiem_phieu.py có kiểm thử đột biến | đạt mọi lần chạy | L6c |
+| B7 | Câu mở 8, 9, 13, 14, 22, 23; A3 ý 1, 3, 7 | mỗi việc có kiểm thử | L6d |
+
+Bộ nạp theo nhóm thư viện (L6a): nhóm 1 dựng Chương/Điều/Khoản/Điểm; nhóm 2, 3 và mọi Công văn chỉ tách đoạn — mỗi đoạn, mỗi bảng là một nút `DOAN`, mã `<doc_id>::PA-<n>`, đếm liên tục từ 1, không lẫn nút Điều, Chương (Gate 1 kiểm). `metadata.json` mang trường `nhom` lấy từ thẻ.
+
 ## 4. Ngoại lệ đã duyệt
 
 Mỗi dòng: kiểm thử hoặc quy tắc bị nới, lý do, điều kiện thay thế (phải chặt bằng hoặc hơn về nội dung), người duyệt.
@@ -77,6 +94,7 @@ Mỗi dòng: kiểm thử hoặc quy tắc bị nới, lý do, điều kiện th
 | E-GD1-05 | QUY-TAC §2.6 · `docs/js/legal_ai.js` | Trợ lý chat của cổng được gọi dịch vụ AI qua mạng | Quyết định 4 của phương án (12/10/2026): giữ trợ lý cho hỏi đáp văn bản công khai, có cảnh báo không nhập thông tin dự án, bật chặn huấn luyện trên OpenRouter | Phần tra cứu, liên kết, tìm kiếm vẫn chạy offline (Gate 2 đếm 0 tài nguyên ngoài); trợ lý không gửi gì khi chưa có khóa do người dùng nhập | anh Dũng (quyết định phương án 12/10/2026) | 25/10/2026 |
 | E-GD1-06 | `tests/test_toc_scroll.py` · `test_mkdocs_clean_build` | Bỏ `assert os.path.exists(MKDOCS_BIN)` (đường dẫn `.venv/Scripts/mkdocs.exe` chỉ có trên Windows) | Phụ thuộc máy cụ thể (QUY-TAC 1.3c) | Chạy mkdocs bằng chính Python đang chạy kiểm thử, vẫn đòi dựng thành công | K1 (k1/ket-qua-k1.md), 25/10/2026 | 25/10/2026 |
 | E-GD1-07 | `tests/gold_set_citations.json` (11 ca: GOLD-SDD-026…030, GOLD-GD1-001, 016, 018, 021, 028, 029, liệt kê ở `tests/gold_set_sua_doi.json`); `tests/test_gold_set_gd1.py` · `test_all_133_ids_exist_once_and_hashes_unchanged`, `test_toan_bo_ca_vang_khoa_ma_bam_gd1` | Nút nguồn `TT55-2026::D5::K3` → `TT55-2026::TRL`; vị trí bảng `o_bang.block` 4 → 3 (6 ca trong ô bảng); sửa câu căn cứ GD1-001. Hai kiểm thử khóa nhận ca sửa nhiều lần nếu các dòng sổ sửa đổi nối đúng mã băm | Kiểm tay H1 (25/10/2026) bắt sai 5/30: bảng Danh mục mẫu và khối Nơi nhận của TT 55 bị gán vào khoản 3 Điều 5 (điều khoản thi hành); ca vàng đã chép theo cấu trúc sai này. Đích và trạng thái của 11 ca không đổi | Mỗi bước sửa ghi mã băm cũ, mới; máy kiểm cổng đòi mọi bước viện ngoại lệ đã duyệt; thêm `tests/test_phan_cuoi_van_ban.py` (12 kiểm thử, cả đột biến trên văn bản giả) — chạy trên mã cũ thì 9/12 hỏng (3 còn đạt: 2 kiểm thử của Luật 143 và 1 kiểm thử đối chứng) | anh Dũng, 25/10/2026 | 25/10/2026 |
+| E-GD2-02 | `tests/test_kiem_cong_gd.py` · `test_dot_bien_gd_khong_co_bi_tu_choi` | Giá trị thử `--gd 2b` → `--gd 3`; giữ nguyên câu kiểm tra | Kiểm thử trái việc đã duyệt ở `ke-hoach-L6.md` (QUY-TAC 1.3a): nó đòi `2b` bị từ chối trong khi L6a phải thêm bộ `--gd 2b` | Vẫn đòi giai đoạn chưa khai báo bị từ chối, mã thoát 2; thêm các ca đột biến khung GĐ2b trong cùng tệp | chờ anh Dũng xác nhận | 01/11/2026 |
 | E-GD2-01 | Đổi mã văn bản một lần (GĐ2a): `tests/cdp_eval.py`, `tests/gold_set_citations.json`, `tests/test_adversarial_m8.js`, `tests/test_adversarial_m8_cdp.py`, `tests/test_anchor_stress.py`, `tests/test_challenger_m6_it2.js`, `tests/test_challenger_m8_2.js`, `tests/test_citation_cases.py`, `tests/test_citation_stress.py`, `tests/test_e2e_portal.py`, `tests/test_final_acceptance.js`, `tests/test_final_acceptance.py`, `tests/test_gate4_ranh_gioi_nut.py`, `tests/test_gold_set_gd1.py`, `tests/test_ids.py`, `tests/test_kiem_bao_mat.py`, `tests/test_live_cdp_m7.py`, `tests/test_live_cdp_m8.py`, `tests/test_m1_staging.py`, `tests/test_m2_ingest.py`, `tests/test_m4_render.py`, `tests/test_mutations.py`, `tests/test_offline_search.py`, `tests/test_phan_cuoi_van_ban.py`, `tests/test_search.js`, `tests/test_search_adversarial.js`, `tests/test_search_challenger_it2.js`, `tests/test_search_stress.js`, `tests/test_toc.js`, `tests/test_toc_adversarial_m7.py`, `tests/test_toc_scroll.py`, `tests/test_ux.js`, `tests/test_ux_enhancements.py`, `tests/verify_m1_mutations.py`; `tests/test_gold_set_gd1.py` · `test_all_133_ids_exist_once_and_hashes_unchanged`, `test_toan_bo_ca_vang_khoa_ma_bam_gd1`; mọi tệp mã nguồn, cấu hình, JS | Mã kiểu cũ của Project 7 (`L143-2025`, `ND96-2026`, `TT55-2026`, `L61-2020`, `LDTC`, `LDN-2020`, `LKDBDS-2023`, `ND31-2021`, `ND19-2025`, `ND19-2026`, `ND239-2025`, `TT03-2021`, `TT25-2023`, `TT06-2025`) → mã K1 có cơ quan ban hành (`L143-2025-QH15`, `ND96-2026-CP`, `TT55-2026-BTC`, `L61-2020-QH14`, `L39-2019-QH14`, `L59-2020-QH14`, `L29-2023-QH15`, `ND31-2021-CP`, `ND19-2025-CP`, `ND19-2026-CP`, `ND239-2025-CP`, `TT03-2021-BKHDT`, `TT25-2023-BKHDT`, `TT06-2025-BKHDT`) bằng `scripts/doi_ma.py` theo bảng `ids.MA_CU`; 181 ca vàng đổi mã trong `source_doc`, `source_node`, `expected_targets`, khóa băm lại; câu kiểm tra có mã cũ trong các tệp kiểm thử trên đổi theo cùng cách | KHO-02 1.4.0 mục 14 (quyết định L0, 25/10/2026): mã phải đọc ra cơ quan ban hành; ngoại lệ duy nhất cho phép đổi mã đã cấp là đợt đổi này | Chỉ thay nguyên văn mã theo bảng ánh xạ, không đổi ngữ cảnh, đích, trạng thái, số câu kiểm tra; mỗi ca vàng ghi mã băm cũ và mới vào `tests/gold_set_sua_doi.json`; `doi_ma.py --kiem` đòi 0 mã cũ còn lại ngoài tệp lịch sử; `tests/test_ma_k1.py` đòi mọi `doc_id` theo K1 và khớp thẻ thư viện; cổng GĐ1 chạy lại phải đạt 12/12 | anh Dũng (duyệt nguyên tắc 25/10/2026; xác nhận lần cuối 25/10/2026, cuộc L4b) | 25/10/2026 |
 
 Anh Dũng xác nhận cả 6 ngoại lệ E-GD1-01 … 06 ngày 25/10/2026. Anh Dũng duyệt E-GD1-07 ngày 25/10/2026 (sau kiểm tay H1 lần 1). Anh Dũng xác nhận lần cuối E-GD2-01 ngày 25/10/2026 (cuộc L4b).
@@ -95,6 +113,7 @@ python -m venv .venv
 python scripts/build_all.py --clean
 python scripts/kiem_cong.py                          (cổng GĐ1 đầy đủ)
 python scripts/kiem_cong.py --gd 2a --tu-cam <tệp>   (cổng GĐ2a)
+python scripts/kiem_cong.py --gd 2b --tu-cam <tệp>   (cổng GĐ2b, khung trống: B0–B7 CHƯA KIỂM)
 python scripts/sinh_registry.py --ghi | --kiem        (registry.json, metadata.json từ thẻ thư viện)
 python scripts/doi_ma.py --kiem                      (0 mã văn bản kiểu cũ còn lại)
 python scripts/hieu_luc.py --doc-id <doc_id> --ngay YYYY-MM-DD   (hiệu lực cấp văn bản tại ngày X, từ thẻ)

@@ -7,6 +7,7 @@ công cụ mới chưa đăng ký, khóa bí mật cấy vào mã, bundle lệch
 """
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -40,7 +41,7 @@ def test_tham_so_gd_mac_dinh_la_1_va_ten_bao_cao():
 
 
 def test_dot_bien_gd_khong_co_bi_tu_choi():
-    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "kiem_cong.py"), "--gd", "2b"],
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "kiem_cong.py"), "--gd", "3"],
                        capture_output=True, text=True, encoding="utf-8", cwd=str(ROOT))
     assert r.returncode == 2 and "invalid choice" in r.stderr
 
@@ -58,6 +59,54 @@ def test_dot_bien_ket_luan_mot_tieu_chi_chua_dat(ma, kq):
     assert kc.ket_luan(tc) is True
     next(x for x in tc if x["ma"] == ma)["ket_qua"] = kq
     assert kc.ket_luan(tc) is False
+
+
+# ------------------------------------------------------------ khung GĐ2b (L6a)
+
+MA_B = [f"B{i}" for i in range(8)]
+
+
+def test_tham_so_gd_2b_va_ten_bao_cao():
+    assert kc.tao_tham_so().parse_args(["--gd", "2b"]).gd == "2b"
+    assert kc.duong_ra_mac_dinh("2b").name == "cong_gd2b.json"
+
+
+def test_khung_gd2b_du_ma_va_moi_tieu_chi_chua_kiem():
+    tc = kc.tieu_chi_gd2b()
+    assert [x["ma"] for x in tc] == MA_B
+    assert all(x["ket_qua"] == CHUA_KIEM and x["bang_chung"]["ly_do"] for x in tc)
+
+
+def test_khung_gd2b_khop_muc_3b_quy_tac():
+    s = (ROOT / "QUY-TAC.md").read_text(encoding="utf-8")
+    muc = s[s.index("## 3b."):s.index("## 4.")]
+    assert re.findall(r"^\| (B\d) \|", muc, re.M) == MA_B
+    for ma, ten, _, _ in kc.KHUNG_GD2B:
+        assert re.search(rf"^\| {ma} \| {re.escape(ten)} \|", muc, re.M), ma
+
+
+def test_dot_bien_khung_gd2b_mac_dinh_khong_dat():
+    assert kc.ket_luan(_gd1() + [_tc(f"A{i}") for i in range(1, 9)] + kc.tieu_chi_gd2b()) is False
+
+
+@pytest.mark.parametrize("ma", MA_B)
+def test_dot_bien_ket_luan_moi_tieu_chi_b_con_chua_kiem(ma):
+    tc = _gd1() + [_tc(f"A{i}") for i in range(1, 9)] + [_tc(m) for m in MA_B]
+    assert kc.ket_luan(tc) is True
+    next(x for x in tc if x["ma"] == ma)["ket_qua"] = CHUA_KIEM
+    assert kc.ket_luan(tc) is False
+
+
+@pytest.mark.parametrize("gd,co_a,co_b", [("1", False, False), ("2a", True, False), ("2b", True, True)])
+def test_tieu_chi_theo_gd(monkeypatch, gd, co_a, co_b):
+    monkeypatch.setattr(kc, "tieu_chi_gd2a", lambda *a: [_tc("A1")])
+    ma = [x["ma"] for x in kc.tieu_chi_theo_gd(gd, [], [], {}, None)]
+    assert ("A1" in ma) is co_a and (ma[-8:] == MA_B) is co_b
+
+
+def test_thu_tu_c_h_a_b():
+    tc = [_tc("B0"), _tc("A2"), _tc("B7"), _tc("H1"), _tc("C10")]
+    assert [x["ma"] for x in sorted(tc, key=kc.thu_tu)] == ["C10", "H1", "A2", "B0", "B7"]
 
 
 def test_thu_tu_c_h_a():

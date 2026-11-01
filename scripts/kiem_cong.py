@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-scripts/kiem_cong.py — Máy kiểm cổng theo giai đoạn: GĐ1 (QUY-TAC.md mục 3) và GĐ2a (mục 3a).
+scripts/kiem_cong.py — Máy kiểm cổng theo giai đoạn: GĐ1 (QUY-TAC.md mục 3), GĐ2a (mục 3a), GĐ2b (mục 3b).
 
 Chạy từ thư mục gốc mã nguồn:
     python scripts/kiem_cong.py                 # cổng GĐ1 đầy đủ (dựng 2 lần, pytest 3 lần)
     python scripts/kiem_cong.py --gd 2a         # cổng GĐ2a: chạy lại C1–C11, H1 rồi A1–A8
+    python scripts/kiem_cong.py --gd 2b         # cổng GĐ2b: thêm B0–B7 (khung trống, báo CHƯA KIỂM)
     python scripts/kiem_cong.py --nhanh         # dựng 1 lần, pytest 1 lần, bỏ C10
     python scripts/kiem_cong.py --ra duong/dan/ket-qua.json
-Báo cáo mặc định: data/reports/cong_gd<giai đoạn>.json (cong_gd1.json, cong_gd2a.json).
-Cổng GĐ2b lập ở bước L6.
+Báo cáo mặc định: data/reports/cong_gd<giai đoạn>.json (cong_gd1.json, cong_gd2a.json, cong_gd2b.json).
 
 Mã thoát: 0 = mọi tiêu chí máy đạt; 1 = có tiêu chí không đạt; 2 = không chạy được.
 
@@ -478,7 +478,7 @@ def kiem_tay() -> dict:
 
 # ------------------------------------------------------------------ GĐ2a (QUY-TAC.md mục 3a)
 
-GIAI_DOAN = ("1", "2a")
+GIAI_DOAN = ("1", "2a", "2b")
 MOC_GD2A = "cong-gd1-dat"
 # Công cụ mới của GĐ2a → tệp kiểm thử đột biến. Công cụ mới trong scripts/ không có ở đây thì A6 không đạt.
 CONG_CU_MOI = {
@@ -496,6 +496,7 @@ CONG_CU_MOI = {
     "scripts/hieu_luc.py": "tests/test_hieu_luc_tai_ngay.py",
     # L6a
     "scripts/so_tu_dong.py": "tests/test_so_tu_dong.py",
+    "scripts/ingest.py": "tests/test_nap_nhom_2_3.py",
 }
 TEP_CA_A4 = "tests/ca_tai_ngay_a4.json"
 TEP_KHOA_A4 = "tests/ca_tai_ngay_a4_khoa.json"
@@ -518,13 +519,13 @@ def duong_ra_mac_dinh(gd: str) -> Path:
 
 
 def ket_luan(tc: list[dict]) -> bool:
-    """Phần máy đạt khi mọi tiêu chí máy (C…, A…) ĐẠT; CHƯA KIỂM là chưa đạt. H… là kiểm tay."""
-    may = [x for x in tc if x["ma"][0] in "CA"]
+    """Phần máy đạt khi mọi tiêu chí máy (C…, A…, B…) ĐẠT; CHƯA KIỂM là chưa đạt. H… là kiểm tay."""
+    may = [x for x in tc if x["ma"][0] in "CAB"]
     return bool(may) and all(x["ket_qua"] == DAT for x in may)
 
 
 def thu_tu(x: dict):
-    return ({"C": 0, "H": 1, "A": 2}.get(x["ma"][0], 3), int(x["ma"][1:]))
+    return ({"C": 0, "H": 1, "A": 2, "B": 3}.get(x["ma"][0], 4), int(x["ma"][1:]))
 
 
 def a1_gd1_doc_thu_vien(tc: list[dict], goc: Path = ROOT) -> dict:
@@ -810,12 +811,38 @@ def tieu_chi_gd2a(tc: list[dict], ket_qua_py: list[dict], js: dict, a) -> list[d
     ]
 
 
+# Khung cổng GĐ2b (QUY-TAC.md mục 3b, ke-hoach-L6.md mục 5): (mã, tiêu chí, ngưỡng, bước làm máy kiểm).
+KHUNG_GD2B = (
+    ("B0", "C1–C11, H1, A1–A8 vẫn đạt trên kho ngữ liệu mới", "đạt hết", "L6d"),
+    ("B1", "Văn bản mới qua Gate 1–4; đếm máy hai cách khớp; mẫu người kiểm", "100%", "L6b"),
+    ("B2", "Mã nút trong mọi sua-doi.yaml có thật; anh duyệt bảng", "100%", "L6c"),
+    ("B3", "Ca tại ngày X cấp điều khoản, viết mù, khóa băm", "≥ 20 ca, đạt hết", "L6c"),
+    ("B4", "Kiểm tay theo cặp, mẫu phân tầng", "tổng 60 liên kết; 0 sai", "L6d"),
+    ("B5", "Kích thước chỉ mục, thời gian mở trang", "theo ngưỡng chốt ở L6b", "L6b"),
+    ("B6", "tra_cuu.py, kiem_phieu.py có kiểm thử đột biến", "đạt mọi lần chạy", "L6c"),
+    ("B7", "Câu mở 8, 9, 13, 14, 22, 23; A3 ý 1, 3, 7", "mỗi việc có kiểm thử", "L6d"),
+)
+
+
+def tieu_chi_gd2b() -> list[dict]:
+    """Khung trống: mọi B báo CHƯA KIỂM, nên cổng GĐ2b chưa thể đạt cho tới khi có máy kiểm."""
+    return [a_chua_lam(ma, ten, nguong, buoc) for ma, ten, nguong, buoc in KHUNG_GD2B]
+
+
+def tieu_chi_theo_gd(gd: str, tc: list[dict], ket_qua_py: list[dict], js: dict, a) -> list[dict]:
+    """Tiêu chí thêm sau C1–C11, H1: GĐ2a thêm A1–A8; GĐ2b thêm A1–A8 rồi B0–B7."""
+    if gd == "1":
+        return []
+    ra = tieu_chi_gd2a(tc, ket_qua_py, js, a)
+    return ra + tieu_chi_gd2b() if gd == "2b" else ra
+
+
 def tao_tham_so() -> argparse.ArgumentParser:
     du_an = ROOT.parent
     bundle_md = du_an / "00-ban-giao" / "ma-nguon-git.bundle"
     kho_md = Path("D:/CLAUDE")
-    ap = argparse.ArgumentParser(description="Máy kiểm cổng theo giai đoạn (QUY-TAC.md mục 3, 3a)")
-    ap.add_argument("--gd", choices=GIAI_DOAN, default="1", help="giai đoạn: 1 (mặc định) hoặc 2a; 2b lập ở L6")
+    ap = argparse.ArgumentParser(description="Máy kiểm cổng theo giai đoạn (QUY-TAC.md mục 3, 3a, 3b)")
+    ap.add_argument("--gd", choices=GIAI_DOAN, default="1", help="giai đoạn: 1 (mặc định), 2a hoặc 2b")
     ap.add_argument("--nhanh", action="store_true", help="dựng 1 lần, pytest 1 lần, bỏ C10")
     ap.add_argument("--so-lan-pytest", type=int, default=3)
     ap.add_argument("--moc", default="goc-project7", help="mốc Git để so kiểm thử (mặc định goc-project7)")
@@ -914,8 +941,7 @@ def main() -> int:
     h1 = kiem_tay()
     tc.append(tieu_chi("H1", "Anh Dũng kiểm tay 30 liên kết", "0 sai", h1.pop("ket_qua"), h1))
 
-    if a.gd == "2a":
-        tc.extend(tieu_chi_gd2a(tc, ket_qua_cac_lan, js, a))
+    tc.extend(tieu_chi_theo_gd(a.gd, tc, ket_qua_cac_lan, js, a))
     tc.sort(key=thu_tu)
     dat_may = ket_luan(tc)
     bao_cao = {"cong": "GĐ" + a.gd, "thoi_diem": datetime.now(timezone.utc).isoformat(timespec="seconds"),
