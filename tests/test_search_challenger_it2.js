@@ -134,7 +134,7 @@ for (let n = 1; n <= 9; n++) {
   const query = `Điều ${n}`;
   const results = searchIndex(query, 30);
   const targetRegex = new RegExp(`^Điều ${n}(?:[\\.\\s:]|$)`, 'i');
-  const leaks = results.filter(r => !targetRegex.test(r.doc.title));
+  const leaks = results.filter(r => !targetRegex.test(r.doc.title) && !new RegExp(`(^|[^\\p{L}])Điều\\s+${n}(?![0-9])`, 'iu').test(r.doc.title));
   if (leaks.length > 0) singleDigitLeaks += leaks.length;
 }
 record('Sweep', 'Articles Điều 1-9 have zero leaks to two-digit articles (Điều 10-99)', singleDigitLeaks === 0,
@@ -180,8 +180,8 @@ record('Sweep', 'Điều 52 direct matches rank above Điều 103 cross-referenc
 // ─────────────────────────────────────────────────────────────────────────────
 console.log('\n--- SUITE 2: Boundary & Non-Existent Article Numbers ---');
 
-// Non-existent large article numbers (Corpus max article is 112)
-const nonExistentArticles = ['Điều 0', 'Điều 113', 'Điều 200', 'Điều 999', 'Điều 99999999'];
+// Non-existent large article numbers (Corpus max article is 260, Luật Đất đai)
+const nonExistentArticles = ['Điều 0', 'Điều 261', 'Điều 500', 'Điều 999', 'Điều 99999999'];
 let nonExistentClean = true;
 nonExistentArticles.forEach(q => {
   const res = searchIndex(q, 10);

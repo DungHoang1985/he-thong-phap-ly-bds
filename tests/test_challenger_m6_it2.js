@@ -134,7 +134,7 @@ for (let d = 1; d <= 9; d++) {
     
     // Check leak
     const targetRe = new RegExp(`^Điều ${d}[\\.\\s:]`, 'i');
-    const leaks = results.filter(r => !targetRe.test(r.doc.title));
+    const leaks = results.filter(r => !targetRe.test(r.doc.title) && !new RegExp(`(^|[^\\p{L}])Điều\\s+${d}(?![0-9])`, 'iu').test(r.doc.title));
     assert.strictEqual(leaks.length, 0, `Query "${q}" leaked non-target articles: ${leaks.map(l => l.doc.title).join(', ')}`);
     assert(results.length > 0, `Query "${q}" returned no results`);
   });

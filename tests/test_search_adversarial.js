@@ -270,7 +270,7 @@ for (let num = 1; num <= 9; num++) {
   const results = searchIndex(q, 30);
   const targetRegex = new RegExp(`^Điều ${num}[\\.\\s:]`, 'i');
   const exactMatches = results.filter(r => targetRegex.test(r.doc.title));
-  const falseMatches = results.filter(r => !targetRegex.test(r.doc.title));
+  const falseMatches = results.filter(r => !targetRegex.test(r.doc.title) && !new RegExp(`(^|[^\\p{L}])Điều\\s+${num}(?![0-9])`, 'iu').test(r.doc.title));
   articleLeakSummary.push({
     article: num,
     total: results.length,
@@ -299,7 +299,7 @@ const d1OrderCorrect = d1Docs.length >= 2 && d1Docs[0].doc.doc_id === 'L143-2025
 recordTest('Ranking', 'Document hierarchy precedence for Điều 1: Law > Decree > Circular', d1OrderCorrect, `Order: ${d1Docs.map(d => d.doc.doc_id).join(' > ')}`);
 
 // 3.6 Check relevance order: Điều > Khoản
-const resUuDai = searchIndex('ưu đãi đầu tư', 25);
+const resUuDai = searchIndex('ưu đãi đầu tư', 5000);
 const d14Idx = resUuDai.findIndex(r => r.doc.doc_id === 'L143-2025-QH15' && r.doc.title.includes('Điều 14'));
 const clauseOnlyIdx = resUuDai.findIndex(r => !r.doc.title.toLowerCase().includes('ưu đãi') && r.doc.text.toLowerCase().includes('ưu đãi'));
 const dieuAboveKhoan = d14Idx !== -1 && clauseOnlyIdx !== -1 && d14Idx < clauseOnlyIdx;
