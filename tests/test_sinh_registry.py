@@ -69,13 +69,15 @@ def test_moi_doc_id_theo_k1_va_khop_the(sinh_ra, cac_the):
     for did, m in meta.items():
         assert m["sha256"] == cac_the[did]["sha256"]
         assert m["issue_date"] == cac_the[did]["ngay_ban_hanh"]
-        assert m["source_file"].endswith("/original.docx")
+        assert m["source_file"].endswith("/" + (m["tep_doc"][0]["tep"] if "tep_doc" in m else "original.docx"))
 
 
 def test_trong_corpus_va_ngoai(sinh_ra):
     reg, meta = sinh_ra
     tt = {d["doc_id"]: d["status"] for d in reg["documents"]}
-    assert set(meta) == {k for k, v in tt.items() if v == "IN_CORPUS"} == {"L143-2025-QH15", "ND96-2026-CP", "TT55-2026-BTC"}
+    trong_corpus = {k for k, v in tt.items() if v == "IN_CORPUS"}
+    assert set(meta) == trong_corpus >= {"L143-2025-QH15", "ND96-2026-CP", "TT55-2026-BTC"}
+    assert trong_corpus == set(json.loads((sr.CONFIG / "cau_truc_van_ban.json").read_text(encoding="utf-8"))["van_ban"])
     assert all(d["path"] == f"luat-dau-tu/{d['doc_id']}.html" for d in reg["documents"] if d["status"] == "IN_CORPUS")
     assert tt["L61-2020-QH14"] == "KNOWN_EXTERNAL"
 

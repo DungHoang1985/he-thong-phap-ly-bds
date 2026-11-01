@@ -359,7 +359,7 @@ def test_dot_bien_a2_registry_tren_dia_sua_la_khong_dat(tmp_path):
 def test_a3_dat_voi_the_that():
     r = kc.a3_the_van_ban()
     assert r["ket_qua"] == DAT, r["bang_chung"]["loi"]
-    assert r["bang_chung"]["so_van_ban"] == 3
+    assert r["bang_chung"]["so_van_ban"] == len(kc.doc_json(kc.ROOT / "data" / "config" / "metadata.json"))
     assert all(v["sha256_khop"] and v["bac_nguon"] == "1" for v in r["bang_chung"]["van_ban"].values())
 
 

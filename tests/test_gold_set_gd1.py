@@ -31,7 +31,7 @@ GOLD_PATH = ROOT / "tests" / "gold_set_citations.json"
 BASELINE_PATH = ROOT / "tests" / "gold_set_baseline_sha256.json"
 DOCS_DIR = ROOT / "data" / "documents"
 
-CORPUS_DOCS = ("L143-2025-QH15", "ND96-2026-CP", "TT55-2026-BTC")
+CORPUS_DOCS = tuple(json.loads((ROOT / "data" / "config" / "metadata.json").read_text(encoding="utf-8")))
 GD1_PREFIX = "GOLD-GD1-"
 ND96_NUMBER = "96/2026/NĐ-CP"
 BASELINE_COUNT = 133

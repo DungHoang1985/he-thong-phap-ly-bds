@@ -21,6 +21,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import doi_ma
+import thu_vien
 import ids
 
 
@@ -83,8 +84,9 @@ def test_so_sua_doi_ca_vang_ghi_du_181_dong_e_gd2_01():
     ca = json.loads((ROOT / "tests" / "gold_set_citations.json").read_bytes().decode("utf-8"))
     assert len(dong) == len(ca) == 181
     bam = {c["id"]: hashlib.sha256(json.dumps(c, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest() for c in ca}
+    cuoi = {x["id"]: x for x in so}  # một ca có thể sửa tiếp sau E-GD2-01: dòng cuối của chuỗi phải khớp ca hiện tại
     for x in dong:
-        assert x["sha256_moi"] == bam[x["id"]], x["id"]
+        assert cuoi[x["id"]]["sha256_moi"] == bam[x["id"]], x["id"]
         assert x["sha256_cu"] != x["sha256_moi"]
 
 
@@ -103,8 +105,9 @@ def test_thu_vien_tam_dung_ban_sao(tmp_path):
     goc = tvt.dung_source_tam(tmp_path)
     meta = json.loads((ROOT / "data" / "config" / "metadata.json").read_text(encoding="utf-8"))
     for did, m in meta.items():
-        p = goc / did / "original.docx"
-        assert p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == m["sha256"]
+        for tep, bam in thu_vien.tep_doc_theo_meta(did, m):
+            p = goc / did / tep.name
+            assert p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == bam
     ban_sao = tvt.chep_thu_vien_tam(tmp_path)
     assert (ban_sao / "dau-tu" / "1-qppl" / "143-2025-QH15" / "original.docx").is_file()
 

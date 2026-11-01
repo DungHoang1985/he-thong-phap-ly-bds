@@ -28,12 +28,12 @@ MKDOCS_BIN = os.path.join(PROJECT_ROOT, ".venv", "Scripts", "mkdocs.exe")
 # =============================================================================
 
 def test_clean_build_search_index_json_preserved():
-    """Verify site/search/search_index.json exists, is valid JSON, and is ~1.9MB."""
+    """Verify site/search/search_index.json exists, is valid JSON, and is at most 10 MB."""
     index_path = os.path.join(PROJECT_ROOT, "site", "search", "search_index.json")
     assert os.path.exists(index_path), f"search_index.json missing at {index_path}"
 
     size = os.path.getsize(index_path)
-    assert 1_500_000 < size < 2_500_000, f"search_index.json size {size} bytes not in expected ~1.9MB range"
+    assert 1_500_000 < size <= 10_000_000, f"search_index.json size {size} bytes outside 1.5–10 MB (ngưỡng B5, anh Dũng chốt L6b)"
 
     with open(index_path, "r", encoding="utf-8") as f:
         data = json.load(f)
