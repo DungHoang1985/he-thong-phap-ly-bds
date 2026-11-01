@@ -168,6 +168,68 @@ def co_tep_goc(the: dict[str, Any]) -> bool:
     return tep_goc_cua(the).is_file()
 
 
+def _cac_phan(thu_muc: Path, ten: str, duoi: str) -> list[Path]:
+    """<ten><duoi> nếu có, không thì <ten>.1<duoi>, <ten>.2<duoi>… theo số phần."""
+    don = thu_muc / f"{ten}{duoi}"
+    if don.is_file():
+        return [don]
+    phan = [(int(m.group(1)), p) for p in thu_muc.iterdir()
+            if (m := re.fullmatch(re.escape(ten) + r"\.(\d+)" + re.escape(duoi), p.name))]
+    return [p for _, p in sorted(phan)]
+
+
+def tep_may_doc(the: dict[str, Any]) -> list[Path]:
+    """Các tệp .docx đường ống đọc, đúng thứ tự phần: bản chuyển đổi nếu có (00-QUY-CHE mục 14), không thì tệp gốc .docx.
+    Không đủ phần so với tệp gốc → LoiThuVien: văn bản thiếu phần không được nạp."""
+    thu_muc = Path(the["_tep"]).parent
+    tep = _cac_phan(thu_muc, "ban-chuyen-doi", ".docx") or _cac_phan(thu_muc, "original", ".docx")
+    so_goc = len(list(thu_muc.glob("original.*")))
+    if tep and len(tep) != so_goc:
+        raise LoiThuVien(f"{thu_muc.name}: {len(tep)} tệp máy đọc được nhưng {so_goc} tệp gốc")
+    return tep
+
+
+def bam_cac_phan(the: dict[str, Any]) -> dict[str, str]:
+    """Bảng tên tệp → mã băm theo trường sha256_cac_phan của thẻ ("tệp:mã băm")."""
+    return dict(str(x).rsplit(":", 1) for x in the.get("sha256_cac_phan") or [])
+
+
+def tep_doc_cua_the(the: dict[str, Any]) -> list[dict[str, str]]:
+    """[{tep, sha256}] của các tệp đường ống đọc. Tệp không có mã băm trong thẻ → LoiThuVien."""
+    bam = bam_cac_phan(the)
+    if the.get("sha256"):
+        bam.setdefault(TEP_GOC, str(the["sha256"]))
+    ra = []
+    for p in tep_may_doc(the):
+        if p.name not in bam:
+            raise LoiThuVien(f"Thẻ {the.get('doc_id')} thiếu mã băm tệp {p.name} (sha256_cac_phan)")
+        ra.append({"tep": p.name, "sha256": bam[p.name].lower()})
+    return ra
+
+
+def tep_mang_sha256(the: dict[str, Any]) -> Path | None:
+    """Tệp mà trường sha256 của thẻ khóa: tệp gốc (phần đầu nếu nhiều phần)."""
+    goc = sorted(Path(the["_tep"]).parent.glob("original.*"))
+    return goc[0] if goc else None
+
+
+def tep_doc_theo_meta(doc_id: str, meta: dict[str, Any], source_dir: Path | None = None,
+                      cac_the: dict[str, dict[str, Any]] | None = None) -> list[tuple[Path, str]]:
+    """(đường dẫn, sha256) các tệp đường ống đọc cho một văn bản trong metadata.json.
+    source_dir: đọc <source_dir>/<doc_id>/ thay cho thư viện (kiểm thử với bản sao tạm)."""
+    if "tep_doc" not in meta:
+        tep = source_dir / doc_id / TEP_GOC if source_dir is not None else tep_goc_theo_doc_id(doc_id, cac_the=cac_the)
+        return [(tep, str(meta.get("sha256", "")))]
+    if source_dir is not None:
+        thu_muc = source_dir / doc_id
+    else:
+        cac_the = cac_the if cac_the is not None else doc_tat_ca_the()
+        if doc_id not in cac_the:
+            raise LoiThuVien(f"Thư viện không có thẻ văn bản {doc_id}")
+        thu_muc = Path(cac_the[doc_id]["_tep"]).parent
+    return [(thu_muc / x["tep"], x["sha256"]) for x in meta["tep_doc"]]
+
+
 def tep_goc_theo_doc_id(doc_id: str, rules: dict[str, Any] | None = None,
                         cac_the: dict[str, dict[str, Any]] | None = None) -> Path:
     """Tệp gốc của một văn bản trong thư viện theo doc_id. Thiếu thẻ hoặc thiếu tệp → LoiThuVien."""

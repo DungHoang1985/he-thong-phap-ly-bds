@@ -938,6 +938,8 @@ class CitationEngine:
         def walk_node(node: dict[str, Any]) -> None:
             cid = node.get("canonical_id") or node.get("id")
             for b_idx, block in enumerate(node.get("blocks", [])):
+                if block.get("noi_cong_bao"):  # đầu số báo, dòng chuyển số: không phải nội dung văn bản
+                    continue
                 if block.get("kind") == "para":
                     text = block.get("text", "")
                     if text:

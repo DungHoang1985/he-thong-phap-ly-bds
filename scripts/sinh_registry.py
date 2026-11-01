@@ -85,7 +85,7 @@ def sinh(cac_the: dict[str, dict[str, Any]], cau_truc: dict[str, Any], bi_danh: 
     if thieu:
         raise LoiSinh(f"bi_danh.json có doc_id không có thẻ trong thư viện: {thieu}")
     for did in corpus:
-        if not thu_vien.co_tep_goc(cac_the[did]):
+        if not thu_vien.tep_may_doc(cac_the[did]):
             raise LoiSinh(f"Văn bản trong kho ngữ liệu {did} không có tệp gốc {thu_vien.TEP_GOC} trong thư viện")
     theo_so_hieu = {the["so_hieu"]: did for did, the in cac_the.items()}
 
@@ -142,12 +142,12 @@ def sinh(cac_the: dict[str, dict[str, Any]], cau_truc: dict[str, Any], bi_danh: 
         if trong_corpus:
             ct = corpus[did]
             bc = ct["bang_chung_ngay"]
-            tep_goc = thu_vien.tep_goc_cua(the)
+            tep_doc = thu_vien.tep_doc_cua_the(the)
             m: dict[str, Any] = {
                 "document_id": did, "field": ct["field"], "document_type": loai_type, "type": loai_type,
                 "title": the["ten"], "official_number": the["so_hieu"], "number": the["so_hieu"],
                 "issuing_body": the["co_quan"], "nhom": the["nhom"],
-                "source_file": f"{the['chu_de_chinh']}/{the['nhom']}/{ids.thu_muc_tu_doc_id(did)}/{tep_goc.name}",
+                "source_file": f"{the['chu_de_chinh']}/{the['nhom']}/{ids.thu_muc_tu_doc_id(did)}/{tep_doc[0]['tep']}",
                 "sha256": the["sha256"],
                 "issue_date": the["ngay_ban_hanh"], "effective_date": the["ngay_hieu_luc"],
                 "dates": {
@@ -159,6 +159,8 @@ def sinh(cac_the: dict[str, dict[str, Any]], cau_truc: dict[str, Any], bi_danh: 
                 "counts_verified_by_human": ct["counts_verified_by_human"],
                 "hieu_luc": d["hieu_luc"],
             }
+            if [x["tep"] for x in tep_doc] != [thu_vien.TEP_GOC]:
+                m["tep_doc"] = tep_doc
             if ct.get("ghi_chu_tep_goc"):
                 m["ghi_chu_tep_goc"] = ct["ghi_chu_tep_goc"]
             meta[did] = m

@@ -27,10 +27,15 @@ def raw_paragraphs(docx_path: str) -> tuple[list[str], dict]:
         xml_bytes = z.read("word/document.xml")
     root = etree.fromstring(xml_bytes)
 
+    def co_chu(tag: str) -> int:
+        return sum(1 for x in root.iter(tag) if any((t.text or "").strip() for t in x.iter(_w("t"))))
+
     warnings = {
         "textbox":       len(root.findall(f".//{_w('txbxContent')}")),
+        "textbox_co_chu": co_chu(_w("txbxContent")),
         "deleted_runs":  len(root.findall(f".//{_w('delText')}")),
         "fallback":      len(root.findall(f".//{{{MC_NS}}}Fallback")),
+        "fallback_co_chu": co_chu(f"{{{MC_NS}}}Fallback"),
         "tables_total":  len(root.findall(f".//{_w('tbl')}")),  # đệ quy
         "drawings":      len(root.findall(f".//{_w('drawing')}")),
         "footnotes_ref": len(root.findall(f".//{_w('footnoteRef')}")),
@@ -49,6 +54,18 @@ def raw_paragraphs(docx_path: str) -> tuple[list[str], dict]:
         text = norm_text("".join(parts))
         if text:
             out.append(text)
+    return out, warnings
+
+
+def raw_paragraphs_nhieu(cac_tep: list) -> tuple[list[str], dict]:
+    """raw_paragraphs của văn bản nhiều phần: nối chữ đúng thứ tự phần, cộng các cảnh báo."""
+    out: list[str] = []
+    warnings: dict = {}
+    for tep in cac_tep:
+        doan, w = raw_paragraphs(str(tep))
+        out += doan
+        for k, v in w.items():
+            warnings[k] = warnings.get(k, 0) + v
     return out, warnings
 
 

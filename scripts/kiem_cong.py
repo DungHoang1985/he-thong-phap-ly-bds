@@ -552,7 +552,7 @@ def a1_gd1_doc_thu_vien(tc: list[dict], goc: Path = ROOT) -> dict:
             thieu_tep.append(did)
             continue
         nt = d.get("nguon_tep") or {}
-        if nt.get("nguon") != "thu_vien" or nt.get("sha256") != m.get("sha256"):
+        if nt.get("nguon") != "thu_vien" or nt.get("sha256") != m.get("sha256") or nt.get("cac_phan") != m.get("tep_doc"):
             van_ban_khong_tu_thu_vien.append(did)
     bc = {"c1_c11_chua_dat": chua_dat, "khoa_thu_vien": thu_vien, "so_van_ban": len(meta),
           "van_ban_khong_tu_thu_vien": van_ban_khong_tu_thu_vien, "thieu_canonical_json": thieu_tep}
@@ -612,12 +612,12 @@ def a3_the_van_ban(goc: Path = ROOT) -> dict:
             loi.append(f"{did}: không có thẻ")
             continue
         d: dict = {"thieu_truong": tv.kiem_the(the)}
-        tep = tv.tep_goc_cua(the)
-        d["co_tep_goc"] = tep.is_file()
-        if tep.is_file():
-            d["sha256_khop"] = sha256_tep(tep) == str(the.get("sha256", "")).lower()
-        else:
-            d["sha256_khop"] = False
+        tep = tv.tep_mang_sha256(the)
+        d["co_tep_goc"] = tep is not None
+        d["sha256_khop"] = tep is not None and sha256_tep(tep) == str(the.get("sha256", "")).lower()
+        thu_muc = Path(the["_tep"]).parent
+        d["cac_phan_lech"] = [ten for ten, bam in tv.bam_cac_phan(the).items()
+                              if not (thu_muc / ten).is_file() or sha256_tep(thu_muc / ten) != bam.lower()]
         d["bac_nguon"] = str(the.get("bac_nguon", ""))
         d["da_doi_chieu"] = "đối chiếu" in str(the.get("nguon_tep", "")).lower()
         d["ngay_kiem_tra"] = str(the.get("ngay_kiem_tra", ""))
@@ -625,6 +625,8 @@ def a3_the_van_ban(goc: Path = ROOT) -> dict:
             loi.append(f"{did}: thẻ sai {d['thieu_truong']}")
         if not d["sha256_khop"]:
             loi.append(f"{did}: sha256 không khớp tệp gốc")
+        if d["cac_phan_lech"]:
+            loi.append(f"{did}: sha256_cac_phan không khớp {d['cac_phan_lech']}")
         if d["bac_nguon"] not in {str(i) for i in range(1, 8)}:
             loi.append(f"{did}: bac_nguon {d['bac_nguon']!r} không hợp lệ")
         if not d["da_doi_chieu"]:

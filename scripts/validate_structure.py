@@ -138,10 +138,12 @@ class StructureValidator:
         docx_path: Path,
         json_path: Path,
         draft: bool = False,
+        cac_tep: list[tuple[Path, str]] | None = None,
     ):
         self.doc_id = doc_id
         self.meta = meta_entry
         self.docx_path = docx_path
+        self.cac_tep = cac_tep if cac_tep is not None else [(docx_path, meta_entry.get("sha256", ""))]
         self.json_path = json_path
         self.draft = draft
 
@@ -179,7 +181,7 @@ class StructureValidator:
 
         # Extract raw paragraphs from source DOCX via docx_text
         try:
-            raw_texts, warnings = docx_text.raw_paragraphs(str(self.docx_path))
+            raw_texts, warnings = docx_text.raw_paragraphs_nhieu([t for t, _ in self.cac_tep])
         except Exception as e:
             checks["docx_extraction"] = {"status": "FAIL", "message": f"Failed to read DOCX: {e}"}
             return {"doc_id": self.doc_id, "passed": False, "checks": checks}
@@ -247,27 +249,28 @@ class StructureValidator:
         }
 
     def _check_sha256_integrity(self) -> dict[str, Any]:
-        if not self.docx_path.exists():
-            return {"status": "FAIL", "message": f"Source DOCX does not exist: {self.docx_path}"}
-        h = hashlib.sha256()
-        with open(self.docx_path, "rb") as f:
-            while chunk := f.read(65536):
-                h.update(chunk)
-        actual_sha = h.hexdigest()
-        expected_sha = self.meta.get("sha256", "")
-        if actual_sha.lower() != expected_sha.lower():
-            return {
-                "status": "FAIL",
-                "expected": expected_sha,
-                "actual": actual_sha,
-                "message": f"SHA-256 mismatch for {self.docx_path.name}",
-            }
+        for tep, expected_sha in self.cac_tep:
+            if not tep.exists():
+                return {"status": "FAIL", "message": f"Source DOCX does not exist: {tep}"}
+            h = hashlib.sha256()
+            with open(tep, "rb") as f:
+                while chunk := f.read(65536):
+                    h.update(chunk)
+            actual_sha = h.hexdigest()
+            if actual_sha.lower() != expected_sha.lower():
+                return {
+                    "status": "FAIL",
+                    "expected": expected_sha,
+                    "actual": actual_sha,
+                    "message": f"SHA-256 mismatch for {tep.name}",
+                }
         return {"status": "PASS", "expected": expected_sha, "actual": actual_sha}
 
     def _check_xml_warnings(self, warnings: dict[str, Any]) -> dict[str, Any]:
-        tb = warnings.get("textbox", 0)
+        # Khung chữ, Fallback rỗng (đường kẻ trang trí) không giấu chữ: chỉ chặn khi có chữ bên trong.
+        tb = warnings.get("textbox_co_chu", warnings.get("textbox", 0))
         del_r = warnings.get("deleted_runs", 0)
-        fb = warnings.get("fallback", 0)
+        fb = warnings.get("fallback_co_chu", warnings.get("fallback", 0))
         if tb > 0 or del_r > 0 or fb > 0:
             return {
                 "status": "FAIL",
@@ -591,22 +594,20 @@ def run_validation(
 
     for d_id in target_docs:
         meta_entry = metadata[d_id]
-        if base_source is not None:
-            docx_file = base_source / d_id / "original.docx"
-        else:
-            try:
-                docx_file = thu_vien.tep_goc_theo_doc_id(d_id)
-            except thu_vien.LoiThuVien as exc:
-                print(f"ERROR: {exc}", file=sys.stderr)
-                return 2
+        try:
+            cac_tep = thu_vien.tep_doc_theo_meta(d_id, meta_entry, base_source)
+        except thu_vien.LoiThuVien as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 2
         json_file = base_docs / f"{d_id}.json"
 
         validator = StructureValidator(
             doc_id=d_id,
             meta_entry=meta_entry,
-            docx_path=docx_file,
+            docx_path=cac_tep[0][0],
             json_path=json_file,
             draft=draft,
+            cac_tep=cac_tep,
         )
 
         res = validator.validate()

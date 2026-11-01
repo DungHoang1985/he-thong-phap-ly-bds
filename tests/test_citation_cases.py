@@ -41,7 +41,7 @@ if sys.platform == "win32":
 # 1. FIXTURES & DATA LOADERS
 # ==============================================================================
 
-CORPUS_DOCS = ["L143-2025-QH15", "ND96-2026-CP", "TT55-2026-BTC"]
+CORPUS_DOCS = list(json.loads((PROJECT_ROOT / "data" / "config" / "metadata.json").read_text(encoding="utf-8")))
 
 
 @pytest.fixture(scope="session")

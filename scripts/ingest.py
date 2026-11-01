@@ -31,6 +31,9 @@ W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 MC_NS = "http://schemas.openxmlformats.org/markup-compatibility/2006"
 # Nhóm 2, 3 của thư viện và mọi Công văn không dựng Chương/Điều/Khoản: mỗi đoạn, mỗi bảng là một nút DOAN (ke-hoach-L6.md mục 4).
 NHOM_CHI_TACH_DOAN = ("2-van-ban-ap-dung", "3-huong-dan-giai-dap")
+# Văn bản đăng nhiều số Công báo: mỗi phần sau mở bằng đầu số báo tới dòng này, mỗi phần trước kết bằng dòng kia.
+RE_TIEP_THEO = re.compile(r"^\(Tiếp theo Công báo số")
+RE_XEM_TIEP = re.compile(r"^\(Xem tiếp Công báo số")
 
 
 def _w(tag: str) -> str:
@@ -40,6 +43,44 @@ def _w(tag: str) -> str:
 def chi_tach_doan(doc_type: str, nhom: str | None) -> bool:
     """True khi văn bản chỉ tách đoạn: thuộc nhóm 2, 3 hoặc là Công văn."""
     return doc_type == "CONG_VAN" or nhom in NHOM_CHI_TACH_DOAN
+
+
+def so_la_ma(s: str) -> int:
+    """'XIV' → 14 (số Chương)."""
+    gt = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100}
+    so = [gt[c] for c in s.upper()]
+    return sum(-a if a < b else a for a, b in zip(so, so[1:] + [0]))
+
+
+def con_than_van_ban(goc: etree._Element) -> list[etree._Element]:
+    """Đoạn và bảng trực tiếp của thân văn bản; nội dung bọc trong w:sdt (khối Word) được mở ra, đúng thứ tự."""
+    ra: list[etree._Element] = []
+    for c in goc:
+        if c.tag in (_w("tbl"), _w("p")):
+            ra.append(c)
+        elif c.tag == _w("sdt"):
+            noi_dung = c.find(_w("sdtContent"))
+            if noi_dung is not None:
+                ra += con_than_van_ban(noi_dung)
+    return ra
+
+
+def tim_noi_cong_bao(cac_con: list[etree._Element], phan: int, so_phan: int) -> tuple[int, int]:
+    """(dau, cuoi): cac_con[:dau] là đầu số báo, cac_con[cuoi:] là dòng chuyển số; phần giữa là thân văn bản.
+    Văn bản nhiều phần không có dòng nối đúng chỗ → ValueError: không đoán chỗ nối."""
+    chu = [XmlHelper.extract_p_text(c) if c.tag == _w("p") else "" for c in cac_con]
+    dau, cuoi = 0, len(cac_con)
+    if phan > 0:
+        khop = [i for i, t in enumerate(chu) if RE_TIEP_THEO.match(t)]
+        if not khop:
+            raise ValueError(f"Phần {phan + 1}/{so_phan} không có dòng '(Tiếp theo Công báo số …)'")
+        dau = khop[0] + 1
+    if phan < so_phan - 1:
+        cuoi_co_chu = max((i for i, t in enumerate(chu) if t), default=-1)
+        if cuoi_co_chu < 0 or not RE_XEM_TIEP.match(chu[cuoi_co_chu]):
+            raise ValueError(f"Phần {phan + 1}/{so_phan} không kết bằng dòng '(Xem tiếp Công báo số …)'")
+        cuoi = cuoi_co_chu
+    return dau, cuoi
 
 
 # ==============================================================================
@@ -100,6 +141,17 @@ class XmlHelper:
             row_cells: list[dict[str, Any]] = []
             col_cursor = 0
 
+            # Ô lưới bỏ trống đầu, cuối dòng (w:gridBefore, w:gridAfter): giữ thành ô rỗng để dòng đủ cột.
+            def o_trong(ten: str) -> dict[str, Any] | None:
+                el = tr.find(f"{_w('trPr')}/{_w(ten)}")
+                so = int(el.get(_w("val"), "0")) if el is not None else 0
+                return {"colspan": so, "rowspan": 1, "vmerge": "none", "blocks": []} if so else None
+
+            truoc = o_trong("gridBefore")
+            if truoc:
+                row_cells.append(truoc)
+                col_cursor += truoc["colspan"]
+
             for c_idx, tc in enumerate(tr.findall(_w("tc"))):
                 tcPr = tc.find(_w("tcPr"))
                 colspan = 1
@@ -154,6 +206,11 @@ class XmlHelper:
 
                 col_cursor += colspan
                 row_cells.append(cell_dict)
+
+            sau = o_trong("gridAfter")
+            if sau:
+                row_cells.append(sau)
+                col_cursor += sau["colspan"]
 
             if grid_cols == 0:
                 grid_cols = col_cursor
@@ -217,6 +274,8 @@ class DocumentStateMachine:
         self.rules = rules
         self.tach_doan = tach_doan
         self.so_doan = 0
+        self.so_dieu_cuoi: int | None = None  # số Điều vừa dựng; giữ qua Chương, Mục mới để xét Điều kế tiếp
+        self.dang_noi = False  # đang đọc đoạn nối giữa hai số Công báo: giữ chữ, không dựng cấu trúc
 
         self.nodes: list[dict[str, Any]] = []
         self.preamble_node: dict[str, Any] = {
@@ -265,6 +324,20 @@ class DocumentStateMachine:
         if self.current_chapter:
             return self.current_chapter
         return self.preamble_node
+
+    def la_tieu_de(self, bold: bool, so: int, so_truoc: int | None) -> bool:
+        """Tiêu đề Chương, Mục, Điều: chữ đậm, hoặc đúng số kế tiếp trong dãy (bản Công báo có tiêu đề in đậm bằng kiểu
+        chữ hoặc chỉ đậm một phần, đọc không ra; đoạn trích sửa đổi đã bị bộ theo dõi ngoặc kép giữ lại trước đó)."""
+        return bold or so == (so_truoc or 0) + 1
+
+    def so_lap_dau_phan(self, cac_con: list[etree._Element], dau: int) -> int:
+        """Công báo in lại "Chương V" và tên chương đầu số báo mới khi chương còn tiếp: số phần tử lặp cần coi là đoạn nối."""
+        chu = [(i, XmlHelper.extract_p_text(c)) for i, c in enumerate(cac_con) if i >= dau and c.tag == _w("p")]
+        chu = [(i, t) for i, t in chu if t][:2]
+        m = re.match(r"^Chương\s+([IVXLC]+)$", chu[0][1]) if chu else None
+        if m and self.current_chapter and m.group(1).upper() == self.current_chapter["number"]:
+            return chu[-1][0] + 1 - dau
+        return 0
 
     def is_trailer_start(self, text: str) -> bool:
         """True khi đoạn chữ mở phần cuối văn bản (Nơi nhận, chữ ký) theo loại văn bản."""
@@ -320,6 +393,12 @@ class DocumentStateMachine:
 
     def feed_table(self, tbl_elem: etree._Element) -> None:
         """Processes a top-level table element in the document body."""
+        if self.dang_noi:
+            parent = self.nodes[-1] if self.tach_doan else self.get_current_container_node()
+            self.table_counters[parent["id"]] = self.table_counters.get(parent["id"], 0) + 1
+            t_id = ids.make_id(parent["id"], f"T{self.table_counters[parent['id']]}")
+            parent["blocks"].append({**XmlHelper.parse_table_xml(tbl_elem, t_id, self.table_counters), "noi_cong_bao": True})
+            return
         if self.tach_doan:
             nut = self.them_doan()
             self.table_counters[nut["id"]] = 1
@@ -345,6 +424,10 @@ class DocumentStateMachine:
         """Processes a paragraph element in the document body."""
         text = XmlHelper.extract_p_text(p_elem)
         if not text:
+            return
+        if self.dang_noi:
+            nut = self.nodes[-1] if self.tach_doan else self.get_current_container_node()
+            nut["blocks"].append({"kind": "para", "text": text, "bullet": False, "noi_cong_bao": True})
             return
         if self.tach_doan:
             self.them_doan()["blocks"].append({"kind": "para", "text": text, "bullet": False})
@@ -422,7 +505,9 @@ class DocumentStateMachine:
             return
 
         # 4. Chapter header (Chương [ROMAN])
-        if re.match(r"^Chương\s+([IVXLC]+)\b", text) and bold:
+        m_ch = re.match(r"^Chương\s+([IVXLC]+)\b", text)
+        if m_ch and self.la_tieu_de(bold, so_la_ma(m_ch.group(1)),
+                                    so_la_ma(self.current_chapter["number"]) if self.current_chapter else None):
             m_ch = re.match(r"^Chương\s+([IVXLC]+)\b", text)
             ch_num = m_ch.group(1).upper()
             ch_id = ids.make_id(self.doc_id, f"CH-{ch_num}")
@@ -432,7 +517,7 @@ class DocumentStateMachine:
                 "anchor": ids.to_anchor(ch_id),
                 "type": "CHAPTER",
                 "number": ch_num,
-                "title": "",
+                "title": re.sub(r"^Chương\s+[IVXLC]+\b[\s.:–-]*", "", text),
                 "blocks": [{"kind": "para", "text": text, "bullet": False}],
                 "children": [],
             }
@@ -441,11 +526,14 @@ class DocumentStateMachine:
             self.current_article = None
             self.current_clause = None
             self.current_point = None
-            self.pending_chapter_title = True
+            # Tên chương cùng đoạn với "Chương I" (ngắt dòng trong đoạn) thì không chờ đoạn sau, nếu không sẽ nuốt Điều đầu chương.
+            self.pending_chapter_title = not self.current_chapter["title"]
             return
 
         # 5. Section header (Mục [NUMBER])
-        if re.match(r"^Mục\s+(\d+)\b", text) and bold:
+        m_sec = re.match(r"^Mục\s+(\d+)\b", text)
+        if m_sec and self.la_tieu_de(bold, int(m_sec.group(1)),
+                                     int(self.current_section["number"]) if self.current_section else None):
             m_sec = re.match(r"^Mục\s+(\d+)(?:\.|\b)\s*(.*)", text)
             sec_num = m_sec.group(1)
             sec_title = m_sec.group(2).strip()
@@ -477,10 +565,13 @@ class DocumentStateMachine:
 
         # 7. Article header (Điều [NUMBER])
         # In THONG_TU, articles are not bold; in LUAT/NGHI_DINH, they are bold
-        if re.match(r"^Điều\s+(\d+[a-z]?)\.\s*", text) and (bold or self.doc_type == "THONG_TU"):
+        m_art = re.match(r"^Điều\s+(\d+)([a-z]?)\.\s*", text)
+        so_truoc = int(re.match(r"\d+", self.current_article["number"]).group()) if self.current_article else self.so_dieu_cuoi
+        if m_art and (self.doc_type == "THONG_TU" or self.la_tieu_de(bold, int(m_art.group(1)), so_truoc)):
             m_art = re.match(r"^Điều\s+(\d+[a-z]?)\.\s*(.*)", text)
             art_num = m_art.group(1)
             art_title = text
+            self.so_dieu_cuoi = int(re.match(r"\d+", art_num).group())
             art_id = ids.make_canonical_id(self.doc_id, article=art_num)
             self.current_article = {
                 "id": art_id,
@@ -554,20 +645,20 @@ class IngestEngine:
     """Main orchestrator for ingesting DOCX to Canonical JSON."""
 
     def __init__(self, source_dir: Path | None, output_dir: Path, draft: bool = False):
-        """source_dir None → đọc tệp gốc từ thư viện văn bản pháp luật của kho (scripts/thu_vien.py, A1 cổng GĐ2a);
-        có source_dir → đọc <source_dir>/<doc_id>/original.docx (kiểm thử với bản sao tạm)."""
+        """source_dir None → đọc từ thư viện văn bản pháp luật của kho (scripts/thu_vien.py, A1 cổng GĐ2a);
+        có source_dir → đọc <source_dir>/<doc_id>/ (kiểm thử với bản sao tạm)."""
         self.source_dir = source_dir
         self.output_dir = output_dir
         self.draft = draft
         self._cac_the: dict[str, dict[str, Any]] | None = None
 
-    def duong_dan_tep_goc(self, doc_id: str) -> tuple[Path, str]:
-        """(đường dẫn tệp gốc, nguồn: 'thu_vien' hoặc 'source_dir')."""
+    def cac_tep_doc(self, doc_id: str, meta: dict[str, Any]) -> tuple[list[tuple[Path, str]], str]:
+        """([(đường dẫn, sha256)] theo thứ tự phần, nguồn: 'thu_vien' hoặc 'source_dir')."""
         if self.source_dir is not None:
-            return self.source_dir / doc_id / "original.docx", "source_dir"
+            return thu_vien.tep_doc_theo_meta(doc_id, meta, self.source_dir), "source_dir"
         if self._cac_the is None:
             self._cac_the = thu_vien.doc_tat_ca_the()
-        return thu_vien.tep_goc_theo_doc_id(doc_id, cac_the=self._cac_the), "thu_vien"
+        return thu_vien.tep_doc_theo_meta(doc_id, meta, cac_the=self._cac_the), "thu_vien"
 
     def flatten_canonical_text(self, nodes: list[dict[str, Any]]) -> list[str]:
         """DFS traversal extracting all text blocks from Canonical JSON for 1:1 diff verification."""
@@ -597,37 +688,44 @@ class IngestEngine:
 
     def ingest_document(self, doc_id: str, meta: dict[str, Any], rules: dict[str, Any]) -> dict[str, Any]:
         """Ingests a single DOCX document into Canonical JSON."""
-        docx_path, nguon = self.duong_dan_tep_goc(doc_id)
-        if not docx_path.exists():
-            raise FileNotFoundError(f"Source DOCX not found: {docx_path}")
+        cac_tep, nguon = self.cac_tep_doc(doc_id, meta)
+        docx_path = cac_tep[0][0]
 
         # 1. SHA-256 Checksum verification
-        with open(docx_path, "rb") as f:
-            actual_sha = hashlib.sha256(f.read()).hexdigest()
-        expected_sha = meta.get("sha256", "")
-        if actual_sha.lower() != expected_sha.lower():
-            raise ValueError(f"DOCX SHA-256 mismatch for {doc_id}: expected {expected_sha}, got {actual_sha}")
+        for tep, expected_sha in cac_tep:
+            if not tep.exists():
+                raise FileNotFoundError(f"Source DOCX not found: {tep}")
+            with open(tep, "rb") as f:
+                actual_sha = hashlib.sha256(f.read()).hexdigest()
+            if actual_sha.lower() != expected_sha.lower():
+                raise ValueError(f"DOCX SHA-256 mismatch for {doc_id}: expected {expected_sha}, got {actual_sha}")
 
         # 2. Extract baseline paragraphs using docx_text
-        raw_paras, warnings = docx_text.raw_paragraphs(str(docx_path))
+        raw_paras, warnings = docx_text.raw_paragraphs_nhieu([t for t, _ in cac_tep])
 
         # 3. Parse XML body elements
-        with zipfile.ZipFile(docx_path) as z:
-            xml_bytes = z.read("word/document.xml")
-        root = etree.fromstring(xml_bytes)
-        body = root.find(_w("body"))
-        if body is None:
-            raise ValueError(f"word/document.xml has no <w:body> element in {doc_id}")
-
         doc_type = meta.get("type") or meta.get("document_type") or "LUAT"
         sm = DocumentStateMachine(doc_id=doc_id, doc_type=doc_type, rules=rules,
                                   tach_doan=chi_tach_doan(doc_type, meta.get("nhom")))
 
-        for child in body:
-            if child.tag == _w("tbl"):
-                sm.feed_table(child)
-            elif child.tag == _w("p"):
-                sm.feed_paragraph(child)
+        for phan, (tep, _) in enumerate(cac_tep):
+            with zipfile.ZipFile(tep) as z:
+                xml_bytes = z.read("word/document.xml")
+            root = etree.fromstring(xml_bytes)
+            body = root.find(_w("body"))
+            if body is None:
+                raise ValueError(f"word/document.xml has no <w:body> element in {doc_id}")
+            cac_con = con_than_van_ban(body)
+            dau, cuoi = tim_noi_cong_bao(cac_con, phan, len(cac_tep))
+            if phan > 0:
+                dau += sm.so_lap_dau_phan(cac_con, dau)
+            for i, child in enumerate(cac_con):
+                sm.dang_noi = i < dau or i >= cuoi
+                if child.tag == _w("tbl"):
+                    sm.feed_table(child)
+                else:
+                    sm.feed_paragraph(child)
+        sm.dang_noi = False
 
         # 4. Self-verification: 1:1 text diff vs docx_text
         json_texts = self.flatten_canonical_text(sm.nodes)
@@ -666,7 +764,9 @@ class IngestEngine:
             "official_number": meta.get("official_number") or meta.get("number", ""),
             "number": meta.get("number", ""),
             "dates": meta.get("dates", {}),
-            "nguon_tep": {"nguon": nguon, "duong_dan": str(docx_path), "sha256": actual_sha,
+            "nguon_tep": {"nguon": nguon, "duong_dan": str(docx_path),
+                          "sha256": meta["sha256"] if "tep_doc" in meta else actual_sha,
+                          **({"cac_phan": meta["tep_doc"]} if "tep_doc" in meta else {}),
                           **({"trong_thu_vien": thu_vien.duong_dan_tuong_doi(docx_path)} if nguon == "thu_vien" else {})},
             "ingest_stats": {
                 "raw_paragraphs_count": len(raw_paras),

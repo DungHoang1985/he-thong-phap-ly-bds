@@ -64,6 +64,12 @@ Theo phương án 1.3 (bảng cổng GĐ2a). Máy chạy lại toàn bộ C1–C
 | A7 | Bundle Git khớp cây làm việc | KHỚP (nhánh `main`, mốc `goc-project7`, `quy-tac-gd1`, `cong-gd1-dat`; 0 tệp khác, thiếu, thừa) | `kiem_bundle.py` |
 | A8 | `TINH-TRANG.md` tự sinh, khớp nguồn | `sinh_tinh_trang.py --kiem` khớp | `sinh_tinh_trang.py` |
 
+## 3a-1. Đọc bản chuyển đổi và văn bản nhiều phần (L6b)
+
+- Đường ống đọc theo thứ tự: `ban-chuyen-doi[.N].docx`, không có thì `original[.N].docx` (`thu_vien.tep_may_doc`). Số tệp phải bằng số tệp gốc; mỗi tệp có mã băm trong `sha256_cac_phan`, ghi vào `metadata.json` khóa `tep_doc`.
+- Nối hai số Công báo: đầu số báo tới dòng "(Tiếp theo Công báo số …)", dòng "(Xem tiếp Công báo số …)" và tiêu đề Chương in lại giữ nguyên chữ, đánh dấu `noi_cong_bao`, không dựng cấu trúc, không dò dẫn chiếu. Thiếu dòng nối thì dừng, không đoán.
+- Tiêu đề Chương, Mục, Điều nhận khi in đậm hoặc đúng số kế tiếp trong dãy. Khung chữ, Fallback chỉ chặn ở Gate 1 khi có chữ bên trong.
+
 ## 3b. Cổng giai đoạn 2b — máy kiểm bằng `python scripts/kiem_cong.py --gd 2b`
 
 Theo `ke-hoach-L6.md` mục 5 (anh Dũng duyệt 31/10/2026). Máy chạy lại C1–C11, H1, A1–A8 rồi các tiêu chí dưới. **Hiện là khung trống:** mọi B báo "CHƯA KIỂM" (tính là chưa đạt, nên cổng GĐ2b chưa thể đạt) cho tới khi bước ghi ở cột cuối lập máy kiểm. Báo cáo: `data/reports/cong_gd2b.json`.

@@ -1,6 +1,6 @@
 """tests/thu_vien_tam.py
 Hỗ trợ kiểm thử sau khi đường ống đọc tệp gốc từ thư viện của kho (L4a, KHO-02 mục 14): dựng bản sao tạm
-`<tmp>/source/luat-dau-tu/<doc_id>/original.docx` từ thư viện để các kiểm thử đột biến (sửa 1 byte tệp gốc…)
+`<tmp>/source/luat-dau-tu/<doc_id>/<tệp đường ống đọc>` từ thư viện để các kiểm thử đột biến (sửa 1 byte tệp gốc…)
 chạy trên bản sao, không chạm thư viện. Không phải tệp kiểm thử (không có hàm test_)."""
 
 from __future__ import annotations
@@ -23,12 +23,13 @@ def tep_goc(doc_id: str) -> Path:
 
 
 def dung_source_tam(tmp: Path) -> Path:
-    """Chép tệp gốc của mọi văn bản trong metadata.json vào <tmp>/source/luat-dau-tu/<doc_id>/original.docx."""
+    """Chép các tệp đường ống đọc của mọi văn bản trong metadata.json vào <tmp>/source/luat-dau-tu/<doc_id>/."""
     goc = tmp / "source" / "luat-dau-tu"
     meta = json.loads((PROJECT_ROOT / "data" / "config" / "metadata.json").read_text(encoding="utf-8"))
     for did in meta:
         (goc / did).mkdir(parents=True, exist_ok=True)
-        shutil.copy2(tep_goc(did), goc / did / "original.docx")
+        for tep, _ in thu_vien.tep_doc_theo_meta(did, meta[did]):
+            shutil.copy2(tep, goc / did / tep.name)
     return goc
 
 

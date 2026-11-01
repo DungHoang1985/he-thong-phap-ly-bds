@@ -302,7 +302,10 @@ def render_node_recursive(node: dict, doc_id: str, citation_map, backlink_map, r
         if block_idx in skip_heading_blocks:
             continue
         cites = citation_map.get((doc_id, node_id, block_idx), [])
-        if block["kind"] == "para":
+        if block.get("noi_cong_bao") and block["kind"] == "para":
+            lines.append(f'<p class="noi-cong-bao">{html.escape(block.get("text", ""))}</p>')
+            lines.append("")
+        elif block["kind"] == "para":
             text = block.get("text", "")
             if text.strip():
                 text = inject_citations(text, cites, doc_id)
