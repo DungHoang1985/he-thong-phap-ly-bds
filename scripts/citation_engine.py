@@ -38,6 +38,14 @@ if sys.platform == "win32":
         pass
 
 
+DAI_TU_VAN_BAN = ("luật này", "nghị định này", "thông tư này", "nghị quyết này", "quyết định này", "công văn này")
+
+# Điều sửa đổi đúng một văn bản có tên ("Điều 1. Sửa đổi, bổ sung một số điều của Luật Thủy sản").
+# Phân biệt hoa thường: "các luật có liên quan" (mỗi khoản sửa một luật) không thuộc nhóm này.
+RE_DIEU_SUA_DOI = re.compile(r"^Điều\s+\d+[a-z]?\.\s*(?:Sửa đổi|Bổ sung|Bãi bỏ|Thay thế)\b.*?\b(?:Luật|Bộ luật|Nghị định|Thông tư)\s")
+LY_DO_DIEU_SUA_DOI = "trong_dieu_sua_doi"
+
+
 def norm_str(s: str) -> str:
     """NFC normalize and collapse whitespace."""
     if not s:
@@ -76,6 +84,7 @@ class CitationEngine:
         # Canonical nodes index
         self.canonical_docs: dict[str, Any] = {}  # doc_id -> raw json
         self.all_nodes: dict[str, dict[str, Any]] = {}  # canonical_id -> node info
+        self.dieu_sua_doi: set[str] = set()  # mã Điều sửa đổi đúng một văn bản có tên
 
         # Whitelists and safety lists from config
         self.followers_close: set[str] = set()
@@ -173,6 +182,8 @@ class CitationEngine:
                     "number": n.get("number"),
                     "title": n.get("title", ""),
                 }
+                if re.search(r"::D\d+[a-z]?$", cid) and RE_DIEU_SUA_DOI.match(n.get("title") or ""):
+                    self.dieu_sua_doi.add(cid)
             if "children" in n and isinstance(n["children"], list):
                 self._index_nodes(n["children"], doc_id)
 
@@ -232,11 +243,15 @@ class CitationEngine:
         # Relative composite provisions: (points)? (clauses)? Điều này
         self.rel_art_composite = rf"(?:(?:{self.pt_pat}\s*)?(?:{self.cl_pat}\s*)?(?:(?:các\s+)?(?:Điều|điều)\s+này))\b"
 
+        # "điểm a khoản này": một dẫn chiếu tới điểm a của khoản đang đọc (QUY-TAC mục 1.5)
+        self.rel_cl_composite = rf"{self.pt_pat}\s*(?:của\s+)?(?:khoản|Khoản)\s+này\b"
+
         # Item expression: points, clauses, articles or relative composite provisions
         self.single_item = (
             rf"(?:"
             rf"(?:{self.pt_pat}\s*)?(?:{self.cl_pat}\s*)?(?:{self.art_pat})|"
             rf"{self.rel_art_composite}|"
+            rf"{self.rel_cl_composite}|"
             rf"{self.pronoun_item}|"
             rf"{self.pt_pat}(?:\s*{self.cl_pat})?|"
             rf"{self.cl_pat}|"
@@ -429,7 +444,7 @@ class CitationEngine:
         clean_lower = clean.lower()
 
         # 1. Document Pronouns: "Luật này", "Nghị định này", "Thông tư này"
-        if clean_lower in ("luật này", "nghị định này", "thông tư này", "nghị quyết này", "quyết định này", "công văn này"):
+        if clean_lower in DAI_TU_VAN_BAN:
             curr_doc_info = self.doc_map.get(source_doc, {})
             curr_type = curr_doc_info.get("type")
             expected_type = {
@@ -592,6 +607,13 @@ class CitationEngine:
                     curr["articles"] = list(nxt["articles"])
                 elif curr["clauses"]:
                     curr["articles"] = list(nxt["articles"])
+            # Điểm đứng trước điểm cùng khoản: "điểm a và điểm b khoản 1 Điều này", "điểm a, điểm b khoản này"
+            elif curr["points"] and not curr["clauses"] and not curr["articles"] and not curr["is_rel_art"]:
+                if nxt["is_rel_cl"] and nxt["points"]:
+                    curr["is_rel_cl"] = True
+                elif nxt["clauses"]:
+                    curr["clauses"] = list(nxt["clauses"])
+                    curr["is_rel_art"] = nxt["is_rel_art"]
 
         res: list[dict[str, Any]] = []
         for cr in chunk_results:
@@ -615,6 +637,9 @@ class CitationEngine:
                         res.append({"article": "this_article", "point": pt, "relative": True})
                 else:
                     res.append({"structural_ref": "this_article", "relative": True})
+            elif is_rel_cl and pts:
+                for pt in pts:
+                    res.append({"clause": "this_clause", "point": pt})
             elif is_rel_cl:
                 res.append({"structural_ref": "this_clause", "relative": True})
             elif is_rel_pt:
@@ -693,6 +718,8 @@ class CitationEngine:
 
         # 3. Parse provision items
         items = self.parse_items(mention.get("items_part"))
+        src_dieu = ids.parse_canonical_id(src_node).get("article")
+        trong_dieu_sua = bool(src_dieu) and ids.make_canonical_id(source_doc, article=src_dieu) in self.dieu_sua_doi
 
         # 4. Standalone structural pronouns ("Điều này", "khoản này", "điểm này")
         # Under Principle 4 & Gate 4: Standalone pronouns remain SAME_DOC_DEFAULT (never graph edges)
@@ -711,6 +738,18 @@ class CitationEngine:
                     source_doc, article=src_info["article"], clause=src_info["clause"], point=src_info["point"]
                 )
 
+            if trong_dieu_sua:
+                return {
+                    "cite_id": cite_id,
+                    "source": {"node": src_node, "block": blk_idx, "start": start, "end": end},
+                    "text": raw_text,
+                    "context_sentence": context_sent,
+                    "status": "NOT_A_CITATION",
+                    "method": "CONTEXT_RULE",
+                    "reason": "self_reference",
+                    "doc_ref": None,
+                    "targets": [],
+                }
             if target_id and target_id in self.all_nodes:
                 # Đại từ đứng một mình trỏ về chính Điều/khoản/điểm người đọc đang ở: không liên kết,
                 # không gắn [~] "chưa xác nhận". Quyết định của anh Dũng ngày 25/10/2026 (lệch v2.1 §6,
@@ -742,6 +781,21 @@ class CitationEngine:
 
         # 5. Resolve Document Reference
         docref_text = mention.get("docref_part")
+        # Trong điều sửa đổi văn bản khác, "Điều 15", "khoản 1 Điều này", "Luật này" nói về văn bản bị sửa,
+        # không phải văn bản đang đọc: không tạo liên kết (QUY-TAC mục 1.5).
+        if trong_dieu_sua and (not docref_text or norm_str(docref_text).lower() in DAI_TU_VAN_BAN):
+            return {
+                "cite_id": cite_id,
+                "source": {"node": src_node, "block": blk_idx, "start": start, "end": end},
+                "text": raw_text,
+                "context_sentence": context_sent,
+                "status": "UNRESOLVED",
+                "method": "CONTEXT_RULE",
+                "reason": LY_DO_DIEU_SUA_DOI,
+                "doc_ref": None,
+                "targets": [],
+            }
+
         target_doc, res_type, reason = self.resolve_docref(
             docref_text, source_doc, mention.get("next_token", "")
         )

@@ -1129,11 +1129,13 @@
     "source_doc": "L143-2025-QH15",
     "source_node": "L143-2025-QH15::D20::K1::P-b",
     "context_sentence": "b) Có tổ chức kinh tế quy định tại điểm a khoản này nắm giữ trên 50% vốn điều lệ;",
-    "span": "điểm a",
-    "mention_text": "điểm a",
-    "expected_status": "AMBIGUOUS",
-    "expected_targets": [],
-    "reason": "target_not_found"
+    "span": "điểm a khoản này",
+    "mention_text": "điểm a khoản này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025-QH15::D20::K1::P-a"
+    ],
+    "reason": null
   },
   {
     "id": "GOLD-AMB-002",
@@ -1142,11 +1144,13 @@
     "source_doc": "L143-2025-QH15",
     "source_node": "L143-2025-QH15::D20::K1::P-c",
     "context_sentence": "c) Có nhà đầu tư nước ngoài và tổ chức kinh tế quy định tại điểm a khoản này nắm giữ trên 50% vốn điều lệ.",
-    "span": "điểm a",
-    "mention_text": "điểm a",
-    "expected_status": "AMBIGUOUS",
-    "expected_targets": [],
-    "reason": "target_not_found"
+    "span": "điểm a khoản này",
+    "mention_text": "điểm a khoản này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025-QH15::D20::K1::P-a"
+    ],
+    "reason": null
   },
   {
     "id": "GOLD-AMB-003",
@@ -1155,11 +1159,13 @@
     "source_doc": "L143-2025-QH15",
     "source_node": "L143-2025-QH15::D34::K2::P-b",
     "context_sentence": "b) Đối với dự án đầu tư không thuộc trường hợp quy định tại điểm a khoản này, việc chuyển nhượng dự án đầu tư hoặc chuyển quyền sở hữu tài sản cho nhà đầu tư tiếp nhận dự án đầu tư sau khi chuyển nhượng thực hiện theo quy định của pháp luật về dân sự, doanh nghiệp, kinh doanh bất động sản và pháp luật khác có liên quan.",
-    "span": "điểm a",
-    "mention_text": "điểm a",
-    "expected_status": "AMBIGUOUS",
-    "expected_targets": [],
-    "reason": "target_not_found"
+    "span": "điểm a khoản này",
+    "mention_text": "điểm a khoản này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025-QH15::D34::K2::P-a"
+    ],
+    "reason": null
   },
   {
     "id": "GOLD-AMB-004",
@@ -1168,11 +1174,13 @@
     "source_doc": "L143-2025-QH15",
     "source_node": "L143-2025-QH15::D36::K2::P-b",
     "context_sentence": "b) Sau 24 tháng kể từ thời điểm kết thúc tiến độ thực hiện các mục tiêu hoạt động của dự án đầu tư hoặc mục tiêu hoạt động của từng giai đoạn (nếu có) quy định tại văn bản chấp thuận chủ trương đầu tư, Giấy chứng nhận đăng ký đầu tư hoặc văn bản chấp thuận điều chỉnh chủ trương đầu tư, Giấy chứng nhận đăng ký đầu tư điều chỉnh mà nhà đầu tư vẫn không hoàn thành mục tiêu hoạt động này và không thuộc trường hợp được điều chỉnh tiến độ theo quy định, trừ trường hợp quy định tại điểm đ khoản này;",
-    "span": "điểm đ",
-    "mention_text": "điểm đ",
-    "expected_status": "AMBIGUOUS",
-    "expected_targets": [],
-    "reason": "target_not_found"
+    "span": "điểm đ khoản này",
+    "mention_text": "điểm đ khoản này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025-QH15::D36::K2::P-dd"
+    ],
+    "reason": null
   },
   {
     "id": "GOLD-AMB-005",
@@ -1181,11 +1189,13 @@
     "source_doc": "L143-2025-QH15",
     "source_node": "L143-2025-QH15::D36::K2::P-c",
     "context_sentence": "c) Nhà đầu tư không được tiếp tục sử dụng địa điểm đầu tư và không thực hiện thủ tục điều chỉnh địa điểm đầu tư trong thời hạn 06 tháng kể từ ngày không được tiếp tục sử dụng địa điểm đầu tư, trừ trường hợp quy định tại điểm đ khoản này;",
-    "span": "điểm đ",
-    "mention_text": "điểm đ",
-    "expected_status": "AMBIGUOUS",
-    "expected_targets": [],
-    "reason": "target_not_found"
+    "span": "điểm đ khoản này",
+    "mention_text": "điểm đ khoản này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025-QH15::D36::K2::P-dd"
+    ],
+    "reason": null
   },
   {
     "id": "GOLD-AMB-006",
@@ -1194,11 +1204,15 @@
     "source_doc": "L143-2025-QH15",
     "source_node": "L143-2025-QH15::D48::K3::P-d",
     "context_sentence": "d) Đối với dự án đầu tư ra nước ngoài có sử dụng vốn nhà nước, ngoài việc thực hiện chế độ báo cáo quy định tại các điểm a, b và c khoản này, nhà đầu tư phải thực hiện chế độ báo cáo đầu tư theo quy định của pháp luật về quản lý và đầu tư vốn nhà nước tại doanh nghiệp.",
-    "span": "các điểm a, b và c",
-    "mention_text": "các điểm a, b và c",
-    "expected_status": "AMBIGUOUS",
-    "expected_targets": [],
-    "reason": "target_not_found"
+    "span": "các điểm a, b và c khoản này",
+    "mention_text": "các điểm a, b và c khoản này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L143-2025-QH15::D48::K3::P-a",
+      "L143-2025-QH15::D48::K3::P-b",
+      "L143-2025-QH15::D48::K3::P-c"
+    ],
+    "reason": null
   },
   {
     "id": "GOLD-AMB-007",
@@ -1259,11 +1273,13 @@
     "source_doc": "ND96-2026-CP",
     "source_node": "ND96-2026-CP::D4::K2::P-b",
     "context_sentence": "b) Ưu đãi đầu tư mà nhà đầu tư được hưởng theo quy định của pháp luật không thuộc trường hợp quy định tại điểm a khoản này.",
-    "span": "điểm a",
-    "mention_text": "điểm a",
-    "expected_status": "AMBIGUOUS",
-    "expected_targets": [],
-    "reason": "target_not_found"
+    "span": "điểm a khoản này",
+    "mention_text": "điểm a khoản này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026-CP::D4::K2::P-a"
+    ],
+    "reason": null
   },
   {
     "id": "GOLD-AMB-012",
@@ -1272,11 +1288,13 @@
     "source_doc": "ND96-2026-CP",
     "source_node": "ND96-2026-CP::D4::K3::P-c",
     "context_sentence": "c) Nội dung văn bản quy phạm pháp luật được ban hành hoặc sửa đổi, bổ sung có quy định làm thay đổi ưu đãi đầu tư đã áp dụng đối với nhà đầu tư theo quy định tại điểm b khoản này;",
-    "span": "điểm b",
-    "mention_text": "điểm b",
-    "expected_status": "AMBIGUOUS",
-    "expected_targets": [],
-    "reason": "target_not_found"
+    "span": "điểm b khoản này",
+    "mention_text": "điểm b khoản này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026-CP::D4::K3::P-b"
+    ],
+    "reason": null
   },
   {
     "id": "GOLD-AMB-013",
@@ -1285,11 +1303,14 @@
     "source_doc": "ND96-2026-CP",
     "source_node": "ND96-2026-CP::D6::K1::P-e",
     "context_sentence": "e) Thời gian sửa đổi, bổ sung hồ sơ hoặc giải trình của nhà đầu tư về nội dung có liên quan trong hồ sơ theo quy định tại các điểm d và đ khoản này và thời gian xử lý vi phạm hành chính trong lĩnh vực đầu tư (nếu có) không được tính vào thời gian giải quyết thủ tục theo quy định của Luật Đầu tư và Nghị định này;",
-    "span": "các điểm d và đ",
-    "mention_text": "các điểm d và đ",
-    "expected_status": "AMBIGUOUS",
-    "expected_targets": [],
-    "reason": "target_not_found"
+    "span": "các điểm d và đ khoản này",
+    "mention_text": "các điểm d và đ khoản này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026-CP::D6::K1::P-d",
+      "ND96-2026-CP::D6::K1::P-dd"
+    ],
+    "reason": null
   },
   {
     "id": "GOLD-AMB-014",
@@ -1298,11 +1319,13 @@
     "source_doc": "ND96-2026-CP",
     "source_node": "ND96-2026-CP::D6::K6::P-b",
     "context_sentence": "b) Trong thời hạn quy định tại điểm a khoản này, cơ quan được lấy ý kiến có trách nhiệm trả lời và chịu trách nhiệm về nội dung ý kiến thuộc chức năng, nhiệm vụ của cơ quan đó;",
-    "span": "điểm a",
-    "mention_text": "điểm a",
-    "expected_status": "AMBIGUOUS",
-    "expected_targets": [],
-    "reason": "target_not_found"
+    "span": "điểm a khoản này",
+    "mention_text": "điểm a khoản này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026-CP::D6::K6::P-a"
+    ],
+    "reason": null
   },
   {
     "id": "GOLD-AMB-015",
@@ -1311,11 +1334,13 @@
     "source_doc": "ND96-2026-CP",
     "source_node": "ND96-2026-CP::D12::K2::P-b",
     "context_sentence": "b) Căn cứ áp dụng điều kiện đầu tư kinh doanh đối với các ngành, nghề quy định tại điểm a khoản này;",
-    "span": "điểm a",
-    "mention_text": "điểm a",
-    "expected_status": "AMBIGUOUS",
-    "expected_targets": [],
-    "reason": "target_not_found"
+    "span": "điểm a khoản này",
+    "mention_text": "điểm a khoản này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026-CP::D12::K2::P-a"
+    ],
+    "reason": null
   },
   {
     "id": "GOLD-AMB-016",
@@ -1324,11 +1349,14 @@
     "source_doc": "ND96-2026-CP",
     "source_node": "ND96-2026-CP::D16::K1::P-b",
     "context_sentence": "(Trong mục này các đối tượng quy định tại các điểm a và b khoản này, sau đây gọi chung là nhà đầu tư nước ngoài, trừ trường hợp Nghị định này có quy định khác).",
-    "span": "các điểm a và b",
-    "mention_text": "các điểm a và b",
-    "expected_status": "AMBIGUOUS",
-    "expected_targets": [],
-    "reason": "target_not_found"
+    "span": "các điểm a và b khoản này",
+    "mention_text": "các điểm a và b khoản này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026-CP::D16::K1::P-a",
+      "ND96-2026-CP::D16::K1::P-b"
+    ],
+    "reason": null
   },
   {
     "id": "GOLD-AMB-017",
@@ -1337,11 +1365,18 @@
     "source_doc": "ND96-2026-CP",
     "source_node": "ND96-2026-CP::D27::K1::P-g",
     "context_sentence": "g) Các quyền, nghĩa vụ, trách nhiệm khác của các bên liên quan đến nội dung quy định tại các điểm a, b, c, d, đ và e khoản này;",
-    "span": "các điểm a, b, c, d, đ và e",
-    "mention_text": "các điểm a, b, c, d, đ và e",
-    "expected_status": "AMBIGUOUS",
-    "expected_targets": [],
-    "reason": "target_not_found"
+    "span": "các điểm a, b, c, d, đ và e khoản này",
+    "mention_text": "các điểm a, b, c, d, đ và e khoản này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026-CP::D27::K1::P-a",
+      "ND96-2026-CP::D27::K1::P-b",
+      "ND96-2026-CP::D27::K1::P-c",
+      "ND96-2026-CP::D27::K1::P-d",
+      "ND96-2026-CP::D27::K1::P-dd",
+      "ND96-2026-CP::D27::K1::P-e"
+    ],
+    "reason": null
   },
   {
     "id": "GOLD-AMB-018",
@@ -1350,11 +1385,13 @@
     "source_doc": "ND96-2026-CP",
     "source_node": "ND96-2026-CP::D27::K5::P-c",
     "context_sentence": "c) Thời hạn bảo đảm thực hiện dự án được tính từ thời điểm thực hiện nghĩa vụ theo quy định tại điểm a khoản này đến thời điểm số tiền ký quỹ được hoàn trả cho nhà đầu tư hoặc được nộp vào ngân sách nhà nước hoặc đến thời điểm chấm dứt hiệu lực của bảo lãnh.",
-    "span": "điểm a",
-    "mention_text": "điểm a",
-    "expected_status": "AMBIGUOUS",
-    "expected_targets": [],
-    "reason": "target_not_found"
+    "span": "điểm a khoản này",
+    "mention_text": "điểm a khoản này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026-CP::D27::K5::P-a"
+    ],
+    "reason": null
   },
   {
     "id": "GOLD-AMB-019",
@@ -1363,11 +1400,14 @@
     "source_doc": "ND96-2026-CP",
     "source_node": "ND96-2026-CP::D27::K7::P-c",
     "context_sentence": "c) Nhà đầu tư có tiền ký quỹ hoặc cam kết bảo lãnh của tổ chức tín dụng được nộp trong các trường hợp quy định tại các điểm a và b khoản này phải nộp tiền ký quỹ cho cơ quan đăng ký đầu tư theo quy định tại Điều này khi dự án bị chậm tiến độ theo quy định tại Quyết định chấp thuận chủ trương đầu tư, Quyết định chấp thuận chủ trương đầu tư đồng thời với chấp thuận nhà đầu tư hoặc Giấy chứng nhận đăng ký đầu tư mà không được lựa chọn hình thức nộp bảo lãnh nghĩa vụ ký quỹ, trừ trường hợp dự án bị chậm tiến độ do bất khả kháng hoặc do việc thực hiện thủ tục hành chính của cơ quan nhà nước có thẩm quyền hoặc do dự án phải điều chỉnh theo yêu cầu của cơ quan nhà nước có thẩm quyền trong trường hợp thay đổi quy hoạch.",
-    "span": "các điểm a và b",
-    "mention_text": "các điểm a và b",
-    "expected_status": "AMBIGUOUS",
-    "expected_targets": [],
-    "reason": "target_not_found"
+    "span": "các điểm a và b khoản này",
+    "mention_text": "các điểm a và b khoản này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026-CP::D27::K7::P-a",
+      "ND96-2026-CP::D27::K7::P-b"
+    ],
+    "reason": null
   },
   {
     "id": "GOLD-AMB-020",
@@ -1376,11 +1416,13 @@
     "source_doc": "ND96-2026-CP",
     "source_node": "ND96-2026-CP::D27::K11::P-b",
     "context_sentence": "b) Nhà đầu tư không phải nộp bổ sung số tiền ký quỹ hoặc bổ sung bảo lãnh nghĩa vụ ký quỹ theo quy định tại điểm a khoản này trong trường hợp điều chỉnh tăng vốn đầu tư đối với dự án không thuộc diện ký quỹ theo quy định tại khoản 1 Điều 30 Luật Đầu tư hoặc tại thời điểm đề nghị tăng vốn đầu tư, dự án đã có quyết định giao đất, cho thuê đất, chuyển mục đích sử dụng đất đối với toàn bộ diện tích đất thực hiện dự án đầu tư;",
-    "span": "điểm a",
-    "mention_text": "điểm a",
-    "expected_status": "AMBIGUOUS",
-    "expected_targets": [],
-    "reason": "target_not_found"
+    "span": "điểm a khoản này",
+    "mention_text": "điểm a khoản này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND96-2026-CP::D27::K11::P-a"
+    ],
+    "reason": null
   },
   {
     "id": "GOLD-UNR-001",

@@ -1736,6 +1736,102 @@
       "ngoai_le": "E-GD2-03",
       "sha256_cu": "bde22dfc06a5911e0796d87ed1d7cb872916d781d40faa27d2427e1176fcd40f",
       "sha256_moi": "6366debe0d518305d2de081faff632ded320f2856635dfb381f0236e41e20f26"
+    },
+    {
+      "id": "GOLD-AMB-001",
+      "ngoai_le": "E-GD2-05",
+      "sha256_cu": "eedd92385d1743033f60d65a0932d62f48bc2d76b9e640e82b33257ffe8dc3d3",
+      "sha256_moi": "d5ba30a2b58029b427d6bfff5e36d7df37c57f25299e99884b8f096e200ebbc2"
+    },
+    {
+      "id": "GOLD-AMB-002",
+      "ngoai_le": "E-GD2-05",
+      "sha256_cu": "9b6c2439aa2f83d3ec19b71c3474a3df92dde4114a5036f0cc569c993756f08f",
+      "sha256_moi": "5caa4f6ed5f50a12dd401294db72308518944f04a24571efb4c685a9efc95c70"
+    },
+    {
+      "id": "GOLD-AMB-003",
+      "ngoai_le": "E-GD2-05",
+      "sha256_cu": "5f9a285bfa6d1b2d62084b5e71dc59573588b636339fa25d722c8152d47948ee",
+      "sha256_moi": "1f24a996829566853d482add26061a2de6e649905f3340a9fb04e61b17e4afea"
+    },
+    {
+      "id": "GOLD-AMB-004",
+      "ngoai_le": "E-GD2-05",
+      "sha256_cu": "59c2c0924a37e3e22b0a9ea4ced5d964ba32c8a44fe040266e9776d39a8dea54",
+      "sha256_moi": "0385eb8ac862a7789a84243ec242c85ba4f68adec1182abc42c131cf4c609664"
+    },
+    {
+      "id": "GOLD-AMB-005",
+      "ngoai_le": "E-GD2-05",
+      "sha256_cu": "c95204e7c6d1a6c70f5349bf1773cbc31a7290284754983e941be37f83dbebbe",
+      "sha256_moi": "23ef6d328f36f24461773170e213b293356c59079170b991f8aa4b7813891397"
+    },
+    {
+      "id": "GOLD-AMB-006",
+      "ngoai_le": "E-GD2-05",
+      "sha256_cu": "7cd5e9c3e174d6dbbc822197f65a47ad5cd78ac10253df13d10cdeffc022b70f",
+      "sha256_moi": "24bea11f29a01015275678d92a1abc8f8f3a1850e49cb2e2c3dbdde5c0505479"
+    },
+    {
+      "id": "GOLD-AMB-011",
+      "ngoai_le": "E-GD2-05",
+      "sha256_cu": "b0968d1209e63cd5ea41cc1176abdc6505f65f6237f8029316c349c35fe7c7c9",
+      "sha256_moi": "2c3eb0815d9013715cf670fc39cb13eaec261e3a6bf003ef8a71c1800eaa968d"
+    },
+    {
+      "id": "GOLD-AMB-012",
+      "ngoai_le": "E-GD2-05",
+      "sha256_cu": "3d6db54203cac7b68d0d3c773a7b0ce52ec54816fd283e91d03bf6aca6946449",
+      "sha256_moi": "ec4e1d7f1498a902a19dcd5404fd11cf9448af03bdcf06f9cea0b24be8a6c6b4"
+    },
+    {
+      "id": "GOLD-AMB-013",
+      "ngoai_le": "E-GD2-05",
+      "sha256_cu": "5347cd3c90400f64a78f9dda23ab4277631b91aa167a6ad1dbd4f0b20b1f1f92",
+      "sha256_moi": "33bdc6fc43edde9398aaa32893fb88ecba71ce724cd092d74dae4ea46ccab3a9"
+    },
+    {
+      "id": "GOLD-AMB-014",
+      "ngoai_le": "E-GD2-05",
+      "sha256_cu": "f268db55486631ecf956930df70d56ceff06dcf669b4933b17b3d4dc21003fe5",
+      "sha256_moi": "19982e8751ebacd15a268d90e5d991eec8386a1b2ce636277a8f4d4cf592386d"
+    },
+    {
+      "id": "GOLD-AMB-015",
+      "ngoai_le": "E-GD2-05",
+      "sha256_cu": "6f40b1e5131933fd7a750d9b2e0c953fbf2109f95341dce26fbfcf8bbf0df155",
+      "sha256_moi": "5476a3b43c816606d3aa5860e9a34b75064fb82e709917a5bb2c073e9ccbcb2f"
+    },
+    {
+      "id": "GOLD-AMB-016",
+      "ngoai_le": "E-GD2-05",
+      "sha256_cu": "19d98603cdeab1251f67f9c63f5aa82e8c16b125e49a965f4ba80f32c7e41df5",
+      "sha256_moi": "99220e097378bd8afe0f1e9877ce874103518aea817b0af37895ae8106df37d0"
+    },
+    {
+      "id": "GOLD-AMB-017",
+      "ngoai_le": "E-GD2-05",
+      "sha256_cu": "2dd4d8f754c656de2b8c7321e6994c15be71f10f6d9e6974d692a1222424ea43",
+      "sha256_moi": "2873316070bbc6e22eacf48ba77bc1f6a6d2787b5e5ed94e2ad12d3f82a5696e"
+    },
+    {
+      "id": "GOLD-AMB-018",
+      "ngoai_le": "E-GD2-05",
+      "sha256_cu": "29a7caf68d970b3f959062ccda5ecd0280a2757f5e9871c2656005a21b1af598",
+      "sha256_moi": "1e2b9868a2077657307c50fbc05bedb4836d7fce0b9379439cd67eb99b52073a"
+    },
+    {
+      "id": "GOLD-AMB-019",
+      "ngoai_le": "E-GD2-05",
+      "sha256_cu": "02c13368674dc375a24e5467f0ccb5bd47635bec9bcdf692fa4b2bebad10cb67",
+      "sha256_moi": "32c9b15b4ed6c100d15fcd1c09dd74582f369e2ec5ee18f9582606b7c79d875a"
+    },
+    {
+      "id": "GOLD-AMB-020",
+      "ngoai_le": "E-GD2-05",
+      "sha256_cu": "77c2b1c9b38c4d8b425df327bbfb4619497bb8694edfe143410bdf2cb1cf8d8f",
+      "sha256_moi": "53f74a8a4a1f6c5e264bd5a8932c2923753ccb9adc968b6955da181bec6d493e"
     }
   ]
 }
