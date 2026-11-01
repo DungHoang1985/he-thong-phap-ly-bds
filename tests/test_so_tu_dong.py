@@ -1,5 +1,9 @@
 """Kiểm thử đổi số tự động của Word thành chữ (scripts/so_tu_dong.py)."""
+import types
 import zipfile
+from pathlib import Path
+
+import pytest
 
 from scripts.so_tu_dong import doi
 
@@ -80,3 +84,40 @@ def test_tep_khong_co_numbering_giu_nguyen(tmp_path):
     with zipfile.ZipFile(vao, "w") as z:
         z.writestr("word/document.xml", f"<w:document {NS}><w:body>{doan('Điều 1. A')}</w:body></w:document>")
     assert doi(str(vao), str(tmp_path / "r.docx")) == []
+
+
+NGUON = (Path(__file__).resolve().parent.parent / "scripts" / "so_tu_dong.py").read_text(encoding="utf-8")
+
+
+def ban_dot_bien(cu, moi):
+    assert cu in NGUON
+    m = types.ModuleType("so_tu_dong_dot_bien")
+    m.__dict__["__file__"] = str(Path(__file__).resolve().parent.parent / "scripts" / "so_tu_dong.py")
+    exec(compile(NGUON.replace(cu, moi, 1), "dot_bien", "exec"), m.__dict__)
+    return m
+
+
+@pytest.mark.parametrize("cu, moi", [
+    ("dem[il] + 1 if il in dem", "dem[il] + 2 if il in dem"),
+    ("if r is None or int(r.get(W + \"val\")) != 0:", "if r is not None:"),
+    ("sid = b.get(W + \"val\") if b is not None else None", "sid = None"),
+    ("if not nid or nid not in self.num:", "if not nid:"),
+    ("dem.pop(i, None)", "pass"),
+    ("if nf is not None and nf.get(W + \"val\") == \"bullet\":", "if False:"),
+])
+def test_dot_bien_bi_bat(tmp_path, cu, moi):
+    m = ban_dot_bien(cu, moi)
+    than = (doan("A", "TieuDeDieu") + doan("k", num=1, muc=1) + doan("B", "ConKieu") + doan("k", num=1, muc=1)
+            + doan("x", num=2) + doan("bỏ", "TieuDeDieu", num=0) + doan("C", num=4))
+    du_kien = ["Điều 1.", "1.", "Điều 2.", "1.", "", "Điều 10."]
+    vao = tmp_path / "vao.docx"
+    with zipfile.ZipFile(vao, "w") as z:
+        z.writestr("word/document.xml", f"<w:document {NS}><w:body>{than}</w:body></w:document>")
+        z.writestr("word/numbering.xml", NUMBERING)
+        z.writestr("word/styles.xml", STYLES)
+    assert [x[2] for x in doi(str(vao), str(tmp_path / "goc.docx"))] == du_kien
+    try:
+        kq = [x[2] for x in m.doi(str(vao), str(tmp_path / "db.docx"))]
+    except ValueError:
+        return
+    assert kq != du_kien

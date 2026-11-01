@@ -11,10 +11,13 @@ import copy
 import re
 import sys
 import zipfile
+from pathlib import Path
 from xml.etree import ElementTree as ET
 
-NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
-W = "{%s}" % NS
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from scripts.docx_text import W_NS
+
+W = "{%s}" % W_NS
 ROMAN = ((1000, "m"), (900, "cm"), (500, "d"), (400, "cd"), (100, "c"), (90, "xc"),
          (50, "l"), (40, "xl"), (10, "x"), (9, "ix"), (5, "v"), (4, "iv"), (1, "i"))
 
@@ -118,7 +121,7 @@ class SoDo:
                 il = il2
             if nid and il is None:
                 il = self.lien_ket_kieu.get((self.num.get(nid), goc), 0)
-        if not nid or nid == "0" or nid not in self.num:
+        if not nid or nid not in self.num:
             return None
         return nid, il or 0
 
@@ -201,7 +204,7 @@ def chen_nhan(p, nhan):
             r.append(copy.deepcopy(dau.find(W + "rPr")))
         t = ET.SubElement(r, W + "t")
         t.text = nhan + " "
-        t.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+        t.set("xml:space", "preserve")
         p.insert(list(p).index(ppr) + 1, r)
 
 

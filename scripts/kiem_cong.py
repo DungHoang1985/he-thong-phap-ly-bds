@@ -494,6 +494,8 @@ CONG_CU_MOI = {
     "tests/thu_vien_tam.py": "tests/test_doi_ma.py",
     # L4b
     "scripts/hieu_luc.py": "tests/test_hieu_luc_tai_ngay.py",
+    # L6a
+    "scripts/so_tu_dong.py": "tests/test_so_tu_dong.py",
 }
 TEP_CA_A4 = "tests/ca_tai_ngay_a4.json"
 TEP_KHOA_A4 = "tests/ca_tai_ngay_a4_khoa.json"
