@@ -40,7 +40,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 import scripts.ids as ids
 
-CORPUS_DOCS = ["L143-2025-QH15", "ND96-2026-CP", "TT55-2026-BTC"]
+CORPUS_DOCS = list(json.loads((PROJECT_ROOT / "data" / "config" / "metadata.json").read_text(encoding="utf-8")))
 EXPECTED_TABLE_COUNTS = {
     "L143-2025-QH15": 11,
     "ND96-2026-CP": 2,
@@ -258,12 +258,13 @@ class TestPortalTier3CrossPipelineIntegration:
         from scripts.validate_structure import extract_canonical_texts
 
         for doc_id in CORPUS_DOCS:
-            import tests.thu_vien_tam as thu_vien_tam
-            docx_path = thu_vien_tam.tep_goc(doc_id)  # tệp gốc từ thư viện của kho (L4a)
+            import scripts.thu_vien as thu_vien
+            meta = json.loads((PROJECT_ROOT / "data" / "config" / "metadata.json").read_text(encoding="utf-8"))[doc_id]
+            cac_tep = [t for t, _ in thu_vien.tep_doc_theo_meta(doc_id, meta)]  # tệp đọc từ thư viện của kho, đủ các phần
             json_path = PROJECT_ROOT / "data" / "documents" / f"{doc_id}.json"
-            assert docx_path.exists() and json_path.exists()
+            assert all(t.exists() for t in cac_tep) and json_path.exists()
 
-            raw_texts, _ = docx_text.raw_paragraphs(str(docx_path))
+            raw_texts, _ = docx_text.raw_paragraphs_nhieu(cac_tep)
             with open(json_path, "r", encoding="utf-8") as f:
                 doc_json = json.load(f)
             canon_texts = extract_canonical_texts(doc_json)
@@ -369,7 +370,7 @@ class TestPortalTier4RealWorldBrowsing:
         """Documentation pages must NOT use root-relative paths like /assets/ or /luat-dau-tu/."""
         site_dir = PROJECT_ROOT / "site"
         doc_htmls = list((site_dir / "luat-dau-tu").glob("*.html"))
-        assert len(doc_htmls) == 3, f"Expected 3 doc HTMLs, got {len(doc_htmls)}"
+        assert len(doc_htmls) == len(CORPUS_DOCS), f"Expected {len(CORPUS_DOCS)} doc HTMLs, got {len(doc_htmls)}"
 
         for hf in doc_htmls:
             soup = BeautifulSoup(hf.read_text(encoding="utf-8"), "html.parser")

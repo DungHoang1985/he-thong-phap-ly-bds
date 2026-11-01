@@ -756,6 +756,60 @@
       }
     },
     {
+      "doc_id": "L146-2025-QH15",
+      "status": "IN_CORPUS",
+      "type": "LUAT",
+      "path": "luat-dau-tu/L146-2025-QH15.html",
+      "number": "146/2025/QH15",
+      "official_number": "146/2025/QH15",
+      "title": "Luật sửa đổi, bổ sung một số điều của 15 Luật trong lĩnh vực nông nghiệp và môi trường",
+      "issuing_body": "Quốc hội",
+      "effective_date": "2026-01-01",
+      "short_names": [],
+      "aliases": [
+        "Luật số 146/2025/QH15",
+        "146/2025/QH15"
+      ],
+      "amends": [
+        "L72-2020-QH14",
+        "L41-2013-QH13",
+        "L32-2018-QH14",
+        "L20-2008-QH12",
+        "L79-2006-QH11",
+        "L27-2018-QH14",
+        "L90-2015-QH13",
+        "L16-2017-QH14",
+        "L33-2013-QH13",
+        "L28-2023-QH15",
+        "L82-2015-QH13",
+        "L79-2015-QH13",
+        "L08-2017-QH14",
+        "L18-2017-QH14",
+        "L31-2018-QH14",
+        "L31-2024-QH15"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2025-12-11",
+        "ngay_hieu_luc": "2026-01-01",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-10-31",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "146-2025-QH15",
+        "chu_de_chinh": "lien-linh-vuc",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-025",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
       "doc_id": "CV1153-2026-BNNMT-QLDD",
       "status": "KNOWN_EXTERNAL",
       "type": "CONG_VAN",
@@ -917,59 +971,6 @@
         "nhom": "1-qppl",
         "loai_the": "đầy đủ",
         "so_phieu": "PĐX-2026-029",
-        "nguoi_duyet": "Dũng"
-      }
-    },
-    {
-      "doc_id": "L146-2025-QH15",
-      "status": "KNOWN_EXTERNAL",
-      "type": "LUAT",
-      "number": "146/2025/QH15",
-      "official_number": "146/2025/QH15",
-      "title": "Luật sửa đổi, bổ sung một số điều của 15 Luật trong lĩnh vực nông nghiệp và môi trường",
-      "issuing_body": "Quốc hội",
-      "effective_date": "2026-01-01",
-      "short_names": [],
-      "aliases": [
-        "Luật số 146/2025/QH15",
-        "146/2025/QH15"
-      ],
-      "amends": [
-        "L72-2020-QH14",
-        "L41-2013-QH13",
-        "L32-2018-QH14",
-        "L20-2008-QH12",
-        "L79-2006-QH11",
-        "L27-2018-QH14",
-        "L90-2015-QH13",
-        "L16-2017-QH14",
-        "L33-2013-QH13",
-        "L28-2023-QH15",
-        "L82-2015-QH13",
-        "L79-2015-QH13",
-        "L08-2017-QH14",
-        "L18-2017-QH14",
-        "L31-2018-QH14",
-        "L31-2024-QH15"
-      ],
-      "hieu_luc": {
-        "tinh_trang": "còn hiệu lực",
-        "ngay_ban_hanh": "2025-12-11",
-        "ngay_hieu_luc": "2026-01-01",
-        "ngay_het_hieu_luc": "",
-        "ngay_kiem_tra": "2026-10-31",
-        "bac_nguon": "1",
-        "du_kien": "",
-        "du_kien_nguon": "",
-        "du_kien_tin_cay": "",
-        "du_kien_ngay_ghi": ""
-      },
-      "the_van_ban": {
-        "thu_muc": "146-2025-QH15",
-        "chu_de_chinh": "lien-linh-vuc",
-        "nhom": "1-qppl",
-        "loai_the": "đầy đủ",
-        "so_phieu": "PĐX-2026-025",
         "nguoi_duyet": "Dũng"
       }
     },

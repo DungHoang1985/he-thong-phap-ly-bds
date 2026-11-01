@@ -268,12 +268,15 @@ class QuotationTracker:
 class DocumentStateMachine:
     """State machine processing paragraphs and tables sequentially according to legal hierarchy."""
 
-    def __init__(self, doc_id: str, doc_type: str, rules: dict[str, Any], tach_doan: bool = False):
+    def __init__(self, doc_id: str, doc_type: str, rules: dict[str, Any], tach_doan: bool = False,
+                 khoan_lech_so: dict[str, dict[str, str]] | None = None):
         self.doc_id = doc_id
         self.doc_type = doc_type
         self.rules = rules
         self.tach_doan = tach_doan
         self.so_doan = 0
+        # Khoản văn bản in sai số (cau_truc_van_ban.json): {Điều: {khoản đứng trước: số dùng cho mã}}; chữ giữ nguyên.
+        self.khoan_lech_so = khoan_lech_so or {}
         self.so_dieu_cuoi: int | None = None  # số Điều vừa dựng; giữ qua Chương, Mục mới để xét Điều kế tiếp
         self.dang_noi = False  # đang đọc đoạn nối giữa hai số Công báo: giữ chữ, không dựng cấu trúc
 
@@ -597,6 +600,9 @@ class DocumentStateMachine:
         if self.current_article is not None and re.match(r"^(\d+)\.\s+", text):
             m_cl = re.match(r"^(\d+)\.\s+", text)
             cl_num = m_cl.group(1)
+            so_in = cl_num
+            if self.current_clause is not None:
+                cl_num = self.khoan_lech_so.get(self.current_article["number"], {}).get(self.current_clause["number"], cl_num)
             cl_id = ids.make_canonical_id(self.doc_id, article=self.current_article["number"], clause=cl_num)
             self.current_clause = {
                 "id": cl_id,
@@ -604,6 +610,7 @@ class DocumentStateMachine:
                 "anchor": ids.to_anchor(cl_id),
                 "type": "CLAUSE",
                 "number": cl_num,
+                **({"so_in": so_in} if so_in != cl_num else {}),
                 "blocks": [{"kind": "para", "text": text, "bullet": False}],
                 "children": [],
             }
@@ -706,7 +713,8 @@ class IngestEngine:
         # 3. Parse XML body elements
         doc_type = meta.get("type") or meta.get("document_type") or "LUAT"
         sm = DocumentStateMachine(doc_id=doc_id, doc_type=doc_type, rules=rules,
-                                  tach_doan=chi_tach_doan(doc_type, meta.get("nhom")))
+                                  tach_doan=chi_tach_doan(doc_type, meta.get("nhom")),
+                                  khoan_lech_so=meta.get("khoan_lech_so"))
 
         for phan, (tep, _) in enumerate(cac_tep):
             with zipfile.ZipFile(tep) as z:

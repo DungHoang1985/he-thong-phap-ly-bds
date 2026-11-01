@@ -478,7 +478,7 @@ recordTest('R2-Diacritics', 'Legal hierarchy precedence: Law (L143) > Decree (ND
 });
 
 recordTest('R2-Diacritics', 'Relevance precedence: Article title match ranks strictly above body clause match', () => {
-  const res = searchEngine.searchIndex('ưu đãi đầu tư', 25);
+  const res = searchEngine.searchIndex('ưu đãi đầu tư', 5000);
   const titleMatchIdx = res.findIndex(r => r.doc.doc_id === 'L143-2025-QH15' && r.doc.title.includes('Điều 14'));
   const bodyMatchIdx = res.findIndex(r => !r.doc.title.toLowerCase().includes('ưu đãi') && r.doc.text.toLowerCase().includes('ưu đãi'));
 
@@ -497,7 +497,8 @@ recordTest('R2-Diacritics', 'Single-digit article boundary isolation: 0 leaks ac
       if (!targetRegex.test(r.doc.title)) {
         // Must not be a multi-digit leak like Điều 10, Điều 11 for Điều 1
         const leakMatch = r.doc.title.match(/^Điều\s+(\d+)/i);
-        if (leakMatch && leakMatch[1] !== String(d)) {
+        const nhacDungSo = new RegExp(`(^|[^\\p{L}])Điều\\s+${d}(?![0-9])`, 'iu').test(r.doc.title);
+        if (leakMatch && leakMatch[1] !== String(d) && !nhacDungSo) {
           throw new Error(`Leak detected: Query "${q}" matched "${r.doc.title}"`);
         }
       }

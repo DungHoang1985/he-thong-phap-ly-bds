@@ -16,7 +16,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from scripts import docx_text, kiem_cong, thu_vien 
+from scripts import docx_text, ids, kiem_cong, thu_vien
 from scripts.ingest import DocumentStateMachine, IngestEngine, con_than_van_ban, so_la_ma
 from scripts.validate_structure import StructureValidator, extract_canonical_texts
 
@@ -198,6 +198,23 @@ def test_dot_bien_dieu_khong_dam_sai_so_khong_thanh_tieu_de():
 def test_doan_trich_sua_doi_van_khong_thanh_dieu():
     sm = _sm_tu(_p("Điều 1. A", True), _p("“Điều 2. Trích"), _p("Nội dung.”"), _p("Điều 2. B"))
     assert _dieu(sm) == ["1", "2"]
+
+
+def test_khoan_in_sai_so_giu_chu_doi_ma():
+    body = etree.fromstring(f'<w:body xmlns:w="{W_NS}">' + _p("Điều 1. A", True) + _p("1. Một.") + _p("2. Hai.") + _p("1. In sai số.") + "</w:body>")
+    sm = DocumentStateMachine("ND1-2026-CP", "NGHI_DINH", {}, khoan_lech_so={"1": {"2": "3"}})
+    for c in con_than_van_ban(body):
+        sm.feed_paragraph(c)
+    k = sm.current_article["children"]
+    assert [x["number"] for x in k] == ["1", "2", "3"] and k[2]["so_in"] == "1"
+    assert k[2]["id"].endswith("::K3") and k[2]["blocks"][0]["text"] == "1. In sai số."
+
+
+def test_dot_bien_khong_khai_khoan_lech_so_bi_bat_trung_ma():
+    sm = _sm_tu(_p("Điều 1. A", True), _p("1. Một."), _p("2. Hai."), _p("1. In sai số."))
+    ma = [x["id"] for x in sm.current_article["children"]]
+    with pytest.raises(ValueError, match="Duplicate"):
+        ids.assert_unique(ma)
 
 
 def test_so_la_ma():

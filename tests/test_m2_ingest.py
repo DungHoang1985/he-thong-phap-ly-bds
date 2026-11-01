@@ -88,7 +88,8 @@ class TestGate1ValidatorE2E:
         assert data.get("gate") == "GATE_1_INGEST"
         assert data.get("passed") is True, f"Gate 1 report overall verdict is False: {data}"
         assert "documents" in data
-        assert len(data["documents"]) == 3
+        with open(PROJECT_ROOT / "data" / "config" / "metadata.json", "r", encoding="utf-8") as f:
+            assert len(data["documents"]) == len(json.load(f))
 
         for doc_id in CORPUS_DOCS:
             assert doc_id in data["documents"], f"Missing {doc_id} in gate1 report"
