@@ -118,6 +118,6 @@ def test_dot_bien_bi_bat(tmp_path, cu, moi):
     assert [x[2] for x in doi(str(vao), str(tmp_path / "goc.docx"))] == du_kien
     try:
         kq = [x[2] for x in m.doi(str(vao), str(tmp_path / "db.docx"))]
-    except ValueError:
+    except (KeyError, ValueError):
         return
     assert kq != du_kien
