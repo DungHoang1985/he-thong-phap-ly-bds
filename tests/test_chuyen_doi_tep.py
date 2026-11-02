@@ -114,6 +114,60 @@ class TestKhopTu:
         assert cd.khop_tu("", "a")["ty_le"] == 0.0
 
 
+VAN_BAN_MAU = ("Điều 1. A\n\n1. Gồm:\n\na) m\n\nb) n\n\n2. y\n\n"
+               "Điều 2. B\n\n1. x:\n\na) m\n\nb) n\n\nc) p\n\nĐiều 3. C\n\nnội dung")
+
+
+def test_van_ban_mau_khong_canh_bao():
+    assert cd.kiem_cau_truc(VAN_BAN_MAU)["canh_bao"] == []
+
+
+@pytest.mark.parametrize("cu,moi,bao", [
+    ("Điều 2. B", "Điều 5. B", "dãy Điều đứt"),  # nhảy số Điều
+    ("Điều 3. C", "Điều 2. C", "dãy Điều đứt"),  # lặp số Điều
+    ("2. y", "3. y", "dãy khoản đứt"),  # nhảy khoản
+    ("b) n\n\nc) p", "c) n\n\nc) p", "dãy điểm đứt"),  # nhảy điểm
+    ("a) m\n\nb) n\n\n2. y", "1. m\n\n2. n\n\n2. y", "dãy khoản đứt"),  # mất dãy điểm a, b
+])
+def test_dot_bien_cau_truc_hong_phai_co_canh_bao(cu, moi, bao):
+    assert cu in VAN_BAN_MAU
+    canh_bao = cd.kiem_cau_truc(VAN_BAN_MAU.replace(cu, moi, 1))["canh_bao"]
+    assert any(bao in c for c in canh_bao), canh_bao
+
+
+def test_dot_bien_diem_thanh_so_sau_khoan_khac():
+    md = VAN_BAN_MAU.replace("2. y", "2. Gồm:\n\n1. m\n\n2. n", 1)
+    assert any("điểm a, b, c" in c for c in cd.kiem_cau_truc(md)["canh_bao"])
+
+
+def test_dot_bien_mat_dau_tieng_viet_duoi_san(tmp_path):
+    """Bản đọc mất dấu như RapidOCR phải bị đưa cho người xem."""
+    tc = tmp_path / "tc.md"
+    tc.write_text("Điều 1. Phạm vi điều chỉnh của Luật này", encoding="utf-8")
+    kq = cd.lap_bao_cao("Dieu 1. Pham vi dieu chinh cua Luat nay", tmp_path / "vb.md", "x", "pdf", tham_chieu=tc)
+    assert kq["doi_chieu"]["ty_le"] < cd.SAN_KHOP_TU and kq["can_nguoi_xem"] is True
+
+
+def test_dot_bien_mot_tu_sai_trong_ban_ngan_van_bi_bat(tmp_path):
+    tc = tmp_path / "tc.md"
+    tc.write_text("thời hạn 30 ngày", encoding="utf-8")
+    kq = cd.lap_bao_cao("thời hạn 80 ngày", tmp_path / "vb.md", "x", "pdf", tham_chieu=tc)
+    assert kq["can_nguoi_xem"] is True
+
+
+def test_dot_bien_trang_chu_tren_anh_phai_co_nguoi_xem(tmp_path):
+    kq = cd.lap_bao_cao("Điều 1. A", tmp_path / "vb.md", "x", "pdf", [{"trang": 1, "loai": "chu_tren_anh", "so_ky_tu": 900}])
+    assert kq["can_nguoi_xem"] is True
+
+
+def test_dot_bien_docx_cat_cut_chua_xong(tmp_path):
+    p = tmp_path / "a.docx"
+    with zipfile.ZipFile(p, "w") as z:
+        z.writestr("word/document.xml", "<x/>" * 1000)
+    p.write_bytes(p.read_bytes()[:40])
+    assert not cd.docx_da_luu_xong(p)
+
+
 class TestGhep:
     def _chuan_bi(self, tmp_path, md):
         p = tmp_path / "vb.md"

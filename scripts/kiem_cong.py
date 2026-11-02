@@ -497,6 +497,8 @@ CONG_CU_MOI = {
     # L6a
     "scripts/so_tu_dong.py": "tests/test_so_tu_dong.py",
     "scripts/ingest.py": "tests/test_nap_nhom_2_3.py",
+    # Chuyển tệp thô
+    "scripts/chuyen_doi_tep.py": "tests/test_chuyen_doi_tep.py",
 }
 TEP_CA_A4 = "tests/ca_tai_ngay_a4.json"
 TEP_KHOA_A4 = "tests/ca_tai_ngay_a4_khoa.json"
