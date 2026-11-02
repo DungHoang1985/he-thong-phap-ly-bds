@@ -1,3 +1,743 @@
 {
-  "decisions": []
+  "decisions": [
+    {
+      "key": "d5382d7b0561b7ec848fbdf54c9b043d7799544c7acf5ec3eeabb0c5fb3943bb",
+      "text": "khoản 5 Điều 65, khoản 4 Điều 66, khoản 5 Điều 116, khoản 2 Điều 216",
+      "context_sentence": "a) Thay thế cụm từ “pháp luật về quy hoạch đô thị” bằng cụm từ “pháp luật về quy hoạch đô thị và nông thôn” tại khoản 5 Điều 65, khoản 4 Điều 66, khoản 5 Điều 116, khoản 2 Điều 216;",
+      "decision": {
+        "status": "VALIDATED",
+        "targets": [
+          "L31-2024-QH15::D65::K5",
+          "L31-2024-QH15::D66::K4",
+          "L31-2024-QH15::D116::K5",
+          "L31-2024-QH15::D216::K2"
+        ],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 1; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "2cbab3e292c394dd66ea6581d9b7af57925418565feb07868e48d2c5df9e5a79",
+      "text": "điểm a khoản 2 và khoản 5 Điều 66",
+      "context_sentence": "b) Thay thế cụm từ “quy hoạch xây dựng, quy hoạch đô thị, quy hoạch nông thôn” bằng cụm từ “quy hoạch theo pháp luật về quy hoạch đô thị và nông thôn” tại điểm a khoản 2 và khoản 5 Điều 66;",
+      "decision": {
+        "status": "VALIDATED",
+        "targets": [
+          "L31-2024-QH15::D66::K2::P-a",
+          "L31-2024-QH15::D66::K5"
+        ],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 2; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "78592888f4d048470f8539375c0ba2d4cca60fe62c68504f38ec22c8914e1f93",
+      "text": "điểm c khoản 3 Điều 122",
+      "context_sentence": "c) Thay thế cụm từ “quy hoạch xây dựng, quy hoạch đô thị” bằng cụm từ “quy hoạch theo pháp luật về quy hoạch đô thị và nông thôn” tại điểm c khoản 3 Điều 122;",
+      "decision": {
+        "status": "VALIDATED",
+        "targets": [
+          "L31-2024-QH15::D122::K3::P-c"
+        ],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 3; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "21637d3bb23698683c21f7c4b7d5d00f14c3f57746b4edfe4179882e48180c17",
+      "text": "điểm c khoản 5 Điều 158, điểm i khoản 1 Điều 159",
+      "context_sentence": "d) Thay thế cụm từ “quy hoạch chi tiết xây dựng” bằng cụm từ “quy hoạch chi tiết theo pháp luật về quy hoạch đô thị và nông thôn” tại điểm c khoản 5 Điều 158, điểm i khoản 1 Điều 159;",
+      "decision": {
+        "status": "VALIDATED",
+        "targets": [
+          "L31-2024-QH15::D158::K5::P-c",
+          "L31-2024-QH15::D159::K1::P-i"
+        ],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 4; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "4c6c5d22b38a441823c3c5baa3a379341bfc878b72b3b13c505350c27243752d",
+      "text": "điểm c khoản 2 Điều 190",
+      "context_sentence": "đ) Thay thế cụm từ “quy hoạch xây dựng hoặc quy hoạch đô thị” bằng cụm từ “quy hoạch theo pháp luật về quy hoạch đô thị và nông thôn” tại điểm c khoản 2 Điều 190;",
+      "decision": {
+        "status": "VALIDATED",
+        "targets": [
+          "L31-2024-QH15::D190::K2::P-c"
+        ],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 5; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "c3cb76bae9ecda2430b1ec4beffdbb50b6579efc3945505d6329e73dcee2e53d",
+      "text": "điểm b khoản 4 Điều 216",
+      "context_sentence": "e) Thay thế cụm từ “quy hoạch xây dựng, quy hoạch đô thị” bằng cụm từ “quy hoạch theo pháp luật về quy hoạch đô thị và nông thôn” tại điểm b khoản 4 Điều 216;",
+      "decision": {
+        "status": "VALIDATED",
+        "targets": [
+          "L31-2024-QH15::D216::K4::P-b"
+        ],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 6; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "d1fa52312d53017a9f943faa2c024302a8dc92de4f7353cdca5c20118cb30e8f",
+      "text": "điểm a khoản 3 và điểm a khoản 7 Điều 219",
+      "context_sentence": "quy hoạch đô thị” bằng cụm từ “quy hoạch theo pháp luật về quy hoạch đô thị và nông thôn” tại điểm a khoản 3 và điểm a khoản 7 Điều 219;",
+      "decision": {
+        "status": "VALIDATED",
+        "targets": [
+          "L31-2024-QH15::D219::K3::P-a",
+          "L31-2024-QH15::D219::K7::P-a"
+        ],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 7; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "343a5912a9fe522b7a6f72ba6896ee4eaf8aa38a453a16fadb3a3a660b906004",
+      "text": "điểm a khoản 1 Điều 67",
+      "context_sentence": "quy hoạch nông thôn” tại điểm a khoản 1 Điều 67.",
+      "decision": {
+        "status": "VALIDATED",
+        "targets": [
+          "L31-2024-QH15::D67::K1::P-a"
+        ],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 8; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "7317c9b73172dd1937bf90dc263da77dcbb0f29fcf0d4c437f4b182aa35ac6eb",
+      "text": "khoản 9 Điều 88",
+      "context_sentence": "khoản 9 Điều 88;",
+      "decision": {
+        "status": "VALIDATED",
+        "targets": [
+          "L27-2023-QH15::D88::K9"
+        ],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 9; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "0ae16f7b1cc226599ac545f9ffd27f20c297842bb1e1702aad4c28454eff8f85",
+      "text": "khoản 1 Điều 40, điểm đ khoản 2 Điều 59",
+      "context_sentence": "c) Thay thế cụm từ “quy hoạch xây dựng” bằng cụm từ “quy hoạch theo pháp luật về quy hoạch đô thị và nông thôn” tại khoản 1 Điều 40, điểm đ khoản 2 Điều 59;",
+      "decision": {
+        "status": "VALIDATED",
+        "targets": [
+          "L27-2023-QH15::D40::K1",
+          "L27-2023-QH15::D59::K2::P-dd"
+        ],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 10; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "b20b0806ff5b1162b60deea6c9c6dc61d69953783a367f076bd9ec929e7d1307",
+      "text": "khoản 1 Điều 54 và khoản 2 Điều 60",
+      "context_sentence": "đ) Thay thế cụm từ “quy hoạch xây dựng” bằng cụm từ “quy hoạch đô thị và nông thôn” tại khoản 1 Điều 54 và khoản 2 Điều 60;",
+      "decision": {
+        "status": "VALIDATED",
+        "targets": [
+          "L27-2023-QH15::D54::K1",
+          "L27-2023-QH15::D60::K2"
+        ],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 11; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "f9b4dc5d75784d20d80fb065945ebc93c9727016836057eafea8f37176fbc0e2",
+      "text": "khoản 1 Điều 64",
+      "context_sentence": "e) Thay thế cụm từ “pháp luật về quy hoạch đô thị” bằng cụm từ “pháp luật về quy hoạch đô thị và nông thôn” tại khoản 1 Điều 64;",
+      "decision": {
+        "status": "VALIDATED",
+        "targets": [
+          "L27-2023-QH15::D64::K1"
+        ],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 12; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "7f58a3e6ef3ccbc65061acbb7de7d6e3d2c7cb3ea087e646e4222a7bb920c79b",
+      "text": "khoản 2 Điều 64",
+      "context_sentence": "g) Thay thế cụm từ “chỉ tiêu về sử dụng đất quy hoạch xây dựng” bằng cụm từ “chỉ tiêu sử dụng đất quy hoạch” tại khoản 2 Điều 64;",
+      "decision": {
+        "status": "VALIDATED",
+        "targets": [
+          "L27-2023-QH15::D64::K2"
+        ],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 13; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "31d2df00d2fe7e3e1a80a9b6e07e20e104368cb6de7e947181af88eb86e7bca5",
+      "text": "khoản 2 Điều 54, khoản 6 Điều 60, điểm a khoản 1 Điều 82, khoản 1 Điều 96",
+      "context_sentence": "h) Thay thế cụm từ “quy hoạch chi tiết xây dựng” bằng cụm từ “quy hoạch chi tiết theo pháp luật về quy hoạch đô thị và nông thôn” tại khoản 2 Điều 54, khoản 6 Điều 60, điểm a khoản 1 Điều 82, khoản 1 Điều 96;",
+      "decision": {
+        "status": "VALIDATED",
+        "targets": [
+          "L27-2023-QH15::D54::K2",
+          "L27-2023-QH15::D60::K6",
+          "L27-2023-QH15::D82::K1::P-a",
+          "L27-2023-QH15::D96::K1"
+        ],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 14; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "855b8d96fd26bfc86c973717b2bd6e53adaa3dd8b90774941b5b2d5be442e1aa",
+      "text": "điểm b khoản 3 và điểm a khoản 4 Điều 88",
+      "context_sentence": "i) Thay thế cụm từ “quy hoạch chi tiết xây dựng” bằng cụm từ “quy hoạch chi tiết” tại điểm b khoản 3 và điểm a khoản 4 Điều 88;",
+      "decision": {
+        "status": "VALIDATED",
+        "targets": [
+          "L27-2023-QH15::D88::K3::P-b",
+          "L27-2023-QH15::D88::K4::P-a"
+        ],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 15; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "918733e397ed9e31e9aa9863615141a0872bc7292c983f4bc9216fd872b49cba",
+      "text": "khoản 1 Điều 94 và điểm a khoản 2 Điều 95",
+      "context_sentence": "k) Thay thế cụm từ “quy hoạch xây dựng khu công nghiệp” bằng cụm từ “quy hoạch khu công nghiệp” tại khoản 1 Điều 94 và điểm a khoản 2 Điều 95;",
+      "decision": {
+        "status": "VALIDATED",
+        "targets": [
+          "L27-2023-QH15::D94::K1",
+          "L27-2023-QH15::D95::K2::P-a"
+        ],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 16; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "72726678407a16b284f188aec2c5b6aa120e74f180f4b6a90d364c1c466dbe55",
+      "text": "khoản 2, khoản 3 Điều này và khoản 10 Điều 83 Luật Đầu tư công",
+      "context_sentence": "Việc báo cáo về tình hình thực hiện dự án quan trọng quốc gia theo quy định tại khoản 2, khoản 3 Điều này và khoản 10 Điều 83 Luật Đầu tư công thực hiện theo mẫu quy định tại Phụ lục II, III ban hành kèm theo Nghị định này.",
+      "decision": {
+        "status": "VALIDATED",
+        "targets": [
+          "ND19-2026-CP::D98::K2",
+          "ND19-2026-CP::D98::K3",
+          "L58-2024-QH15::D83::K10"
+        ],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 17; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "d2a17ea44201d0b8d451bb38dc9e4651edc5684953582117bd6d2c20f2a1dd80",
+      "text": "Điều 81",
+      "context_sentence": "1 Nội dung hoạt động quy định tại Điều 81, Nghị định số 96/2026/NĐ-CP ngày 31/3/2026 của Chính phủ quy định chi tiết và hướng dẫn thi hành một số điều của Luật Đầu tư.",
+      "decision": {
+        "status": "VALIDATED",
+        "targets": [
+          "ND96-2026-CP::D81"
+        ],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 18; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "9cb4581c9e29db0d32e9da113bc16064cbb49fd0537dd8019c0b2f291582028f",
+      "text": "Khoản 1 Điều 95",
+      "context_sentence": "(Khoản 1 Điều 95, Nghị định số 96/2026/NĐ-CP)",
+      "decision": {
+        "status": "VALIDATED",
+        "targets": [
+          "ND96-2026-CP::D95::K1"
+        ],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 19; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "8880ce476ed66e5fb849b63a72c6706129ce06da9a6ac7bd649925ea1da976a2",
+      "text": "mẫu quy",
+      "context_sentence": "Việc báo cáo về tình hình thực hiện dự án quan trọng quốc gia theo quy định tại khoản 2, khoản 3 Điều này và khoản 10 Điều 83 Luật Đầu tư công thực hiện theo mẫu quy định tại Phụ lục II, III ban hành kèm theo Nghị định này.",
+      "decision": {
+        "status": "NOT_A_CITATION",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 20; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "79a734f9fe3b528c2b7763c95c8572cf582ddac4d0a76a3adf34744aab063aed",
+      "text": "Phụ lục III",
+      "context_sentence": "Phụ lục III",
+      "decision": {
+        "status": "NOT_A_CITATION",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 21; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "89a97396ad2cd5a1c52771515a277e6be5267e7365b1993927bfc34c33e5aaf3",
+      "text": "Phụ lục I",
+      "context_sentence": "Phụ lục I",
+      "decision": {
+        "status": "NOT_A_CITATION",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 22; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "9ae309bed26dde96d81c93678fd4dabc5d13edd60c317ded931928ee3eae1ffe",
+      "text": "Phụ lục II",
+      "context_sentence": "Phụ lục II",
+      "decision": {
+        "status": "NOT_A_CITATION",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 23; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "0790a038facfb9bc2571d8d27d8fb4cf0027f64cd28887173bae5ba4befc0baf",
+      "text": "khoản này",
+      "context_sentence": "(Điều khoản này bao gồm các nội dung về hồ sơ nghiệm thu, thanh quyết toán, thời hạn nộp, tiến độ thanh toán…",
+      "decision": {
+        "status": "NOT_A_CITATION",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 24; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "45f4efa928e7832b0872df1920bf2402b1ea582de9391301a3a735e299eacd8a",
+      "text": "Phụ lục IV",
+      "context_sentence": "“Phụ lục IV",
+      "decision": {
+        "status": "NOT_A_CITATION",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 25; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "83ed0947029e8ccb202f1bb16860881a6c4ca21747fd203a59ca85db3b2ae425",
+      "text": "mẫu quy",
+      "context_sentence": "Xây dựng kế hoạch thẩm định chủ trương đầu tư, điều chỉnh chủ trương đầu tư dự án quan trọng quốc gia theo mẫu quy định tại Phụ lục I ban hành kèm theo Nghị định này, trình Chủ tịch Hội đồng thẩm định nhà nước.",
+      "decision": {
+        "status": "NOT_A_CITATION",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 29; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "d15a5b5ff504005ffcd216d0181386b25d0d68b6f2c0b84fbdf5f2cc984616ee",
+      "text": "Điểm đ khoản 1",
+      "context_sentence": "- Điểm đ khoản 1, và điểm d khoản 3 Điều 31 Nghị định số 96/2026/NĐ-CP",
+      "decision": {
+        "status": "VALIDATED",
+        "targets": [
+          "ND96-2026-CP::D31::K1::P-dd"
+        ],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 40; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "7d63866e7ede16990480dacafa27cd5c53ed38382b872ca38f1e6ee3466589c0",
+      "text": "Luật Đầu tư năm 2020",
+      "context_sentence": "Kể từ ngày Luật này có hiệu lực thi hành, hồ sơ hợp lệ đã tiếp nhận theo quy định của Luật Đầu tư năm 2020 thì tiếp tục áp dụng theo quy định của Luật Đầu tư năm 2020, trừ các trường hợp sau đây:",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 41; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "c58b803195796e162bde97700bdcd8dcbe24ec95ef7ffab33847c640b2560b3d",
+      "text": "Luật Đầu tư năm 2020",
+      "context_sentence": "a) Trường hợp dự án đã trình Thủ tướng Chính phủ xem xét chấp thuận, điều chỉnh chủ trương đầu tư trước ngày Luật này có hiệu lực thi hành chưa đáp ứng yêu cầu, điều kiện để chấp thuận, điều chỉnh chủ trương đầu tư theo quy định của Luật Đầu tư năm 2020, Bộ Tài chính chuyển hồ sơ dự án, ý kiến thẩm định và báo cáo thẩm định cho Chủ tịch Ủy ban nhân dân cấp tỉnh để xử lý theo thẩm quyền quy định tại Luật này;",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 42; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "109ddc107e48b16db43049e8e46367b2c782ee55b7ff722de0f34974f418a3a4",
+      "text": "điểm a khoản 9 Điều 42",
+      "context_sentence": "a) Thay thế cụm từ “quy hoạch xây dựng” bằng cụm từ “quy hoạch đô thị và nông thôn” tại điểm a khoản 9 Điều 42;",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 43; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "99adb9733201e973539c0e82359e13ceda9f03b1663568d01e75c9012220a60a",
+      "text": "điểm b khoản 12 Điều 42 và điểm d khoản 1 Điều 43",
+      "context_sentence": "b) Thay thế cụm từ “quy hoạch xây dựng” bằng cụm từ “quy hoạch theo pháp luật về quy hoạch đô thị và nông thôn đối với” tại điểm b khoản 12 Điều 42 và điểm d khoản 1 Điều 43.",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 44; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "aeb939f20289d31662758c41a9187b646f16b6e3238aef616f1d21cbf65e71fa",
+      "text": "điểm b khoản 3 Điều 26 và khoản 1 Điều 27",
+      "context_sentence": "a) Thay thế cụm từ “quy hoạch xây dựng” bằng cụm từ “quy hoạch theo pháp luật về quy hoạch đô thị và nông thôn” tại điểm b khoản 3 Điều 26 và khoản 1 Điều 27;",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 45; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "d6efff2df4852c0ea2652d760483abd8866dcde7b0f655ac920b889b781792ca",
+      "text": "khoản 6 Điều 42",
+      "context_sentence": "b) Thay thế cụm từ “quy hoạch xây dựng” bằng cụm từ “quy hoạch đô thị và nông thôn” tại khoản 6 Điều 42.",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 46; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "5aa8c93c6d079328c24ba5f7371810ba624c38834ae3dc612e8c2c4d70ea7baf",
+      "text": "khoản 1 Điều 79",
+      "context_sentence": "khoản 1 Điều 79;",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 47; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "28c212e248f0379dd7fde2d2707273e319e9b2d4be288393bb51e3b54e389ec5",
+      "text": "khoản 1 Điều 117",
+      "context_sentence": "khoản 1 Điều 117;",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 48; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "3745ff27ddef6ac840167b54b162231ca955fa437d64c293e479181e0cca1926",
+      "text": "điểm b khoản 2 Điều 58",
+      "context_sentence": "điểm b khoản 2 Điều 58;",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 49; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "6657510bfd3d41f17767acc5a1b61a59d5fc51671cb37d936bf70807b4fd2b32",
+      "text": "điểm d khoản 1 Điều 94",
+      "context_sentence": "điểm d khoản 1 Điều 94;",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 50; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "237798486b528c28c39a8479e766778e8b1af5e0023f27f61078fd51156a6171",
+      "text": "điểm b khoản 7 Điều 79",
+      "context_sentence": "điểm b khoản 7 Điều 79;",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 51; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "0b701bbd8a104fa6288be610b803ae602d2967eda6c92c32bc3ed0bb4973ecfc",
+      "text": "điểm d khoản 1 Điều 118",
+      "context_sentence": "điểm d khoản 1 Điều 118;",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 52; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "3d5c205dc4e67d5c8d24419113cbe50bb4f0cafc6eae1d30ecf43c6c64d105ce",
+      "text": "điểm d, điểm e khoản 2 Điều 89",
+      "context_sentence": "điểm d, điểm e khoản 2 Điều 89;",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 53; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "9376b92deb86d08fed92c214a217de105b25ce9a8a45040478275a61a211a4ec",
+      "text": "điểm c khoản 1 Điều 61",
+      "context_sentence": "điểm c khoản 1 Điều 61;",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 54; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "f60b57b5775f31c421b1b9d2bf173f9daa6bb98faffcadc28cc072512f17ca48",
+      "text": "khoản 5 Điều 130",
+      "context_sentence": "khoản 5 Điều 130;",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 55; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "4be144e75009c48782077db344c6ffdaa0fea522e1aef4f9b7fa806c26a8c66f",
+      "text": "điểm d khoản 1 Điều 83a và điểm i khoản 2 Điều 89",
+      "context_sentence": "c) Thay thế cụm từ “quy hoạch xây dựng khu chức năng hoặc quy hoạch chi tiết xây dựng điểm dân cư nông thôn” bằng cụm từ “quy hoạch khu chức năng hoặc quy hoạch chi tiết khu vực xây dựng được xác định trong quy hoạch chung huyện, quy hoạch chung xã” tại điểm d khoản 1 Điều 83a và điểm i khoản 2 Điều 89;",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 56; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "e36db667134fa1d2571dcce0fb90440c3a35dcf0fe3e2c6047c9d7a9e85a1d6d",
+      "text": "khoản 3 Điều 93",
+      "context_sentence": "d) Thay thế cụm từ “quy hoạch chi tiết xây dựng điểm dân cư nông thôn” bằng cụm từ “quy hoạch chi tiết theo pháp luật về quy hoạch đô thị và nông thôn” tại khoản 3 Điều 93;",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 57; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "d108516d9b4e68ad6a90028419bb327cbc270cd5ad756d86a39e7e605e0f0aa4",
+      "text": "khoản 3, khoản 4 Điều 148 và Điều 158",
+      "context_sentence": "đ) Thay thế cụm từ “thiết kế quy hoạch xây dựng” bằng cụm từ “quy hoạch đô thị và nông thôn” tại khoản 3, khoản 4 Điều 148 và Điều 158;",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 58; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "18354c02117a069b5c2f39ff7fb81319dd0455d5d6787b674b058c8907d0afab",
+      "text": "khoản 4 Điều 160, khoản 3 Điều 162, điểm a khoản 2 Điều 163",
+      "context_sentence": "bỏ cụm từ “quy hoạch xây dựng” tại khoản 4 Điều 160, khoản 3 Điều 162, điểm a khoản 2 Điều 163;",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 59; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "961393aba9c049b80588855ca40777f57f49b02d61432da3cfe0588e3424592d",
+      "text": "khoản 9 Điều 4",
+      "context_sentence": "bỏ cụm từ “lập và thực hiện quy hoạch xây dựng” tại khoản 9 Điều 4;",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 60; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "bd53f66e825ba5c6a917cf99425a5110f661f48de448488b12704ee255754ff5",
+      "text": "khoản 18 Điều 3",
+      "context_sentence": "e) Bỏ cụm từ “theo kế hoạch thực hiện quy hoạch xây dựng” tại khoản 18 Điều 3;",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 61; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "040730093e9c6b68f584cff27306e003ae20c1bcbb2857188e9301b88c615a83",
+      "text": "khoản 1 Điều 91",
+      "context_sentence": "g) Sửa đổi, bổ sung khoản 1 Điều 91 như sau:",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 62; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "9f54cbe0979c207b85a929c1d4c84fbf154c2107258b5b8046eaf051df1af9e7",
+      "text": "khoản 1 Điều 92",
+      "context_sentence": "h) Sửa đổi, bổ sung khoản 1 Điều 92 như sau:",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 63; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "f1b043dfcf7b6c528e058dfdc4c6306031a8f22b35e9e32e8fa3503b431a7e73",
+      "text": "khoản 2 Điều 93",
+      "context_sentence": "i) Sửa đổi, bổ sung khoản 2 Điều 93 như sau:",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 64; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "7c4ba7b99c3d2ab6233dabafa6146de195a30ed475807afb859af98073971669",
+      "text": "điểm a khoản 1 Điều 94",
+      "context_sentence": "k) Sửa đổi, bổ sung điểm a khoản 1 Điều 94 như sau:",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 65; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "deafc2d07237a09f0598fcd46e207fe31116587a8ec11274c5e8ffc50231809a",
+      "text": "điểm b khoản 1 Điều 94",
+      "context_sentence": "l) Sửa đổi, bổ sung điểm b khoản 1 Điều 94 như sau:",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 66; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "63732c3299492e7ab4e6d81658ea47cb04fef71a53162795e3e142594ae55ae4",
+      "text": "khoản 4 Điều 94",
+      "context_sentence": "m) Sửa đổi, bổ sung khoản 4 Điều 94 như sau:",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 67; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "6ef48554f54af0eb96585f8e72543c7bbb2aef15a45759cf0ef855e6bdcdbc30",
+      "text": "điểm a khoản 1 Điều 164",
+      "context_sentence": "n) Sửa đổi, bổ sung điểm a khoản 1 Điều 164 như sau:",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 68; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "cfb20412d0272564ad3e35e8957f34ed58ef43547990a785617946a0e9a39891",
+      "text": "các khoản 7, 8, 16, 22, 25, 30, 31, 32, 33, 44 Điều 3, Điều 150",
+      "context_sentence": "o) Bãi bỏ các khoản 7, 8, 16, 22, 25, 30, 31, 32, 33, 44 Điều 3, Điều 150 và Chương II.",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 69; duyệt từng mục 02/11/2026"
+      }
+    },
+    {
+      "key": "4c2a63c6ef6fbbd3c16e4df89d7ffa8edb360f40cab31d8be838bb4ea207849a",
+      "text": "khoản 6 Điều 25",
+      "context_sentence": "b) Sửa đổi, bổ sung khoản 6 Điều 25 như sau:",
+      "decision": {
+        "status": "UNRESOLVED",
+        "targets": [],
+        "reviewer": "Dũng",
+        "reviewed_at": "2026-11-02T16:00:00+07:00",
+        "note": "Bảng con-97 mục 70; duyệt từng mục 02/11/2026"
+      }
+    }
+  ]
 }
