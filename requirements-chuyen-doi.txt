@@ -1,0 +1,3 @@
+# Chỉ cho scripts/chuyen_doi_tep.py; đường ống và cổng không cần.
+markitdown[docx]>=0.1.0
+pymupdf>=1.24.0
