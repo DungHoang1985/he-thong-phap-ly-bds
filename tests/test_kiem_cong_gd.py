@@ -74,9 +74,10 @@ def test_tham_so_gd_2b_va_ten_bao_cao():
 def test_khung_gd2b_du_ma_va_tieu_chi_chua_co_may_kiem_con_chua_kiem(monkeypatch):
     monkeypatch.setattr(kc, "b1_van_ban_moi", lambda g=None: _tc("B1"))
     monkeypatch.setattr(kc, "b5_chi_muc_mo_trang", lambda g=None: _tc("B5"))
+    monkeypatch.setattr(kc, "b2_ma_nut_sua_doi", lambda k, g=None: _tc("B2"))
     tc = kc.tieu_chi_gd2b()
     assert [x["ma"] for x in tc] == MA_B
-    assert all(x["ket_qua"] == CHUA_KIEM and x["bang_chung"]["ly_do"] for x in tc if x["ma"] not in ("B1", "B5"))
+    assert all(x["ket_qua"] == CHUA_KIEM and x["bang_chung"]["ly_do"] for x in tc if x["ma"] not in ("B1", "B2", "B5"))
 
 
 def test_khung_gd2b_khop_muc_3b_quy_tac():
@@ -516,3 +517,45 @@ def test_dot_bien_b5_khong_do_duoc_la_chua_kiem(tmp_path):
 
 def test_dot_bien_b5_thieu_chi_muc_khong_dat(tmp_path):
     assert kc.b5_chi_muc_mo_trang(tmp_path)["ket_qua"] == KHONG_DAT
+
+
+# ------------------------------------------------------------ B2 (L6c)
+
+def _goc_sua_doi(tmp_path, nut="X::D1", nut_moi="Y::D2", duyet=True, trong_kho=("X", "Y")):
+    goc, kho = tmp_path / "goc", tmp_path / "kho"
+    (goc / "data" / "documents").mkdir(parents=True)
+    for ma in trong_kho:
+        (goc / "data" / "documents" / f"{ma}.json").write_text(
+            json.dumps({"id": f"{ma}", "con": [{"id": f"{ma}::D1"}, {"id": f"{ma}::D2"}]}), encoding="utf-8")
+    d = kho / "van-ban-phap-luat" / "lv" / "1-qppl" / "Y"
+    d.mkdir(parents=True)
+    tail = 'nguoi_duyet: "Dũng"\nso_phieu: "PĐX-1"\n' if duyet else ""
+    (d / "sua-doi.yaml").write_text(
+        f'tac_dong:\n  - nut: "{nut}"\n    nut_moi: "{nut_moi}"\n{tail}', encoding="utf-8")
+    return goc, kho
+
+
+def test_b2_dat_khi_moi_ma_nut_co_that(tmp_path):
+    goc, kho = _goc_sua_doi(tmp_path)
+    r = kc.b2_ma_nut_sua_doi(kho, goc)
+    assert r["ket_qua"] == DAT and r["bang_chung"]["so_ma_nut"] == 2
+
+
+def test_dot_bien_b2_ma_nut_khong_co_that_khong_dat(tmp_path):
+    goc, kho = _goc_sua_doi(tmp_path, nut_moi="Y::PL")
+    r = kc.b2_ma_nut_sua_doi(kho, goc)
+    assert r["ket_qua"] == KHONG_DAT and r["bang_chung"]["nut_khong_co_that"] == ["Y: Y::PL"]
+
+
+def test_dot_bien_b2_van_ban_ngoai_kho_ngu_lieu_khong_dat(tmp_path):
+    goc, kho = _goc_sua_doi(tmp_path, trong_kho=("Y",))
+    assert kc.b2_ma_nut_sua_doi(kho, goc)["ket_qua"] == KHONG_DAT
+
+
+def test_dot_bien_b2_bang_chua_duyet_khong_dat(tmp_path):
+    goc, kho = _goc_sua_doi(tmp_path, duyet=False)
+    assert kc.b2_ma_nut_sua_doi(kho, goc)["ket_qua"] == KHONG_DAT
+
+
+def test_dot_bien_b2_khong_co_kho_la_chua_kiem(tmp_path):
+    assert kc.b2_ma_nut_sua_doi(None, tmp_path)["ket_qua"] == CHUA_KIEM

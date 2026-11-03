@@ -925,9 +925,65 @@ def b1_van_ban_moi(goc: Path = ROOT) -> dict:
                      "loi": loi})
 
 
-def tieu_chi_gd2b(goc: Path = ROOT) -> list[dict]:
-    """B1, B5 có máy kiểm; các B còn lại là khung trống (CHƯA KIỂM), nên cổng GĐ2b chưa đạt cho tới khi có đủ."""
-    co = {"B1": b1_van_ban_moi, "B5": b5_chi_muc_mo_trang}
+RE_NUT_SUA_DOI = re.compile(r'^\s*(?:-\s*)?nut(?:_moi)?:\s*"([^"]+)"', re.M)
+
+
+def ma_nut_cua_van_ban(goc: Path) -> dict[str, set[str]]:
+    """Mã nút có thật của từng văn bản trong kho ngữ liệu (data/documents/*.json)."""
+    def di(o, tap):
+        if isinstance(o, dict):
+            if isinstance(o.get("id"), str):
+                tap.add(o["id"])
+            for v in o.values():
+                di(v, tap)
+        elif isinstance(o, list):
+            for v in o:
+                di(v, tap)
+    ra: dict[str, set[str]] = {}
+    for f in sorted((goc / "data" / "documents").glob("*.json")):
+        tap: set[str] = set()
+        di(doc_json(f), tap)
+        ra[f.stem] = tap
+    return ra
+
+
+def b2_ma_nut_sua_doi(kho: Path | None, goc: Path = ROOT) -> dict:
+    """Mọi mã nút trong sua-doi.yaml (cột nut, nut_moi) có thật trong kho ngữ liệu; bảng có người duyệt và số phiếu."""
+    ten, nguong = "Mã nút trong mọi sua-doi.yaml có thật; anh duyệt bảng", "100%"
+    if kho is None or not (kho / "van-ban-phap-luat").is_dir():
+        return tieu_chi("B2", ten, nguong, CHUA_KIEM, {"ly_do": "không có kho (--kho)"})
+    co = ma_nut_cua_van_ban(goc)
+    bang = sorted((kho / "van-ban-phap-luat").glob("*/1-qppl/*/sua-doi.yaml"))
+    so_nut, nut_sai, ngoai_kho, chua_duyet = 0, [], {}, []
+    for f in bang:
+        txt = f.read_text(encoding="utf-8")
+        ten_bang = f.parent.name
+        if not re.search(r'^nguoi_duyet:\s*"\S', txt, re.M) or not re.search(r'^so_phieu:\s*"\S', txt, re.M):
+            chua_duyet.append(ten_bang)
+        for ma in RE_NUT_SUA_DOI.findall(txt):
+            so_nut += 1
+            van_ban = ma.split("::")[0]
+            if van_ban not in co:
+                ngoai_kho.setdefault(van_ban, []).append(ma)
+            elif ma not in co[van_ban]:
+                nut_sai.append(f"{ten_bang}: {ma}")
+    loi = []
+    if not bang:
+        loi.append("không có sua-doi.yaml nào")
+    if nut_sai:
+        loi.append(f"mã nút không có thật: {nut_sai}")
+    if ngoai_kho:
+        loi.append(f"văn bản chưa vào kho ngữ liệu: {sorted(ngoai_kho)}")
+    if chua_duyet:
+        loi.append(f"bảng thiếu người duyệt hoặc số phiếu: {chua_duyet}")
+    return tieu_chi("B2", ten, nguong, KHONG_DAT if loi else DAT,
+                    {"so_bang": len(bang), "so_ma_nut": so_nut, "nut_khong_co_that": nut_sai,
+                     "van_ban_ngoai_kho_ngu_lieu": ngoai_kho, "bang_chua_duyet": chua_duyet, "loi": loi})
+
+
+def tieu_chi_gd2b(goc: Path = ROOT, kho: Path | None = None) -> list[dict]:
+    """B1, B2, B5 có máy kiểm; các B còn lại là khung trống (CHƯA KIỂM), nên cổng GĐ2b chưa đạt cho tới khi có đủ."""
+    co = {"B1": b1_van_ban_moi, "B2": lambda g: b2_ma_nut_sua_doi(kho, g), "B5": b5_chi_muc_mo_trang}
     return [co[ma](goc) if ma in co else a_chua_lam(ma, ten, nguong, buoc) for ma, ten, nguong, buoc in KHUNG_GD2B]
 
 
@@ -936,7 +992,7 @@ def tieu_chi_theo_gd(gd: str, tc: list[dict], ket_qua_py: list[dict], js: dict, 
     if gd == "1":
         return []
     ra = tieu_chi_gd2a(tc, ket_qua_py, js, a)
-    return ra + tieu_chi_gd2b() if gd == "2b" else ra
+    return ra + tieu_chi_gd2b(kho=Path(a.kho) if getattr(a, "kho", None) else None) if gd == "2b" else ra
 
 
 def tao_tham_so() -> argparse.ArgumentParser:

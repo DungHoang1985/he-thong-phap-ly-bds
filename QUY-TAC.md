@@ -74,7 +74,7 @@ Theo phương án 1.3 (bảng cổng GĐ2a). Máy chạy lại toàn bộ C1–C
 
 ## 3b. Cổng giai đoạn 2b — máy kiểm bằng `python scripts/kiem_cong.py --gd 2b`
 
-Theo `ke-hoach-L6.md` mục 5 (anh Dũng duyệt 31/10/2026). Máy chạy lại C1–C11, H1, A1–A8 rồi các tiêu chí dưới. **Đã có máy kiểm B1, B5 (L6b, 03/11/2026); các B còn lại là khung trống:** báo "CHƯA KIỂM" (tính là chưa đạt, nên cổng GĐ2b chưa thể đạt) cho tới khi bước ghi ở cột cuối lập máy kiểm. B5 đo mở trang bằng Playwright (biến `LEGAL_PORTAL_PYTHON` hoặc môi trường trình duyệt kiểm thử), 5 lần, lấy lần chậm nhất; không đo được thì CHƯA KIỂM. Báo cáo: `data/reports/cong_gd2b.json`.
+Theo `ke-hoach-L6.md` mục 5 (anh Dũng duyệt 31/10/2026). Máy chạy lại C1–C11, H1, A1–A8 rồi các tiêu chí dưới. **Đã có máy kiểm B1, B2, B5 (B1, B5 ở L6b, B2 ở L6c, 03/11/2026); các B còn lại là khung trống:** báo "CHƯA KIỂM" (tính là chưa đạt, nên cổng GĐ2b chưa thể đạt) cho tới khi bước ghi ở cột cuối lập máy kiểm. B5 đo mở trang bằng Playwright (biến `LEGAL_PORTAL_PYTHON` hoặc môi trường trình duyệt kiểm thử), 5 lần, lấy lần chậm nhất; không đo được thì CHƯA KIỂM. Báo cáo: `data/reports/cong_gd2b.json`.
 
 | Mã | Tiêu chí | Ngưỡng | Máy kiểm lập ở |
 |---|---|---|---|
