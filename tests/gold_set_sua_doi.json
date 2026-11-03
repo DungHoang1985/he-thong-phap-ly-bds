@@ -1838,6 +1838,12 @@
       "ngoai_le": "E-GD2-06",
       "sha256_cu": "701bfd915eb936be62ecf4705b9ee9f0bbc06baf2bf43fda728c2dc8130922e0",
       "sha256_moi": "30f91c4c620f3163d6d437852ac3c266fcad51e2c87eaebbef2f10db8bcf5958"
+    },
+    {
+      "id": "GOLD-UNR-001",
+      "ngoai_le": "E-GD2-07",
+      "sha256_cu": "74564c6dc6730798c35c380ac6c106d3ccff5c1aad37f3b0258a19ead207313a",
+      "sha256_moi": "3b0685152f8da8c7160adec376e86385384b80699cea7aa771b1bb9b0071ec76"
     }
   ]
 }

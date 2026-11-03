@@ -1426,16 +1426,19 @@
   },
   {
     "id": "GOLD-UNR-001",
-    "category": "UNRESOLVED",
+    "category": "POSITIVE",
     "split": "dev",
     "source_doc": "L143-2025-QH15",
     "source_node": "L143-2025-QH15::D4::K3::P-a",
     "context_sentence": "a) Thẩm quyền, trình tự, thủ tục đầu tư công và việc quản lý, sử dụng vốn đầu tư công thực hiện theo quy định của Luật Đầu tư công;",
     "span": "Luật Đầu tư công",
     "mention_text": "Luật Đầu tư công",
-    "expected_status": "UNRESOLVED",
-    "expected_targets": [],
-    "reason": "KNOWN_EXTERNAL"
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L58-2024-QH15::PRE"
+    ],
+    "reason": null,
+    "can_cu": "Ngoại lệ E-GD2-07. Anh Dũng chốt 03/11/2026: tên luật không số hiệu, không có ở Căn cứ, nhắc cả luật thì theo bản đang có hiệu lực tại ngày tra (kẹp vào thời gian Luật 143 còn hiệu lực); Luật Đầu tư công đang có hiệu lực là 58/2024/QH15 (từ 01/01/2025, thay 39/2019/QH14)."
   },
   {
     "id": "GOLD-UNR-002",

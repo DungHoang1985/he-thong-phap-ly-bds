@@ -152,7 +152,8 @@ class TestDieuSuaDoiVanBanKhac:
 
 
 class TestTenLuatTheoCanCuVaThoiDiem:
-    """Tên luật không số hiệu: theo phần Căn cứ, rồi theo thời điểm ban hành (anh Dũng, 02/11/2026)."""
+    """Tên luật không số hiệu: theo phần Căn cứ (anh Dũng, 02/11/2026); nhắc kèm điều, khoản theo thời điểm
+    ban hành; nhắc cả luật theo bản đang có hiệu lực tại ngày tra (anh Dũng, 03/11/2026)."""
 
     def test_nghi_dinh_can_cu_luat_cu(self, engine):
         c = _mot(engine, "theo quy định tại Điều 12 Luật Đầu tư;", "ND19-2026-CP::D98::K2", "Điều 12 Luật Đầu tư")
@@ -175,9 +176,11 @@ class TestTenLuatTheoCanCuVaThoiDiem:
         c = _mot(engine, "theo quy định của Luật Đất đai;", "L143-2025-QH15::D5", "Luật Đất đai")
         assert (c["status"], c["doc_ref"]) == ("VALIDATED", "L31-2024-QH15")
 
-    def test_khong_tim_duoc_ban_cu_thi_khong_lien_ket(self, engine):
+    def test_ca_luat_theo_ban_dang_co_hieu_luc(self, engine):
+        # E-GD2-07 (anh Dũng, 03/11/2026): nhắc cả luật, không có ở Căn cứ → bản đang có hiệu lực tại ngày tra.
+        # Trường hợp không tìm được bản cũ thì không liên kết: tests/test_dan_chieu_hieu_luc.py.
         c = _mot(engine, "theo quy định của Luật Đất đai;", "L27-2023-QH15::D5", "Luật Đất đai")
-        assert c["status"] == "UNRESOLVED" and c["targets"] == [] and c["doc_ref"] != "L31-2024-QH15"
+        assert (c["status"], c["targets"]) == ("VALIDATED", ["L31-2024-QH15::PRE"])
 
     def test_co_so_hieu_thi_theo_so_hieu(self, engine):
         c = _mot(engine, "theo Luật Đất đai số 31/2024/QH15;", "L27-2023-QH15::D5", "Luật Đất đai")

@@ -13,7 +13,7 @@ Implements Feature F15, F16, F17 per Implementation Plan v2.1 §11 & PROJECT.md.
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import os
@@ -65,8 +65,11 @@ class CitationEngine:
         config_dir: Path,
         output_dir: Path,
         review_decisions_path: Optional[Path] = None,
+        ngay_tra: Optional[str] = None,
     ):
         self.docs_dir = Path(docs_dir)
+        # Ngày tra (YYYY-MM-DD): mặc định ngày dựng trang (anh Dũng, 03/11/2026).
+        self.ngay_tra = ngay_tra or datetime.now().date().isoformat()
         self.config_dir = Path(config_dir)
         self.output_dir = Path(output_dir)
         self.review_decisions_path = (
@@ -541,20 +544,21 @@ class CitationEngine:
         # 5. External law not in registry
         return None, "UNRESOLVED", "not_in_registry"
 
-    def _ngay_ban_hanh(self, doc_id: str) -> str:
-        return (self.doc_map.get(doc_id, {}).get("hieu_luc") or {}).get("ngay_ban_hanh") or ""
-
     def _ket_qua_doc(self, doc_id: str) -> Tuple[Optional[str], str, Optional[str]]:
         if self.doc_map.get(doc_id, {}).get("status") == "IN_CORPUS":
             return doc_id, "CORPUS", None
         return doc_id, "EXTERNAL", None
 
+    def _ngay_ban_hanh(self, doc_id: str) -> str:
+        return (self.doc_map.get(doc_id, {}).get("hieu_luc") or {}).get("ngay_ban_hanh") or ""
+
     def chon_ban_theo_nguon(
-        self, docref_text: str, source_doc: str, target_doc: str, res_type: str
+        self, docref_text: str, source_doc: str, target_doc: str, res_type: str, ca_luat: bool = True
     ) -> Tuple[Optional[str], str, Optional[str]]:
-        """Tên văn bản không số hiệu chỉ bản mà văn bản nguồn căn cứ, không phải bản mới nhất
-        (anh Dũng, 02/11/2026; QUY-TAC mục 1.5): trước hết theo dòng "Căn cứ" đầu văn bản nguồn,
-        không có thì lấy bản đã ban hành tại thời điểm ban hành văn bản nguồn."""
+        """Tên văn bản không số hiệu (QUY-TAC mục 1): trước hết theo dòng "Căn cứ" đầu văn bản nguồn
+        (anh Dũng, 02/11/2026); không có thì: nhắc cả văn bản (ca_luat) lấy bản đang có hiệu lực tại ngày
+        tra, ngày tra kẹp vào thời gian văn bản nguồn còn hiệu lực (anh Dũng, 03/11/2026); nhắc kèm điều,
+        khoản lấy bản đã ban hành tại thời điểm ban hành văn bản nguồn (số điều bản mới không tương ứng)."""
         giu = (target_doc, res_type, None)
         ten = norm_str(docref_text)
         if target_doc == source_doc or re.search(r"\d", ten):
@@ -569,6 +573,33 @@ class CitationEngine:
                 return self._ket_qua_doc(ma)
             return None, "UNRESOLVED", "not_in_registry"
 
+        # Tên riêng viết hoa ("Luật Xây dựng"); cụm chung ("pháp luật xây dựng") giữ cách cũ.
+        if not ca_luat or not docref_text.lstrip()[:1].isupper():
+            return self._ban_tai_ngay_ban_hanh(source_doc, target_doc, giu)
+        ngay = self.ngay_ap_dung(source_doc)
+        if not ngay or self._co_hieu_luc_tai(target_doc, ngay) is not False:
+            return giu
+        # Lần theo chuỗi thay thế cả hai chiều: bản cũ (supersedes) và bản mới (văn bản thay thế nó).
+        thay_boi: dict[str, list[str]] = {}
+        for ma_moi, info in self.doc_map.items():
+            for ma_cu in info.get("supersedes") or []:
+                thay_boi.setdefault(ma_cu, []).append(ma_moi)
+        cho_xet = list(thay_boi.get(target_doc, [])) + list(self.doc_map[target_doc].get("supersedes") or [])
+        da_xet = {target_doc}
+        while cho_xet:
+            ma = cho_xet.pop(0)
+            if ma in da_xet:
+                continue
+            da_xet.add(ma)
+            if self._co_hieu_luc_tai(ma, ngay):
+                return self._ket_qua_doc(ma)
+            cho_xet.extend(thay_boi.get(ma, []))
+            cho_xet.extend(self.doc_map.get(ma, {}).get("supersedes") or [])
+        return None, "UNRESOLVED", LY_DO_BAN_CU_NGOAI_DANH_MUC
+
+    def _ban_tai_ngay_ban_hanh(
+        self, source_doc: str, target_doc: str, giu: Tuple[Optional[str], str, Optional[str]]
+    ) -> Tuple[Optional[str], str, Optional[str]]:
         ngay_nguon = self._ngay_ban_hanh(source_doc)
         ngay_dich = self._ngay_ban_hanh(target_doc)
         if not ngay_nguon or not ngay_dich or ngay_dich <= ngay_nguon:
@@ -581,6 +612,29 @@ class CitationEngine:
                 return self._ket_qua_doc(ma)
             cho_xet.extend(self.doc_map.get(ma, {}).get("supersedes") or [])
         return None, "UNRESOLVED", LY_DO_BAN_CU_NGOAI_DANH_MUC
+
+    def ngay_ap_dung(self, source_doc: str) -> str:
+        """Ngày tra kẹp vào thời gian văn bản nguồn còn hiệu lực: nguồn chưa có hiệu lực thì lấy ngày
+        bắt đầu hiệu lực; nguồn đã hết hiệu lực thì lấy ngày cuối còn hiệu lực. Không rõ ngày: ''."""
+        hl = self.doc_map.get(source_doc, {}).get("hieu_luc") or {}
+        bat_dau = hl.get("ngay_hieu_luc") or self.doc_map.get(source_doc, {}).get("effective_date") or ""
+        het = hl.get("ngay_het_hieu_luc") or ""
+        if not bat_dau:
+            return ""
+        ngay = max(self.ngay_tra, bat_dau)
+        if het and ngay >= het:
+            ngay = (datetime.fromisoformat(het) - timedelta(days=1)).date().isoformat()
+        return ngay
+
+    def _co_hieu_luc_tai(self, doc_id: str, ngay: str) -> Optional[bool]:
+        """True/False theo ngày hiệu lực, ngày hết hiệu lực; None nếu không rõ ngày hiệu lực."""
+        info = self.doc_map.get(doc_id, {})
+        hl = info.get("hieu_luc") or {}
+        bat_dau = hl.get("ngay_hieu_luc") or info.get("effective_date") or ""
+        if not bat_dau:
+            return None
+        het = hl.get("ngay_het_hieu_luc") or ""
+        return bat_dau <= ngay and (not het or ngay < het)
 
     def parse_items(self, items_text: Optional[str]) -> list[dict[str, Any]]:
         """Parses compound items string into list of individual item components.
@@ -851,7 +905,9 @@ class CitationEngine:
         )
         # next_token "số": máy chỉ cắt tới tên, câu vẫn ghi số hiệu rõ ràng
         if res_type in ("CORPUS", "EXTERNAL") and docref_text and mention.get("next_token") != "số":
-            target_doc, res_type, reason = self.chon_ban_theo_nguon(docref_text, source_doc, target_doc, res_type)
+            target_doc, res_type, reason = self.chon_ban_theo_nguon(
+                docref_text, source_doc, target_doc, res_type, ca_luat=not items
+            )
 
         if res_type == "AMBIGUOUS":
             return {
@@ -1206,6 +1262,7 @@ class CitationEngine:
         cit_data = {
             "metadata": {
                 "generated_at": datetime.now(timezone.utc).isoformat(),
+                "ngay_tra": self.ngay_tra,
                 "total_citations": len(citations),
                 "by_status": {
                     "VALIDATED": sum(1 for c in citations if c.get("status") == "VALIDATED"),
@@ -1253,12 +1310,13 @@ def parse_args():
     parser.add_argument("--config-dir", type=Path, default=PROJECT_ROOT / "data" / "config", help="Config directory")
     parser.add_argument("--output-dir", type=Path, default=PROJECT_ROOT / "data" / "citations", help="Output directory")
     parser.add_argument("--coverage-audit", action="store_true", help="Run and display coverage audit statistics")
+    parser.add_argument("--ngay-tra", type=str, default=None, help="Ngày tra YYYY-MM-DD (mặc định: hôm nay)")
     return parser.parse_args()
 
 
 def main():
     args = parse_args()
-    engine = CitationEngine(args.docs_dir, args.config_dir, args.output_dir)
+    engine = CitationEngine(args.docs_dir, args.config_dir, args.output_dir, ngay_tra=args.ngay_tra)
 
     print("=" * 65)
     print("5-STAGE CITATION ENGINE (Plan v2.1 §11)")
