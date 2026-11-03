@@ -169,10 +169,14 @@ record('Sweep', 'ND96-2026-CP high articles (Điều 81-112) resolve to target a
   `Verified ${nd96HighArticlesFound}/32 ND96 high articles`);
 
 // 1.4 Title cross-reference inspection (Điều 52 returns direct matches above Điều 103 cross-reference)
-const resD52 = searchIndex('Điều 52', 10);
+// E-GD2-04 (mở rộng 03/11/2026): kho ngữ liệu có ≥ 10 văn bản có Điều 52, tìm rộng 25 kết quả;
+// thêm: mọi kết quả khớp thẳng "Điều 52." đứng trên kết quả dẫn chiếu chéo Điều 103.
+const resD52 = searchIndex('Điều 52', 25);
 const d52Top1IsDirect = resD52.length >= 2 && resD52[0].doc.title.startsWith('Điều 52.') && resD52[1].doc.title.startsWith('Điều 52.');
 const d52HasRef103 = resD52.some(r => r.doc.title.includes('Điều 103.'));
-record('Sweep', 'Điều 52 direct matches rank above Điều 103 cross-reference', d52Top1IsDirect && d52HasRef103,
+const d52Ref103Rank = resD52.findIndex(r => r.doc.title.includes('Điều 103.'));
+const d52LastDirect = resD52.map(r => r.doc.title.startsWith('Điều 52.')).lastIndexOf(true);
+record('Sweep', 'Điều 52 direct matches rank above Điều 103 cross-reference', d52Top1IsDirect && d52HasRef103 && d52LastDirect < d52Ref103Rank,
   `Top 1: ${resD52[0].doc.title}, Top 2: ${resD52[1].doc.title}, Rank 3: ${resD52[2]?.doc?.title}`);
 
 // ─────────────────────────────────────────────────────────────────────────────
