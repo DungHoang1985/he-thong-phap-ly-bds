@@ -43,7 +43,8 @@ TEP_LICH_SU = {
     "kiem-tay/gd1-30-lien-ket.json", "kiem-tay/gd1-30-lien-ket_lan1.json", "QUY-TAC.md",
 }
 # Bản chụp thẻ thư viện ở mốc cong-gd2a-dat cho ca A4 (PĐX-2026-018): giữ nguyên từng byte, khóa MANIFEST-SHA256.txt.
-THU_MUC_LICH_SU = ("tests/the_gd2a/",)
+# Bản chụp thẻ và bảng sửa đổi cho ca B3 (L6c, 03/11/2026): cùng cách, khóa MANIFEST-SHA256.txt.
+THU_MUC_LICH_SU = ("tests/the_gd2a/", "tests/the_gd2b_b3/")
 DUOI_NHI_PHAN = {".docx", ".doc", ".png", ".jpg", ".jpeg", ".gif", ".ico", ".woff", ".woff2", ".ttf", ".zip", ".pyc"}
 # Mã cũ dài trước: sắp theo độ dài giảm. [giữ mã cũ]
 _MA = sorted(ids.MA_CU, key=len, reverse=True)
