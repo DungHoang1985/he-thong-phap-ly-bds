@@ -421,6 +421,29 @@
       },
       "ghi_chu_kiem_dem": "Anh Dũng giao Claude tự kiểm (01/11/2026, câu trả lời L6b). Đếm hai cách: máy dựng nút và đếm độc lập trên chữ thô, khớp đủ chương, mục, điều, khoản, điểm; số Điều khớp thẻ. Chưa có mẫu người kiểm tay.",
       "ghi_chu_khoan_lech_so": "Công báo số 43 (.docx và PDF) in '1.' cho đoạn ngay sau khoản 36 Điều 1; mã K37 chỉ để máy phân biệt, suy luận theo thứ tự, chữ giữ nguyên."
+    },
+    "L135-2025-QH15": {
+      "field": "luat-dau-tu",
+      "expected_counts": {
+        "chapters": 8,
+        "sections": 13,
+        "articles": 95,
+        "clauses": 367,
+        "points": 387,
+        "appendices": 0,
+        "tables_total": 2,
+        "tables": 2
+      },
+      "counts_verified_by_human": true,
+      "bang_chung_ngay": {
+        "ban_hanh": {
+          "nut": "L135-2025-QH15::TRL"
+        },
+        "hieu_luc": {
+          "nut": "L135-2025-QH15::D94::K1"
+        }
+      },
+      "ghi_chu_kiem_dem": "Anh Dũng giao Claude tự kiểm (01/11/2026, câu trả lời L6b; nạp 03/11/2026 theo anh chọn ở PĐX-2026-039). Đếm hai cách: máy dựng nút và đếm độc lập trên chữ thô (bỏ khoản, điểm trong phần trích Điều 93), khớp đủ chương, mục, điều, khoản, điểm; số Điều khớp thẻ (95). Chưa có mẫu người kiểm tay."
     }
   }
 }

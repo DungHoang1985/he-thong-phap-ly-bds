@@ -810,6 +810,54 @@
       }
     },
     {
+      "doc_id": "L135-2025-QH15",
+      "status": "IN_CORPUS",
+      "type": "LUAT",
+      "path": "luat-dau-tu/L135-2025-QH15.html",
+      "number": "135/2025/QH15",
+      "official_number": "135/2025/QH15",
+      "title": "Luật Xây dựng",
+      "issuing_body": "Quốc hội",
+      "effective_date": "2026-07-01",
+      "short_names": [],
+      "aliases": [
+        "Luật số 135/2025/QH15",
+        "135/2025/QH15"
+      ],
+      "supersedes": [
+        "L50-2014-QH13"
+      ],
+      "amends": [
+        "L58-2024-QH15",
+        "L55-2024-QH15",
+        "L61-2024-QH15",
+        "L95-2025-QH15"
+      ],
+      "amended_by": [
+        "L24-2026-QH16"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2025-12-10",
+        "ngay_hieu_luc": "2026-07-01",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-10-30",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "135-2025-QH15",
+        "chu_de_chinh": "xay-dung",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-020",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
       "doc_id": "CV1153-2026-BNNMT-QLDD",
       "status": "KNOWN_EXTERNAL",
       "type": "CONG_VAN",
@@ -886,53 +934,6 @@
         "nhom": "1-qppl",
         "loai_the": "đầy đủ",
         "so_phieu": "PĐX-2026-029",
-        "nguoi_duyet": "Dũng"
-      }
-    },
-    {
-      "doc_id": "L135-2025-QH15",
-      "status": "KNOWN_EXTERNAL",
-      "type": "LUAT",
-      "number": "135/2025/QH15",
-      "official_number": "135/2025/QH15",
-      "title": "Luật Xây dựng",
-      "issuing_body": "Quốc hội",
-      "effective_date": "2026-07-01",
-      "short_names": [],
-      "aliases": [
-        "Luật số 135/2025/QH15",
-        "135/2025/QH15"
-      ],
-      "supersedes": [
-        "L50-2014-QH13"
-      ],
-      "amends": [
-        "L58-2024-QH15",
-        "L55-2024-QH15",
-        "L61-2024-QH15",
-        "L95-2025-QH15"
-      ],
-      "amended_by": [
-        "L24-2026-QH16"
-      ],
-      "hieu_luc": {
-        "tinh_trang": "còn hiệu lực",
-        "ngay_ban_hanh": "2025-12-10",
-        "ngay_hieu_luc": "2026-07-01",
-        "ngay_het_hieu_luc": "",
-        "ngay_kiem_tra": "2026-10-30",
-        "bac_nguon": "1",
-        "du_kien": "",
-        "du_kien_nguon": "",
-        "du_kien_tin_cay": "",
-        "du_kien_ngay_ghi": ""
-      },
-      "the_van_ban": {
-        "thu_muc": "135-2025-QH15",
-        "chu_de_chinh": "xay-dung",
-        "nhom": "1-qppl",
-        "loai_the": "đầy đủ",
-        "so_phieu": "PĐX-2026-020",
         "nguoi_duyet": "Dũng"
       }
     },
