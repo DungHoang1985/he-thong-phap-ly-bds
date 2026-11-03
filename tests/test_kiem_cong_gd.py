@@ -71,10 +71,12 @@ def test_tham_so_gd_2b_va_ten_bao_cao():
     assert kc.duong_ra_mac_dinh("2b").name == "cong_gd2b.json"
 
 
-def test_khung_gd2b_du_ma_va_moi_tieu_chi_chua_kiem():
+def test_khung_gd2b_du_ma_va_tieu_chi_chua_co_may_kiem_con_chua_kiem(monkeypatch):
+    monkeypatch.setattr(kc, "b1_van_ban_moi", lambda g=None: _tc("B1"))
+    monkeypatch.setattr(kc, "b5_chi_muc_mo_trang", lambda g=None: _tc("B5"))
     tc = kc.tieu_chi_gd2b()
     assert [x["ma"] for x in tc] == MA_B
-    assert all(x["ket_qua"] == CHUA_KIEM and x["bang_chung"]["ly_do"] for x in tc)
+    assert all(x["ket_qua"] == CHUA_KIEM and x["bang_chung"]["ly_do"] for x in tc if x["ma"] not in ("B1", "B5"))
 
 
 def test_khung_gd2b_khop_muc_3b_quy_tac():
@@ -446,3 +448,71 @@ def test_dot_bien_a4_sua_ban_chup_the(tmp_path):
     p.write_text(p.read_text(encoding="utf-8").replace('tinh_trang: ""', 'tinh_trang: "hết hiệu lực"', 1), encoding="utf-8")
     r = kc.a4_tai_ngay(None, goc)
     assert r["ket_qua"] == KHONG_DAT and "lệch mã băm" in r["bang_chung"]["ly_do"]
+
+
+# ------------------------------------------------------------ B1, B5 (L6b)
+
+def _goc_gia(tmp_path, *, passed=True, count="PASS", human=True, ghi_chu=True, gate3=True):
+    rp = tmp_path / "data" / "reports"
+    rp.mkdir(parents=True)
+    doc = {"passed": passed, "checks": {"structural_counts": {"status": count}, "human_verification": {"status": "PASS"}}}
+    (rp / "gate1_report.json").write_text(json.dumps({"passed": True, "documents": {"X": doc}}), encoding="utf-8")
+    for i, ok in ((2, True), (3, gate3), (4, True)):
+        (rp / f"gate{i}_report.json").write_text(json.dumps({"passed": ok}), encoding="utf-8")
+    vb = {"counts_verified_by_human": human}
+    if ghi_chu:
+        vb["ghi_chu_kiem_dem"] = "Đếm hai cách. Chưa có mẫu người kiểm tay."
+    (tmp_path / "data" / "config").mkdir()
+    (tmp_path / "data" / "config" / "cau_truc_van_ban.json").write_text(json.dumps({"van_ban": {"X": vb}}), encoding="utf-8")
+    return tmp_path
+
+
+def test_b1_dat_khi_du_dieu_kien(tmp_path):
+    r = kc.b1_van_ban_moi(_goc_gia(tmp_path))
+    assert r["ket_qua"] == DAT and r["bang_chung"]["dem_hai_cach_khop"] == 1
+
+
+@pytest.mark.parametrize("loi", [{"passed": False}, {"count": "FAIL"}, {"human": False}, {"gate3": False}])
+def test_dot_bien_b1_moi_loi_deu_khong_dat(tmp_path, loi):
+    assert kc.b1_van_ban_moi(_goc_gia(tmp_path, **loi))["ket_qua"] == KHONG_DAT
+
+
+def test_dot_bien_b1_thieu_bao_cao_khong_dat(tmp_path):
+    assert kc.b1_van_ban_moi(tmp_path)["ket_qua"] == KHONG_DAT
+
+
+def _site_gia(tmp_path, byte_chi_muc=100):
+    (tmp_path / "site" / "search").mkdir(parents=True)
+    (tmp_path / "site" / "js").mkdir()
+    (tmp_path / "site" / "luat").mkdir()
+    (tmp_path / "site" / "search" / "search_index.json").write_bytes(b"x" * byte_chi_muc)
+    (tmp_path / "site" / "js" / "search_index.js").write_bytes(b"x" * 10)
+    (tmp_path / "site" / "luat" / "a.html").write_text("a", encoding="utf-8")
+    (tmp_path / "site" / "luat" / "b.html").write_text("bb", encoding="utf-8")
+    return tmp_path
+
+
+def test_b5_dat_va_do_trang_nang_nhat(tmp_path):
+    goi = []
+    r = kc.b5_chi_muc_mo_trang(_site_gia(tmp_path), do=lambda t: goi.append(t.name) or {"max_ms": 900, "trung_vi_ms": 800})
+    assert r["ket_qua"] == DAT and goi == ["b.html"]
+
+
+def test_dot_bien_b5_chi_muc_qua_to_khong_dat(tmp_path):
+    g = _site_gia(tmp_path, kc.NGUONG_CHI_MUC_BYTE + 1)
+    assert kc.b5_chi_muc_mo_trang(g, do=lambda t: {"max_ms": 1, "trung_vi_ms": 1})["ket_qua"] == KHONG_DAT
+
+
+def test_dot_bien_b5_trang_cham_khong_dat(tmp_path):
+    g = _site_gia(tmp_path)
+    assert kc.b5_chi_muc_mo_trang(g, do=lambda t: {"max_ms": kc.NGUONG_MO_TRANG_MS + 1, "trung_vi_ms": 1})["ket_qua"] == KHONG_DAT
+
+
+def test_dot_bien_b5_khong_do_duoc_la_chua_kiem(tmp_path):
+    def hong(t):
+        raise kc.KhongChayDuoc("không có trình duyệt")
+    assert kc.b5_chi_muc_mo_trang(_site_gia(tmp_path), do=hong)["ket_qua"] == CHUA_KIEM
+
+
+def test_dot_bien_b5_thieu_chi_muc_khong_dat(tmp_path):
+    assert kc.b5_chi_muc_mo_trang(tmp_path)["ket_qua"] == KHONG_DAT

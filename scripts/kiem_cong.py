@@ -828,9 +828,107 @@ KHUNG_GD2B = (
 )
 
 
-def tieu_chi_gd2b() -> list[dict]:
-    """Khung trống: mọi B báo CHƯA KIỂM, nên cổng GĐ2b chưa thể đạt cho tới khi có máy kiểm."""
-    return [a_chua_lam(ma, ten, nguong, buoc) for ma, ten, nguong, buoc in KHUNG_GD2B]
+NGUONG_CHI_MUC_BYTE = 10 * 1024 * 1024  # B5: anh Dũng chốt 01/11/2026
+NGUONG_MO_TRANG_MS = 3000               # B5: trang nặng nhất mở ≤ 3 giây
+SO_LAN_DO_TRANG = 5
+MA_DO_TRANG = """import sys, json, statistics
+from playwright.sync_api import sync_playwright
+uri, n = sys.argv[1], int(sys.argv[2])
+ms = []
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    for _ in range(n):
+        c = b.new_context()
+        g = c.new_page()
+        g.goto(uri, wait_until="load")
+        ms.append(g.evaluate("performance.getEntriesByType('navigation')[0].loadEventEnd"))
+        c.close()
+    b.close()
+print(json.dumps({"max_ms": max(ms), "trung_vi_ms": statistics.median(ms)}))
+"""
+
+
+def python_trinh_duyet() -> Path | None:
+    """Python có Playwright: biến LEGAL_PORTAL_PYTHON, hoặc môi trường trình duyệt kiểm thử của dự án."""
+    ung_vien = [os.environ.get("LEGAL_PORTAL_PYTHON") or "",
+                str(Path(os.environ.get("LOCALAPPDATA", "")) / "he-thong-phap-ly-bds" / "trinh-duyet-venv"
+                    / "Scripts" / "python.exe")]
+    return next((Path(x) for x in ung_vien if x and Path(x).is_file()), None)
+
+
+def do_mo_trang(trang: Path, so_lan: int = SO_LAN_DO_TRANG) -> dict:
+    py = python_trinh_duyet()
+    if py is None:
+        raise KhongChayDuoc("không có Python kèm Playwright (đặt LEGAL_PORTAL_PYTHON)")
+    kq = subprocess.run([str(py), "-I", "-c", MA_DO_TRANG, trang.as_uri(), str(so_lan)],
+                        capture_output=True, text=True, timeout=300)
+    if kq.returncode != 0:
+        raise KhongChayDuoc(f"đo mở trang lỗi: {kq.stderr.strip()[-300:]}")
+    return json.loads(kq.stdout.strip().splitlines()[-1])
+
+
+def b5_chi_muc_mo_trang(goc: Path = ROOT, do=do_mo_trang) -> dict:
+    ten, nguong = "Kích thước chỉ mục, thời gian mở trang", "chỉ mục ≤ 10 MB; trang nặng nhất mở ≤ 3 giây"
+    site = goc / "site"
+    chi_muc = [site / "search" / "search_index.json", site / "js" / "search_index.js"]
+    thieu = [str(x.relative_to(goc)) for x in chi_muc if not x.is_file()]
+    trang = sorted(site.glob("*/*.html"), key=lambda x: -x.stat().st_size)
+    if thieu or not trang:
+        return tieu_chi("B5", ten, nguong, KHONG_DAT, {"ly_do": f"thiếu chỉ mục hoặc trang: {thieu or 'không có trang'}"})
+    kich_thuoc = {str(x.relative_to(goc)): x.stat().st_size for x in chi_muc}
+    bc: dict = {"chi_muc_byte": kich_thuoc, "trang_nang_nhat": trang[0].name, "byte_trang_nang_nhat": trang[0].stat().st_size}
+    ok_muc = max(kich_thuoc.values()) <= NGUONG_CHI_MUC_BYTE
+    try:
+        bc["mo_trang"] = do(trang[0])
+    except KhongChayDuoc as exc:
+        return tieu_chi("B5", ten, nguong, CHUA_KIEM, {**bc, "ly_do": str(exc)})
+    ok_trang = bc["mo_trang"]["max_ms"] <= NGUONG_MO_TRANG_MS
+    bc.update({"chi_muc_dat": ok_muc, "mo_trang_dat": ok_trang})
+    return tieu_chi("B5", ten, nguong, DAT if ok_muc and ok_trang else KHONG_DAT, bc)
+
+
+def b1_van_ban_moi(goc: Path = ROOT) -> dict:
+    """Mọi văn bản trong kho ngữ liệu qua Gate 1–4; đếm hai cách (số khai ↔ số máy dựng) khớp; ghi nhận mẫu người kiểm."""
+    ten, nguong = "Văn bản mới qua Gate 1–4; đếm máy hai cách khớp; mẫu người kiểm", "100%"
+    rp = goc / "data" / "reports"
+    try:
+        g = [doc_json(rp / f"gate{i}_report.json") for i in (1, 2, 3, 4)]
+        khai = doc_json(goc / "data" / "config" / "cau_truc_van_ban.json")["van_ban"]
+    except FileNotFoundError as exc:
+        return tieu_chi("B1", ten, nguong, KHONG_DAT, {"ly_do": f"thiếu {exc.filename}"})
+    docs = g[0].get("documents", {})
+    loi = [f"Gate {i + 1} không đạt" for i in range(4) if g[i].get("passed") is not True]
+    khong_khop, chua_xac_nhan, chua_ghi_chu = [], [], []
+    for ma in sorted(khai):
+        d = docs.get(ma)
+        if d is None:
+            loi.append(f"{ma} không có trong báo cáo Gate 1")
+            continue
+        c = d.get("checks", {})
+        if not d.get("passed") or c.get("structural_counts", {}).get("status") != "PASS":
+            khong_khop.append(ma)
+        if khai[ma].get("counts_verified_by_human") is not True or c.get("human_verification", {}).get("status") != "PASS":
+            chua_xac_nhan.append(ma)
+        if "ghi_chu_kiem_dem" not in khai[ma]:
+            chua_ghi_chu.append(ma)
+    if khong_khop:
+        loi.append(f"đếm hai cách không khớp: {khong_khop}")
+    if chua_xac_nhan:
+        loi.append(f"chưa xác nhận kiểm đếm: {chua_xac_nhan}")
+    # Văn bản cũ (GĐ1) được kiểm tay từ trước; chỉ văn bản L6b trở đi bắt buộc có ghi chú kiểm đếm.
+    co_ghi_chu = sorted(set(khai) - set(chua_ghi_chu))
+    nguoi_kiem_tay = [m for m in co_ghi_chu if "Chưa có mẫu người kiểm tay" not in khai[m]["ghi_chu_kiem_dem"]]
+    return tieu_chi("B1", ten, nguong, KHONG_DAT if loi else DAT,
+                    {"so_van_ban": len(khai), "so_van_ban_ghi_chu_kiem_dem": len(co_ghi_chu),
+                     "dem_hai_cach_khop": len(khai) - len(khong_khop),
+                     "mau_nguoi_kiem_tay": nguoi_kiem_tay or "chưa có — anh Dũng giao Claude tự kiểm (01/11/2026)",
+                     "loi": loi})
+
+
+def tieu_chi_gd2b(goc: Path = ROOT) -> list[dict]:
+    """B1, B5 có máy kiểm; các B còn lại là khung trống (CHƯA KIỂM), nên cổng GĐ2b chưa đạt cho tới khi có đủ."""
+    co = {"B1": b1_van_ban_moi, "B5": b5_chi_muc_mo_trang}
+    return [co[ma](goc) if ma in co else a_chua_lam(ma, ten, nguong, buoc) for ma, ten, nguong, buoc in KHUNG_GD2B]
 
 
 def tieu_chi_theo_gd(gd: str, tc: list[dict], ket_qua_py: list[dict], js: dict, a) -> list[dict]:
