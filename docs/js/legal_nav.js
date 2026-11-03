@@ -529,6 +529,7 @@
   function addTocTitles() {
     if (typeof document.querySelectorAll !== 'function') return;  // môi trường giả lập DOM tối giản
     document.querySelectorAll('.md-sidebar--secondary .md-nav__link').forEach(a => {
+      if (!a || typeof a.getAttribute !== 'function' || typeof a.setAttribute !== 'function') return;
       const full = (a.textContent || '').replace(/\s+/g, ' ').trim();
       if (full && !a.getAttribute('title')) a.setAttribute('title', full);
     });
