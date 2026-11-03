@@ -632,3 +632,133 @@ def test_dot_bien_b6_mot_ca_hong_hoac_thieu_ca_khong_dat():
     chi_mot = [{"tests.test_tra_cuu::test_dot_bien_a": "passed"}]
     assert kc.b6_tra_cuu_kiem_phieu(chi_mot)["ket_qua"] == KHONG_DAT
     assert kc.b6_tra_cuu_kiem_phieu(None)["ket_qua"] == CHUA_KIEM
+
+
+# ------------------------------------------------------------ B0, B4, B7 (L6d)
+
+def _nen(kq=DAT):
+    return _gd1() + [_tc(f"A{i}") for i in range(1, 9)]
+
+
+def test_b0_dat_khi_c_h_a_dat():
+    assert kc.b0_nen_van_dat(_nen())["ket_qua"] == DAT
+
+
+@pytest.mark.parametrize("ma", ["C3", "H1", "A7"])
+def test_dot_bien_b0_mot_tieu_chi_nen_hong(ma):
+    tc = _nen()
+    next(x for x in tc if x["ma"] == ma)["ket_qua"] = KHONG_DAT
+    b0 = kc.b0_nen_van_dat(tc)
+    assert b0["ket_qua"] == KHONG_DAT and ma in b0["bang_chung"]["chua_dat"]
+
+
+def test_dot_bien_b0_thieu_tieu_chi_nen_la_chua_kiem():
+    tc = [x for x in _nen() if x["ma"] != "A4"]
+    assert kc.b0_nen_van_dat(tc)["ket_qua"] == CHUA_KIEM
+
+
+def _ban_do_gia(tmp_path):
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "test_gia.py").write_text("", encoding="utf-8")
+    return {"việc 1": [("tests/test_gia.py", "TestMot::")]}
+
+
+def test_b7_dat_khi_moi_viec_co_kiem_thu_dat(tmp_path):
+    kq = [{"tests.test_gia.TestMot::test_a": "passed"}] * 3
+    assert kc.b7_cau_mo_co_kiem_thu(kq, tmp_path, _ban_do_gia(tmp_path))["ket_qua"] == DAT
+
+
+def test_dot_bien_b7_kiem_thu_hong_mot_lan(tmp_path):
+    kq = [{"tests.test_gia.TestMot::test_a": "passed"}, {"tests.test_gia.TestMot::test_a": "failed"}]
+    assert kc.b7_cau_mo_co_kiem_thu(kq, tmp_path, _ban_do_gia(tmp_path))["ket_qua"] == KHONG_DAT
+
+
+def test_dot_bien_b7_viec_chua_co_kiem_thu(tmp_path):
+    kq = [{"tests.test_gia.TestHai::test_a": "passed"}]
+    b7 = kc.b7_cau_mo_co_kiem_thu(kq, tmp_path, _ban_do_gia(tmp_path))
+    assert b7["ket_qua"] == KHONG_DAT and b7["bang_chung"]["chua_dat"] == ["việc 1"]
+
+
+def test_dot_bien_b7_thieu_tep_kiem_thu(tmp_path):
+    bd = {"việc 1": [("tests/test_khong_co.py", "x")]}
+    assert kc.b7_cau_mo_co_kiem_thu([{"a::b": "passed"}], tmp_path, bd)["ket_qua"] == KHONG_DAT
+
+
+def test_dot_bien_b7_khong_co_ket_qua_pytest(tmp_path):
+    assert kc.b7_cau_mo_co_kiem_thu([], tmp_path, _ban_do_gia(tmp_path))["ket_qua"] == CHUA_KIEM
+
+
+def test_b7_ban_do_du_viec_cua_tieu_chi():
+    ten = " ".join(kc.BAN_DO_B7)
+    for viec in ("câu 8", "câu 9", "câu 13", "câu 14", "câu 22", "câu 23", "A3 ý 1", "A3 ý 3", "A3 ý 7"):
+        assert viec in ten, viec
+
+
+def _kiem_tay(tmp_path, ds, hat=20261103, sua=None):
+    kq = [{"stt": d["stt"], "cite_id": d["cite_id"], "dung": True} for d in ds]
+    if sua:
+        sua(kq)
+    (tmp_path / "kiem-tay").mkdir(exist_ok=True)
+    (tmp_path / kc.TEP_KIEM_TAY_B4).write_text(json.dumps({"hat": hat, "nguoi_kiem": "thử", "ket_qua": kq}),
+                                               encoding="utf-8")
+    return kc.b4_kiem_tay(tmp_path)
+
+
+@pytest.fixture(scope="module")
+def ds_b4():
+    ck = kc.nap_cong_cu("chon_lien_ket_kiem_tay")
+    return ck.chon(kc.SO_LIEN_KET_B4, 20261103, "lon-nho")[0]
+
+
+def test_b4_chua_kiem_khi_chua_co_ket_qua(tmp_path):
+    assert kc.b4_kiem_tay(tmp_path)["ket_qua"] == CHUA_KIEM
+
+
+def test_b4_dat_khi_du_60_dung_khop_danh_sach(tmp_path, ds_b4):
+    assert _kiem_tay(tmp_path, ds_b4)["ket_qua"] == DAT
+
+
+def test_dot_bien_b4_mot_dong_sai(tmp_path, ds_b4):
+    def sua(kq):
+        kq[7]["dung"] = False
+    assert _kiem_tay(tmp_path, ds_b4, sua=sua)["ket_qua"] == KHONG_DAT
+
+
+def test_dot_bien_b4_thieu_dong(tmp_path, ds_b4):
+    assert _kiem_tay(tmp_path, ds_b4, sua=lambda kq: kq.pop())["ket_qua"] == KHONG_DAT
+
+
+def test_dot_bien_b4_danh_sach_khac_du_lieu_hien_tai(tmp_path, ds_b4):
+    def sua(kq):
+        kq[3]["cite_id"] = "0" * 40
+    assert _kiem_tay(tmp_path, ds_b4, sua=sua)["ket_qua"] == KHONG_DAT
+
+
+def test_dot_bien_b4_hat_giong_khac(tmp_path, ds_b4):
+    assert _kiem_tay(tmp_path, ds_b4, hat=1)["ket_qua"] == KHONG_DAT
+
+
+def test_chia_chi_tieu_lon_nho():
+    ck = kc.nap_cong_cu("chon_lien_ket_kiem_tay")
+    import random
+    tang = {("A", "A"): [0] * 60, ("B", "B"): [0] * 50, ("A", "B"): [0] * 3, ("B", "C"): [0] * 2,
+            ("C", "C"): [0] * 4, ("C", "D"): [0]}
+    ct = ck.chia_chi_tieu(8, tang, random.Random(1), "lon-nho")
+    assert ct[("A", "A")] == ct[("B", "B")] == 2 and sum(ct.values()) == 8
+    assert ct[("A", "B")] == ct[("B", "C")] == ct[("C", "D")] == 1 and ct[("C", "C")] == 1
+    ct = ck.chia_chi_tieu(6, tang, random.Random(1), "lon-nho")
+    assert ct[("C", "C")] == 0 and sum(ct[k] for k in (("A", "B"), ("B", "C"), ("C", "D"))) == 2
+
+
+def test_dot_bien_chia_chi_tieu_cap_lon_vuot_tong():
+    ck = kc.nap_cong_cu("chon_lien_ket_kiem_tay")
+    import random
+    with pytest.raises(ValueError):
+        ck.chia_chi_tieu(3, {("A", "A"): [0] * 60, ("B", "B"): [0] * 60}, random.Random(1), "lon-nho")
+
+
+def test_chia_chi_tieu_deu_giu_cach_gd1():
+    ck = kc.nap_cong_cu("chon_lien_ket_kiem_tay")
+    import random
+    tang = {("A", "A"): [0], ("A", "B"): [0], ("B", "B"): [0]}
+    assert ck.chia_chi_tieu(7, tang, random.Random(1), "deu") == {("A", "A"): 3, ("A", "B"): 2, ("B", "B"): 2}

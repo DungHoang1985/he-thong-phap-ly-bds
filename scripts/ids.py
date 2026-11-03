@@ -510,3 +510,38 @@ def doc_id_tu_the(the: dict[str, Any]) -> str:
     """doc_id tính từ các trường của thẻ văn bản (so_hieu, loai, dia_gioi, ngay_ban_hanh)."""
     return doc_id_tu_so_hieu(the["so_hieu"], the["loai"], the.get("dia_gioi") or "toàn quốc",
                              the.get("ngay_ban_hanh") or None)
+
+
+def nhan_nut(canonical_id: str) -> str:
+    """Phần vị trí của mã chuẩn bằng lời thường (câu mở 14, GĐ2b):
+    'ND96-2026-CP::D25::K2::P-a' → 'Điều 25 khoản 2 điểm a'; 'TT55-2026-BTC::PL-I::FM-I_1_8' →
+    'Phụ lục I, Mẫu I.1.8'; '…::TRL' → 'Phần cuối'. Chỉ mã văn bản thì trả 'Cả văn bản'."""
+    phan = canonical_id.split("::")[1:]
+    loi: list[str] = []
+    for p in phan:
+        if re.fullmatch(r"D\d+[a-z]?", p):
+            loi.append(f"Điều {p[1:]}")
+        elif re.fullmatch(r"K\d+[a-z]?", p):
+            loi.append(f"khoản {p[1:]}")
+        elif p.startswith("P-"):
+            loi.append(f"điểm {'đ' if p[2:] == 'dd' else p[2:]}")
+        elif p.startswith("CH-"):
+            loi.append(f"Chương {p[3:]}")
+        elif p.startswith("SEC-"):
+            loi.append(f"Mục {p[4:]}")
+        elif p.startswith("PL-"):
+            loi.append(f"Phụ lục {p[3:]},")
+        elif p.startswith("FM-"):
+            loi.append(f"Mẫu {p[3:].replace('_', '.')}")
+        elif p.startswith("PA-"):
+            loi.append(f"đoạn {p[3:]}")
+        elif re.fullmatch(r"T\d+", p):
+            loi.append(f"bảng {p[1:]}")
+        elif p == "PRE":
+            loi.append("Phần mở đầu")
+        elif p == "TRL":
+            loi.append("Phần cuối")
+        else:
+            loi.append(p)
+    s = " ".join(loi).rstrip(",")
+    return (s[:1].upper() + s[1:]) if s else "Cả văn bản"

@@ -416,6 +416,7 @@ def test_cross_document_browser():
 
             return {
                 totalLinks: allLinks.length,
+                trlLinks: allLinks.filter(l => (l.getAttribute('href') || '').endsWith('-TRL')).length,
                 visibleCount: visibleCount,
                 d52Ok: d52Ok,
                 pl4Ok: pl4Ok,
@@ -425,7 +426,8 @@ def test_cross_document_browser():
         """
         res = _eval_cdp(ws, expr, 1)
         print(f"[L143-2025-QH15] totalLinks={res['totalLinks']}, visibleCount={res['visibleCount']}, maxScrollTop={res['maxScrollTop']}, d52Ok={res['d52Ok']}, pl4Ok={res['pl4Ok']}")
-        assert res['totalLinks'] == 66
+        # E-GD2-08: 66 mục cũ + 1 mục "Phần cuối văn bản" (câu mở 13)
+        assert res['totalLinks'] == 67 and res['trlLinks'] == 1
         assert res['visibleCount'] >= 10
         assert res['d52Ok'] is True
         assert res['pl4Ok'] is True
@@ -445,6 +447,7 @@ def test_cross_document_browser():
             const allLinks = Array.from(document.querySelectorAll('.md-sidebar--secondary .md-nav__link'));
             return {
                 totalLinks: allLinks.length,
+                trlLinks: allLinks.filter(l => (l.getAttribute('href') || '').endsWith('-TRL')).length,
                 scrollHeight: scrollwrap.scrollHeight,
                 clientHeight: scrollwrap.clientHeight,
                 isHorizOverflow: scrollwrap.scrollWidth > scrollwrap.clientWidth
@@ -453,7 +456,8 @@ def test_cross_document_browser():
         """
         res = _eval_cdp(ws, expr, 1)
         print(f"[TT55-2026-BTC] totalLinks={res['totalLinks']}, scrollHeight={res['scrollHeight']}, clientHeight={res['clientHeight']}, horizOverflow={res['isHorizOverflow']}")
-        assert res['totalLinks'] == 7
+        # E-GD2-08: 7 mục cũ + 1 mục "Phần cuối văn bản" (câu mở 13)
+        assert res['totalLinks'] == 8 and res['trlLinks'] == 1
         assert res['isHorizOverflow'] is False
         print("[TT55-2026-BTC] PASS: Clean rendering for compact document without distortion!")
     finally:

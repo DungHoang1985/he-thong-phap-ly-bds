@@ -5,7 +5,7 @@ scripts/kiem_cong.py — Máy kiểm cổng theo giai đoạn: GĐ1 (QUY-TAC.md 
 Chạy từ thư mục gốc mã nguồn:
     python scripts/kiem_cong.py                 # cổng GĐ1 đầy đủ (dựng 2 lần, pytest 3 lần)
     python scripts/kiem_cong.py --gd 2a         # cổng GĐ2a: chạy lại C1–C11, H1 rồi A1–A8
-    python scripts/kiem_cong.py --gd 2b         # cổng GĐ2b: thêm B0–B7 (khung trống, báo CHƯA KIỂM)
+    python scripts/kiem_cong.py --gd 2b         # cổng GĐ2b: thêm B0–B7
     python scripts/kiem_cong.py --nhanh         # dựng 1 lần, pytest 1 lần, bỏ C10
     python scripts/kiem_cong.py --ra duong/dan/ket-qua.json
 Báo cáo mặc định: data/reports/cong_gd<giai đoạn>.json (cong_gd1.json, cong_gd2a.json, cong_gd2b.json).
@@ -1050,9 +1050,102 @@ def b6_tra_cuu_kiem_phieu(ket_qua_py: list[dict] | None, goc: Path = ROOT) -> di
     return tieu_chi("B6", ten, nguong, KHONG_DAT if loi else DAT, {"dot_bien": db, "loi": loi})
 
 
-def tieu_chi_gd2b(goc: Path = ROOT, kho: Path | None = None, ket_qua_py: list[dict] | None = None) -> list[dict]:
-    """B1, B2, B3, B5, B6 có máy kiểm; các B còn lại là khung trống (CHƯA KIỂM), nên cổng GĐ2b chưa đạt cho tới khi có đủ."""
-    co = {"B1": b1_van_ban_moi, "B2": lambda g: b2_ma_nut_sua_doi(kho, g), "B5": b5_chi_muc_mo_trang,
+def b0_nen_van_dat(tc_truoc: list[dict]) -> dict:
+    """B0: C1–C11, H1, A1–A8 của cùng lượt chạy cổng đều ĐẠT trên kho ngữ liệu mới."""
+    ten, nguong = "C1–C11, H1, A1–A8 vẫn đạt trên kho ngữ liệu mới", "đạt hết"
+    can = [f"C{i}" for i in range(1, 12)] + ["H1"] + [f"A{i}" for i in range(1, 9)]
+    theo_ma = {t["ma"]: t["ket_qua"] for t in tc_truoc}
+    thieu = [m for m in can if m not in theo_ma]
+    chua = {m: theo_ma[m] for m in can if m in theo_ma and theo_ma[m] != DAT}
+    kq = DAT if not thieu and not chua else (CHUA_KIEM if thieu and not chua else KHONG_DAT)
+    bc = {"thieu": thieu, "chua_dat": chua, "so_tieu_chi": len(can)}
+    if kq == CHUA_KIEM:
+        bc["ly_do"] = f"chưa có kết quả {', '.join(thieu)} trong lượt chạy này"
+    return tieu_chi("B0", ten, nguong, kq, bc)
+
+
+TEP_KIEM_TAY_B4 = "kiem-tay/gd2b-60-lien-ket.json"
+SO_LIEN_KET_B4 = 60
+
+
+def b4_kiem_tay(goc: Path = ROOT) -> dict:
+    """B4: anh Dũng kiểm tay 60 liên kết chọn theo cặp văn bản (chon_lien_ket_kiem_tay.py --phan-tang lon-nho).
+    Đạt khi đủ 60 dòng, 0 sai, và danh sách đã kiểm đúng bằng danh sách máy chọn lại trên dữ liệu hiện tại
+    (cùng hạt giống): dữ liệu đổi sau khi kiểm thì phải kiểm lại các dòng đổi."""
+    ten, nguong = "Kiểm tay theo cặp, mẫu phân tầng", f"tổng {SO_LIEN_KET_B4} liên kết; 0 sai"
+    p = goc / TEP_KIEM_TAY_B4
+    if not p.exists():
+        return tieu_chi("B4", ten, nguong, CHUA_KIEM, {"ly_do": f"chưa có {TEP_KIEM_TAY_B4} (anh chưa kiểm tay)"})
+    d = doc_json(p)
+    ds = d.get("ket_qua", [])
+    sai = [x.get("stt") for x in ds if x.get("dung") is not True]
+    loi = []
+    if len(ds) != SO_LIEN_KET_B4:
+        loi.append(f"{len(ds)} dòng, cần {SO_LIEN_KET_B4}")
+    if sai:
+        loi.append(f"dòng sai hoặc chưa kiểm: {sai}")
+    try:
+        ck = nap_cong_cu("chon_lien_ket_kiem_tay")
+        moi, tk = ck.chon(SO_LIEN_KET_B4, int(d["hat"]), "lon-nho")
+        lech = sorted({(x["stt"], x["cite_id"]) for x in moi} ^ {(x.get("stt"), x.get("cite_id")) for x in ds})
+        if lech:
+            loi.append(f"danh sách đã kiểm khác danh sách máy chọn trên dữ liệu hiện tại: {lech[:6]}")
+    except Exception as exc:  # công cụ hỏng thì tiêu chí không đạt, không làm sập máy kiểm
+        loi.append(f"không chọn lại được danh sách: {exc}")
+        tk = {}
+    return tieu_chi("B4", ten, nguong, KHONG_DAT if loi else DAT,
+                    {"so_lien_ket": len(ds), "so_sai": len(sai), "nguoi_kiem": d.get("nguoi_kiem"),
+                     "ngay": d.get("ngay"), "so_cap": tk.get("so_cap"), "loi": loi})
+
+
+# B7: mỗi việc (câu mở, ý A3) → các kiểm thử phải có và đạt ở mọi lần chạy pytest của cổng.
+# Mỗi mục: (tệp kiểm thử, đoạn tên kiểm thử). Việc chưa làm thì chưa có kiểm thử → B7 không đạt.
+BAN_DO_B7 = {
+    "câu 8 (22 ca vàng mới thay ca ngữ cảnh tự đặt)": [("tests/test_gold_set_gd1.py", "ca_vang_nguyen_van_thay_ca_tu_dat")],
+    "câu 9 (dạng hiển thị v2.1 §12, biểu mẫu nội bộ)": [("tests/test_giao_dien_gd2b.py", "TestDangHienThi::"),
+                                                          ("tests/test_giao_dien_gd2b.py", "TestBieuMauNoiBo::")],
+    "câu 13 (mục lục)": [("tests/test_giao_dien_gd2b.py", "TestMucLuc::")],
+    "câu 14 (ô Được dẫn chiếu từ)": [("tests/test_giao_dien_gd2b.py", "TestDuocDanChieuTu::")],
+    "câu 22 (nhắc ngày kiểm tra quá 30 ngày)": [("tests/test_tra_cuu.py", "nhac_kiem_tra_qua_30_ngay"),
+                                                ("tests/test_kiem_phieu.py", "nhac_kiem_tra_qua_30_ngay"),
+                                                ("tests/test_trang_a3.py", "nhac_kiem_tra_qua_30_ngay")],
+    "câu 23 (B3 nhiều ngày X)": [("tests/test_kiem_cong_gd.py", "test_b3_dat_tren_bo_ca_da_khoa")],
+    "A3 ý 1 (Lịch hiệu lực)": [("tests/test_trang_a3.py", "TestLichHieuLuc::")],
+    "A3 ý 3 (trang chủ đề có sơ đồ)": [("tests/test_trang_a3.py", "TestTrangChuDe::")],
+    "A3 ý 7 (liên kết sâu, in khổ lớn)": [("tests/test_trang_a3.py", "TestLienKetSauIn::")],
+}
+
+
+def b7_cau_mo_co_kiem_thu(ket_qua_py: list[dict] | None, goc: Path = ROOT, ban_do: dict = BAN_DO_B7) -> dict:
+    """B7: mỗi việc trong BAN_DO_B7 có kiểm thử (tệp có thật, ≥ 1 ca khớp tên ở mỗi lần chạy) và mọi ca đạt."""
+    ten, nguong = "Câu mở 8, 9, 13, 14, 22, 23; A3 ý 1, 3, 7", "mỗi việc có kiểm thử"
+    if not ket_qua_py:
+        return tieu_chi("B7", ten, nguong, CHUA_KIEM, {"ly_do": "không có kết quả pytest"})
+    viec: dict[str, dict] = {}
+    for muc, ds in ban_do.items():
+        loi: list[str] = []
+        so: list[int] = []
+        for tep, doan in ds:
+            if not (goc / tep).exists():
+                loi.append(f"thiếu {tep}")
+                continue
+            mod = tep[len("tests/"):-3]
+            for lan, kq in enumerate(ket_qua_py, 1):
+                khop = {t: v for t, v in kq.items() if mod in t.split("::")[0].split(".") and doan in t}
+                so.append(len(khop))
+                if not khop:
+                    loi.append(f"{tep}: không có kiểm thử '{doan}' (lần {lan})")
+                loi += [f"{t}: {v} (lần {lan})" for t, v in sorted(khop.items()) if v != "passed"]
+        viec[muc] = {"so_ca_moi_lan": so, "loi": sorted(set(loi))}
+    chua = [m for m, v in viec.items() if v["loi"]]
+    return tieu_chi("B7", ten, nguong, KHONG_DAT if chua else DAT, {"viec": viec, "chua_dat": chua})
+
+
+def tieu_chi_gd2b(goc: Path = ROOT, kho: Path | None = None, ket_qua_py: list[dict] | None = None,
+                  tc_truoc: list[dict] | None = None) -> list[dict]:
+    """B0–B7 đều có máy kiểm (B0, B4, B7 từ L6d). `tc_truoc`: C1–C11, H1, A1–A8 của cùng lượt chạy (cho B0)."""
+    co = {"B0": lambda g: b0_nen_van_dat(tc_truoc or []), "B4": b4_kiem_tay,
+          "B7": lambda g: b7_cau_mo_co_kiem_thu(ket_qua_py, g), "B1": b1_van_ban_moi, "B2": lambda g: b2_ma_nut_sua_doi(kho, g), "B5": b5_chi_muc_mo_trang,
           "B3": lambda g: b3_tai_ngay_dieu_khoan(ket_qua_py, g), "B6": lambda g: b6_tra_cuu_kiem_phieu(ket_qua_py, g)}
     return [co[ma](goc) if ma in co else a_chua_lam(ma, ten, nguong, buoc) for ma, ten, nguong, buoc in KHUNG_GD2B]
 
@@ -1063,7 +1156,7 @@ def tieu_chi_theo_gd(gd: str, tc: list[dict], ket_qua_py: list[dict], js: dict, 
         return []
     ra = tieu_chi_gd2a(tc, ket_qua_py, js, a)
     return ra + tieu_chi_gd2b(kho=Path(a.kho) if getattr(a, "kho", None) else None,
-                              ket_qua_py=ket_qua_py) if gd == "2b" else ra
+                              ket_qua_py=ket_qua_py, tc_truoc=tc + ra) if gd == "2b" else ra
 
 
 def tao_tham_so() -> argparse.ArgumentParser:

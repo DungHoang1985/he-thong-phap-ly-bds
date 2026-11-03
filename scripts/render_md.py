@@ -66,9 +66,22 @@ REGISTRY = None
 def _href(target_id, doc_id):
     return ids.url_for(target_id, from_doc_id=doc_id, registry=REGISTRY)
 
-def _keep_text(s: str) -> str:
-    """Paragraph text goes to Markdown unchanged (existing behaviour)."""
-    return s
+def _md_escape(s: str) -> str:
+    """v2.1 §12: escape Markdown specials of source text in a Markdown paragraph.
+
+    Backslash, * _ [ ] | and backtick get a backslash; < > become entities (Python-Markdown
+    has no backslash escape for "<"). Line starts ("1.", "1)", "-", "#", ">") are handled by
+    _md_line_start on the whole paragraph, after the citation markup is in place.
+    """
+    s = re.sub(r"([\\*_\[\]|`])", r"\\\1", s)
+    return s.replace("<", "&lt;").replace(">", "&gt;")
+
+
+def _md_line_start(s: str) -> str:
+    """v2.1 §12: a paragraph starting with "1.", "1)", "-", "+", "#" must stay a paragraph
+    (otherwise "3. ..." of a clause becomes an ordered list renumbered from 1)."""
+    s = re.sub(r"^(\d+)([.)])", r"\1\\\2", s)
+    return re.sub(r"^([-+#])", r"\\\1", s)
 
 
 def _html_text(s: str) -> str:
@@ -76,12 +89,12 @@ def _html_text(s: str) -> str:
     return html.escape(s, quote=False)
 
 
-def inject_citations(text: str, citations: list, doc_id: str, escape=_keep_text) -> str:
+def inject_citations(text: str, citations: list, doc_id: str, escape=_md_escape) -> str:
     """Wrap each citation span of `text` in its v2.1 §12 markup.
 
     Spans are applied left to right on the original text, so the offsets
     recorded in citations.json stay valid; `escape` is applied only to the
-    text pieces (identity for Markdown paragraphs, HTML escaping in tables).
+    text pieces (Markdown escaping in paragraphs, HTML escaping in tables).
     """
     out = []
     pos = 0
@@ -105,7 +118,15 @@ def inject_citations(text: str, citations: list, doc_id: str, escape=_keep_text)
             # v2.1 §12 (literal form): candidate only, never inside/around an <a>
             replacement = f'{orig}<sup class="cite-default" title="Dẫn chiếu chưa xác nhận">[~]</sup>'
         elif status == "AMBIGUOUS":
-            replacement = f'<span class="cite-ambiguous" title="Dẫn chiếu mơ hồ">{orig}<sup class="cite-badge">[⚠]</sup></span>'
+            # v2.1 §12: <span class="cite-ambiguous" title="Cần xác minh">⚠️ text</span>. Dấu ⚠️ do CSS
+            # (::before) vẽ để chữ trong trang giữ nguyên văn bản gốc khi chép, tìm (QUY-TAC.md mục 1).
+            replacement = f'<span class="cite-ambiguous" title="Cần xác minh">{orig}</span>'
+        elif status == "UNRESOLVED":
+            # v2.1 §12: văn bản ngoài hệ thống in nghiêng, không liên kết. Trong Điều sửa đổi, văn bản
+            # bị sửa có trong hệ thống nhưng liên kết làm ở bảng sửa đổi (QUY-TAC.md mục 1).
+            tieu_de = ("Văn bản bị sửa đổi — liên kết ở bảng sửa đổi" if c.get("reason") == "trong_dieu_sua_doi"
+                       else "Văn bản ngoài hệ thống")
+            replacement = f'<em class="cite-external" title="{tieu_de}">{orig}</em>'
         else:
             replacement = orig
 
@@ -189,7 +210,9 @@ def render_backlinks(doc_id: str, incoming: list, registry_map: dict) -> list:
         lines.append('!!! danger "CẢNH BÁO: ĐÃ BỊ SỬA ĐỔI, BỔ SUNG"')
         lines.append('    Điều khoản này đã bị sửa đổi, bổ sung bởi:')
         for bl in amendments:
-            lines.append(f"    - [{_md_text(bl)}]({_href(bl, doc_id)})")
+            e = registry_map.get(bl.split("::")[0], {})
+            vb = e.get("number") or e.get("title") or bl.split("::")[0]
+            lines.append(f'    - [{_md_text(vb + " — " + ids.nhan_nut(bl))}]({_href(bl, doc_id)} "{bl}")')
         lines.append("")
 
     by_doc: dict = {}
@@ -208,7 +231,8 @@ def render_backlinks(doc_id: str, incoming: list, registry_map: dict) -> list:
         lines.append(f"**{_md_text(label)}**")
         lines.append("")
         for bl in by_doc[src_doc]:
-            lines.append(f"- [{_md_text(bl)}]({_href(bl, doc_id)})")
+            # Câu mở 14: lời thường ("Điều 5 khoản 2"); mã chuẩn giữ ở chú thích khi rê chuột
+            lines.append(f'- [{_md_text(ids.nhan_nut(bl))}]({_href(bl, doc_id)} "{bl}")')
         lines.append("")
     lines.append("</details>")
     lines.append("")
@@ -250,23 +274,24 @@ def render_node_recursive(node: dict, doc_id: str, citation_map, backlink_map, r
                 ch_prefix = b.get("text", "").strip()
         display = f"{ch_prefix} — {heading_text}" if ch_prefix and heading_text else (heading_text or ch_prefix)
         if display:
-            heading_line = f"## {display}"
+            heading_line = f"## {_md_escape(display)}"
     elif t == "APPENDIX":
         # Use first block text for appendix label
         display = heading_text
         if not display and node.get("blocks"):
             for b in node["blocks"][:1]:
                 display = b.get("text", "").strip()
-        heading_line = f"## 📎 {display or node_id}"
+        heading_line = f"## 📎 {_md_escape(display or node_id)}"
     elif t == "TRAILER":
+        # Câu mở 13: phần cuối có tiêu đề riêng để mục lục có mục "Phần cuối" và tô đúng chỗ đang đọc
         lines.append("---")
-        if heading_text:
-            lines.append(f"*{heading_text}*")
+        lines.append("")
+        heading_line = "## Phần cuối văn bản" + (f" — {_md_escape(heading_text)}" if heading_text else "")
     elif t in ("SECTION", "ARTICLE"):
         # Tên Điều/Mục có thể chứa dẫn chiếu (ví dụ ND96 Điều 103 "... theo quy định tại khoản 5
         # Điều 52 của Luật Đầu tư"): khối đầu trùng tên bị bỏ ở phần thân, nên dẫn chiếu của nó phải
         # được gắn vào chính dòng tiêu đề, nếu không liên kết đi bị mất (K1, GĐ1).
-        shown = heading_text
+        shown = _md_escape(heading_text)
         for bidx, b in enumerate(node.get("blocks", [])[:2]):
             if b.get("kind") == "para" and b.get("text", "").strip() == heading_text.strip():
                 hcites = citation_map.get((doc_id, node_id, bidx), [])
@@ -308,7 +333,7 @@ def render_node_recursive(node: dict, doc_id: str, citation_map, backlink_map, r
         elif block["kind"] == "para":
             text = block.get("text", "")
             if text.strip():
-                text = inject_citations(text, cites, doc_id)
+                text = _md_line_start(inject_citations(text, cites, doc_id))
                 lines.append(text)
                 lines.append("")
         elif block["kind"] == "table":
@@ -543,7 +568,7 @@ def main():
         "# Cổng Tra cứu Pháp lý Offline",
         "",
         "Hệ thống tra cứu nội tuyến các văn bản pháp luật đầu tư.",
-        "Các **liên kết xanh** đã được xác thực. Huy hiệu **[~]** là ứng viên chờ xác nhận. Huy hiệu **[⚠]** là dẫn chiếu mơ hồ.",
+        "Các **liên kết xanh** đã được xác thực. Huy hiệu **\\[~\\]** là ứng viên chờ xác nhận. Dấu **⚠️** là dẫn chiếu cần xác minh. *Chữ nghiêng* là văn bản ngoài hệ thống.",
         "",
         "## Danh sách văn bản",
         "",

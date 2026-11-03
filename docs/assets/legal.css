@@ -45,6 +45,8 @@ span.cite-ambiguous {
   font-weight: 500;
 }
 
+span.cite-ambiguous::before { content: "\26A0\FE0F\00A0"; }
+
 span.cite-ambiguous:hover {
   background-color: rgba(255, 193, 7, 0.32);
 }

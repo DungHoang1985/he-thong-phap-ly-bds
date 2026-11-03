@@ -36,6 +36,23 @@ def doc_json(p: Path):
         return json.load(f)
 
 
+LOAI_NGAN = {"LUAT": "Luật", "NGHI_DINH": "Nghị định", "THONG_TU": "Thông tư", "NGHI_QUYET": "Nghị quyết",
+             "QUYET_DINH": "Quyết định", "CONG_VAN": "Công văn"}
+
+
+def nap_ten_ngan(reg: dict) -> None:
+    """GĐ2b: tên ngắn của mọi văn bản trong kho ngữ liệu lấy từ registry ('Luật Đất đai 31/2024')."""
+    for d in reg.get("documents", []):
+        if d.get("status") != "IN_CORPUS" or d["doc_id"] in TEN_NGAN:
+            continue
+        so = "/".join((d.get("number") or "").split("/")[:2])
+        loai = LOAI_NGAN.get(d.get("type", ""), "")
+        ten = d.get("title") or d["doc_id"]
+        if len(ten) > 60 or ten.lower().startswith(("luật sửa đổi", "nghị định quy định", "thông tư quy định")):
+            ten = loai
+        TEN_NGAN[d["doc_id"]] = f"{ten} {so}".strip()
+
+
 def nhan_nut(node_id: str) -> str:
     """Đổi mã chuẩn sang lời thường: 'ND96-2026-CP::D25::K2::P-a' → 'Nghị định 96/2026 — Điều 25 khoản 2 điểm a'."""
     phan = node_id.split("::")
@@ -110,7 +127,44 @@ def neo_trong_site(site: Path) -> dict[str, set[str]]:
     return out
 
 
-def chon(so: int, hat: int) -> tuple[list[dict], dict]:
+CAP_LON = 50  # v2.1 Gate 3 #4: cặp từ 50 cạnh trở lên là cặp lớn
+
+
+def chia_chi_tieu(so: int, tang: dict, rng: random.Random, kieu: str = "deu") -> dict:
+    """Số liên kết lấy ở mỗi cặp văn bản.
+
+    "deu" (GĐ1): chia đều, phần dư cho các cặp đầu theo thứ tự tên.
+    "lon-nho" (GĐ2b, khi số cặp nhiều hơn số liên kết): mỗi cặp lớn (≥ CAP_LON cạnh) 2 liên kết; phần còn
+    lại rút ngẫu nhiên mỗi cặp nhỏ 1 liên kết, cặp giữa hai văn bản khác nhau trước, cặp trong cùng
+    văn bản sau.
+    """
+    cap = sorted(tang)
+    if kieu == "deu":
+        chi_tieu = {k: so // len(cap) for k in cap}
+        for k in cap[: so - sum(chi_tieu.values())]:
+            chi_tieu[k] += 1
+        return chi_tieu
+    if kieu != "lon-nho":
+        raise ValueError(f"kiểu phân tầng không có: {kieu}")
+    chi_tieu = {k: 0 for k in cap}
+    lon = [k for k in cap if len(tang[k]) >= CAP_LON]
+    for k in lon:
+        chi_tieu[k] = 2
+    con = so - 2 * len(lon)
+    if con < 0:
+        raise ValueError(f"{len(lon)} cặp lớn cần {2 * len(lon)} liên kết, chỉ có {so}")
+    nho_khac = [k for k in cap if k not in lon and k[0] != k[1]]
+    nho_cung = [k for k in cap if k not in lon and k[0] == k[1]]
+    rng.shuffle(nho_khac)
+    rng.shuffle(nho_cung)
+    for k in (nho_khac + nho_cung)[:con]:
+        chi_tieu[k] = 1
+    if sum(chi_tieu.values()) != so:
+        raise ValueError(f"chỉ chia được {sum(chi_tieu.values())}/{so} liên kết")
+    return chi_tieu
+
+
+def chon(so: int, hat: int, kieu: str = "deu") -> tuple[list[dict], dict]:
     graph = doc_json(ROOT / "data" / "citations" / "citation_graph.json")
     cits = doc_json(ROOT / "data" / "citations" / "citations.json")
     cits = cits["citations"] if isinstance(cits, dict) else cits
@@ -119,6 +173,7 @@ def chon(so: int, hat: int) -> tuple[list[dict], dict]:
     for c in cits:
         theo_id[(c["cite_id"], c.get("text", ""))].append(c)
     reg = doc_json(ROOT / "data" / "config" / "registry.json")
+    nap_ten_ngan(reg)
     duong = {d["doc_id"]: d["path"] for d in reg["documents"] if d.get("status") == "IN_CORPUS"}
     docs = {p.stem: doc_json(p) for p in sorted((ROOT / "data" / "documents").glob("*.json"))}
     nut = chi_muc_nut(docs)
@@ -135,9 +190,7 @@ def chon(so: int, hat: int) -> tuple[list[dict], dict]:
         tang[(e["source"].split("::")[0], e["target"].split("::")[0])].append({"canh": e, "cit": khop[0]})
     cap = sorted(tang)
     rng = random.Random(hat)
-    chi_tieu = {k: so // len(cap) for k in cap}
-    for k in cap[: so - sum(chi_tieu.values())]:
-        chi_tieu[k] += 1
+    chi_tieu = chia_chi_tieu(so, tang, rng, kieu)
 
     da_chon: list[dict] = []
     dung_cit: set[tuple] = set()
@@ -218,7 +271,8 @@ def chon(so: int, hat: int) -> tuple[list[dict], dict]:
                      "trich": van_ban_nut(nut.get(e["target"], {}))},
         })
     thong_ke = {"tong_canh": len(graph["edges"]), "canh_khong_ghep_duoc": len(bo_qua), "so_chon": len(ds), "hat": hat,
-                "theo_cap": {f"{a}→{b}": chi_tieu[(a, b)] for a, b in cap},
+                "phan_tang": kieu, "so_cap": len(cap),
+                "theo_cap": {f"{a}→{b}": chi_tieu[(a, b)] for a, b in cap if chi_tieu[(a, b)]},
                 "trong_o_bang": sum(1 for d in ds if d["trong_o_bang"]),
                 "cum_nhieu_dich": sum(1 for d in ds if d["so_dich_cua_cum"] > 1),
                 "co_ndcp": sum(1 for d in ds if "NĐ-CP" in d["cum_dan_chieu"])}
@@ -247,9 +301,10 @@ def dien_san_tu_lan_truoc(ds: list[dict], ds_truoc: list[dict], kq_truoc: list[d
 
 
 def trang_html(ds: list[dict], thong_ke: dict, site: str, dien_san: dict[int, str] | None = None,
-               lan: int = 1) -> str:
+               lan: int = 1, cong: str = "GĐ1") -> str:
     dien_san = dien_san or {}
-    khoa = "kiem-tay-gd1-30-" + hashlib.sha1("|".join(d["cite_id"] for d in ds).encode()).hexdigest()[:12]
+    n = len(ds)
+    khoa = f"kiem-tay-{cong.lower()}-{n}-" + hashlib.sha1("|".join(d["cite_id"] for d in ds).encode()).hexdigest()[:12]
     can_kiem = [d["stt"] for d in ds if d["stt"] not in dien_san]
     the = []
     for d in ds:
@@ -292,7 +347,7 @@ def trang_html(ds: list[dict], thong_ke: dict, site: str, dien_san: dict[int, st
 </article>""")
     return f"""<!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kiểm tay 30 liên kết</title>
+<title>Kiểm tay {n} liên kết</title>
 <style>
 :root {{ --nen:#f7f7f5; --the:#ffffff; --chu:#1d1d1b; --phu:#5d5d58; --vien:#d9d8d2; --nhan:#2f5b8a; --mark:#fff1a8; }}
 @media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{ --nen:#161615; --the:#22221f; --chu:#ecebe6; --phu:#a9a8a0; --vien:#3a3a35; --nhan:#8db8e8; --mark:#5c5220; }} }}
@@ -322,18 +377,18 @@ fieldset {{ border:1px dashed var(--vien); border-radius:8px; margin-top:8px; di
 #vanban {{ width:100%; max-width:880px; display:none; margin:8px auto 0; min-height:5em; }}
 </style></head>
 <body><main>
-<h1>Kiểm tay 30 liên kết dẫn chiếu — cổng GĐ1{f" (lần {lan})" if lan > 1 else ""}</h1>
+<h1>Kiểm tay {n} liên kết dẫn chiếu — cổng {cong}{f" (lần {lan})" if lan > 1 else ""}</h1>
 <div class="huongdan">
 {(f'<p><b>Lần {lan}:</b> {len(dien_san)} dòng giống hệt lần trước đã điền sẵn kết quả của anh. '
   f'<b>Cần kiểm {len(can_kiem)} dòng: {", ".join(map(str, can_kiem))}</b> (có chữ đỏ "Mới — cần kiểm").</p>') if dien_san else ""}
-<p>Máy chọn ngẫu nhiên {thong_ke['so_chon']} trong {thong_ke['tong_canh']} liên kết, chia đều cho các cặp văn bản (hạt giống {thong_ke['hat']}); trong mỗi cặp ưu tiên trước các ca khó (dẫn chiếu trong ô bảng, cụm nhiều đích, cụm "NĐ-CP"). Với mỗi dòng:</p>
+<p>Máy chọn ngẫu nhiên {thong_ke['so_chon']} trong {thong_ke['tong_canh']} liên kết, {"chia đều cho các cặp văn bản" if thong_ke.get("phan_tang", "deu") == "deu" else f"chia theo {thong_ke['so_cap']} cặp văn bản: mỗi cặp lớn (từ {CAP_LON} liên kết trở lên) 2 dòng, các cặp nhỏ rút ngẫu nhiên mỗi cặp 1 dòng, cặp giữa hai văn bản khác nhau trước"} (hạt giống {thong_ke['hat']}); trong mỗi cặp ưu tiên trước các ca khó (dẫn chiếu trong ô bảng, cụm nhiều đích, cụm "NĐ-CP"). Với mỗi dòng:</p>
 <ol>
 <li>Bấm <b>1. Mở chỗ dẫn chiếu</b>. Trang mở đúng đoạn có câu được trích ở dòng đó.</li>
 <li>Trong câu đó, bấm vào cụm chữ được tô vàng. Trang phải tới đúng chỗ ghi ở <b>Phải tới</b>, và nội dung ở đó phải là điều khoản câu kia nói tới (theo hiểu biết pháp lý của anh).</li>
 <li>Tại chỗ đến, mở ô <b>"Được dẫn chiếu từ"</b>. Trong đó phải có một dòng trỏ ngược về chỗ dẫn chiếu.</li>
 <li>Chọn Đúng hoặc Sai. Nếu Sai, ghi ngắn sai ở đâu.</li>
 </ol>
-<p>Xong cả 30 dòng thì bấm <b>Chép kết quả</b> ở cuối trang và dán vào cuộc trò chuyện với Claude. Lựa chọn của anh được giữ trên trình duyệt này nếu anh đóng trang giữa chừng.</p>
+<p>Xong cả {n} dòng thì bấm <b>Chép kết quả</b> ở cuối trang và dán vào cuộc trò chuyện với Claude. Lựa chọn của anh được giữ trên trình duyệt này nếu anh đóng trang giữa chừng.</p>
 </div>
 {''.join(the)}
 </main>
@@ -367,7 +422,7 @@ fieldset {{ border:1px dashed var(--vien); border-radius:8px; margin-top:8px; di
       var g = d[i] || {{}};
       if (g.kq === 'dung') dung++; else if (g.kq === 'sai') sai.push(i + (g.gc ? ' (' + g.gc + ')' : '')); else chua.push(i);
     }}
-    var s = 'Kết quả kiểm tay 30 liên kết GĐ1: đúng ' + dung + '/' + tong + '; sai: ' + (sai.length ? sai.join('; ') : 'không') +
+    var s = 'Kết quả kiểm tay {n} liên kết {cong}: đúng ' + dung + '/' + tong + '; sai: ' + (sai.length ? sai.join('; ') : 'không') +
             (chua.length ? '; chưa kiểm: ' + chua.join(', ') : '') + '.';
     var ta = document.getElementById('vanban'); ta.value = s; ta.style.display = 'block'; ta.select();
     try {{ navigator.clipboard.writeText(s); }} catch (e) {{}}
@@ -380,16 +435,19 @@ fieldset {{ border:1px dashed var(--vien); border-radius:8px; margin-top:8px; di
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Chọn liên kết kiểm tay (cổng H1)")
+    ap = argparse.ArgumentParser(description="Chọn liên kết kiểm tay (cổng H1 GĐ1, B4 GĐ2b)")
     ap.add_argument("--ra", required=True, help="thư mục ghi trang HTML và JSON")
     ap.add_argument("--site", default="site", help="đường dẫn tương đối từ trang kiểm tay tới thư mục site")
     ap.add_argument("--so", type=int, default=30)
+    ap.add_argument("--cong", default="GĐ1", help="tên cổng in trên trang (GĐ1, GĐ2b)")
+    ap.add_argument("--phan-tang", default="deu", choices=("deu", "lon-nho"),
+                    help="deu: chia đều cho mọi cặp (GĐ1); lon-nho: cặp lớn 2, cặp nhỏ rút ngẫu nhiên 1 (GĐ2b)")
     ap.add_argument("--hat", type=int, default=20261015)
     ap.add_argument("--lan", type=int, default=1, help="lần kiểm (từ lần 2 điền sẵn các dòng giống hệt lần trước)")
     ap.add_argument("--ds-truoc", help="tệp JSON danh sách của lần kiểm trước")
     ap.add_argument("--kq-truoc", help="tệp kết quả lần kiểm trước (kiem-tay/gd1-30-lien-ket*.json)")
     a = ap.parse_args()
-    ds, tk = chon(a.so, a.hat)
+    ds, tk = chon(a.so, a.hat, a.phan_tang)
     neo = neo_trong_site(ROOT / "site")
     thieu = []
     for d in ds:
@@ -408,9 +466,10 @@ def main() -> int:
                                          doc_json(Path(a.kq_truoc))["ket_qua"])
         tk = {**tk, "lan": a.lan, "dien_san_tu_lan_truoc": sorted(dien_san),
               "can_kiem": [d["stt"] for d in ds if d["stt"] not in dien_san]}
-    (ra / "kiem-tay-30-lien-ket.json").write_text(json.dumps({"thong_ke": tk, "danh_sach": ds},
+    ten = f"kiem-tay-{a.so}-lien-ket"
+    (ra / f"{ten}.json").write_text(json.dumps({"thong_ke": tk, "danh_sach": ds},
                                                              ensure_ascii=False, indent=2), encoding="utf-8")
-    (ra / "kiem-tay-30-lien-ket.html").write_text(trang_html(ds, tk, a.site, dien_san, a.lan), encoding="utf-8")
+    (ra / f"{ten}.html").write_text(trang_html(ds, tk, a.site, dien_san, a.lan, a.cong), encoding="utf-8")
     print(json.dumps(tk, ensure_ascii=False))
     return 0
 

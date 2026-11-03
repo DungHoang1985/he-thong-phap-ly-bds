@@ -523,8 +523,20 @@
     }
   }
 
+  // ── Mục lục bên phải: đủ tên khi rê chuột (câu mở 13, GĐ2b) ───────────────
+  // Mỗi mục chỉ hiện 2 dòng để vừa màn hình; chú thích title mang đủ tên, CSS mở hết
+  // chữ khi rê chuột, khi chọn bằng bàn phím và ở mục đang đọc.
+  function addTocTitles() {
+    if (typeof document.querySelectorAll !== 'function') return;  // môi trường giả lập DOM tối giản
+    document.querySelectorAll('.md-sidebar--secondary .md-nav__link').forEach(a => {
+      const full = (a.textContent || '').replace(/\s+/g, ' ').trim();
+      if (full && !a.getAttribute('title')) a.setAttribute('title', full);
+    });
+  }
+
   // ── Init ─────────────────────────────────────────────────────────────────
   function init() {
+    addTocTitles();
     initThemeSync();
 
     const docId = getDocId();
@@ -559,6 +571,7 @@
     buildVnRegex,
     highlightInPage,
     flashTargetAnchor,
-    anchorToLabel
+    anchorToLabel,
+    addTocTitles
   };
 })();

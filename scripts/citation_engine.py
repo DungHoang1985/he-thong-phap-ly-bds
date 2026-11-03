@@ -942,6 +942,26 @@ class CitationEngine:
         is_implicit = False
         all_are_relative = True
 
+        # Dẫn chiếu nội bộ trong biểu mẫu ("điểm a khoản này", "khoản 1 Điều này" nằm trong một Mẫu ở
+        # phụ lục) trỏ vào chính mẫu, không phải điều khoản pháp luật: NOT_A_CITATION, reason
+        # "bieu_mau_noi_bo" (anh Dũng, 03/11/2026; QUY-TAC.md mục 1). "Thông tư này" vẫn xử lý như cũ.
+        if "::FM-" in src_node and items and all(
+                it.get("article") == "this_article" or it.get("clause") == "this_clause"
+                or it.get("relative") or (not it.get("article") and (it.get("clause") or it.get("point"))
+                                          and target_doc == source_doc)
+                for it in items):
+            return {
+                "cite_id": cite_id,
+                "source": {"node": src_node, "block": blk_idx, "start": start, "end": end},
+                "text": raw_text,
+                "context_sentence": context_sent,
+                "status": "NOT_A_CITATION",
+                "method": "CONTEXT_RULE",
+                "reason": "bieu_mau_noi_bo",
+                "doc_ref": None,
+                "targets": [],
+            }
+
         for item in items:
             art = item.get("article")
             cl = item.get("clause")
