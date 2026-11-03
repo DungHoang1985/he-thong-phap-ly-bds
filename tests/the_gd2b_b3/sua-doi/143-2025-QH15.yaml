@@ -1,0 +1,9 @@
+# Luật 143/2025/QH15 Điều 50 → các luật liên quan. Chỉ lập hàng cho luật có trong thư viện: khoản 2 → Luật Thuế thu nhập doanh nghiệp 67/2025/QH15. Khoản 1 (Luật Dược 105/2016) và khoản 3 (Luật Đường sắt 95/2025) không lập hàng: ngoài phạm vi thư viện.
+tac_dong:
+  - nut: "L67-2025-QH15::D12::K2::P-h"
+    hanh_dong: "sửa đổi"
+    nut_moi: "L143-2025-QH15::D50::K2"
+    ngay_hieu_luc: "2026-03-01"
+    ghi_chu: "sửa đổi điểm h khoản 2 Điều 12 (Luật 67/2025 đã được sửa đổi bởi các Luật 116, 127, 133, 141/2025/QH15 — chưa có trong thư viện)"
+nguoi_duyet: "Dũng"
+so_phieu: "PĐX-2026-020"

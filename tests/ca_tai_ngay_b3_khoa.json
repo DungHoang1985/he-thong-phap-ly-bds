@@ -1,0 +1,20 @@
+{
+  "tep": "tests/ca_tai_ngay_b3.json",
+  "sha256": "dcbfb25a3a874c0cb4c8ac6e406738203db497a3a2ab31c6b158b4288f633d6b",
+  "dac_ta": "tests/ca_tai_ngay_b3_dac_ta.md",
+  "dac_ta_sha256": "092107a544c51b847f0c85396ee450442b51078844edfafaa66f9a524d5fb524",
+  "ban_chup": "tests/the_gd2b_b3",
+  "ban_chup_manifest_sha256": "a3eb560b4755475e08a0d1e7eb70a54a671c87b851201d2539434eac54681e14",
+  "ngay_x": [
+    "2024-07-15",
+    "2025-03-01",
+    "2026-11-03",
+    "2027-06-01"
+  ],
+  "nguoi_chon_ngay": "Dũng",
+  "nguoi_viet": "tác tử viết mù L6c (chỉ đọc thẻ, bảng sửa đổi và toàn văn trong thư mục giao, không xem mã, không chạy máy)",
+  "nguoi_duyet": "Dũng",
+  "ngay_duyet": "2026-11-03",
+  "khoa_luc": "2026-11-03T18:16:58+07:00",
+  "ghi_chu": "Khóa trước lần chạy đầu của máy (tra_cuu.py) trên bộ ca này (cổng GĐ2b B3). Sửa tệp ca hoặc bản chụp phải lập ngoại lệ trong QUY-TAC mục 4."
+}
