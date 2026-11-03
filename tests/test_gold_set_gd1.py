@@ -409,3 +409,76 @@ def test_khong_co_ca_vang_trung(gold_cases: list[dict[str, Any]]):
     dem = Counter(khoa(c) for c in gold_cases)
     trung = sorted(c["id"] for c in gold_cases if dem[khoa(c)] > 1)
     assert not trung, f"Ca vàng trùng (cùng nút, đoạn, vị trí ô, ngữ cảnh): {trung}"
+
+
+# ==============================================================================
+# 6. CÂU MỞ 8 (GĐ2b, L6d): 22 CA NGUYÊN VĂN THAY 22 CA NGỮ CẢNH TỰ ĐẶT
+# ==============================================================================
+# Ca cũ giữ nguyên (QUY-TAC §2.2), đánh dấu bằng trường `thay_cho` của ca mới. Khóa băm ở
+# tests/gold_set_khoa_nv.json (anh Dũng duyệt 03/11/2026, khóa trước lần chạy đầu của máy).
+
+def _kiem_ca_nv(gold_cases, canonical_nodes, khoa) -> list[str]:
+    loi: list[str] = []
+    by_id = {c.get("id"): c for c in gold_cases}
+    nv = [c for c in gold_cases if str(c.get("id", "")).startswith("GOLD-NV-")]
+    if len(nv) != khoa["so_ca"] or len(khoa["ca"]) != khoa["so_ca"]:
+        loi.append(f"{len(nv)} ca GOLD-NV, khóa ghi {khoa['so_ca']}")
+    for e in khoa["ca"]:
+        c = by_id.get(e["id"])
+        if c is None:
+            loi.append(f"mất {e['id']}")
+            continue
+        if case_sha256(c) != e["sha256"]:
+            loi.append(f"{e['id']} bị sửa sau khi khóa")
+        if c.get("thay_cho") != e["thay_cho"]:
+            loi.append(f"{e['id']}: thay_cho {c.get('thay_cho')} ≠ khóa {e['thay_cho']}")
+        cu = by_id.get(e["thay_cho"])
+        if cu is None or e["thay_cho"] not in CA_NGU_CANH_TU_DAT:
+            loi.append(f"{e['id']}: {e['thay_cho']} không phải ca ngữ cảnh tự đặt còn giữ")
+            continue
+        if (c["category"], c["expected_status"], c["reason"], c["split"]) != (
+                cu["category"], cu["expected_status"], cu["reason"], cu["split"]):
+            loi.append(f"{e['id']}: khác loại, trạng thái, lý do hoặc split của {e['thay_cho']}")
+        node = canonical_nodes.get(c["source_node"])
+        texts = node_all_texts(node) if node else []
+        if not any(c["context_sentence"] in t for t in texts):
+            loi.append(f"{e['id']}: câu ngữ cảnh không có nguyên văn trong {c['source_node']}")
+        if c["span"] not in c["context_sentence"] or c["span"] != c["mention_text"]:
+            loi.append(f"{e['id']}: span không nằm trong câu ngữ cảnh")
+        thieu = [t for t in c["expected_targets"] if t not in canonical_nodes]
+        if thieu:
+            loi.append(f"{e['id']}: đích không có thật {thieu}")
+    thay = sorted(e["thay_cho"] for e in khoa["ca"])
+    if thay != sorted(CA_NGU_CANH_TU_DAT):
+        loi.append(f"ca tự đặt chưa có ca thay hoặc thay hai lần: {sorted(set(CA_NGU_CANH_TU_DAT) ^ set(thay))}")
+    return loi
+
+
+def _khoa_nv() -> dict[str, Any]:
+    return json.loads((ROOT / "tests" / "gold_set_khoa_nv.json").read_text(encoding="utf-8"))
+
+
+def test_ca_vang_nguyen_van_thay_ca_tu_dat_du_va_khop_khoa(
+    gold_cases: list[dict[str, Any]], canonical_nodes: dict[str, dict[str, Any]]
+):
+    khoa = _khoa_nv()
+    assert khoa.get("nguoi_duyet") and khoa.get("ngay_duyet"), "khóa ca NV phải ghi người duyệt"
+    assert not _kiem_ca_nv(gold_cases, canonical_nodes, khoa)
+
+
+@pytest.mark.parametrize("dot_bien", ["sua_dap_an", "bo_ca", "doi_thay_cho", "cau_tu_dat"])
+def test_dot_bien_ca_vang_nguyen_van_thay_ca_tu_dat(
+    gold_cases: list[dict[str, Any]], canonical_nodes: dict[str, dict[str, Any]], dot_bien: str
+):
+    import copy
+    ca = copy.deepcopy(gold_cases)
+    nv = [c for c in ca if c["id"].startswith("GOLD-NV-")]
+    if dot_bien == "sua_dap_an":
+        nv[0]["expected_status"] = "VALIDATED"
+    elif dot_bien == "bo_ca":
+        ca.remove(nv[-1])
+    elif dot_bien == "doi_thay_cho":
+        nv[1]["thay_cho"] = nv[0]["thay_cho"]
+    else:
+        nv[2]["context_sentence"] = nv[2]["context_sentence"] + " (thêm chữ)"
+    assert _kiem_ca_nv(ca, canonical_nodes, _khoa_nv())

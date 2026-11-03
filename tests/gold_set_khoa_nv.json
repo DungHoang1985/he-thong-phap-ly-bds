@@ -1,0 +1,118 @@
+{
+  "ghi_chu": "Khóa 22 ca vàng GOLD-NV-001…022 (câu mở 8, GĐ2b, L6d): mỗi ca thay một ca có câu ngữ cảnh tự đặt (danh sách CA_NGU_CANH_TU_DAT trong tests/test_gold_set_gd1.py); ca cũ giữ nguyên, đánh dấu ở trường thay_cho của ca mới. Tác tử mới viết mù theo đặc tả (chỉ đọc toàn văn theo mã nút, không đọc mã, kết quả máy); anh Dũng duyệt cả 22 ca ngày 03/11/2026; khóa và lưu Git trước lần chạy đầu của máy dẫn chiếu trên các ca này.",
+  "nguoi_duyet": "anh Dũng",
+  "ngay_duyet": "2026-11-03",
+  "so_ca": 22,
+  "ca": [
+    {
+      "id": "GOLD-NV-001",
+      "thay_cho": "GOLD-NEG-001",
+      "sha256": "f8ff6e9e0e76fde168ffedd82066a6155e58f9f69290d0dec9ae09c892a9bd75"
+    },
+    {
+      "id": "GOLD-NV-002",
+      "thay_cho": "GOLD-NEG-002",
+      "sha256": "88d3a216cd5a3e767841733eb12e2c3e11ca2e84097ed0a2345bf01d3dc3ea8c"
+    },
+    {
+      "id": "GOLD-NV-003",
+      "thay_cho": "GOLD-NEG-003",
+      "sha256": "2f04921be64164e19e024b30d0f3bb1a3b4fce14e8e7035aa596c9fa9bbf31c5"
+    },
+    {
+      "id": "GOLD-NV-004",
+      "thay_cho": "GOLD-NEG-004",
+      "sha256": "c2e829612ed113d5d3ad5bb2c92e8ddd24cce13c0c0f6e0786093b3aeedb90f6"
+    },
+    {
+      "id": "GOLD-NV-005",
+      "thay_cho": "GOLD-NEG-005",
+      "sha256": "c35cb7a461cacd3037b9d9c378ec126b485fd4dae2f08e955b1b3b8edd7847c7"
+    },
+    {
+      "id": "GOLD-NV-006",
+      "thay_cho": "GOLD-NEG-006",
+      "sha256": "eaf4a4a7bfd0744be5b21553acd1a115589cb790efbcb64b6252840d0909a1a7"
+    },
+    {
+      "id": "GOLD-NV-007",
+      "thay_cho": "GOLD-NEG-007",
+      "sha256": "2b789b479665b17f79de79f4be9aa46e0573705b29f0144714b0ca26e6b2e83d"
+    },
+    {
+      "id": "GOLD-NV-008",
+      "thay_cho": "GOLD-NEG-008",
+      "sha256": "42dd0dbecd22dc9d54b6095c7500dc5954bef532338e5355bad687132cc543d8"
+    },
+    {
+      "id": "GOLD-NV-009",
+      "thay_cho": "GOLD-NEG-009",
+      "sha256": "994e3878b4f77e3e8808ff21e5526c6f5c794d568d1835a86df4755b75102aad"
+    },
+    {
+      "id": "GOLD-NV-010",
+      "thay_cho": "GOLD-NEG-010",
+      "sha256": "277721246e847aeb196ff309d402e309ebc4cb96ed2749bd9136169a7046cede"
+    },
+    {
+      "id": "GOLD-NV-011",
+      "thay_cho": "GOLD-NEG-011",
+      "sha256": "be179863cba842fd97ba9c5dff868d654a7d95678d9e88a1066a61e205aedeb3"
+    },
+    {
+      "id": "GOLD-NV-012",
+      "thay_cho": "GOLD-NEG-012",
+      "sha256": "91d3b4afd1b5632bf33aa253dfe1bb6285d9e5ee81c8a96e93a00e0967cd5af6"
+    },
+    {
+      "id": "GOLD-NV-013",
+      "thay_cho": "GOLD-NEG-013",
+      "sha256": "c357af85477a63f90580a5f96c18b4351dda645d3a71e8f83893e3f383cc427c"
+    },
+    {
+      "id": "GOLD-NV-014",
+      "thay_cho": "GOLD-NEG-014",
+      "sha256": "abb4b8c48a78ef2e60200c705719e5d378bd4db5c8409e6e65ccccb3e1900819"
+    },
+    {
+      "id": "GOLD-NV-015",
+      "thay_cho": "GOLD-NEG-015",
+      "sha256": "6bf1c1b9b43b4ad7b12e5ba473862282b9de9790ad1c50c8a8bd102b52b45867"
+    },
+    {
+      "id": "GOLD-NV-016",
+      "thay_cho": "GOLD-NEG-016",
+      "sha256": "1b321884419b0d202319c62897f7eadbf6a9d143a6c84a201b6e6fe452f1d141"
+    },
+    {
+      "id": "GOLD-NV-017",
+      "thay_cho": "GOLD-NEG-017",
+      "sha256": "6492bca74ec8b49ae067b29e600d677f82993ac5b7217d9896492caf50bab684"
+    },
+    {
+      "id": "GOLD-NV-018",
+      "thay_cho": "GOLD-NEG-018",
+      "sha256": "081079cba8ec0c84415ba15641a4c1e4b82352c48e35aac1bc2b4e125c7d32ec"
+    },
+    {
+      "id": "GOLD-NV-019",
+      "thay_cho": "GOLD-NEG-019",
+      "sha256": "b198353429c65e84934f888fda5cdd0bbdd12ee8f79c8988683c0ff05551d59d"
+    },
+    {
+      "id": "GOLD-NV-020",
+      "thay_cho": "GOLD-NEG-020",
+      "sha256": "f93f9901e67280d4ae654ebe16fb85072b1ca3fb8d03cd230981e0b4d631e261"
+    },
+    {
+      "id": "GOLD-NV-021",
+      "thay_cho": "GOLD-SDD-032",
+      "sha256": "50fea7d1770429c7c54e2c6d1c8a65808d725b553933bc6c7339d9d290d36a91"
+    },
+    {
+      "id": "GOLD-NV-022",
+      "thay_cho": "GOLD-POS-041",
+      "sha256": "b37bfbcfff7b6265abd8378a7efa3d016882b50e803f02c4c403b9904a32f064"
+    }
+  ]
+}

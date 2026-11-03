@@ -82,7 +82,10 @@ def test_so_sua_doi_ca_vang_ghi_du_181_dong_e_gd2_01():
     so = json.loads((ROOT / "tests" / "gold_set_sua_doi.json").read_text(encoding="utf-8"))["ca"]
     dong = [x for x in so if x["ngoai_le"] == doi_ma.NGOAI_LE]
     ca = json.loads((ROOT / "tests" / "gold_set_citations.json").read_bytes().decode("utf-8"))
-    assert len(dong) == len(ca) == 181
+    # E-GD2-09: 22 ca GOLD-NV thêm ở GĐ2b (sau đợt đổi mã) không thuộc E-GD2-01; 181 ca của đợt đổi mã giữ đủ
+    nv = json.loads((ROOT / "tests" / "gold_set_khoa_nv.json").read_text(encoding="utf-8"))["ca"]
+    assert len(dong) == 181 and len(ca) == 181 + len(nv)
+    assert {x["id"] for x in dong} == {c["id"] for c in ca} - {e["id"] for e in nv}
     bam = {c["id"]: hashlib.sha256(json.dumps(c, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest() for c in ca}
     cuoi = {x["id"]: x for x in so}  # một ca có thể sửa tiếp sau E-GD2-01: dòng cuối của chuỗi phải khớp ca hiện tại
     for x in dong:
