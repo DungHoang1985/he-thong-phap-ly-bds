@@ -75,9 +75,12 @@ def test_khung_gd2b_du_ma_va_tieu_chi_chua_co_may_kiem_con_chua_kiem(monkeypatch
     monkeypatch.setattr(kc, "b1_van_ban_moi", lambda g=None: _tc("B1"))
     monkeypatch.setattr(kc, "b5_chi_muc_mo_trang", lambda g=None: _tc("B5"))
     monkeypatch.setattr(kc, "b2_ma_nut_sua_doi", lambda k, g=None: _tc("B2"))
+    monkeypatch.setattr(kc, "b3_tai_ngay_dieu_khoan", lambda k, g=None: _tc("B3"))
+    monkeypatch.setattr(kc, "b6_tra_cuu_kiem_phieu", lambda k, g=None: _tc("B6"))
     tc = kc.tieu_chi_gd2b()
     assert [x["ma"] for x in tc] == MA_B
-    assert all(x["ket_qua"] == CHUA_KIEM and x["bang_chung"]["ly_do"] for x in tc if x["ma"] not in ("B1", "B2", "B5"))
+    co_may = ("B1", "B2", "B3", "B5", "B6")
+    assert all(x["ket_qua"] == CHUA_KIEM and x["bang_chung"]["ly_do"] for x in tc if x["ma"] not in co_may)
 
 
 def test_khung_gd2b_khop_muc_3b_quy_tac():
@@ -559,3 +562,73 @@ def test_dot_bien_b2_bang_chua_duyet_khong_dat(tmp_path):
 
 def test_dot_bien_b2_khong_co_kho_la_chua_kiem(tmp_path):
     assert kc.b2_ma_nut_sua_doi(None, tmp_path)["ket_qua"] == CHUA_KIEM
+
+
+# ------------------------------------------------------------ B3, B6 (L6c)
+
+def _goc_b3(tmp_path):
+    goc = tmp_path / "goc"
+    (goc / "tests").mkdir(parents=True)
+    shutil.copytree(ROOT / "data" / "documents", goc / "data" / "documents")
+    shutil.copytree(ROOT / kc.THU_MUC_BAN_CHUP_B3, goc / kc.THU_MUC_BAN_CHUP_B3)
+    for t in (kc.TEP_CA_B3, kc.TEP_KHOA_B3):
+        shutil.copyfile(ROOT / t, goc / t)
+    return goc
+
+
+def _khoa_lai(goc):
+    k = json.loads((goc / kc.TEP_KHOA_B3).read_text(encoding="utf-8"))
+    k["sha256"] = kc.sha256_tep(goc / kc.TEP_CA_B3)
+    (goc / kc.TEP_KHOA_B3).write_text(json.dumps(k, ensure_ascii=False), encoding="utf-8")
+
+
+def test_b3_dat_tren_bo_ca_da_khoa():
+    r = kc.b3_tai_ngay_dieu_khoan(None)
+    assert r["ket_qua"] == DAT, r["bang_chung"]
+    assert r["bang_chung"]["so_ca"] >= 20 and r["bang_chung"]["so_ngay_x"] >= 2
+
+
+def test_dot_bien_b3_sua_ban_chup_sau_khi_khoa(tmp_path):
+    goc = _goc_b3(tmp_path)
+    f = sorted((goc / kc.THU_MUC_BAN_CHUP_B3 / "sua-doi").glob("*.yaml"))[0]
+    f.write_bytes(f.read_bytes() + b"\n")
+    r = kc.b3_tai_ngay_dieu_khoan(None, goc)
+    assert r["ket_qua"] == KHONG_DAT and "lệch mã băm" in r["bang_chung"]["ly_do"]
+
+
+def test_dot_bien_b3_dap_an_sai_du_khoa_lai(tmp_path):
+    goc = _goc_b3(tmp_path)
+    d = json.loads((goc / kc.TEP_CA_B3).read_text(encoding="utf-8"))
+    c = d["ca"][0]
+    c["dap_an"]["tinh_trang_nut"] = "nguyên văn" if c["dap_an"]["tinh_trang_nut"] != "nguyên văn" else "đã sửa đổi"
+    (goc / kc.TEP_CA_B3).write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    _khoa_lai(goc)
+    r = kc.b3_tai_ngay_dieu_khoan(None, goc)
+    assert r["ket_qua"] == KHONG_DAT and [x["ma"] for x in r["bang_chung"]["ca_sai"]] == [c["ma"]]
+
+
+def test_dot_bien_b3_sua_tep_ca_khong_khoa_lai(tmp_path):
+    goc = _goc_b3(tmp_path)
+    p = goc / kc.TEP_CA_B3
+    p.write_bytes(p.read_bytes() + b" ")
+    assert kc.b3_tai_ngay_dieu_khoan(None, goc)["ket_qua"] == KHONG_DAT
+
+
+def test_dot_bien_b3_thieu_tep_la_chua_kiem(tmp_path):
+    assert kc.b3_tai_ngay_dieu_khoan(None, tmp_path)["ket_qua"] == CHUA_KIEM
+
+
+def _kq_py_b6(hong=()):
+    ten = ["tests.test_tra_cuu::test_dot_bien_a", "tests.test_kiem_phieu::test_dot_bien_b"]
+    return [{t: ("failed" if t in hong else "passed") for t in ten}] * 3
+
+
+def test_b6_dat_khi_ca_dot_bien_hai_cong_cu_deu_dat():
+    assert kc.b6_tra_cuu_kiem_phieu(_kq_py_b6())["ket_qua"] == DAT
+
+
+def test_dot_bien_b6_mot_ca_hong_hoac_thieu_ca_khong_dat():
+    assert kc.b6_tra_cuu_kiem_phieu(_kq_py_b6(hong=("tests.test_kiem_phieu::test_dot_bien_b",)))["ket_qua"] == KHONG_DAT
+    chi_mot = [{"tests.test_tra_cuu::test_dot_bien_a": "passed"}]
+    assert kc.b6_tra_cuu_kiem_phieu(chi_mot)["ket_qua"] == KHONG_DAT
+    assert kc.b6_tra_cuu_kiem_phieu(None)["ket_qua"] == CHUA_KIEM

@@ -499,12 +499,19 @@ CONG_CU_MOI = {
     "scripts/ingest.py": "tests/test_nap_nhom_2_3.py",
     # Chuyển tệp thô
     "scripts/chuyen_doi_tep.py": "tests/test_chuyen_doi_tep.py",
+    # L6c
+    "scripts/tra_cuu.py": "tests/test_tra_cuu.py",
+    "scripts/kiem_phieu.py": "tests/test_kiem_phieu.py",
 }
 TEP_CA_A4 = "tests/ca_tai_ngay_a4.json"
 TEP_KHOA_A4 = "tests/ca_tai_ngay_a4_khoa.json"
 # Ca A4 viết mù theo thẻ thư viện tại mốc cong-gd2a-dat; từ PĐX-2026-018 (đợt T1) thẻ thư viện đổi nên A4 đọc bản chụp này
 # (anh Dũng chọn 27/10/2026). Mã băm từng thẻ khóa ở MANIFEST-SHA256.txt.
 THU_MUC_THE_A4 = "tests/the_gd2a"
+# Ca B3 (GĐ2b) viết mù trên bản chụp thẻ và bảng sửa đổi ngày 03/11/2026; mã băm từng tệp khóa ở MANIFEST-SHA256.txt.
+TEP_CA_B3 = "tests/ca_tai_ngay_b3.json"
+TEP_KHOA_B3 = "tests/ca_tai_ngay_b3_khoa.json"
+THU_MUC_BAN_CHUP_B3 = "tests/the_gd2b_b3"
 RE_TEN_DOT_BIEN = re.compile(r"dot_bien|đột biến", re.I)
 
 
@@ -981,9 +988,72 @@ def b2_ma_nut_sua_doi(kho: Path | None, goc: Path = ROOT) -> dict:
                      "van_ban_ngoai_kho_ngu_lieu": ngoai_kho, "bang_chua_duyet": chua_duyet, "loi": loi})
 
 
-def tieu_chi_gd2b(goc: Path = ROOT, kho: Path | None = None) -> list[dict]:
-    """B1, B2, B5 có máy kiểm; các B còn lại là khung trống (CHƯA KIỂM), nên cổng GĐ2b chưa đạt cho tới khi có đủ."""
-    co = {"B1": b1_van_ban_moi, "B2": lambda g: b2_ma_nut_sua_doi(kho, g), "B5": b5_chi_muc_mo_trang}
+def kiem_ban_chup_b3(thu_muc: Path) -> list[str]:
+    """So mọi tệp the/*.md, sua-doi/*.yaml của bản chụp B3 với MANIFEST-SHA256.txt: thiếu, thừa, lệch → lỗi."""
+    manifest = thu_muc / "MANIFEST-SHA256.txt"
+    if not manifest.is_file():
+        return [f"không có {manifest}"]
+    ky_vong = {}
+    for dong in manifest.read_text(encoding="utf-8").splitlines():
+        if dong.strip():
+            bam, ten = dong.split(maxsplit=1)
+            ky_vong[ten.strip().lstrip("*")] = bam.lower()
+    thuc = {p.relative_to(thu_muc).as_posix(): sha256_tep(p)
+            for p in [*sorted((thu_muc / "the").glob("*.md")), *sorted((thu_muc / "sua-doi").glob("*.yaml"))]}
+    loi = [f"thiếu {t}" for t in sorted(set(ky_vong) - set(thuc))]
+    loi += [f"thừa {t}" for t in sorted(set(thuc) - set(ky_vong))]
+    loi += [f"lệch mã băm {t}" for t in sorted(set(ky_vong) & set(thuc)) if ky_vong[t] != thuc[t]]
+    return loi
+
+
+def b3_tai_ngay_dieu_khoan(ket_qua_py: list[dict] | None = None, goc: Path = ROOT) -> dict:
+    """B3: ≥ 20 ca "tại ngày X" cấp điều khoản, nhiều ngày X — tệp ca và bản chụp khớp mã băm đã khóa (có người
+    duyệt), máy (scripts/tra_cuu.py) trả đúng mọi trường so sánh ở mọi ca; ca đột biến của tests/test_tra_cuu.py
+    đạt mọi lần chạy."""
+    ten, nguong = "Ca tại ngày X cấp điều khoản, viết mù, khóa băm", "≥ 20 ca, đạt hết"
+    ca, khoa, chup = goc / TEP_CA_B3, goc / TEP_KHOA_B3, goc / THU_MUC_BAN_CHUP_B3
+    if not ca.exists() or not khoa.exists() or not chup.is_dir():
+        return tieu_chi("B3", ten, nguong, CHUA_KIEM, {"ly_do": f"chưa có {TEP_CA_B3}, {TEP_KHOA_B3} hoặc bản chụp"})
+    tc_mod = nap_cong_cu("tra_cuu")
+    try:
+        loi_chup = kiem_ban_chup_b3(chup)
+        k = json.loads(khoa.read_text(encoding="utf-8"))
+        if sha256_tep(chup / "MANIFEST-SHA256.txt") != k.get("ban_chup_manifest_sha256"):
+            loi_chup.append("MANIFEST-SHA256.txt khác mã băm đã khóa")
+        if loi_chup:
+            raise ValueError("bản chụp B3 lệch: " + "; ".join(loi_chup))
+        _, hang, cac_the = tc_mod.doc_ban_chup(chup)
+        cay = tc_mod.CayNut(goc / "data" / "documents")
+        bc = tc_mod.kiem_ca(ca, khoa, cay, hang, cac_the)
+    except Exception as exc:  # công cụ hỏng thì tiêu chí không đạt, không làm sập máy kiểm
+        return tieu_chi("B3", ten, nguong, KHONG_DAT, {"ly_do": f"tra_cuu.kiem_ca lỗi: {exc}"})
+    db = kiem_thu_dot_bien_dat(ket_qua_py, "tests/test_tra_cuu.py") if ket_qua_py is not None else None
+    ok = bc["dat"] and (db is None or db["ok"])
+    gon = {k: bc[k] for k in ("tep_ca", "sha256", "khoa_khop", "so_ca", "so_dat", "loi")}
+    gon["so_ngay_x"] = len({c["ngay"] for c in bc["ca"] if "ngay" in c})
+    gon["ca_sai"] = [c for c in bc["ca"] if not c["dung"]]
+    gon["dot_bien"] = db
+    if not ok:
+        gon["ly_do"] = "; ".join(bc["loi"]) or f"{bc['so_dat']}/{bc['so_ca']} ca đúng"
+    return tieu_chi("B3", ten, nguong, DAT if ok else KHONG_DAT, gon)
+
+
+def b6_tra_cuu_kiem_phieu(ket_qua_py: list[dict] | None, goc: Path = ROOT) -> dict:
+    """B6: tra_cuu.py, kiem_phieu.py có tệp kiểm thử có ca đột biến, đạt ở mọi lần chạy pytest của cổng."""
+    ten, nguong = "tra_cuu.py, kiem_phieu.py có kiểm thử đột biến", "đạt mọi lần chạy"
+    cap = (("scripts/tra_cuu.py", "tests/test_tra_cuu.py"), ("scripts/kiem_phieu.py", "tests/test_kiem_phieu.py"))
+    loi = [f"thiếu {t}" for cc, kt in cap for t in (cc, kt) if not (goc / t).exists()]
+    if ket_qua_py is None:
+        return tieu_chi("B6", ten, nguong, CHUA_KIEM, {"ly_do": "không có kết quả pytest", "loi": loi})
+    db = {kt: kiem_thu_dot_bien_dat(ket_qua_py, kt) for _, kt in cap}
+    loi += [f"{kt}: ca đột biến không đạt hoặc không có" for kt, d in db.items() if not d["ok"]]
+    return tieu_chi("B6", ten, nguong, KHONG_DAT if loi else DAT, {"dot_bien": db, "loi": loi})
+
+
+def tieu_chi_gd2b(goc: Path = ROOT, kho: Path | None = None, ket_qua_py: list[dict] | None = None) -> list[dict]:
+    """B1, B2, B3, B5, B6 có máy kiểm; các B còn lại là khung trống (CHƯA KIỂM), nên cổng GĐ2b chưa đạt cho tới khi có đủ."""
+    co = {"B1": b1_van_ban_moi, "B2": lambda g: b2_ma_nut_sua_doi(kho, g), "B5": b5_chi_muc_mo_trang,
+          "B3": lambda g: b3_tai_ngay_dieu_khoan(ket_qua_py, g), "B6": lambda g: b6_tra_cuu_kiem_phieu(ket_qua_py, g)}
     return [co[ma](goc) if ma in co else a_chua_lam(ma, ten, nguong, buoc) for ma, ten, nguong, buoc in KHUNG_GD2B]
 
 
@@ -992,7 +1062,8 @@ def tieu_chi_theo_gd(gd: str, tc: list[dict], ket_qua_py: list[dict], js: dict, 
     if gd == "1":
         return []
     ra = tieu_chi_gd2a(tc, ket_qua_py, js, a)
-    return ra + tieu_chi_gd2b(kho=Path(a.kho) if getattr(a, "kho", None) else None) if gd == "2b" else ra
+    return ra + tieu_chi_gd2b(kho=Path(a.kho) if getattr(a, "kho", None) else None,
+                              ket_qua_py=ket_qua_py) if gd == "2b" else ra
 
 
 def tao_tham_so() -> argparse.ArgumentParser:
