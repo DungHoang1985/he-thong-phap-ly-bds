@@ -1,0 +1,19 @@
+{
+  "ghi_chu": "Từ thông dụng trong nghề → thuật ngữ trong văn bản, dùng cho scripts/tim_dieu.py (Đ4, rà soát 08/11/2026). Chỉ thêm thuật ngữ vào câu tìm, không bỏ chữ của câu hỏi. Mỗi dòng phải là cách nói phổ biến, không viết riêng cho một câu kiểm. Ba dòng đầu lấy từ thử cách B của rà soát (C02, C13).",
+  "tu": [
+    {"thong_dung": "xin chủ trương", "thuat_ngu": ["chấp thuận chủ trương đầu tư"]},
+    {"thong_dung": "sở xây dựng", "thuat_ngu": ["cơ quan chuyên môn về xây dựng"]},
+    {"thong_dung": "báo cáo khả thi", "thuat_ngu": ["báo cáo nghiên cứu khả thi"]},
+    {"thong_dung": "giấy chứng nhận đầu tư", "thuat_ngu": ["giấy chứng nhận đăng ký đầu tư"]},
+    {"thong_dung": "sổ đỏ", "thuat_ngu": ["giấy chứng nhận quyền sử dụng đất"]},
+    {"thong_dung": "sổ hồng", "thuat_ngu": ["giấy chứng nhận quyền sử dụng đất, quyền sở hữu tài sản gắn liền với đất"]},
+    {"thong_dung": "đền bù", "thuat_ngu": ["bồi thường"]},
+    {"thong_dung": "giải phóng mặt bằng", "thuat_ngu": ["bồi thường, hỗ trợ, tái định cư"]},
+    {"thong_dung": "tiền đất", "thuat_ngu": ["tiền sử dụng đất", "tiền thuê đất"]},
+    {"thong_dung": "quy hoạch 1/500", "thuat_ngu": ["quy hoạch chi tiết"]},
+    {"thong_dung": "quy hoạch 1/2000", "thuat_ngu": ["quy hoạch phân khu"]},
+    {"thong_dung": "bán dự án", "thuat_ngu": ["chuyển nhượng dự án"]},
+    {"thong_dung": "sang tên dự án", "thuat_ngu": ["chuyển nhượng dự án"]},
+    {"thong_dung": "giấy phép đầu tư", "thuat_ngu": ["giấy chứng nhận đăng ký đầu tư"]}
+  ]
+}

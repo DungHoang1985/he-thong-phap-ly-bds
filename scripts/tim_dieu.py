@@ -1,0 +1,430 @@
+"""scripts/tim_dieu.py
+Tìm Điều theo câu hỏi cho Claude (đề xuất Đ4, rà soát 08/11/2026 — đường trả lời chính của phương án 1.3).
+
+Câu hỏi → các Điều (và Phụ lục) liên quan trong kho ngữ liệu, mỗi Điều kèm:
+  - tình trạng tại ngày tra (gọi tra_cuu.tai_ngay: tình trạng văn bản, tình trạng Điều, hàng sửa đổi đã/chưa hiệu lực);
+  - Điều của văn bản sửa đổi và Điều quy định ngày hiệu lực của văn bản sửa đó;
+  - Điều mà Điều này dẫn chiếu tới (VALIDATED) và Điều của văn bản khác dẫn chiếu riêng tới Điều này (thường là văn
+    bản hướng dẫn; bỏ câu liệt kê nhiều Điều như "Nghị định này quy định chi tiết Điều 6, Điều 7, …");
+  - nhắc kiểm tra lại thẻ quá 30 ngày (câu mở 22).
+Chỉ đọc dữ liệu trên máy (data/documents, data/citations, data/config, thẻ và sua-doi.yaml của thư viện); không gọi
+mạng, không ghi tệp. Công cụ chỉ tìm và xếp hạng, không kết luận pháp lý: đọc nguyên văn bằng tra_cuu.py --chu.
+
+Cách tìm:
+  1. Nhận tên văn bản trong câu hỏi (registry.json: tên, tên ngắn, bí danh, số hiệu; dạng "số/năm"). Văn bản trong kho
+     ngữ liệu → ưu tiên Điều của văn bản đó; văn bản chỉ có trong danh mục → cảnh báo "chưa nạp vào kho ngữ liệu".
+  2. "Điều N", "khoản K Điều N", "điểm x khoản K Điều N" đi kèm tên văn bản → đưa thẳng Điều đó lên đầu.
+  3. Phần còn lại của câu: thêm thuật ngữ cho từ thông dụng (data/config/tu_thong_dung.json), chấm BM25 trên từ đơn
+     và cặp từ liền nhau, cộng điểm khi trùng tiêu đề Điều; mỗi văn bản tối đa --toi-da-moi-van-ban Điều.
+
+Dùng:
+  python scripts/tim_dieu.py "Xin chủ trương đầu tư thì cơ quan nào có thẩm quyền quyết?"
+  python scripts/tim_dieu.py "Khoản 3 Điều 34 Luật Đầu tư" --tai-ngay 2026-11-08 --json
+"""
+
+from __future__ import annotations
+
+import argparse
+from collections import Counter, defaultdict
+from datetime import date
+import json
+import math
+import os
+from pathlib import Path
+import re
+import sys
+from typing import Any
+import unicodedata
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import tra_cuu
+
+ROOT = Path(__file__).resolve().parent.parent
+LOAI_DON_VI = ("ARTICLE", "APPENDIX")
+# Chỉ từ để hỏi: các từ khác (kể cả "có", "của") để BM25 tự hạ bằng IDF.
+TU_DUNG = frozenset("gì nào không những bao nhiêu sao hay hỏi vậy là thì thế ai đâu ạ nhỉ à".split())
+K1, B = 1.2, 0.75
+HE_SO_TIEU_DE = 1.0
+HE_SO_VAN_BAN_NHAN_RA = 1.5
+TRAN_DAN_CHIEU_RIENG = 3  # câu dẫn chiếu tới quá 3 Điều là câu liệt kê, không tính là hướng dẫn riêng
+SO_KET_QUA = 8
+TOI_DA_MOI_VAN_BAN = 5
+CHUA_DU = tra_cuu.CHUA_DU
+
+# Bỏ dấu kiểu cũ ("hoà", "thuỷ") về kiểu mới ở cuối âm tiết; áp cho cả văn bản và câu hỏi nên luôn nhất quán.
+_DAU_CU = {"oà": "òa", "oá": "óa", "oả": "ỏa", "oã": "õa", "oạ": "ọa", "oè": "òe", "oé": "óe", "oẻ": "ỏe",
+           "oẽ": "õe", "oẹ": "ọe", "uỳ": "ùy", "uý": "úy", "uỷ": "ủy", "uỹ": "ũy", "uỵ": "ụy"}
+_RE_DAU_CU = re.compile("(" + "|".join(_DAU_CU) + r")(?!\w)")
+_RE_TU = re.compile(r"\w+")
+
+
+class LoiTimDieu(Exception):
+    pass
+
+
+# ------------------------------------------------------------------ chữ
+
+def chuan(s: str) -> str:
+    s = unicodedata.normalize("NFC", s or "").lower()
+    return _RE_DAU_CU.sub(lambda m: _DAU_CU[m.group(1)], s)
+
+
+def tach_tu(s: str) -> list[str]:
+    return _RE_TU.findall(chuan(s))
+
+
+def cap_tu(tu: list[str]) -> list[str]:
+    return [f"{a} {b}" for a, b in zip(tu, tu[1:])]
+
+
+def tu_cau_hoi(tu: list[str]) -> list[str]:
+    """Từ đơn (bỏ từ để hỏi) và cặp từ liền nhau không chứa từ để hỏi."""
+    don = [t for t in tu if t not in TU_DUNG]
+    cap = [f"{a} {b}" for a, b in zip(tu, tu[1:]) if a not in TU_DUNG and b not in TU_DUNG]
+    return list(dict.fromkeys(don + cap))
+
+
+# ------------------------------------------------------------------ chỉ mục BM25
+
+class ChiMuc:
+    """BM25 trên từ đơn và cặp từ của mỗi đơn vị (Điều, Phụ lục); tiêu đề chấm riêng."""
+
+    def __init__(self, chu: dict[str, str], tieu_de: dict[str, str]):
+        self.ma = sorted(chu)
+        self.dai: list[int] = []
+        self.dang: dict[str, list[tuple[int, int]]] = defaultdict(list)
+        self.dang_tieu_de: dict[str, list[int]] = defaultdict(list)
+        for i, m in enumerate(self.ma):
+            tu = tach_tu(chu[m])
+            self.dai.append(len(tu))
+            for t, n in (Counter(tu) + Counter(cap_tu(tu))).items():
+                self.dang[t].append((i, n))
+            td = tach_tu(tieu_de.get(m, ""))
+            for t in set(td) | set(cap_tu(td)):
+                self.dang_tieu_de[t].append(i)
+        self.n = len(self.ma)
+        self.dai_tb = (sum(self.dai) / self.n) if self.n else 1.0
+
+    def idf(self, t: str) -> float:
+        df = len(self.dang.get(t, ()))
+        return math.log(1 + (self.n - df + 0.5) / (df + 0.5))
+
+    def co_tu(self, t: str) -> bool:
+        return t in self.dang
+
+    def cham(self, tu: list[str]) -> dict[str, float]:
+        diem: dict[int, float] = defaultdict(float)
+        for t in tu:
+            w = self.idf(t)
+            for i, n in self.dang.get(t, ()):
+                diem[i] += w * n * (K1 + 1) / (n + K1 * (1 - B + B * self.dai[i] / self.dai_tb))
+            for i in self.dang_tieu_de.get(t, ()):
+                diem[i] += HE_SO_TIEU_DE * w
+        return {self.ma[i]: d for i, d in diem.items() if d > 0}
+
+
+# ------------------------------------------------------------------ kho tìm
+
+class KhoTim:
+    """Dữ liệu cho một lượt tìm: cây nút, danh mục văn bản, dẫn chiếu, bảng sửa đổi, thẻ, từ thông dụng."""
+
+    def __init__(self, cay: tra_cuu.CayNut, registry: dict[str, Any], dan_chieu: list[dict[str, Any]],
+                 metadata: dict[str, Any], tu_thong_dung: list[dict[str, Any]],
+                 hang: list[dict[str, Any]] | None, cac_the: dict[str, dict[str, Any]] | None,
+                 loi_hieu_luc: str = ""):
+        self.cay, self.metadata = cay, metadata
+        self.hang, self.cac_the, self.loi_hieu_luc = hang, cac_the, loi_hieu_luc
+        self.van_ban = {d["doc_id"]: d for d in registry.get("documents") or []}
+        self.don_vi = {m: n for m, n in cay.nut.items() if n.get("type") in LOAI_DON_VI}
+        self.tieu_de = {m: str(n.get("title") or re.sub(r"^PL-", "Phụ lục ", m.split("::")[-1]))
+                        for m, n in self.don_vi.items()}
+        self.chi_muc = ChiMuc({m: cay.chu(m) for m in self.don_vi}, self.tieu_de)
+        self.tu_thong_dung = [(chuan(r["thong_dung"]), [chuan(t) for t in r["thuat_ngu"]]) for r in tu_thong_dung]
+        self._bang_ten()
+        self._do_thi(dan_chieu)
+
+    # -- danh mục tên văn bản
+    def _bang_ten(self) -> None:
+        ten: dict[str, set[str]] = defaultdict(set)
+        for did, d in self.van_ban.items():
+            for t in [d.get("title") or "", *(d.get("short_names") or []), *(d.get("aliases") or [])]:
+                k = " ".join(tach_tu(t))
+                if len(k) >= 6:
+                    ten[k].add(did)
+        self.ten = sorted(ten.items(), key=lambda kv: -len(kv[0]))
+
+    def trong_kho(self, did: str) -> bool:
+        return (self.van_ban.get(did) or {}).get("status") == "IN_CORPUS"
+
+    def nhan_van_ban(self, cau: str) -> tuple[list[dict[str, Any]], str]:
+        """Tên văn bản trong câu hỏi (dài trước, không chồng nhau) → [{doc_id…, vi_tri}], câu đã bỏ phần tên."""
+        s = " " + " ".join(tach_tu(cau)) + " "
+        dung = [False] * len(s)
+        ra: list[dict[str, Any]] = []
+        for k, ids in self.ten:
+            for m in re.finditer(re.escape(" " + k + " "), s):
+                a, b = m.start() + 1, m.end() - 1
+                if any(dung[a:b]):
+                    continue
+                dung[a:b] = [True] * (b - a)
+                ra.append({"ids": sorted(ids), "vi_tri": a, "chu": k})
+        for m in re.finditer(r"(?<= )(\d{1,4}) (\d{4})(?= )", s):
+            a, b = m.start(), m.end()
+            so = f"{int(m.group(1))}/{m.group(2)}/"
+            ids = sorted(did for did, d in self.van_ban.items()
+                         if re.sub(r"^0+(?=\d)", "", str(d.get("number") or "")).startswith(so))
+            if ids and not any(dung[a:b]):
+                dung[a:b] = [True] * (b - a)
+                ra.append({"ids": ids, "vi_tri": a, "chu": m.group(0).replace(" ", "/")})
+        nhan: list[dict[str, Any]] = []
+        for r in ra:
+            ids = [i for i in r["ids"] if self.trong_kho(i)] or r["ids"]
+            for did in ids:
+                if did not in {x["doc_id"] for x in nhan}:
+                    nhan.append({"doc_id": did, "trong_kho": self.trong_kho(did), "vi_tri": r["vi_tri"],
+                                 "chu": r["chu"], "nhan": self.nhan_vb(did)})
+                else:
+                    x = next(x for x in nhan if x["doc_id"] == did)
+                    if x["vi_tri"] is None:
+                        x["vi_tri"] = r["vi_tri"]
+        con_lai = "".join(" " if d else c for c, d in zip(s, dung))
+        return nhan, con_lai
+
+    def nhan_vb(self, did: str) -> str:
+        d = self.van_ban.get(did) or {}
+        so = d.get("official_number") or d.get("number") or ""
+        return f"{d.get('title') or did}" + (f" ({so})" if so else "")
+
+    # -- đồ thị dẫn chiếu theo đơn vị
+    def don_vi_cua(self, ma: str) -> str | None:
+        for m in [ma, *self.cay.to_tien(ma)]:
+            if m in self.don_vi:
+                return m
+        return None
+
+    def _do_thi(self, dan_chieu: list[dict[str, Any]]) -> None:
+        self.di: dict[str, dict[str, str]] = defaultdict(dict)
+        self.den: dict[str, dict[str, str]] = defaultdict(dict)
+        for c in dan_chieu:
+            if c.get("status") != "VALIDATED":
+                continue
+            nguon = self.don_vi_cua(str((c.get("source") or {}).get("node") or ""))
+            if not nguon:
+                continue
+            dich = [t if isinstance(t, str) else (t or {}).get("node") or "" for t in c.get("targets") or []]
+            dv_dich = list(dict.fromkeys(d for d in (self.don_vi_cua(t) for t in dich if t) if d and d != nguon))
+            for d in dv_dich:
+                self.di[nguon].setdefault(d, c.get("text") or "")
+                if len(dich) <= TRAN_DAN_CHIEU_RIENG and tra_cuu.doc_id_cua(d) != tra_cuu.doc_id_cua(nguon):
+                    self.den[d].setdefault(nguon, c.get("text") or "")
+
+    # -- tìm
+    def tim(self, cau: str, ngay: date, hom_nay: date | None = None, so: int = SO_KET_QUA,
+            toi_da_moi_van_ban: int = TOI_DA_MOI_VAN_BAN) -> dict[str, Any]:
+        if not cau.strip():
+            raise LoiTimDieu("câu hỏi rỗng")
+        nhan, con_lai = self.nhan_van_ban(cau)
+        canh_bao: list[str] = []
+        for x in nhan:
+            if not x["trong_kho"]:
+                canh_bao.append(f"{x['nhan']} có trong danh mục nhưng chưa nạp vào kho ngữ liệu — không tìm được "
+                                f"Điều của văn bản này; phần hỏi về văn bản này: {CHUA_DU}.")
+        chi_dinh, con_lai = self._dieu_chi_dinh(con_lai, nhan, canh_bao)
+
+        tu = tach_tu(con_lai)
+        them: list[str] = []
+        s = " " + " ".join(tach_tu(cau)) + " "
+        for k, tns in self.tu_thong_dung:
+            if " " + " ".join(tach_tu(k)) + " " in s:
+                for t in tns:
+                    them.append(t)
+        cau_tim = tu_cau_hoi(tu)
+        for t in them:
+            cau_tim += [x for x in tu_cau_hoi(tach_tu(t)) if x not in cau_tim]
+        diem = self.chi_muc.cham(cau_tim) if cau_tim else {}
+        vb_nhan = {x["doc_id"] for x in nhan if x["trong_kho"]}
+        if vb_nhan:
+            diem = {m: d * (HE_SO_VAN_BAN_NHAN_RA if tra_cuu.doc_id_cua(m) in vb_nhan else 1.0) for m, d in diem.items()}
+
+        chon: list[tuple[str, float | None, str]] = [(m, None, "chỉ định trong câu hỏi") for m in
+                                                     dict.fromkeys(self.don_vi_cua(n) for n in chi_dinh)]
+        dem = Counter(tra_cuu.doc_id_cua(m) for m, _, _ in chon)
+        for m, d in sorted(diem.items(), key=lambda kv: (-kv[1], kv[0])):
+            if len(chon) >= max(so, len(chi_dinh)):
+                break
+            did = tra_cuu.doc_id_cua(m)
+            if any(m == c[0] for c in chon) or dem[did] >= toi_da_moi_van_ban:
+                continue
+            chon.append((m, d, "trùng chữ"))
+            dem[did] += 1
+
+        tu_thieu = sorted({t for t in tu if t not in TU_DUNG and not t.isdigit() and not self.chi_muc.co_tu(t)})
+        if tu_thieu:
+            canh_bao.append("Từ trong câu hỏi không có ở văn bản nào của kho ngữ liệu: " + ", ".join(tu_thieu) + ".")
+        if not chon:
+            canh_bao.append(f"Không tìm thấy Điều nào — {CHUA_DU}.")
+        if self.loi_hieu_luc:
+            canh_bao.append(f"Không tra được hiệu lực ({self.loi_hieu_luc}) — tình trạng ghi {CHUA_DU}.")
+        ket_qua = [self._mo_rong(m, d, ly_do, ngay, hom_nay, [n for n in chi_dinh if self.don_vi_cua(n) == m])
+                   for m, d, ly_do in chon]
+        return {"cau_hoi": cau, "ngay_tra": ngay.isoformat(),
+                "van_ban_nhan_ra": [{k: x[k] for k in ("doc_id", "nhan", "trong_kho")} for x in nhan],
+                "tu_tim": cau_tim, "tu_thong_dung_them": them, "canh_bao": canh_bao, "ket_qua": ket_qua,
+                "ghi_chu": "Công cụ chỉ tìm và xếp hạng theo chữ; đọc nguyên văn và tình trạng tại ngày "
+                           "(tra_cuu.py --tai-ngay <ngày> <mã> --chu) trước khi kết luận."}
+
+    def _dieu_chi_dinh(self, con_lai: str, nhan: list[dict[str, Any]], canh_bao: list[str]) -> tuple[list[str], str]:
+        """"[điểm x] [khoản K] Điều N" → mã nút trong văn bản được nêu ngay sau (hoặc văn bản duy nhất nêu trong câu)."""
+        trong_kho = [x for x in nhan if x["trong_kho"]]
+        ra: list[str] = []
+        re_ref = re.compile(r"(?:điểm (\w) )?(?:khoản (\d+) )?điều (\d+[a-zđ]?)(?!\w)")
+        for m in re_ref.finditer(con_lai):
+            sau = sorted((x for x in trong_kho if x["vi_tri"] is not None and x["vi_tri"] >= m.end()),
+                         key=lambda x: x["vi_tri"])
+            did = sau[0]["doc_id"] if sau else (trong_kho[0]["doc_id"] if len(trong_kho) == 1 else None)
+            if did is None:
+                if not any(not x["trong_kho"] for x in nhan):
+                    canh_bao.append(f"\"{m.group(0)}\" không nêu văn bản nào trong kho ngữ liệu — chưa chỉ định được.")
+                continue
+            ma = f"{did}::D{m.group(3)}"
+            if not self.cay.co(ma):
+                canh_bao.append(f"{self.nhan_vb(did)} không có Điều {m.group(3)} trong kho ngữ liệu.")
+                continue
+            if m.group(2) and self.cay.co(f"{ma}::K{m.group(2)}"):
+                ma = f"{ma}::K{m.group(2)}"
+                if m.group(1) and self.cay.co(f"{ma}::P-{m.group(1)}"):
+                    ma = f"{ma}::P-{m.group(1)}"
+            ra.append(ma)
+        return list(dict.fromkeys(ra)), re_ref.sub(" ", con_lai)
+
+    def _tinh_trang(self, ma: str, ngay: date, hom_nay: date | None) -> dict[str, Any]:
+        if self.hang is None or self.cac_the is None:
+            return {"tinh_trang_van_ban": CHUA_DU, "tinh_trang_nut": CHUA_DU, "ly_do": self.loi_hieu_luc,
+                    "chi_tiet_hang": [], "nhac_kiem_tra": []}
+        return tra_cuu.tai_ngay(ma, ngay, self.cay, self.hang, self.cac_the, hom_nay)
+
+    def _dieu_hieu_luc(self, did: str) -> str | None:
+        n = (((self.metadata.get(did) or {}).get("dates") or {}).get("effective") or {}).get("evidence_node")
+        return self.don_vi_cua(n) if n else None
+
+    def _mo_rong(self, m: str, diem: float | None, ly_do: str, ngay: date, hom_nay: date | None,
+                 nut_chi_dinh: list[str]) -> dict[str, Any]:
+        did = tra_cuu.doc_id_cua(m)
+        tt = self._tinh_trang(m, ngay, hom_nay)
+        sua = []
+        for h in tt.get("chi_tiet_hang") or []:
+            r = {k: h[k] for k in ("nut", "hanh_dong", "nut_moi", "ngay_hieu_luc", "co_hieu_luc", "quan_he")}
+            if h.get("nut_moi"):
+                r["dieu_sua"] = self.don_vi_cua(h["nut_moi"])
+                r["dieu_hieu_luc_van_ban_sua"] = self._dieu_hieu_luc(tra_cuu.doc_id_cua(h["nut_moi"]))
+            sua.append(r)
+        chi_dinh = []
+        for n in nut_chi_dinh:
+            if n != m:
+                t2 = self._tinh_trang(n, ngay, hom_nay)
+                chi_dinh.append({"nut": n, "tinh_trang_nut": t2["tinh_trang_nut"]})
+        return {
+            "ma": m, "van_ban": self.nhan_vb(did), "tieu_de": self.tieu_de[m],
+            "diem": None if diem is None else round(diem, 2), "ly_do_chon": ly_do,
+            "nut_chi_dinh": chi_dinh,
+            "tinh_trang_van_ban": tt["tinh_trang_van_ban"], "tinh_trang_dieu": tt["tinh_trang_nut"],
+            "sua_doi": sua,
+            "dan_chieu_di": [{"ma": d, "van_ban": self.nhan_vb(tra_cuu.doc_id_cua(d)), "tieu_de": self.tieu_de[d],
+                              "chu": t} for d, t in sorted(self.di.get(m, {}).items())],
+            "duoc_dan_chieu_tu": [{"ma": d, "van_ban": self.nhan_vb(tra_cuu.doc_id_cua(d)),
+                                   "tieu_de": self.tieu_de[d], "chu": t} for d, t in sorted(self.den.get(m, {}).items())],
+            "van_ban_huong_dan": [{"doc_id": g, "nhan": self.nhan_vb(g), "trong_kho": self.trong_kho(g)}
+                                  for g in (self.van_ban.get(did) or {}).get("guided_by") or []],
+            "nhac_kiem_tra": tt.get("nhac_kiem_tra") or [],
+        }
+
+    def cac_ma(self, kq: dict[str, Any]) -> list[str]:
+        """Mọi mã đơn vị xuất hiện trong kết quả (để đo "Điều đích lọt")."""
+        ra = []
+        for r in kq["ket_qua"]:
+            ra.append(r["ma"])
+            for s in r["sua_doi"]:
+                ra += [x for x in (s.get("dieu_sua"), s.get("dieu_hieu_luc_van_ban_sua")) if x]
+            ra += [x["ma"] for x in r["dan_chieu_di"] + r["duoc_dan_chieu_tu"]]
+        return list(dict.fromkeys(ra))
+
+
+# ------------------------------------------------------------------ nạp, in
+
+def nap(goc: Path = ROOT, kho_vbpl: Path | None = None) -> KhoTim:
+    cfg = goc / "data" / "config"
+
+    def doc(p: Path) -> Any:
+        return json.loads(Path(p).read_text(encoding="utf-8"))
+
+    cay = tra_cuu.CayNut(goc / "data" / "documents")
+    dc = doc(goc / "data" / "citations" / "citations.json")
+    dan_chieu = dc.get("citations") if isinstance(dc, dict) else dc
+    hang = cac_the = None
+    loi = ""
+    try:
+        _, hang, cac_the = tra_cuu.nap_mac_dinh(kho_vbpl)
+    except Exception as exc:  # thiếu thư viện: vẫn tìm, tình trạng ghi CHƯA ĐỦ CƠ SỞ (cảnh báo trong kết quả)
+        loi = f"{type(exc).__name__}: {exc}"
+    return KhoTim(cay, doc(cfg / "registry.json"), dan_chieu or [], doc(cfg / "metadata.json"),
+                  doc(cfg / "tu_thong_dung.json").get("tu") or [], hang, cac_the, loi)
+
+
+def in_chu(kq: dict[str, Any]) -> str:
+    d = [f"Câu hỏi: {kq['cau_hoi']}", f"Ngày tra: {kq['ngay_tra']}"]
+    if kq["van_ban_nhan_ra"]:
+        d.append("Văn bản nêu trong câu hỏi: " + "; ".join(
+            f"{x['nhan']} [{x['doc_id']}]" + ("" if x["trong_kho"] else " — CHƯA NẠP") for x in kq["van_ban_nhan_ra"]))
+    if kq["tu_thong_dung_them"]:
+        d.append("Thêm thuật ngữ: " + "; ".join(kq["tu_thong_dung_them"]))
+    for c in kq["canh_bao"]:
+        d.append(f"⚠ {c}")
+    for i, r in enumerate(kq["ket_qua"], 1):
+        d.append("")
+        d.append(f"{i}. {r['ma']} — {r['van_ban']} · {r['tieu_de']}"
+                 + (f"  [điểm {r['diem']}]" if r["diem"] is not None else f"  [{r['ly_do_chon']}]"))
+        d.append(f"   Tình trạng tại {kq['ngay_tra']}: văn bản {r['tinh_trang_van_ban']}; Điều: {r['tinh_trang_dieu']}")
+        for n in r["nut_chi_dinh"]:
+            d.append(f"   Nút nêu trong câu hỏi {n['nut']}: {n['tinh_trang_nut']}")
+        for s in r["sua_doi"]:
+            hl = "đã có hiệu lực" if s["co_hieu_luc"] else "CHƯA có hiệu lực"
+            them = f" (Điều sửa {s['dieu_sua']}" + (f"; hiệu lực tại {s['dieu_hieu_luc_van_ban_sua']}" if s.get(
+                "dieu_hieu_luc_van_ban_sua") else "") + ")" if s.get("dieu_sua") else ""
+            d.append(f"   Sửa đổi: {s['nut']} {s['hanh_dong']} bởi {s['nut_moi'] or '—'} từ {s['ngay_hieu_luc']} — {hl}{them}")
+        if r["dan_chieu_di"]:
+            d.append("   Dẫn chiếu tới: " + "; ".join(f"{x['ma']} ({x['tieu_de']})" for x in r["dan_chieu_di"]))
+        if r["duoc_dan_chieu_tu"]:
+            d.append("   Được văn bản khác dẫn chiếu riêng: " + "; ".join(
+                f"{x['ma']} ({x['tieu_de']})" for x in r["duoc_dan_chieu_tu"]))
+        if r["van_ban_huong_dan"]:
+            d.append("   Văn bản hướng dẫn (danh mục): " + "; ".join(
+                x["nhan"] + ("" if x["trong_kho"] else " — chưa nạp") for x in r["van_ban_huong_dan"]))
+        for n in r["nhac_kiem_tra"]:
+            d.append(f"   Nhắc: {n}")
+    d += ["", kq["ghi_chu"]]
+    return "\n".join(d)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Tìm Điều theo câu hỏi, kèm tình trạng tại ngày, sửa đổi, dẫn chiếu")
+    ap.add_argument("cau_hoi")
+    ap.add_argument("--tai-ngay", help="ngày tra, dạng YYYY-MM-DD (mặc định hôm nay)")
+    ap.add_argument("--hom-nay", help="ngày dùng để nhắc ngay_kiem_tra (mặc định hôm nay)")
+    ap.add_argument("--so", type=int, default=SO_KET_QUA, help=f"số Điều tối đa (mặc định {SO_KET_QUA})")
+    ap.add_argument("--toi-da-moi-van-ban", type=int, default=TOI_DA_MOI_VAN_BAN)
+    ap.add_argument("--json", action="store_true", help="in JSON thay cho chữ")
+    a = ap.parse_args()
+    try:
+        ngay = date.fromisoformat(a.tai_ngay) if a.tai_ngay else date.today()
+        hom_nay = date.fromisoformat(a.hom_nay) if a.hom_nay else None
+        kho = nap(kho_vbpl=Path(os.environ["THU_VIEN_VBPL"]) if os.environ.get("THU_VIEN_VBPL") else None)
+        kq = kho.tim(a.cau_hoi, ngay, hom_nay, a.so, a.toi_da_moi_van_ban)
+    except (LoiTimDieu, ValueError) as exc:
+        print(json.dumps({"loi": str(exc)}, ensure_ascii=False), file=sys.stderr)
+        return 2
+    print(json.dumps(kq, ensure_ascii=False, indent=2) if a.json else in_chu(kq))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

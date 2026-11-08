@@ -502,6 +502,8 @@ CONG_CU_MOI = {
     # L6c
     "scripts/tra_cuu.py": "tests/test_tra_cuu.py",
     "scripts/kiem_phieu.py": "tests/test_kiem_phieu.py",
+    # Đ4 (rà soát 08/11/2026)
+    "scripts/tim_dieu.py": "tests/test_tim_dieu.py",
 }
 TEP_CA_A4 = "tests/ca_tai_ngay_a4.json"
 TEP_KHOA_A4 = "tests/ca_tai_ngay_a4_khoa.json"
