@@ -30,7 +30,7 @@ LICH = SITE / "lich-hieu-luc.html"
 CHU_DE = SITE / "chu-de"
 A3_JS = ROOT / "docs" / "js" / "legal_a3.js"
 CSS = ROOT / "docs" / "css" / "legal.css"
-NODE = shutil.which("node")
+NODE = shutil.which("node") or "node"  # cổng luôn có node (C7)
 
 
 def _soup(p: Path) -> bs4.BeautifulSoup:
@@ -384,7 +384,6 @@ class TestLienKetSauIn:
         s = _soup(SITE / "luat-dau-tu" / "L143-2025-QH15.html")
         assert all(not a.get_text().strip() for a in s.select("a.lien-ket-sau"))
 
-    @pytest.mark.skipif(NODE is None, reason="cần node")
     def test_js_in_kho_a3_va_chep_lien_ket(self):
         _chay_node("in_a3")
 
@@ -399,7 +398,6 @@ class TestLienKetSauIn:
         loi = " ".join(_loi_lien_ket_sau(s, doc))
         assert k[0]["id"] in loi and ids.to_anchor(k[1]["id"]) in loi.replace("::", "-")
 
-    @pytest.mark.skipif(NODE is None, reason="cần node")
     def test_dot_bien_in_a3_thi_lo(self, tmp_path):
         src = A3_JS.read_text(encoding="utf-8")
         for cu, moi in [("body.classList.add('in-a3')", "body.classList.add('in-a4')"),
@@ -520,7 +518,6 @@ def _chay_node(tinh_huong: str, tep: Path = A3_JS, ky_vong_dat: bool = True) -> 
 
 
 class TestNhacKiemTra:
-    @pytest.mark.skipif(NODE is None, reason="cần node")
     def test_giao_dien_nhac_kiem_tra_qua_30_ngay(self):
         _chay_node("nhac")
 
@@ -541,7 +538,6 @@ class TestNhacKiemTra:
             n = len(_soup(p).select("table.vb-chu-de span.ngay-kiem-tra[data-ngay-kiem-tra]"))
             assert n == len(_dids_chu_de(p.stem, du_lieu)), p.name
 
-    @pytest.mark.skipif(NODE is None, reason="cần node")
     def test_dot_bien_nhac_kiem_tra_qua_30_ngay(self, tmp_path):
         src = A3_JS.read_text(encoding="utf-8")
         for cu, moi in [("if (d > soNgay) {", "if (d >= soNgay) {"),
