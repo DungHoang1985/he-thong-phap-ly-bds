@@ -19,6 +19,7 @@ import re
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ids  # FIX: single source for anchors/URLs (Plan v2.1 principle 9)
+import render_a3  # A3 ý 1, 3, 7 (L6d phần 2)
 from pathlib import Path
 from collections import defaultdict
 
@@ -306,8 +307,10 @@ def render_node_recursive(node: dict, doc_id: str, citation_map, backlink_map, r
             heading_line += f" {{: #{anchor} }}"
         lines.append(heading_line)
     elif anchor:
-        # Fallback for nodes without headings (CLAUSE, POINT, etc.)
-        lines.append(f'<a id="{anchor}"></a>')
+        # Nút không có tiêu đề (khoản, điểm…): neo đồng thời là liên kết sâu tới chính nó (A3 ý 7). Neo rỗng
+        # (dấu ¶ do CSS vẽ khi rê chuột) để chữ trong trang giữ nguyên văn bản gốc khi chép, tìm.
+        lines.append(f'<a id="{anchor}" class="lien-ket-sau" href="#{anchor}" '
+                     f'title="Liên kết sâu tới {html.escape(ids.nhan_nut(node_id), quote=True)}"></a>')
 
     # ── Blocks ──────────────────────────────────────────────────────────────
     # For nodes that have a proper heading rendered above, skip the first
@@ -405,6 +408,8 @@ def render_doc(doc_data: dict, citation_map, backlink_map, registry_map) -> str:
         f"> **Số:** {number} &nbsp;|&nbsp; **Loại:** {doc_type}",
         "",
         *render_hieu_luc(doc_id, registry_map),
+        render_a3.nut_cong_cu(),
+        "",
         "---",
         "",
     ]
@@ -561,6 +566,7 @@ def main():
     global REGISTRY
     REGISTRY = registry_data
     citation_map, backlink_map = build_maps(citations_data, graph_data)
+    cac_the, hang_sua_doi = render_a3.nap_tu_thu_vien()
 
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -570,6 +576,7 @@ def main():
         "Hệ thống tra cứu nội tuyến các văn bản pháp luật đầu tư.",
         "Các **liên kết xanh** đã được xác thực. Huy hiệu **\\[~\\]** là ứng viên chờ xác nhận. Dấu **⚠️** là dẫn chiếu cần xác minh. *Chữ nghiêng* là văn bản ngoài hệ thống.",
         "",
+        *render_a3.dong_muc_luc_trang_chu(render_a3.gop_van_ban(registry_data, cac_the)),
         "## Danh sách văn bản",
         "",
     ]
@@ -595,10 +602,16 @@ def main():
         hl = (registry_map.get(doc_id) or {}).get("hieu_luc") or {}
         tt = (hl.get("tinh_trang") or "").strip()
         nhan = NHAN_TINH_TRANG.get(tt, ("chua-ro", "chưa kiểm tra tình trạng"))[1]
-        kiem = f", kiểm tra {ngay_vn(hl['ngay_kiem_tra'])}" if hl.get("ngay_kiem_tra") else ""
-        index_lines.append(f"- **[{title}]({field}/{doc_id}.md)** — {doc_type} số {number} — *{nhan}{kiem}*")
+        # Câu mở 22: ngày kiểm tra mang data-ngay-kiem-tra để legal_a3.js nhắc khi quá 30 ngày (tính lúc xem)
+        kiem = (f', <span class="ngay-kiem-tra" data-ngay-kiem-tra="{hl["ngay_kiem_tra"]}">kiểm tra {ngay_vn(hl["ngay_kiem_tra"])}</span>'
+                if hl.get("ngay_kiem_tra") else ', <span class="ngay-kiem-tra" data-ngay-kiem-tra="">chưa ghi ngày kiểm tra</span>')
+        index_lines.append(f"- **[{title}]({field}/{doc_id}.md)** — {doc_type} số {number} — *{nhan}*{kiem}")
 
     (DOCS_DIR / "index.md").write_text("\n".join(index_lines), encoding="utf-8")
+
+    print("Rendering A3 pages (Lịch hiệu lực, trang chủ đề)...")
+    for p in render_a3.ghi_trang(DOCS_DIR, registry_data, citations_data, DATA_DOCS_DIR, cac_the, hang_sua_doi):
+        print(f"  {p.relative_to(BASE_DIR).as_posix()}")
 
     search_index_js = DOCS_DIR / "js" / "search_index.js"
     print("Generating search index...")

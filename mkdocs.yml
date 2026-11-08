@@ -57,3 +57,4 @@ extra_javascript:
   - js/legal_search.js
   - js/legal_nav.js
   - js/legal_ai.js
+  - js/legal_a3.js
