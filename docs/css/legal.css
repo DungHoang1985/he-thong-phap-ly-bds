@@ -891,6 +891,17 @@ a.lai-source:hover { background: #0d47a1; }
   flex-shrink: 0;
 }
 [data-md-color-scheme="slate"] .lai-canh-bao { background: #3e2a12; color: #ffd8a8; border-bottom-color: #8a5a1a; }
+/* Đ1 (rà soát 08/11/2026): dòng giới hạn hiệu lực dưới mỗi câu trả lời của trợ lý */
+.lai-gioi-han {
+  margin-top: 6px;
+  padding: 4px 8px;
+  border-left: 3px solid #ffb74d;
+  background: #fff8e1;
+  color: #6d4c00;
+  font-size: 0.7rem;
+  line-height: 1.35;
+}
+[data-md-color-scheme="slate"] .lai-gioi-han { background: #33270f; color: #ffe0a3; border-left-color: #b07a1e; }
 
 .lai-btn {
   border: 1px solid #90caf9;

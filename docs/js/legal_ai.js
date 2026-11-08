@@ -27,6 +27,27 @@
   const OR_API_ROOT = 'https://openrouter.ai/api/v1/chat/completions';
   const MODEL_CANDIDATES = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-2.5-flash'];
 
+  // Đ1 (rà soát 08/11/2026, anh Dũng chọn): chỉ cho chọn mô hình trả phí trong danh sách cố định;
+  // không mô hình miễn phí (":free"), không ô nhập tay. Mô hình đã lưu ngoài danh sách → dùng mặc định.
+  const OR_MODELS = [
+    ['google/gemini-2.5-flash', 'Gemini 2.5 Flash'],
+    ['google/gemini-2.5-pro', 'Gemini 2.5 Pro'],
+    ['openai/gpt-4o-mini', 'GPT-4o Mini'],
+    ['anthropic/claude-3-haiku', 'Claude 3 Haiku']
+  ];
+  const OR_DEFAULT_MODEL = OR_MODELS[0][0];
+
+  /** Mô hình OpenRouter được phép dùng: đúng một mã trong OR_MODELS và không phải mô hình miễn phí. */
+  function chonMoHinhOpenRouter(saved) {
+    const ok = typeof saved === 'string' && !/:free\b/i.test(saved) && OR_MODELS.some(m => m[0] === saved);
+    return ok ? saved : OR_DEFAULT_MODEL;
+  }
+
+  // Đ1: trợ lý chỉ đọc nguyên văn ban hành; dòng này do mã gắn vào mọi câu trả lời, không phụ thuộc mô hình.
+  const GIOI_HAN_HIEU_LUC =
+    'ℹ Trợ lý không kiểm tình trạng hiệu lực, sửa đổi, bãi bỏ: đoạn trích là nguyên văn khi ban hành. ' +
+    'Cần kiểm tra hiệu lực tại ngày áp dụng (hỏi Claude theo Sổ tay) trước khi dùng.';
+
   const TOP_K = 8;
   const MAX_ENTRY_CHARS = 7000;
   const MAX_CONTEXT_CHARS = 48000;
@@ -73,6 +94,7 @@
     'Nếu ngữ cảnh không đủ để trả lời, hãy nói rõ là chưa tìm thấy quy định trong các văn bản hiện có và gợi ý người dùng đặt câu hỏi cụ thể hơn.',
     'Mỗi ý quan trọng phải kèm trích dẫn dưới dạng hyperlink Markdown [Điều X Khoản Y — tên văn bản](LINK), trong đó LINK phải COPY NGUYÊN VĂN từ dòng "LINK:" của nguồn tương ứng. Không tự chế hay sửa đường dẫn.',
     'Chỉ trích Khoản/Điểm khi thấy rõ trong nội dung nguồn; nếu không chắc, chỉ trích đến cấp Điều.',
+    'Nguồn là nguyên văn khi ban hành, không kèm tình trạng hiệu lực hay sửa đổi: không khẳng định một quy định đang có hiệu lực; nếu các nguồn mâu thuẫn hoặc có văn bản sửa đổi, nêu rõ và để người dùng kiểm tra.',
     'Trình bày ngắn gọn, ưu tiên danh sách gạch đầu dòng. Khi các văn bản liên quan (Luật, Nghị định hướng dẫn, Thông tư biểu mẫu), nêu rõ mối liên hệ.',
     'Kết thúc bằng một dòng nhắc ngắn: đây là thông tin tra cứu tham khảo, cần đối chiếu văn bản gốc.'
   ].join('\n');
@@ -399,7 +421,7 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
         },
         signal: ctrl.signal,
         body: JSON.stringify({
-          model: modelId || 'google/gemini-2.5-flash',
+          model: chonMoHinhOpenRouter(modelId),
           messages: msgs,
           temperature: 0.2
         })
@@ -504,6 +526,10 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
       if (m.role === 'user') div.textContent = m.text;
       else div.innerHTML = m.error ? '<p>' + escapeHtml(m.text) + '</p>' : renderMarkdown(m.text);
 
+      if (m.role === 'ai' && !m.error && m.sources && m.sources.length) {
+        div.appendChild(el('div', { class: 'lai-gioi-han', role: 'note', text: GIOI_HAN_HIEU_LUC }));
+      }
+
       if (m.role === 'ai' && m.sources && m.sources.length) {
         const src = el('div', { class: 'lai-sources' });
         src.appendChild(el('span', { class: 'lai-sources-label', text: 'Nguồn tham khảo:' }));
@@ -575,7 +601,7 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
           '\n\n=====\nCÂU HỎI CỦA NGƯỜI DÙNG: ' + question;
         let answer;
         if (provider === 'openrouter') {
-          const modelId = store.local.get(OR_MODEL_STORAGE) || 'google/gemini-2.5-flash';
+          const modelId = chonMoHinhOpenRouter(store.local.get(OR_MODEL_STORAGE));
           answer = await askOpenRouter(apiKey, modelId, history, userText);
         } else {
           answer = await askGemini(apiKey, history, userText);
@@ -620,24 +646,8 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
     
     els.providerDesc = el('p', { html: '', style: 'margin-bottom: 8px;' });
     els.keyInput = el('input', { type: 'password', class: 'lai-key-input', placeholder: 'API key…', autocomplete: 'off', spellcheck: 'false' });
-    els.orModelSelect = el('select', { class: 'lai-select', style: 'margin-top: 8px; display: none;' }, [
-      el('option', { value: 'google/gemini-2.5-flash', text: 'Gemini 2.5 Flash' }),
-      el('option', { value: 'google/gemini-2.5-pro', text: 'Gemini 2.5 Pro' }),
-      el('option', { value: 'meta-llama/llama-3.1-8b-instruct:free', text: 'Llama 3.1 8B (Miễn phí)' }),
-      el('option', { value: 'mistralai/mistral-7b-instruct:free', text: 'Mistral 7B (Miễn phí)' }),
-      el('option', { value: 'qwen/qwen-2-7b-instruct:free', text: 'Qwen 2 7B (Miễn phí)' }),
-      el('option', { value: 'microsoft/phi-3-mini-128k-instruct:free', text: 'Phi-3 Mini (Miễn phí)' }),
-      el('option', { value: 'openai/gpt-4o-mini', text: 'GPT-4o Mini' }),
-      el('option', { value: 'anthropic/claude-3-haiku', text: 'Claude 3 Haiku' }),
-      el('option', { value: 'custom', text: 'Khác (Nhập tay)...' })
-    ]);
-    
-    els.orModelInput = el('input', { type: 'text', class: 'lai-key-input', placeholder: 'Nhập OpenRouter Model ID...', style: 'margin-top: 8px; display: none;' });
-
-    els.orModelSelect.addEventListener('change', () => {
-      els.orModelInput.style.display = els.orModelSelect.value === 'custom' ? 'block' : 'none';
-      if (els.orModelSelect.value === 'custom') els.orModelInput.focus();
-    });
+    els.orModelSelect = el('select', { class: 'lai-select', style: 'margin-top: 8px; display: none;' },
+      OR_MODELS.map(m => el('option', { value: m[0], text: m[1] })));
 
     const saveBtn = el('button', { type: 'button', class: 'lai-btn lai-btn-primary', text: 'Lưu cài đặt' });
     const delKeyBtn = el('button', { type: 'button', class: 'lai-btn', text: 'Xoá key' });
@@ -649,7 +659,6 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
       els.providerDesc,
       els.keyInput,
       els.orModelSelect,
-      els.orModelInput,
       el('div', { class: 'lai-key-actions' }, [saveBtn, delKeyBtn]),
       els.keyMsg,
       el('p', { class: 'lai-key-note', text: 'Key chỉ lưu trên trình duyệt này (localStorage) và chỉ được gửi tới máy chủ tương ứng khi đặt câu hỏi.' })
@@ -662,29 +671,12 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
         els.keyInput.placeholder = 'Dán OpenRouter API key...';
         els.orModelSelect.style.display = 'block';
         
-        const savedModel = store.local.get(OR_MODEL_STORAGE) || 'google/gemini-2.5-flash';
-        let found = false;
-        for (let i = 0; i < els.orModelSelect.options.length; i++) {
-          if (els.orModelSelect.options[i].value === savedModel) {
-            found = true; break;
-          }
-        }
-        if (found) {
-          els.orModelSelect.value = savedModel;
-          els.orModelInput.style.display = 'none';
-          els.orModelInput.value = '';
-        } else {
-          els.orModelSelect.value = 'custom';
-          els.orModelInput.style.display = 'block';
-          els.orModelInput.value = savedModel;
-        }
-        
+        els.orModelSelect.value = chonMoHinhOpenRouter(store.local.get(OR_MODEL_STORAGE));
         els.keyInput.value = store.local.get(OR_KEY_STORAGE) || '';
       } else {
-        els.providerDesc.innerHTML = 'Nhập <strong>Gemini API key</strong>. Lấy miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com</a>.';
+        els.providerDesc.innerHTML = 'Nhập <strong>Gemini API key</strong>. Lấy tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com</a>.';
         els.keyInput.placeholder = 'Dán Gemini API key...';
         els.orModelSelect.style.display = 'none';
-        els.orModelInput.style.display = 'none';
         els.keyInput.value = store.local.get(KEY_STORAGE) || '';
       }
       els.keyMsg.textContent = '';
@@ -727,9 +719,7 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
       store.local.set(PROVIDER_STORAGE, p);
       if (p === 'openrouter') {
         store.local.set(OR_KEY_STORAGE, v);
-        let m = els.orModelSelect.value;
-        if (m === 'custom') m = els.orModelInput.value.trim();
-        store.local.set(OR_MODEL_STORAGE, m || 'google/gemini-2.5-flash');
+        store.local.set(OR_MODEL_STORAGE, chonMoHinhOpenRouter(els.orModelSelect.value));
       } else {
         store.local.set(KEY_STORAGE, v);
       }
@@ -741,7 +731,6 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
     };
     saveBtn.addEventListener('click', saveKey);
     els.keyInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveKey(); } });
-    els.orModelInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveKey(); } });
     
     delKeyBtn.addEventListener('click', () => {
       const p = els.providerSelect.value;
@@ -767,7 +756,8 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
   }
 
   // ── Exports & bootstrap ──────────────────────────────────────────────────
-  const api = { stripVN, extractQuery, retrieve, buildContext, buildUrl, renderMarkdown, isSafeUrl, classifyHttpError, SYSTEM_PROMPT, CANH_BAO_DU_AN };
+  const api = { stripVN, extractQuery, retrieve, buildContext, buildUrl, renderMarkdown, isSafeUrl, classifyHttpError, SYSTEM_PROMPT, CANH_BAO_DU_AN,
+    OR_MODELS, chonMoHinhOpenRouter, GIOI_HAN_HIEU_LUC };
   if (typeof window !== 'undefined') window.LegalAI = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 

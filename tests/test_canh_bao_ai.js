@@ -9,6 +9,10 @@
  *   - không bị ẩn (display none, thuộc tính hidden, aria-hidden) ở cả hai trạng thái.
  * Kiểm thử đột biến: 5 bản sửa hỏng mã (bỏ phần tử, rút chữ, ẩn khi mở, gắn hidden, đặt sau ô nhập)
  * phải đều bị bộ kiểm này bắt.
+ *
+ * Đ1 (rà soát 08/11/2026, anh Dũng chọn): ô chọn mô hình OpenRouter không có mô hình miễn phí (":free"),
+ * không có lựa chọn/ô nhập tay; mô hình miễn phí đã lưu từ trước không được gửi đi (kiểm cả đường gửi thật
+ * bằng fetch giả); mỗi câu trả lời có nguồn kèm dòng giới hạn hiệu lực do mã gắn. 4 đột biến phải bị bắt.
  */
 'use strict';
 
@@ -84,7 +88,8 @@ function walk(node, fn) {
   node.children.forEach(c => walk(c, fn));
 }
 
-function makeEnv(withKey) {
+function makeEnv(withKey, them) {
+  them = them || {};
   const body = new FakeNode('body');
   const storage = () => {
     const m = {};
@@ -96,6 +101,9 @@ function makeEnv(withKey) {
   };
   const localStorage = storage();
   if (withKey) localStorage.setItem('gemini_api_key', 'khoa-gia-cho-kiem-thu');
+  Object.keys(them.local || {}).forEach(k => localStorage.setItem(k, them.local[k]));
+  const sessionStorage = storage();
+  Object.keys(them.session || {}).forEach(k => sessionStorage.setItem(k, them.session[k]));
   const document = {
     readyState: 'complete',
     body,
@@ -107,21 +115,23 @@ function makeEnv(withKey) {
     },
     addEventListener() {}
   };
-  const window = { localStorage, sessionStorage: storage(), location: { href: 'file:///x/index.html', pathname: '/x/index.html' } };
+  const window = { localStorage, sessionStorage, location: { href: 'file:///x/index.html', pathname: '/x/index.html' } };
+  if (them.chiMuc) window.__SEARCH_INDEX__ = them.chiMuc;
   const sandbox = { window, document, console, setTimeout, clearTimeout, globalThis: {} };
+  if (them.fetch) { sandbox.fetch = them.fetch; sandbox.AbortController = AbortController; }
   sandbox.globalThis = sandbox;
   return { sandbox, body, window };
 }
 
 /** Chạy mã nguồn, mở khung trợ lý; trả về {panel, api}. */
-function boot(src, withKey) {
-  const env = makeEnv(withKey);
+function boot(src, withKey, them) {
+  const env = makeEnv(withKey, them);
   vm.runInNewContext(src, env.sandbox, { filename: 'legal_ai.js' });
   const button = env.body.children.find(n => n.attrs.id === 'legal-ai-btn');
   const panel = env.body.children.find(n => n.attrs.id === 'legal-ai-panel');
   assert.ok(button && panel, 'không dựng được nút và khung trợ lý');
   button.click(); // mở khung → setOpen(true) → updateKeyUi(false)
-  return { panel, api: env.window.LegalAI };
+  return { panel, api: env.window.LegalAI, window: env.window };
 }
 
 function anDi(node) {
@@ -197,5 +207,108 @@ DOT_BIEN.forEach(([ten, tao]) => {
   });
 });
 
-console.log('\nKết quả: ' + passed + '/' + total + ' đạt');
-if (passed !== total) process.exitCode = 1;
+// ── Đ1 (rà soát 08/11/2026): không mô hình miễn phí, không ô nhập tay, dòng giới hạn hiệu lực ──────────
+const MO_HINH_MIEN_PHI_DA_LUU = 'meta-llama/llama-3.1-8b-instruct:free';
+const CHI_MUC_GIA = { docs: [{ location: 'luat-dau-tu/X.html#X-D1', doc_id: 'X', title: 'Điều 1. Chuyển nhượng dự án đầu tư',
+  text: 'Nhà đầu tư có quyền chuyển nhượng dự án đầu tư khi đáp ứng điều kiện.' }] };
+const CHAT_CO_NGUON = JSON.stringify([{ role: 'user', text: 'Chuyển nhượng dự án?' },
+  { role: 'ai', text: 'Trả lời mẫu.', sources: [{ url: './luat-dau-tu/X.html#X-D1', label: 'Điều 1 · X', title: 'X — Điều 1' }] }]);
+const Y_GIOI_HAN = [[/không kiểm tình trạng hiệu lực/i, 'không kiểm tình trạng hiệu lực'], [/nguyên văn/i, 'nguyên văn khi ban hành']];
+
+function timNut(goc, dk) { let hit = null; walk(goc, n => { if (!hit && dk(n)) hit = n; }); return hit; }
+function tatCaNut(goc, dk) { const a = []; walk(goc, n => { if (dk(n)) a.push(n); }); return a; }
+
+/** Kiểm phần đồng bộ: danh sách mô hình, hàm chọn mô hình, dòng giới hạn ở câu trả lời đã lưu. Trả về danh sách lỗi. */
+function kiemMoHinhVaGioiHan(src) {
+  const loi = [];
+  let r;
+  try {
+    r = boot(src, false, { local: { legal_ai_provider: 'openrouter', openrouter_api_key: 'khoa-gia', openrouter_model: MO_HINH_MIEN_PHI_DA_LUU },
+      session: { legal_ai_chat: CHAT_CO_NGUON } });
+  } catch (e) { return ['không chạy được mã: ' + e.message]; }
+  const { panel, api } = r;
+  const chon = timNut(panel, n => n.tagName === 'SELECT' && n.options.some(o => /gemini-2\.5-flash/.test(o.attrs.value || '')));
+  if (!chon) loi.push('không thấy ô chọn mô hình OpenRouter');
+  else {
+    chon.options.forEach(o => {
+      if (/:free\b/i.test(o.attrs.value || '') || /miễn phí/i.test(o.textContent)) loi.push('còn mô hình miễn phí: ' + o.attrs.value);
+      if ((o.attrs.value || '') === 'custom' || /nhập tay/i.test(o.textContent)) loi.push('còn lựa chọn nhập tay mô hình');
+    });
+    if (/:free\b/i.test(String(chon.value))) loi.push('mô hình miễn phí đã lưu vẫn được chọn trên giao diện');
+  }
+  if (tatCaNut(panel, n => n.tagName === 'INPUT' && /model/i.test(n.attrs.placeholder || '')).length) loi.push('còn ô nhập mã mô hình');
+  if (!api || typeof api.chonMoHinhOpenRouter !== 'function') loi.push('thiếu LegalAI.chonMoHinhOpenRouter');
+  else {
+    const mien = api.chonMoHinhOpenRouter(MO_HINH_MIEN_PHI_DA_LUU);
+    if (/:free\b/i.test(mien)) loi.push('chonMoHinhOpenRouter nhận mô hình miễn phí');
+    const la = api.chonMoHinhOpenRouter('nha-cung-cap/mo-hinh-la');
+    if (!api.OR_MODELS.some(m => m[0] === la)) loi.push('chonMoHinhOpenRouter nhận mô hình ngoài danh sách: ' + la);
+    if (api.chonMoHinhOpenRouter('openai/gpt-4o-mini') !== 'openai/gpt-4o-mini') loi.push('chonMoHinhOpenRouter bỏ mô hình hợp lệ');
+  }
+  const gh = timNut(panel, n => n.classList.contains('lai-gioi-han'));
+  if (!gh) loi.push('câu trả lời có nguồn không kèm dòng giới hạn hiệu lực');
+  else {
+    Y_GIOI_HAN.forEach(([re, y]) => { if (!re.test(gh.textContent)) loi.push('dòng giới hạn thiếu ý "' + y + '"'); });
+    if (anDi(gh)) loi.push('dòng giới hạn bị ẩn');
+    if (!api || api.GIOI_HAN_HIEU_LUC !== gh.textContent) loi.push('LegalAI.GIOI_HAN_HIEU_LUC không khớp chữ hiển thị');
+  }
+  return loi;
+}
+
+/** Kiểm đường gửi thật (fetch giả): mô hình gửi đi không phải mô hình miễn phí đã lưu; câu trả lời mới có dòng giới hạn. */
+async function kiemGuiThat(src) {
+  const loi = [];
+  const goi = [];
+  const fetch = async (url, opt) => {
+    goi.push({ url, body: JSON.parse(opt.body) });
+    return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: 'Trả lời từ mô hình giả.' } }] }) };
+  };
+  let r;
+  try {
+    r = boot(src, false, { local: { legal_ai_provider: 'openrouter', openrouter_api_key: 'khoa-gia', openrouter_model: MO_HINH_MIEN_PHI_DA_LUU },
+      chiMuc: CHI_MUC_GIA, fetch });
+  } catch (e) { return ['không chạy được mã: ' + e.message]; }
+  const { panel } = r;
+  const o = timNut(panel, n => n.tagName === 'TEXTAREA');
+  const nut = timNut(panel, n => n.tagName === 'BUTTON' && n.classList.contains('lai-send'));
+  if (!o || !nut) return ['không thấy ô nhập hoặc nút Gửi'];
+  o.value = 'Điều kiện chuyển nhượng dự án đầu tư là gì?';
+  nut.click();
+  for (let i = 0; i < 50 && !timNut(panel, n => n.classList.contains('lai-gioi-han')); i++) await new Promise(res => setTimeout(res, 5));
+  if (goi.length !== 1) loi.push('số lần gọi mô hình: ' + goi.length + ' (đợi 1)');
+  else if (/:free\b/i.test(goi[0].body.model || '')) loi.push('đã gửi tới mô hình miễn phí: ' + goi[0].body.model);
+  else if (!/hiệu lực/i.test(JSON.stringify(goi[0].body.messages[0]))) loi.push('lời dặn hệ thống không nhắc giới hạn hiệu lực');
+  if (!timNut(panel, n => n.classList.contains('lai-gioi-han'))) loi.push('câu trả lời mới không kèm dòng giới hạn hiệu lực');
+  return loi;
+}
+
+const DOT_BIEN_D1 = [
+  ['thêm lại mô hình miễn phí vào danh sách', () => dotBien('thêm free', "['anthropic/claude-3-haiku', 'Claude 3 Haiku']",
+    "['anthropic/claude-3-haiku', 'Claude 3 Haiku'],\n    ['qwen/qwen-2-7b-instruct:free', 'Qwen 2 7B (Miễn phí)']")],
+  ['hàm chọn mô hình nhận mọi mã đã lưu', () => dotBien('nhận mọi mã', 'return ok ? saved : OR_DEFAULT_MODEL;', 'return saved || OR_DEFAULT_MODEL;')],
+  ['bỏ dòng giới hạn khỏi câu trả lời', () => dotBien('bỏ giới hạn', "if (m.role === 'ai' && !m.error && m.sources && m.sources.length) {", 'if (false) {')],
+  ['rút chữ dòng giới hạn', () => dotBien('rút chữ giới hạn', "'ℹ Trợ lý không kiểm tình trạng hiệu lực, sửa đổi, bãi bỏ: đoạn trích là nguyên văn khi ban hành. ' +", "'ℹ Thông tin tham khảo. ' +")]
+];
+
+async function main() {
+  console.log('\n=== Đ1: không mô hình miễn phí, không nhập tay, dòng giới hạn hiệu lực (legal_ai.js) ===');
+  runTest('mã hiện tại: danh sách mô hình, hàm chọn mô hình, dòng giới hạn ở câu trả lời đã lưu', () => {
+    const loi = kiemMoHinhVaGioiHan(SRC);
+    assert.deepStrictEqual(loi, [], loi.join('; '));
+  });
+  const loiGui = await kiemGuiThat(SRC);
+  runTest('mã hiện tại: gửi thật (fetch giả) không dùng mô hình miễn phí đã lưu, câu trả lời mới kèm giới hạn', () => {
+    assert.deepStrictEqual(loiGui, [], loiGui.join('; '));
+  });
+  for (const [ten, tao] of DOT_BIEN_D1) {
+    const ma = tao();
+    const loi = kiemMoHinhVaGioiHan(ma).concat(await kiemGuiThat(ma));
+    runTest('đột biến bị bắt: ' + ten, () => {
+      assert.ok(loi.length > 0, 'bộ kiểm không bắt được đột biến "' + ten + '"');
+    });
+  }
+  console.log('\nKết quả: ' + passed + '/' + total + ' đạt');
+  if (passed !== total) process.exitCode = 1;
+}
+
+main().catch(e => { console.error('FAIL: lỗi không bắt được: ' + (e && e.stack || e)); process.exitCode = 1; });
