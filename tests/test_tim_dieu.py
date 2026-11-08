@@ -3,8 +3,9 @@ Tìm Điều theo câu hỏi (scripts/tim_dieu.py, Đ4 rà soát 08/11/2026). Ki
 bảng sửa đổi, thẻ giả — không chạm thư viện): nhận tên văn bản (tên dài trước, "số/năm", văn bản chưa nạp → cảnh báo),
 "khoản K Điều N <tên văn bản>" đưa thẳng lên đầu và đúng văn bản, từ thông dụng thêm thuật ngữ, tình trạng tại ngày và
 hàng sửa đổi (kèm Điều sửa, Điều hiệu lực của văn bản sửa), dẫn chiếu đi và dẫn chiếu đến riêng (bỏ câu liệt kê), tối đa
-mỗi văn bản, thiếu thư viện → CHƯA ĐỦ CƠ SỞ; các ca đột biến (bỏ một thành phần → kết quả phải đổi). Hai ca chạy trên kho
-ngữ liệu thật: "Điều 34 Luật Đầu tư", "Luật Đầu tư công".
+mỗi văn bản, thiếu thư viện → CHƯA ĐỦ CƠ SỞ; Điều sửa văn bản khác chưa nạp → cảnh báo (bài học 5 rà soát 08/11); các ca
+đột biến (bỏ một thành phần → kết quả phải đổi). Ca chạy trên kho ngữ liệu thật: "Điều 34 Luật Đầu tư", "Luật Đầu tư
+công", câu C15 thuế GTGT, Điều 250 Luật Đất đai.
 """
 
 from __future__ import annotations
@@ -35,7 +36,8 @@ def nut(ma, loai, chu="", con=(), tieu_de=None):
     return n
 
 
-def kho_gia(tmp_path: Path, tu_thong_dung=None, dan_chieu=None, hang=None, cac_the=None, loi="") -> td.KhoTim:
+def kho_gia(tmp_path: Path, tu_thong_dung=None, dan_chieu=None, hang=None, cac_the=None, loi="", them_vb=None,
+            them_dm=None) -> td.KhoTim:
     """A: Luật Rừng thiêng (3 Điều); B: luật sửa A (Điều 1 sửa, Điều 2 hiệu lực); C: nghị định hướng dẫn A;
     CONG: Luật Rừng thiêng công cộng (cũng có Điều 2)."""
     vb = {
@@ -54,6 +56,7 @@ def kho_gia(tmp_path: Path, tu_thong_dung=None, dan_chieu=None, hang=None, cac_t
             nut(f"{C}::D6", "ARTICLE", "Nghị định này quy định chi tiết các Điều 1, 2, 3.", tieu_de="Điều 6. Phạm vi")],
         CONG: [nut(f"{CONG}::D2", "ARTICLE", "Rừng thiêng công cộng do xã quản lý.", tieu_de="Điều 2. Quản lý")],
     }
+    vb.update(them_vb or {})
     thu_muc = tmp_path / "documents"
     thu_muc.mkdir(parents=True, exist_ok=True)
     for did, nodes in vb.items():
@@ -65,7 +68,7 @@ def kho_gia(tmp_path: Path, tu_thong_dung=None, dan_chieu=None, hang=None, cac_t
         {"doc_id": C, "status": "IN_CORPUS", "title": "Nghị định hướng dẫn Luật Rừng thiêng", "number": "3/2025/NĐ-CP"},
         {"doc_id": CONG, "status": "IN_CORPUS", "title": "Luật Rừng thiêng công cộng", "number": "4/2024/QH15"},
         {"doc_id": "L9-2020-QH14", "status": "KNOWN_EXTERNAL", "title": "Luật Suối nguồn", "number": "9/2020/QH14"},
-    ]}
+    ] + list(them_dm or [])}
     metadata = {B: {"dates": {"effective": {"value": "2027-01-01", "evidence_node": f"{B}::D2::K1"}}}}
     if dan_chieu is None:
         dan_chieu = [
@@ -264,6 +267,120 @@ def test_in_chu_co_cac_phan_chinh(kho):
         assert chu in s
 
 
+# ------------------------------------------------------------------ Điều sửa văn bản khác (bài học 5 rà soát 08/11/2026)
+
+S, DOI_MOI, DOI_CU = "L5-2025-QH15", "L11-2026-QH16", "L12-2015-QH13"
+
+
+def kho_sua(tmp_path: Path, amends=(DOI_CU, "L9-2020-QH14")) -> td.KhoTim:
+    """S: luật sửa nhiều luật — Điều 1 sửa Luật Suối nguồn (danh mục, chưa nạp), Điều 2 sửa luật ngoài danh mục,
+    Điều 3 sửa theo khoản (số hiệu; câu "đã được sửa đổi … theo Luật số …"), Điều 4 không sửa, Điều 5 căn cứ trong ngoặc
+    kép, Điều 6, 7 tên dài/tên ngắn, Điều 8 tên trùng hai văn bản, Điều 9 chỉ nêu chính S."""
+    def dieu(n, tieu_de, *khoan):
+        return nut(f"{S}::D{n}", "ARTICLE", tieu_de=tieu_de,
+                   con=[nut(f"{S}::D{n}::K{i}", "CLAUSE", k) for i, k in enumerate(khoan, 1)])
+    them_vb = {S: [
+        dieu(1, "Điều 1. Sửa đổi, bổ sung một số điều của Luật Suối nguồn",
+             "1. Sửa đổi khoản 2 Điều 3 như sau: “2. Luật Rừng thiêng áp dụng cho suối."),  # ngoặc đóng ở dòng sau
+        dieu(2, "Điều 2. Sửa đổi, bổ sung một số điều của Luật Thuế muối", "1. Sửa đổi khoản 1 Điều 4 như sau:"),
+        dieu(3, "Điều 3. Sửa đổi, bổ sung, bãi bỏ một số điều của các luật có liên quan",
+             "1. Sửa đổi khoản 1 Điều 3 của Luật Rừng thiêng số 01/2024/QH15 đã được sửa đổi, bổ sung một số điều theo "
+             "Luật số 9/2020/QH14 như sau:",
+             "2. Bãi bỏ Điều 7 của Luật Hồ nước số 08/2019/QH14 về khai thác theo Luật Suối nguồn."),
+        dieu(4, "Điều 4. Hiệu lực thi hành", "1. Luật này có hiệu lực từ ngày 01 tháng 01 năm 2026; Luật Suối nguồn hết "
+             "hiệu lực."),
+        dieu(5, "Điều 5. Sửa đổi căn cứ ban hành",
+             "1. Sửa đổi căn cứ ban hành “Luật Suối nguồn số 9/2020/QH14” thành “Luật Rừng thiêng số 1/2024/QH15”."),
+        dieu(6, "Điều 6. Sửa đổi một số điều của Luật Rừng thiêng công cộng"),
+        dieu(7, "Điều 7. Sửa đổi một số điều của Luật Rừng thiêng nguyên sinh"),
+        dieu(8, "Điều 8. Sửa đổi, bổ sung một số điều của Luật Đồi cát"),
+        dieu(9, "Điều 9. Sửa đổi khoản 2 Điều 1 của Luật số 5/2025/QH15"),
+    ]}
+    them_dm = [
+        {"doc_id": S, "status": "IN_CORPUS", "title": "Luật sửa đổi các luật về rừng", "number": "5/2025/QH15",
+         "amends": list(amends)},
+        {"doc_id": DOI_MOI, "status": "IN_CORPUS", "title": "Luật Đồi cát", "number": "11/2026/QH16"},
+        {"doc_id": DOI_CU, "status": "KNOWN_EXTERNAL", "title": "Luật Đồi cát", "number": "12/2015/QH13"},
+    ]
+    return kho_gia(tmp_path, them_vb=them_vb, them_dm=them_dm)
+
+
+def bi_sua(k, n):
+    return [(x["doc_id"], x["so_hieu"], x["trong_kho"]) for x in k.van_ban_bi_sua(f"{S}::D{n}")]
+
+
+def test_dieu_sua_luat_chua_nap_canh_bao_chua_du_co_so(tmp_path):
+    kq = kho_sua(tmp_path).tim("Điều 1 Luật 5/2025 sửa gì?", NGAY)
+    r = kq["ket_qua"][0]
+    assert r["ma"] == f"{S}::D1"
+    assert [(x["doc_id"], x["nhan"], x["trong_kho"]) for x in r["van_ban_bi_sua"]] == \
+        [("L9-2020-QH14", "Luật Suối nguồn (9/2020/QH14)", False)]
+    cb = [c for c in kq["canh_bao"] if f"{S}::D1" in c]
+    assert len(cb) == 1 and "Luật Suối nguồn (9/2020/QH14)" in cb[0] and "chưa nạp vào kho ngữ liệu" in cb[0] \
+        and tc.CHUA_DU in cb[0]
+    s = td.in_chu(kq)
+    assert "Điều này sửa văn bản: Luật Suối nguồn (9/2020/QH14) — CHƯA NẠP" in s
+
+
+def test_dot_bien_luat_bi_sua_da_nap_thi_het_canh_bao(tmp_path):
+    k = kho_sua(tmp_path)
+    k.van_ban["L9-2020-QH14"]["status"] = "IN_CORPUS"
+    kq = k.tim("Điều 1 Luật 5/2025 sửa gì?", NGAY)
+    assert kq["ket_qua"][0]["van_ban_bi_sua"][0]["trong_kho"] is True
+    assert not any(f"{S}::D1" in c for c in kq["canh_bao"])
+
+
+def test_luat_bi_sua_ngoai_danh_muc_canh_bao_khong_nhan_ra(tmp_path):
+    kq = kho_sua(tmp_path).tim("Điều 2 Luật 5/2025", NGAY)
+    assert [(x["doc_id"], x["nhan"]) for x in kq["ket_qua"][0]["van_ban_bi_sua"]] == [(None, None)]
+    cb = [c for c in kq["canh_bao"] if f"{S}::D2" in c]
+    assert len(cb) == 1 and "không nhận ra trong danh mục" in cb[0] and "Luật Thuế muối" in cb[0] and tc.CHUA_DU in cb[0]
+
+
+def test_dot_bien_cat_cau_da_duoc_sua_doi_theo(tmp_path):
+    """Văn bản bị sửa là văn bản nêu trước "đã được sửa đổi … theo Luật số …"; số 0 đầu không làm lệch."""
+    k = kho_sua(tmp_path)
+    assert bi_sua(k, 3) == [(A, "01/2024/QH15", True), (None, "08/2019/QH14", False)]
+    kq = k.tim("Điều 3 Luật 5/2025", NGAY)
+    cb = [c for c in kq["canh_bao"] if f"{S}::D3" in c]
+    assert len(cb) == 1 and "văn bản số 08/2019/QH14 (không có trong danh mục)" in cb[0] and "Suối nguồn" not in cb[0]
+
+
+def test_dot_bien_noi_dung_trong_ngoac_kep_va_sau_nhu_sau_khong_tinh(tmp_path):
+    k = kho_sua(tmp_path)
+    assert bi_sua(k, 1) == [("L9-2020-QH14", "", False)]  # không có Luật Rừng thiêng trong nội dung mới
+    assert bi_sua(k, 5) == []
+
+
+def test_dieu_khong_sua_van_ban_khac_thi_khong_co(tmp_path):
+    k = kho_sua(tmp_path)
+    assert bi_sua(k, 4) == [] and bi_sua(k, 9) == []
+    assert k.van_ban_bi_sua(f"{A}::D1") == [] and k.van_ban_bi_sua(f"{C}::D6") == []
+    # văn bản không khai amends vẫn đọc được câu sửa (luật chính sửa luật khác ở điều khoản cuối)
+    assert [(x["doc_id"], x["trong_kho"]) for x in k.van_ban_bi_sua(f"{B}::D1")] == [(A, True)]
+    kq = k.tim("Điều 1 Luật 2/2025", NGAY)
+    assert not any(f"{B}::D1" in c for c in kq["canh_bao"])
+
+
+def test_dot_bien_ten_ngan_khong_khop_vao_ten_dai(tmp_path):
+    k = kho_sua(tmp_path)
+    assert bi_sua(k, 6) == [(CONG, "", True)]
+    assert bi_sua(k, 7) == [(None, "", False)]  # "Luật Rừng thiêng nguyên sinh" không phải Luật Rừng thiêng
+
+
+def test_dot_bien_ten_trung_chon_van_ban_trong_amends(tmp_path):
+    assert bi_sua(kho_sua(tmp_path / "a"), 8) == [(DOI_CU, "", False)]
+    assert bi_sua(kho_sua(tmp_path / "b", amends=()), 8) == [(DOI_MOI, "", True), (DOI_CU, "", False)]
+
+
+def test_cau_sua_doi_nhan_dang_dong(tmp_path):
+    assert td.cau_sua_doi("Điều 1. Phạm vi\n1. Luật này quy định về rừng.") == []
+    assert td.cau_sua_doi("2. Sửa đổi khoản 3 Điều 5 như sau:") == []  # không nêu văn bản
+    assert td.cau_sua_doi("1. Việc sửa đổi Luật Rừng thiêng do Quốc hội quyết định.") == []  # động từ không ở đầu
+    assert td.cau_sua_doi("a) Bãi bỏ khoản 1 Điều 12 của Luật Đường sắt số 06/2017/QH14.")[0][1].endswith("06/2017/QH14.")
+    assert td.cau_sua_doi("3. Bổ sung điểm c khoản 2 Điều 4 của luật sư") == []  # "luật sư" không phải tên văn bản
+
+
 # ------------------------------------------------------------------ kho ngữ liệu thật (không cần thư viện)
 
 @pytest.fixture(scope="module")
@@ -292,3 +409,16 @@ def test_that_chay_dong_lenh_json(tmp_path):
     kq = json.loads(p.stdout)
     assert kq["ket_qua"][0]["ma"] == "L31-2024-QH15::D79"
     assert list(tmp_path.iterdir()) == []  # không ghi tệp
+
+
+def test_that_c15_thue_gtgt_canh_bao_chua_du_co_so(kho_that):
+    """C15 rà soát 08/11: trả Điều 4 Luật 90/2025 (sửa Luật Thuế GTGT, chưa nạp) — phải có cảnh báo."""
+    kq = kho_that.tim("Thuế suất thuế giá trị gia tăng đối với chuyển nhượng quyền sử dụng đất là bao nhiêu?", NGAY)
+    assert "L90-2025-QH15::D4" in ma(kq)
+    assert any("L90-2025-QH15::D4" in c and "Luật Thuế giá trị gia tăng" in c and tc.CHUA_DU in c for c in kq["canh_bao"])
+
+
+def test_that_luat_dat_dai_dieu_250_sua_luat_dau_tu_cu(kho_that):
+    v = kho_that.van_ban_bi_sua("L31-2024-QH15::D250")
+    assert [(x["doc_id"], x["trong_kho"]) for x in v] == [("L61-2020-QH14", False)]
+    assert [x["doc_id"] for x in kho_that.van_ban_bi_sua("L90-2025-QH15::D7")] == ["L58-2024-QH15"]

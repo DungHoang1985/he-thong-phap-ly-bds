@@ -6,7 +6,10 @@ Câu hỏi → các Điều (và Phụ lục) liên quan trong kho ngữ liệu,
   - Điều của văn bản sửa đổi và Điều quy định ngày hiệu lực của văn bản sửa đó;
   - Điều mà Điều này dẫn chiếu tới (VALIDATED) và Điều của văn bản khác dẫn chiếu riêng tới Điều này (thường là văn
     bản hướng dẫn; bỏ câu liệt kê nhiều Điều như "Nghị định này quy định chi tiết Điều 6, Điều 7, …");
-  - nhắc kiểm tra lại thẻ quá 30 ngày (câu mở 22).
+  - nhắc kiểm tra lại thẻ quá 30 ngày (câu mở 22);
+  - văn bản mà Điều này sửa đổi, bổ sung, bãi bỏ (đọc câu dẫn "Sửa đổi … của Luật X số …"); văn bản bị sửa chưa nạp vào
+    kho ngữ liệu hoặc không nhận ra trong danh mục → cảnh báo CHƯA ĐỦ CƠ SỞ (bài học 5 rà soát 08/11/2026: câu hỏi về
+    thuế GTGT trả Điều 4 Luật 90/2025 — điều sửa Luật Thuế GTGT chưa nạp — mà không cảnh báo).
 Chỉ đọc dữ liệu trên máy (data/documents, data/citations, data/config, thẻ và sua-doi.yaml của thư viện); không gọi
 mạng, không ghi tệp. Công cụ chỉ tìm và xếp hạng, không kết luận pháp lý: đọc nguyên văn bằng tra_cuu.py --chu.
 
@@ -56,6 +59,13 @@ _DAU_CU = {"oà": "òa", "oá": "óa", "oả": "ỏa", "oã": "õa", "oạ": "�
            "oẽ": "õe", "oẹ": "ọe", "uỳ": "ùy", "uý": "úy", "uỷ": "ủy", "uỹ": "ũy", "uỵ": "ụy"}
 _RE_DAU_CU = re.compile("(" + "|".join(_DAU_CU) + r")(?!\w)")
 _RE_TU = re.compile(r"\w+")
+# Câu mở đầu một lệnh sửa văn bản khác (bài học 5 rà soát 08/11/2026): tiêu đề Điều hoặc khoản, điểm bắt đầu bằng
+# động từ sửa đổi và nêu một văn bản có tên riêng ("… của Luật Thuế giá trị gia tăng", "… Nghị định số 19/2026/NĐ-CP").
+_RE_CAU_SUA = re.compile(r"^\s*(?:điều\s+\d+[a-zđ]?\.\s*|\d+[a-zđ]?\.\s*|[a-zđ]\)\s*)?"
+                         r"(?:sửa đổi|bổ sung|bãi bỏ|thay thế|thay cụm từ|thay từ|bỏ cụm từ|bỏ từ)(?!\w)", re.I)
+_RE_NEU_VB = re.compile(r"(?<!\w)(?:bộ luật|luật|pháp lệnh|nghị định|nghị quyết|thông tư)\s+(số\s+\d|[^\W\d_])", re.I)
+# Sau tên văn bản: hết câu, dấu câu hoặc từ nối — "Luật Đầu tư" không được khớp vào "Luật Đầu tư công".
+_SAU_TEN = r"(?=\s*(?:$|[,.;:)(“”\"]|(?:số|năm|ngày|đã|như|và|tại|được|về)(?!\w)))"
 
 
 class LoiTimDieu(Exception):
@@ -75,6 +85,27 @@ def tach_tu(s: str) -> list[str]:
 
 def cap_tu(tu: list[str]) -> list[str]:
     return [f"{a} {b}" for a, b in zip(tu, tu[1:])]
+
+
+def so_hieu_chuan(s: str) -> str:
+    """"03/2022/QH15" → "3/2022/qh15" (bỏ số 0 đầu, chữ thường) để so số hiệu."""
+    return re.sub(r"^0+(?=\d)", "", chuan(s).replace("ð", "đ").strip())
+
+
+def cau_sua_doi(chu: str) -> list[tuple[str, str]]:
+    """Các dòng mở đầu lệnh sửa văn bản khác trong chữ của một Điều (tiêu đề, câu dẫn khoản, điểm) → [(dòng, phần nêu
+    văn bản bị sửa)]. Phần nêu bỏ chữ trong ngoặc kép (nội dung mới, căn cứ cũ/mới) và cắt trước "như sau",
+    "đã được sửa đổi … theo Luật số …" (các văn bản đã sửa văn bản bị sửa, không phải văn bản bị sửa)."""
+    ra: dict[str, str] = {}
+    for dong in chu.split("\n"):
+        d = re.sub(r"\s+", " ", unicodedata.normalize("NFC", dong)).strip()
+        if not d or not _RE_CAU_SUA.match(d):
+            continue
+        p = re.sub(r"“[^”]*”|\"[^\"]*\"", " ", d)
+        p = re.split(r"(?i)\snhư sau\b|\s(?:đã\s+)?được\s+(?:sửa đổi|bổ sung)", p)[0]
+        if any(m.group(1)[0].isupper() or m.group(1).lower().startswith("số") for m in _RE_NEU_VB.finditer(p)):
+            ra.setdefault(d, p)
+    return list(ra.items())
 
 
 def tu_cau_hoi(tu: list[str]) -> list[str]:
@@ -146,12 +177,60 @@ class KhoTim:
     # -- danh mục tên văn bản
     def _bang_ten(self) -> None:
         ten: dict[str, set[str]] = defaultdict(set)
+        ten_tho: dict[str, set[str]] = defaultdict(set)  # tên giữ dấu câu, để khớp trong câu sửa đổi
+        self.theo_so: dict[str, set[str]] = defaultdict(set)
         for did, d in self.van_ban.items():
             for t in [d.get("title") or "", *(d.get("short_names") or []), *(d.get("aliases") or [])]:
                 k = " ".join(tach_tu(t))
                 if len(k) >= 6:
                     ten[k].add(did)
+                    ten_tho[re.sub(r"\s+", " ", chuan(t)).strip()].add(did)
+            if d.get("number"):
+                self.theo_so[so_hieu_chuan(str(d["number"]))].add(did)
         self.ten = sorted(ten.items(), key=lambda kv: -len(kv[0]))
+        self.ten_tho = sorted(ten_tho.items(), key=lambda kv: -len(kv[0]))
+
+    # -- văn bản bị sửa bởi một Điều (bài học 5 rà soát 08/11/2026)
+    def _khop_van_ban(self, phan: str, amends: list[str]) -> list[tuple[str | None, str]]:
+        """Văn bản nêu trong phần nêu văn bản bị sửa → [(doc_id hoặc None nếu ngoài danh mục, số hiệu hoặc "")].
+        Có số hiệu thì theo số hiệu; không thì theo tên (dài trước, không khớp vào tên dài hơn — "Luật Đầu tư" không
+        khớp "Luật Đầu tư công"); tên ứng với nhiều văn bản thì lấy văn bản thuộc danh sách `amends` nếu có."""
+        ra: list[tuple[str | None, str]] = []
+        for m in re.finditer(r"(?<![\w/])(\d{1,4}/\d{4}/[^\s,;.:()“”\"]+)", unicodedata.normalize("NFC", phan)):
+            so = m.group(1)
+            ids = sorted(self.theo_so.get(so_hieu_chuan(so), ()))
+            ra += [(x, so) for x in ids] or [(None, so)]
+        if ra:
+            return list(dict.fromkeys(ra))
+        s = re.sub(r"\s+", " ", chuan(phan))
+        dung = [False] * len(s)
+        for t, ids in self.ten_tho:
+            for m in re.finditer(r"(?<!\w)" + re.escape(t) + _SAU_TEN, s):
+                if not any(dung[m.start():m.end()]):
+                    dung[m.start():m.end()] = [True] * (m.end() - m.start())
+                    chon = [x for x in sorted(ids) if x in amends] or sorted(ids)
+                    ra += [(x, "") for x in chon]
+        return list(dict.fromkeys(ra))
+
+    def van_ban_bi_sua(self, ma: str) -> list[dict[str, Any]]:
+        """Văn bản mà đơn vị `ma` sửa đổi, bổ sung, bãi bỏ (đọc từ câu dẫn của lệnh sửa, không dựa vào `amends` —
+        luật chính như Luật Đất đai cũng sửa luật khác ở điều khoản cuối). Câu sửa không nhận ra văn bản nào trong
+        danh mục → mục doc_id None, số hiệu "" (không nhận ra văn bản bị sửa)."""
+        did = tra_cuu.doc_id_cua(ma)
+        amends = list((self.van_ban.get(did) or {}).get("amends") or [])
+        ra: dict[str, dict[str, Any]] = {}
+        for cau, phan in cau_sua_doi(self.cay.chu(ma)):
+            khop = self._khop_van_ban(phan, amends)
+            vb = [(x, so) for x, so in khop if x != did]
+            if khop and not vb:  # chỉ nêu chính văn bản này
+                continue
+            for x, so in vb or [(None, "")]:
+                k = x or so_hieu_chuan(so) or cau
+                if k not in ra:
+                    nhan = self.nhan_vb(x) if x else (f"văn bản số {so} (không có trong danh mục)" if so else None)
+                    ra[k] = {"doc_id": x, "so_hieu": so, "nhan": nhan, "trong_kho": bool(x) and self.trong_kho(x),
+                             "cau": cau}
+        return list(ra.values())
 
     def trong_kho(self, did: str) -> bool:
         return (self.van_ban.get(did) or {}).get("status") == "IN_CORPUS"
@@ -267,6 +346,8 @@ class KhoTim:
             canh_bao.append(f"Không tra được hiệu lực ({self.loi_hieu_luc}) — tình trạng ghi {CHUA_DU}.")
         ket_qua = [self._mo_rong(m, d, ly_do, ngay, hom_nay, [n for n in chi_dinh if self.don_vi_cua(n) == m])
                    for m, d, ly_do in chon]
+        for r in ket_qua:
+            canh_bao += self._canh_bao_bi_sua(r)
         return {"cau_hoi": cau, "ngay_tra": ngay.isoformat(),
                 "van_ban_nhan_ra": [{k: x[k] for k in ("doc_id", "nhan", "trong_kho")} for x in nhan],
                 "tu_tim": cau_tim, "tu_thong_dung_them": them, "canh_bao": canh_bao, "ket_qua": ket_qua,
@@ -296,6 +377,24 @@ class KhoTim:
                     ma = f"{ma}::P-{m.group(1)}"
             ra.append(ma)
         return list(dict.fromkeys(ra)), re_ref.sub(" ", con_lai)
+
+    @staticmethod
+    def _canh_bao_bi_sua(r: dict[str, Any]) -> list[str]:
+        """Điều thuộc văn bản sửa đổi mà văn bản bị sửa chưa nạp (hoặc không nhận ra) → CHƯA ĐỦ CƠ SỞ cho phần đó."""
+        ngoai = [x for x in r["van_ban_bi_sua"] if x["nhan"] and not x["trong_kho"]]
+        la = [x for x in r["van_ban_bi_sua"] if not x["nhan"]]
+        ra = []
+        if ngoai:
+            ra.append(f"{r['ma']} ({r['van_ban']}) sửa đổi văn bản chưa nạp vào kho ngữ liệu: "
+                      + "; ".join(x["nhan"] for x in ngoai)
+                      + " — không đối chiếu được nguyên văn phần bị sửa và các Điều khác của văn bản đó; "
+                      f"phần hỏi về văn bản đó: {CHUA_DU}.")
+        if la:
+            ra.append(f"{r['ma']} ({r['van_ban']}) sửa đổi văn bản không nhận ra trong danh mục ("
+                      + "; ".join("«" + (x["cau"] if len(x["cau"]) <= 160 else x["cau"][:157] + "…") + "»"
+                                  for x in la)
+                      + f") — coi như chưa nạp vào kho ngữ liệu; phần hỏi về văn bản đó: {CHUA_DU}.")
+        return ra
 
     def _tinh_trang(self, ma: str, ngay: date, hom_nay: date | None) -> dict[str, Any]:
         if self.hang is None or self.cac_the is None:
@@ -329,6 +428,7 @@ class KhoTim:
             "nut_chi_dinh": chi_dinh,
             "tinh_trang_van_ban": tt["tinh_trang_van_ban"], "tinh_trang_dieu": tt["tinh_trang_nut"],
             "sua_doi": sua,
+            "van_ban_bi_sua": self.van_ban_bi_sua(m),
             "dan_chieu_di": [{"ma": d, "van_ban": self.nhan_vb(tra_cuu.doc_id_cua(d)), "tieu_de": self.tieu_de[d],
                               "chu": t} for d, t in sorted(self.di.get(m, {}).items())],
             "duoc_dan_chieu_tu": [{"ma": d, "van_ban": self.nhan_vb(tra_cuu.doc_id_cua(d)),
@@ -391,6 +491,10 @@ def in_chu(kq: dict[str, Any]) -> str:
             them = f" (Điều sửa {s['dieu_sua']}" + (f"; hiệu lực tại {s['dieu_hieu_luc_van_ban_sua']}" if s.get(
                 "dieu_hieu_luc_van_ban_sua") else "") + ")" if s.get("dieu_sua") else ""
             d.append(f"   Sửa đổi: {s['nut']} {s['hanh_dong']} bởi {s['nut_moi'] or '—'} từ {s['ngay_hieu_luc']} — {hl}{them}")
+        if r["van_ban_bi_sua"]:
+            d.append("   Điều này sửa văn bản: " + "; ".join(
+                (x["nhan"] + ("" if x["trong_kho"] else " — CHƯA NẠP")) if x["nhan"]
+                else f"không nhận ra («{x['cau'][:80]}») — CHƯA NẠP" for x in r["van_ban_bi_sua"]))
         if r["dan_chieu_di"]:
             d.append("   Dẫn chiếu tới: " + "; ".join(f"{x['ma']} ({x['tieu_de']})" for x in r["dan_chieu_di"]))
         if r["duoc_dan_chieu_tu"]:
