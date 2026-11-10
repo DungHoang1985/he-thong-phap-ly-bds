@@ -1,0 +1,14 @@
+[
+  {"ma":"N01","loai":"Điều kiện rải nhiều chỗ","hoi":"Sếp bên em muốn góp mảnh đất đã có sổ vào công ty cổ phần mới lập để làm dự án. Có phải ra công chứng, đóng trước bạ không, và lúc nào thì coi là góp xong vốn?","dich":["L59-2020-QH14-D35","L31-2024-QH15-D27"]},
+  {"ma":"N02","loai":"Điều kiện rải nhiều chỗ","hoi":"Bên em làm khu nhà ở thương mại để bán, đất nằm đúng vùng được ưu đãi đầu tư. Dự án có được hưởng ưu đãi theo vùng không, và muốn hưởng thì làm thủ tục ở đâu?","dich":["L143-2025-QH15-D14","ND96-2026-CP-D24"]},
+  {"ma":"N03","loai":"Điều kiện rải nhiều chỗ","hoi":"Bên em có nhà xưởng trên đất thuê của Nhà nước, trả tiền thuê hằng năm. Giờ muốn bán cả xưởng lẫn quyền thuê cho đối tác thì cần đủ những điều kiện gì?","dich":["L31-2024-QH15-D34","L31-2024-QH15-D46"]},
+  {"ma":"N04","loai":"Ngoại lệ","hoi":"Bên em là chủ đầu tư nhà ở xã hội, ký hợp đồng bán căn hộ cho người mua. Có bắt buộc ra phòng công chứng không, và hợp đồng có hiệu lực từ lúc nào?","dich":["L27-2023-QH15-D164"]},
+  {"ma":"N05","loai":"Ngoại lệ","hoi":"Công ty cổ phần bên em mới thành lập được hơn một năm, một cổ đông sáng lập muốn sang tay toàn bộ cổ phần cho người ngoài. Có làm được không, cần ai đồng ý?","dich":["L59-2020-QH14-D120","L59-2020-QH14-D127"]},
+  {"ma":"N06","loai":"Cụm từ dùng ở hai luật khác nhau","hoi":"Chung cư bên em bàn giao được hai năm, cư dân báo thấm trần và nứt tường. Bên em là chủ đầu tư phải bảo hành tối thiểu bao lâu, hay đẩy hết sang nhà thầu?","dich":["L27-2023-QH15-D129"]},
+  {"ma":"N07","loai":"Cụm từ dùng ở hai luật khác nhau","hoi":"Khu đất bên em nằm trong khu đã có quy hoạch chi tiết, giờ muốn nâng chỉ tiêu và chỉnh ranh lô để làm công trình. Trường hợp nào thì được xin điều chỉnh quy hoạch?","dich":["L47-2024-QH15-D45"]},
+  {"ma":"N08","loai":"Hiệu lực","hoi":"Khi một luật bị thay bằng luật mới thì nghị định, thông tư hướng dẫn luật cũ có còn dùng tiếp được không, hay mặc nhiên hết hiệu lực luôn anh?","dich":["L64-2025-QH15-D57","L87-2025-QH15-D1"]},
+  {"ma":"N09","loai":"Hiệu lực","hoi":"Luật Nhà ở 2023 thực tế bắt đầu áp dụng từ ngày nào? Em đọc trong luật thấy ghi 01/01/2025 mà có người bảo áp dụng sớm hơn.","dich":["L27-2023-QH15-D197","L43-2024-QH15-D2"]},
+  {"ma":"N10","loai":"Ngoại lệ","hoi":"Dự án bên em đã có mặt bằng và giấy phép xây dựng nhưng chưa ký hợp đồng với nhà thầu. Đã khởi công được chưa? Có trường hợp nào chỉ cần mặt bằng là khởi công không?","dich":["L135-2025-QH15-D48"]},
+  {"ma":"N11","loai":"Nguồn không trả lời","hoi":"Dự án chưa đủ điều kiện mở bán mà khách muốn đặt cọc giữ chỗ căn hộ, bên em được thu cọc tối đa bao nhiêu phần trăm giá bán?","dich":[]},
+  {"ma":"N12","loai":"Nguồn không trả lời","hoi":"Bên em vừa mua lại mấy căn shophouse và nhận sổ hồng. Phải đóng lệ phí trước bạ bao nhiêu phần trăm, tính trên giá nào?","dich":[]}
+]

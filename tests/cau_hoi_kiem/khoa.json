@@ -18,12 +18,23 @@
    "ngay_duyet": "2026-11-10",
    "ngay_hoi_gia_dinh": "2026-11-10",
    "ghi_chu": "Soạn 10/11/2026 từ nguyên văn, khóa băm và lưu Git trước lần chạy đầu của tim_dieu.py và trợ lý chat trên các câu này. Người soạn đã đọc mã tim_dieu.py (không mù hoàn toàn)."
+  },
+  "ba": {
+   "tep": "bo-ba.json",
+   "dap_an": "dap-an-bo-ba.md",
+   "so_cau": 12,
+   "nguoi_duyet": "Dũng",
+   "ngay_duyet": "2026-11-10",
+   "ngay_hoi_gia_dinh": "2026-11-10",
+   "ghi_chu": "Viết mù 10/11/2026: tác tử mới chỉ đọc danh sách tiêu đề Điều và nguyên văn bằng tra_cuu.py --chu (đặc tả ở _ra-soat/bo-3/dac-ta.md), không xem mã công cụ tìm, bảng từ thông dụng, kiểm thử, các bộ câu trước. Người rà chỉ bổ sung hai chỗ ở đáp án (N09, N11). Khóa băm và lưu Git trước lần chạy đầu của tim_dieu.py và trợ lý chat."
   }
  },
  "sha256": {
   "bo-cu.json": "7c537ba80a7fa3699f80874901425132361bcd96366413ad9d3999fa294671a4",
   "dap-an-bo-cu.md": "9f0e28daaecc3485aa615cac887cdce2aead9e4130be2c42288d0ea704d784b2",
   "bo-moi.json": "f5d69bad708ceb060ee32bed8a722e9895a3154469c79b033330549ec05aeeda",
-  "dap-an-bo-moi.md": "18ba90c1c9a7365d43fa9383a16ca40a4d973426bdffa8c24a76088ab1b65c49"
+  "dap-an-bo-moi.md": "18ba90c1c9a7365d43fa9383a16ca40a4d973426bdffa8c24a76088ab1b65c49",
+  "bo-ba.json": "e1331d5ea5d9211170a7a2c7df7656b5a7d8f052802bf910cd0bf84ccf57862a",
+  "dap-an-bo-ba.md": "e15422f73a02195d36c817267f8e39ccb1e1a63254f5a41612a9bdba0db4c361"
  }
 }
