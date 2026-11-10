@@ -18,3 +18,5 @@ __pycache__/
 .agents/
 _ban-giao-claude/
 pytest_err.txt
+# Quy tắc cho phép cục bộ của Claude Code (có thể chứa bí mật) — TK-1, 09/11/2026
+**/.claude/settings.local.json
