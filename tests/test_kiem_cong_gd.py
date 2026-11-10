@@ -63,7 +63,7 @@ def test_dot_bien_ket_luan_mot_tieu_chi_chua_dat(ma, kq):
 
 # ------------------------------------------------------------ khung GĐ2b (L6a)
 
-MA_B = [f"B{i}" for i in range(8)]
+MA_B = [f"B{i}" for i in range(9)]
 
 
 def test_tham_so_gd_2b_va_ten_bao_cao():
@@ -107,7 +107,7 @@ def test_dot_bien_ket_luan_moi_tieu_chi_b_con_chua_kiem(ma):
 def test_tieu_chi_theo_gd(monkeypatch, gd, co_a, co_b):
     monkeypatch.setattr(kc, "tieu_chi_gd2a", lambda *a: [_tc("A1")])
     ma = [x["ma"] for x in kc.tieu_chi_theo_gd(gd, [], [], {}, None)]
-    assert ("A1" in ma) is co_a and (ma[-8:] == MA_B) is co_b
+    assert ("A1" in ma) is co_a and (ma[-len(MA_B):] == MA_B) is co_b
 
 
 def test_thu_tu_c_h_a_b():
@@ -762,3 +762,57 @@ def test_chia_chi_tieu_deu_giu_cach_gd1():
     import random
     tang = {("A", "A"): [0], ("A", "B"): [0], ("B", "B"): [0]}
     assert ck.chia_chi_tieu(7, tang, random.Random(1), "deu") == {("A", "A"): 3, ("A", "B"): 2, ("B", "B"): 2}
+
+
+# ------------------------------------------------------------ B8 (Đ3 rà soát 08/11/2026)
+
+def _kho_b8(tmp_path):
+    (tmp_path / "kho" / "van-ban-phap-luat").mkdir(parents=True)
+    return tmp_path / "kho"
+
+
+def _kq_py_b8(hong=()):
+    ten = ["tests.test_do_dieu_dich::test_dot_bien_a", "tests.test_do_dieu_dich::test_that_b"]
+    return [{t: ("failed" if t in hong else "passed") for t in ten}] * 3
+
+
+def _gia_thuoc_do(monkeypatch, bc=None, loi=None):
+    def kiem(goc, kho_vbpl):
+        if loi:
+            raise loi
+        return dict(bc)
+    monkeypatch.setattr(kc.nap_cong_cu("do_dieu_dich"), "kiem", kiem)
+
+
+def test_b8_dat_khi_thuoc_do_dat_va_ca_dot_bien_dat(tmp_path, monkeypatch):
+    _gia_thuoc_do(monkeypatch, {"dat": True, "loi": [], "bo": {}})
+    r = kc.b8_dieu_dich_lot(_kho_b8(tmp_path), _kq_py_b8())
+    assert r["ma"] == "B8" and r["ket_qua"] == DAT and r["bang_chung"]["dot_bien"]["ok"] is True
+
+
+def test_dot_bien_b8_thuoc_do_khong_dat_la_khong_dat(tmp_path, monkeypatch):
+    _gia_thuoc_do(monkeypatch, {"dat": False, "loi": ["bộ moi, tim_dieu: 9/13"], "bo": {}})
+    r = kc.b8_dieu_dich_lot(_kho_b8(tmp_path), _kq_py_b8())
+    assert r["ket_qua"] == KHONG_DAT and "9/13" in r["bang_chung"]["ly_do"]
+
+
+def test_dot_bien_b8_ca_dot_bien_hong_la_khong_dat(tmp_path, monkeypatch):
+    _gia_thuoc_do(monkeypatch, {"dat": True, "loi": [], "bo": {}})
+    r = kc.b8_dieu_dich_lot(_kho_b8(tmp_path), _kq_py_b8(hong=("tests.test_do_dieu_dich::test_dot_bien_a",)))
+    assert r["ket_qua"] == KHONG_DAT and "đột biến" in r["bang_chung"]["ly_do"]
+
+
+def test_dot_bien_b8_thuoc_do_nem_loi_la_khong_dat(tmp_path, monkeypatch):
+    _gia_thuoc_do(monkeypatch, loi=RuntimeError("hỏng"))
+    r = kc.b8_dieu_dich_lot(_kho_b8(tmp_path), _kq_py_b8())
+    assert r["ket_qua"] == KHONG_DAT and "RuntimeError" in r["bang_chung"]["ly_do"]
+
+
+def test_dot_bien_b8_khong_co_kho_la_chua_kiem(tmp_path):
+    assert kc.b8_dieu_dich_lot(None)["ket_qua"] == CHUA_KIEM
+    assert kc.b8_dieu_dich_lot(tmp_path)["ket_qua"] == CHUA_KIEM
+
+
+def test_b8_co_trong_khung_gd2b_va_cong_cu_da_dang_ky():
+    assert [x[0] for x in kc.KHUNG_GD2B][-1] == "B8"
+    assert kc.CONG_CU_MOI["scripts/do_dieu_dich.py"] == "tests/test_do_dieu_dich.py"

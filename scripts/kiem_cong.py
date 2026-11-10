@@ -5,7 +5,7 @@ scripts/kiem_cong.py — Máy kiểm cổng theo giai đoạn: GĐ1 (QUY-TAC.md 
 Chạy từ thư mục gốc mã nguồn:
     python scripts/kiem_cong.py                 # cổng GĐ1 đầy đủ (dựng 2 lần, pytest 3 lần)
     python scripts/kiem_cong.py --gd 2a         # cổng GĐ2a: chạy lại C1–C11, H1 rồi A1–A8
-    python scripts/kiem_cong.py --gd 2b         # cổng GĐ2b: thêm B0–B7
+    python scripts/kiem_cong.py --gd 2b         # cổng GĐ2b: thêm B0–B8
     python scripts/kiem_cong.py --nhanh         # dựng 1 lần, pytest 1 lần, bỏ C10
     python scripts/kiem_cong.py --ra duong/dan/ket-qua.json
 Báo cáo mặc định: data/reports/cong_gd<giai đoạn>.json (cong_gd1.json, cong_gd2a.json, cong_gd2b.json).
@@ -506,6 +506,8 @@ CONG_CU_MOI = {
     "scripts/tim_dieu.py": "tests/test_tim_dieu.py",
     # L6d phần 2 (A3 ý 1, 3, 7)
     "scripts/render_a3.py": "tests/test_trang_a3.py",
+    # Đ3 (rà soát 08/11/2026): thước đo Điều đích lọt ngữ cảnh, cổng GĐ2b B8
+    "scripts/do_dieu_dich.py": "tests/test_do_dieu_dich.py",
 }
 TEP_CA_A4 = "tests/ca_tai_ngay_a4.json"
 TEP_KHOA_A4 = "tests/ca_tai_ngay_a4_khoa.json"
@@ -836,6 +838,8 @@ KHUNG_GD2B = (
     ("B5", "Kích thước chỉ mục, thời gian mở trang", "theo ngưỡng chốt ở L6b", "L6b"),
     ("B6", "tra_cuu.py, kiem_phieu.py có kiểm thử đột biến", "đạt mọi lần chạy", "L6c"),
     ("B7", "Câu mở 8, 9, 13, 14, 22, 23; A3 ý 1, 3, 7", "mỗi việc có kiểm thử", "L6d"),
+    ("B8", "Điều đích lọt ngữ cảnh trên hai bộ câu hỏi kiểm đã khóa",
+     "tim_dieu.py: bộ cũ 25/25, bộ mới ≥ 80%; trợ lý chat không tụt: bộ cũ ≥ 17/25, bộ mới ≥ 6/13", "Đ3"),
 )
 
 
@@ -1145,17 +1149,37 @@ def b7_cau_mo_co_kiem_thu(ket_qua_py: list[dict] | None, goc: Path = ROOT, ban_d
     return tieu_chi("B7", ten, nguong, KHONG_DAT if chua else DAT, {"viec": viec, "chua_dat": chua})
 
 
+def b8_dieu_dich_lot(kho: Path | None, ket_qua_py: list[dict] | None = None, goc: Path = ROOT) -> dict:
+    """B8 (Đ3 rà soát 08/11/2026): hai bộ câu hỏi kiểm khớp mã băm đã khóa; số Điều đích lọt ngữ cảnh của
+    scripts/tim_dieu.py và của trợ lý chat đạt ngưỡng anh Dũng chọn 10/11/2026 (scripts/do_dieu_dich.py: NGUONG);
+    ca đột biến của tests/test_do_dieu_dich.py đạt mọi lần chạy pytest. Cần thư viện (bảng sửa đổi, thẻ) của kho."""
+    ma, ten, nguong, _ = next(x for x in KHUNG_GD2B if x[0] == "B8")
+    if kho is None or not (kho / "van-ban-phap-luat").is_dir():
+        return tieu_chi(ma, ten, nguong, CHUA_KIEM, {"ly_do": "không có kho (--kho)"})
+    try:
+        bc = nap_cong_cu("do_dieu_dich").kiem(goc, kho / "van-ban-phap-luat")
+    except Exception as exc:  # công cụ hỏng thì tiêu chí không đạt, không làm sập máy kiểm
+        return tieu_chi(ma, ten, nguong, KHONG_DAT, {"ly_do": f"do_dieu_dich.kiem lỗi: {type(exc).__name__}: {exc}"})
+    db = kiem_thu_dot_bien_dat(ket_qua_py, "tests/test_do_dieu_dich.py") if ket_qua_py is not None else None
+    ok = bc["dat"] and (db is None or db["ok"])
+    bc["dot_bien"] = db
+    if not ok:
+        bc["ly_do"] = "; ".join(bc["loi"]) or "ca đột biến của tests/test_do_dieu_dich.py không đạt"
+    return tieu_chi(ma, ten, nguong, DAT if ok else KHONG_DAT, bc)
+
+
 def tieu_chi_gd2b(goc: Path = ROOT, kho: Path | None = None, ket_qua_py: list[dict] | None = None,
                   tc_truoc: list[dict] | None = None) -> list[dict]:
-    """B0–B7 đều có máy kiểm (B0, B4, B7 từ L6d). `tc_truoc`: C1–C11, H1, A1–A8 của cùng lượt chạy (cho B0)."""
-    co = {"B0": lambda g: b0_nen_van_dat(tc_truoc or []), "B4": b4_kiem_tay,
+    """B0–B8 đều có máy kiểm (B0, B4, B7 từ L6d; B8 từ Đ3). `tc_truoc`: C1–C11, H1, A1–A8 của cùng lượt chạy (cho B0)."""
+    co = {"B8": lambda g: b8_dieu_dich_lot(kho, ket_qua_py, g),
+          "B0": lambda g: b0_nen_van_dat(tc_truoc or []), "B4": b4_kiem_tay,
           "B7": lambda g: b7_cau_mo_co_kiem_thu(ket_qua_py, g), "B1": b1_van_ban_moi, "B2": lambda g: b2_ma_nut_sua_doi(kho, g), "B5": b5_chi_muc_mo_trang,
           "B3": lambda g: b3_tai_ngay_dieu_khoan(ket_qua_py, g), "B6": lambda g: b6_tra_cuu_kiem_phieu(ket_qua_py, g)}
     return [co[ma](goc) if ma in co else a_chua_lam(ma, ten, nguong, buoc) for ma, ten, nguong, buoc in KHUNG_GD2B]
 
 
 def tieu_chi_theo_gd(gd: str, tc: list[dict], ket_qua_py: list[dict], js: dict, a) -> list[dict]:
-    """Tiêu chí thêm sau C1–C11, H1: GĐ2a thêm A1–A8; GĐ2b thêm A1–A8 rồi B0–B7."""
+    """Tiêu chí thêm sau C1–C11, H1: GĐ2a thêm A1–A8; GĐ2b thêm A1–A8 rồi B0–B8."""
     if gd == "1":
         return []
     ra = tieu_chi_gd2a(tc, ket_qua_py, js, a)
