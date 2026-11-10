@@ -1,0 +1,29 @@
+{
+ "ghi_chu": "Bộ câu hỏi kiểm của thước đo Điều đích lọt ngữ cảnh (Đ3 rà soát 08/11/2026; cổng GĐ2b B8). Sửa tệp nào phải ghi lý do, anh Dũng duyệt lại, cập nhật mã băm và lập ngoại lệ QUY-TAC mục 4.",
+ "bo": {
+  "cu": {
+   "tep": "bo-cu.json",
+   "dap_an": "dap-an-bo-cu.md",
+   "so_cau": 16,
+   "nguoi_duyet": "Dũng",
+   "ngay_duyet": "2026-11-08",
+   "ngay_hoi_gia_dinh": "2026-11-08",
+   "ghi_chu": "Đã được nhìn khi làm scripts/tim_dieu.py (Đ4) — số đo lạc quan, dùng để chống tụt."
+  },
+  "moi": {
+   "tep": "bo-moi.json",
+   "dap_an": "dap-an-bo-moi.md",
+   "so_cau": 10,
+   "nguoi_duyet": "Dũng",
+   "ngay_duyet": "2026-11-10",
+   "ngay_hoi_gia_dinh": "2026-11-10",
+   "ghi_chu": "Soạn 10/11/2026 từ nguyên văn, khóa băm và lưu Git trước lần chạy đầu của tim_dieu.py và trợ lý chat trên các câu này. Người soạn đã đọc mã tim_dieu.py (không mù hoàn toàn)."
+  }
+ },
+ "sha256": {
+  "bo-cu.json": "7c537ba80a7fa3699f80874901425132361bcd96366413ad9d3999fa294671a4",
+  "dap-an-bo-cu.md": "9f0e28daaecc3485aa615cac887cdce2aead9e4130be2c42288d0ea704d784b2",
+  "bo-moi.json": "f5d69bad708ceb060ee32bed8a722e9895a3154469c79b033330549ec05aeeda",
+  "dap-an-bo-moi.md": "18ba90c1c9a7365d43fa9383a16ca40a4d973426bdffa8c24a76088ab1b65c49"
+ }
+}
