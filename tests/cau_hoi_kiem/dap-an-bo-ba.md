@@ -120,7 +120,7 @@ Quy ước: "Sai" = trả lời ngược nội dung hoặc thiếu ý bắt bu�
 | Cụm từ dùng ở hai luật | ≥ 2 | 2 (N06, N07) |
 | Hiệu lực | ≥ 2 | 2 (N08, N09) |
 | Nguồn không trả lời | đúng 2 | 2 (N11, N12) |
-| Số văn bản có Điều đích | ≥ 7 | 10 (L59-2020, L31-2024, L143-2025, ND96-2026, L27-2023, L43-2024, L47-2024, L64-2025, L87-2025, L135-2025) |
+| Số văn bản có Điều đích | ≥ 7 | 10 (L59-2020-QH14, L31-2024-QH15, L143-2025-QH15, ND96-2026-CP, L27-2023-QH15, L43-2024-QH15, L47-2024-QH15, L64-2025-QH15, L87-2025-QH15, L135-2025-QH15) |
 | Số câu tối đa một văn bản | ≤ 3 | Luật Nhà ở 3 (N04, N06, N09); LDN 2; LĐĐ 2; còn lại 1 |
 | Câu không nêu tên văn bản, số Điều | ≥ 9 | 11 (chỉ N09 nêu "Luật Nhà ở 2023") |
 | Điều đích trùng danh sách cấm | 0 | 0 |
