@@ -32,7 +32,7 @@
      "ngay": "2026-11-10",
      "tep": "dap-an-bo-ba.md",
      "nguoi_duyet": "Dũng",
-     "ly_do": "Bảng tự kiểm cuối tệp ghi 10 mã văn bản rút gọn kiểu cũ (L143-2025, ND96-2026…) làm tests/test_doi_ma.py hỏng ở cổng bo3; đổi thành mã đầy đủ. Không đổi câu hỏi, Điều đích, đáp án; bo-ba.json giữ nguyên mã băm.",
+     "ly_do": "Bảng tự kiểm cuối tệp ghi 10 mã văn bản rút gọn kiểu cũ (thiếu phần QH15, CP) làm tests/test_doi_ma.py hỏng ở cổng bo3; đổi thành mã đầy đủ. Không đổi câu hỏi, Điều đích, đáp án; bo-ba.json giữ nguyên mã băm.",
      "sha256_truoc": "e15422f73a02195d36c817267f8e39ccb1e1a63254f5a41612a9bdba0db4c361",
      "sha256_sau": "493896b98b44a28f3d3fd60b0cb2693218abe6828c26475af6999bccb0ded34e"
     }
