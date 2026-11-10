@@ -838,8 +838,8 @@ KHUNG_GD2B = (
     ("B5", "Kích thước chỉ mục, thời gian mở trang", "theo ngưỡng chốt ở L6b", "L6b"),
     ("B6", "tra_cuu.py, kiem_phieu.py có kiểm thử đột biến", "đạt mọi lần chạy", "L6c"),
     ("B7", "Câu mở 8, 9, 13, 14, 22, 23; A3 ý 1, 3, 7", "mỗi việc có kiểm thử", "L6d"),
-    ("B8", "Điều đích lọt ngữ cảnh trên hai bộ câu hỏi kiểm đã khóa",
-     "tim_dieu.py: bộ cũ 25/25, bộ mới ≥ 80%; trợ lý chat không tụt: bộ cũ ≥ 17/25, bộ mới ≥ 6/13", "Đ3"),
+    ("B8", "Điều đích lọt ngữ cảnh trên các bộ câu hỏi kiểm đã khóa",
+     "tim_dieu.py: bộ cũ 25/25, bộ mới ≥ 80%, bộ ba ≥ 12/16; trợ lý chat không tụt: bộ cũ ≥ 17/25, bộ mới ≥ 6/13, bộ ba ≥ 8/16", "Đ3"),
 )
 
 

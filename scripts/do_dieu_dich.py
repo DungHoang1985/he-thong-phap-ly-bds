@@ -7,9 +7,10 @@ trong phần mà mô hình AI được đọc, trên hai đường trả lời:
     (Điều sửa, Điều hiệu lực của văn bản sửa, dẫn chiếu đi, dẫn chiếu đến riêng);
   - tro_ly: ngữ cảnh trợ lý chat của cổng ghép từ 8 mục đầu (docs/js/legal_ai.js: retrieve + buildContext), chạy bằng
     node trên docs/js/search_index.js.
-Không gọi mô hình AI, không gọi mạng, không ghi vào cây mã nguồn. Hai bộ câu:
+Không gọi mô hình AI, không gọi mạng, không ghi vào cây mã nguồn. Ba bộ câu:
   - cu: 16 câu duyệt 08/11/2026, đã được nhìn khi làm tim_dieu.py → số đo lạc quan, chỉ dùng chống tụt;
-  - moi: 10 câu duyệt 10/11/2026, khóa băm và lưu Git trước lần chạy đầu → thước đo độc lập hơn.
+  - moi: 10 câu duyệt 10/11/2026, khóa băm và lưu Git trước lần chạy đầu → thước đo độc lập hơn;
+  - ba: 12 câu viết mù (người viết không xem công cụ tìm), lời thường của người làm nghề, duyệt 10/11/2026.
 Ngưỡng (anh Dũng chọn 10/11/2026, phương án "Chống tụt + 80% bộ mới") ở hằng NGUONG; đổi ngưỡng phải lập ngoại lệ
 QUY-TAC mục 4. Tệp câu hỏi lệch mã băm đã khóa, thiếu thư viện (không tra được hiệu lực) hay không chạy được node →
 không đạt.
@@ -42,9 +43,11 @@ DUONG = ("tim_dieu", "tro_ly")
 # Ngưỡng: ("so", n) = số Điều đích lọt tối thiểu; ("ty_le", r) = tỷ lệ tối thiểu trên tổng Điều đích của bộ.
 # Anh Dũng chọn 10/11/2026. tim_dieu bộ cũ: giữ 25/25 (số đo 08/11). Trợ lý chat chưa sửa (Đ2, Đ5 để sau) nên chỉ
 # chống tụt: bộ cũ ≥ 17/25 (số đo rà soát 08/11); bộ mới ≥ 6/13, số đo lần đầu sau khi khóa (10/11/2026).
+# Bộ ba (12 câu viết mù, khóa 10/11/2026): anh Dũng chọn "chống tụt cả hai đường" — sàn là số đo lần đầu sau khi khóa:
+# tim_dieu 12/16, trợ lý chat 8/16. Nâng sàn khi công cụ tốt lên; hạ sàn phải lập ngoại lệ.
 NGUONG: dict[str, dict[str, tuple[str, float]]] = {
-    "tim_dieu": {"cu": ("so", 25), "moi": ("ty_le", 0.8)},
-    "tro_ly": {"cu": ("so", 17), "moi": ("so", 6)},
+    "tim_dieu": {"cu": ("so", 25), "moi": ("ty_le", 0.8), "ba": ("so", 12)},
+    "tro_ly": {"cu": ("so", 17), "moi": ("so", 6), "ba": ("so", 8)},
 }
 SO_NGUON_TRO_LY = 8  # TOP_K của docs/js/legal_ai.js
 
