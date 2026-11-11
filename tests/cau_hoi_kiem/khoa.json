@@ -37,6 +37,15 @@
      "sha256_sau": "493896b98b44a28f3d3fd60b0cb2693218abe6828c26475af6999bccb0ded34e"
     }
    ]
+  },
+  "bon": {
+   "tep": "bo-bon.json",
+   "dap_an": "dap-an-bo-bon.md",
+   "so_cau": 12,
+   "nguoi_duyet": "Dũng",
+   "ngay_duyet": "2026-11-11",
+   "ngay_hoi_gia_dinh": "2026-11-11",
+   "ghi_chu": "Viết mù 11/11/2026 để đo lại sau khi sửa tim_dieu.py theo chẩn đoán bộ ba (bộ ba đã bị nhìn thấy khi sửa). Tác tử mới chỉ đọc danh sách tiêu đề Điều và nguyên văn bằng tra_cuu.py --chu (đặc tả ở _ra-soat/bo-4/dac-ta.md), không xem mã công cụ tìm, bảng từ thông dụng, kiểm thử, các bộ câu trước. Phần sửa tim_dieu.py lưu Git (736a369) trước khi người rà mở bộ câu; người rà chỉ đối chiếu sáu con số, ngoại lệ với nguyên văn, không sửa câu hỏi hay đáp án (chỉ đổi dòng tiêu đề tệp đáp án). Khóa băm và lưu Git trước lần chạy đầu của tim_dieu.py và trợ lý chat trên các câu này."
   }
  },
  "sha256": {
@@ -45,6 +54,8 @@
   "bo-moi.json": "f5d69bad708ceb060ee32bed8a722e9895a3154469c79b033330549ec05aeeda",
   "dap-an-bo-moi.md": "18ba90c1c9a7365d43fa9383a16ca40a4d973426bdffa8c24a76088ab1b65c49",
   "bo-ba.json": "e1331d5ea5d9211170a7a2c7df7656b5a7d8f052802bf910cd0bf84ccf57862a",
-  "dap-an-bo-ba.md": "493896b98b44a28f3d3fd60b0cb2693218abe6828c26475af6999bccb0ded34e"
+  "dap-an-bo-ba.md": "493896b98b44a28f3d3fd60b0cb2693218abe6828c26475af6999bccb0ded34e",
+  "bo-bon.json": "edaa2bbaed08ef4b4abe564e671b4f19b53b90883736e1bc4154c3c95bfa3fd4",
+  "dap-an-bo-bon.md": "2524afc5c692c9dcd11d8560164728a32f848616d2f8006b6d45aa2262e31b42"
  }
 }

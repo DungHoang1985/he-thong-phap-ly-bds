@@ -1,0 +1,14 @@
+[
+  {"ma":"P01","loai":"Điều kiện rải nhiều chỗ","hoi":"Dự án đang kẹt vốn, sếp muốn tự cho nghỉ một thời gian rồi làm tiếp. Vậy phải báo cho ai, báo trong mấy ngày và được nghỉ tối đa bao lâu?","dich":["L143-2025-QH15-D35","ND96-2026-CP-D65"]},
+  {"ma":"P02","loai":"Điều kiện rải nhiều chỗ","hoi":"Bên mình muốn đem cả dự án chung cư đi cầm ngân hàng để lấy vốn làm tiếp thì phải có sẵn những giấy tờ gì, và sau này mở bán có vướng gì không?","dich":["L27-2023-QH15-D183","L27-2023-QH15-D184"]},
+  {"ma":"P03","loai":"Điều kiện rải nhiều chỗ","hoi":"Chung cư sắp bàn giao mà công ty còn giữ lại mấy chục căn chưa bán. Công ty có phải góp quỹ bảo trì cho mấy căn đó không, tiền để ở đâu và khi nào giao lại cho ban quản trị?","dich":["L27-2023-QH15-D152","L27-2023-QH15-D153"]},
+  {"ma":"P04","loai":"Ngoại lệ","hoi":"Năm nay mảng bán nhà đất của công ty bị lỗ, còn nhà máy đang hưởng ưu đãi thuế thì lãi. Kế toán gộp hai mảng bù qua bù lại để tính thuế được không?","dich":["L67-2025-QH15-D7"]},
+  {"ma":"P05","loai":"Ngoại lệ","hoi":"Chủ đầu tư nợ thanh toán mấy đợt liền, nhà thầu muốn dừng thi công. Có bắt buộc phải báo trước không, và có lúc nào được dừng mà khỏi cần báo?","dich":["L135-2025-QH15-D85"]},
+  {"ma":"P06","loai":"Cụm từ dùng ở hai luật khác nhau","hoi":"Tòa nhà văn phòng cũ của công ty đã hết niên hạn theo thiết kế, giờ muốn đập đi. Ai phải đứng ra lo phương án đập, công ty có được tự làm không?","dich":["L135-2025-QH15-D54"]},
+  {"ma":"P07","loai":"Cụm từ dùng ở hai luật khác nhau","hoi":"Công ty định cho nghỉ hoạt động một thời gian vì chưa có việc. Phải báo phòng đăng ký kinh doanh trước mấy ngày, và trong lúc nghỉ còn phải lo những khoản gì?","dich":["L59-2020-QH14-D206"]},
+  {"ma":"P08","loai":"Hiệu lực","hoi":"Dự án vốn tư nhân của công ty, báo cáo giám sát đánh giá đầu tư giờ có phải nộp theo quý không hay vẫn chỉ sáu tháng với cả năm? Hạn chót từng kỳ là ngày nào?","dich":["ND19-2026-CP-D94","ND96-2026-CP-D99"]},
+  {"ma":"P09","loai":"Hiệu lực","hoi":"Công ty đang có đất ở lẫn đất khác, muốn xin chuyển mục đích để làm nhà ở thương mại thì phải khớp với những quy hoạch nào? Nghe nói câu chữ chỗ này đã đổi rồi.","dich":["L31-2024-QH15-D122","L47-2024-QH15-D57"]},
+  {"ma":"P10","loai":"Điều kiện rải nhiều chỗ","hoi":"Theo Luật Đầu tư 2025, công ty trong nước làm dự án có bắt buộc xin giấy chứng nhận đăng ký đầu tư không? Nếu không xin thì có phải báo ai trước khi làm không?","dich":["L143-2025-QH15-D26","L143-2025-QH15-D47"]},
+  {"ma":"P11","loai":"Nguồn không trả lời","hoi":"Mấy bạn nhân viên kinh doanh muốn tự đứng ra làm môi giới nhà đất thì cần chứng chỉ gì, điều kiện ra sao và thi ở đâu?","dich":[]},
+  {"ma":"P12","loai":"Nguồn không trả lời","hoi":"Công ty định vay dài hạn từ công ty mẹ ở nước ngoài để rót vào dự án. Khoản vay đó có phải đăng ký với Ngân hàng Nhà nước không, thủ tục thế nào?","dich":[]}
+]
