@@ -422,3 +422,123 @@ def test_that_luat_dat_dai_dieu_250_sua_luat_dau_tu_cu(kho_that):
     v = kho_that.van_ban_bi_sua("L31-2024-QH15::D250")
     assert [(x["doc_id"], x["trong_kho"]) for x in v] == [("L61-2020-QH14", False)]
     assert [x["doc_id"] for x in kho_that.van_ban_bi_sua("L90-2025-QH15::D7")] == ["L58-2024-QH15"]
+
+
+# ------------------------------------------------------------------ thêm ngoài danh sách chính (chẩn đoán bộ ba, 11/11/2026)
+
+X, Z, Y = "L21-2024-QH15", "L22-2024-QH15", "L23-2024-QH15"
+
+
+def kho_da_quy(tmp_path: Path) -> td.KhoTim:
+    """X: 6 Điều giống nhau, điểm cao nhất; Z: 3 Điều điểm vừa; Y: 1 Điều điểm thấp hơn Z. Hỏi "đá quý" với 8 chỗ, trần
+    5: danh sách chính = 5 Điều X + 3 Điều Z; Điều thứ 6 của X (hạng 6 chung) và Điều duy nhất của Y bị đẩy ra."""
+    them_vb = {
+        X: [nut(f"{X}::D{i}", "ARTICLE", "Khai thác đá quý, chế tác đá quý phải xin phép.", tieu_de=f"Điều {i}. Khai thác")
+            for i in range(1, 7)],
+        Z: [nut(f"{Z}::D{i}", "ARTICLE", "Vận chuyển đá quý.", tieu_de=f"Điều {i}. Vận chuyển") for i in range(1, 4)],
+        Y: [nut(f"{Y}::D1", "ARTICLE", "Thuế đá quý nộp hằng năm tại kho bạc.", tieu_de="Điều 1. Thuế")],
+    }
+    them_dm = [{"doc_id": d, "status": "IN_CORPUS", "title": t, "number": n} for d, t, n in (
+        (X, "Luật Khoáng vật", "21/2024/QH15"), (Z, "Luật Đường thủy nội bộ", "22/2024/QH15"),
+        (Y, "Luật Thu ngân sách đặc thù", "23/2024/QH15"))]
+    return kho_gia(tmp_path, them_vb=them_vb, them_dm=them_dm)
+
+
+def ly_do(kq):
+    return {r["ma"]: r["ly_do_chon"] for r in kq["ket_qua"]}
+
+
+def test_dieu_diem_cao_khong_bi_tran_moi_van_ban_chan(tmp_path):
+    """N05: Điều hạng 6 chung nhưng thứ 6 trong văn bản — trần 5 không được chặn; Điều của danh sách chính giữ nguyên."""
+    kq = kho_da_quy(tmp_path).tim("đá quý", NGAY)
+    assert ma(kq)[:8] == [f"{X}::D{i}" for i in range(1, 6)] + [f"{Z}::D{i}" for i in range(1, 4)]
+    assert ly_do(kq)[f"{X}::D6"] == td.LY_DO_VUOT_TRAN
+    assert ly_do(kq)[f"{X}::D1"] == ly_do(kq)[f"{Z}::D3"] == td.LY_DO_TRUNG_CHU
+
+
+def test_dot_bien_nguoi_goi_dat_tran_thi_la_tran_cung(tmp_path):
+    kq = kho_da_quy(tmp_path).tim("đá quý", NGAY, toi_da_moi_van_ban=5)
+    assert f"{X}::D6" not in ma(kq) and len([m for m in ma(kq) if m.startswith(X)]) == 5
+
+
+def test_dot_bien_so_ket_qua_nho_thi_dieu_hang_6_khong_duoc_them(tmp_path):
+    """Chỉ thêm Điều thuộc `so` hạng đầu chung: 5 chỗ thì hạng 6 không thuộc nhóm đầu."""
+    assert f"{X}::D6" not in ma(kho_da_quy(tmp_path).tim("đá quý", NGAY, so=5))
+
+
+def test_dieu_dung_dau_van_ban_khac_co_cho(tmp_path):
+    """N01: câu hỏi thuộc hai luật, luật thứ hai đứng đầu bằng một Điều nhưng hết chỗ — vẫn phải có."""
+    kq = kho_da_quy(tmp_path).tim("đá quý", NGAY)
+    assert ly_do(kq)[f"{Y}::D1"] == td.LY_DO_DAU_VAN_BAN
+    assert len(ma(kq)) == len(set(ma(kq))) == 10
+    assert f"{Y}::D1" in td.in_chu(kq) and td.LY_DO_DAU_VAN_BAN in td.in_chu(kq)
+
+
+def test_dot_bien_chi_bao_dam_hai_van_ban_thi_van_ban_thu_ba_mat_cho(tmp_path, monkeypatch):
+    monkeypatch.setattr(td, "SO_VAN_BAN_BAO_DAM", 2)
+    assert f"{Y}::D1" not in ma(kho_da_quy(tmp_path).tim("đá quý", NGAY))
+
+
+def test_dot_bien_diem_thap_hon_ty_le_thi_khong_bao_dam(tmp_path, monkeypatch):
+    monkeypatch.setattr(td, "TY_LE_BAO_DAM", 0.99)
+    kq = kho_da_quy(tmp_path).tim("đá quý", NGAY)
+    assert f"{Y}::D1" not in ma(kq) and f"{X}::D6" in ma(kq)
+
+
+def test_van_ban_neu_ten_kem_dieu_hieu_luc(kho):
+    """N09: hỏi về một văn bản bằng lời không trùng chữ Điều hiệu lực — Điều hiệu lực của văn bản đó vẫn phải có."""
+    kq = kho.tim("Bộ cấp giấy theo Luật sửa đổi Luật Rừng thiêng thì sao?", NGAY)
+    assert [x["doc_id"] for x in kq["van_ban_nhan_ra"]] == [B]
+    r = next(r for r in kq["ket_qua"] if r["ma"] == f"{B}::D2")
+    assert r["ly_do_chon"] == td.LY_DO_HIEU_LUC and r["diem"] is None
+    assert td.LY_DO_HIEU_LUC in td.in_chu(kq)
+
+
+def test_dot_bien_khong_neu_ten_van_ban_thi_khong_kem_dieu_hieu_luc(kho):
+    assert f"{B}::D2" not in ma(kho.tim("Bộ cấp giấy thì sao?", NGAY))
+
+
+def test_dot_bien_metadata_khong_ghi_dieu_hieu_luc_thi_khong_kem(tmp_path):
+    k = kho_gia(tmp_path)
+    k.metadata = {}
+    assert f"{B}::D2" not in ma(k.tim("Bộ cấp giấy theo Luật sửa đổi Luật Rừng thiêng thì sao?", NGAY))
+
+
+def test_dieu_hieu_luc_khong_lap_khi_da_duoc_chi_dinh(kho):
+    kq = kho.tim("Điều 2 Luật sửa đổi Luật Rừng thiêng", NGAY)
+    assert ma(kq).count(f"{B}::D2") == 1 and kq["ket_qua"][0]["ly_do_chon"] == "chỉ định trong câu hỏi"
+
+
+def test_dong_lenh_khong_dat_tran_thi_de_trong(tmp_path, monkeypatch):
+    """Dòng lệnh không ghi --toi-da-moi-van-ban → tim() nhận None (trần có nới); ghi số → trần cứng."""
+    nhan = []
+    k = kho_gia(tmp_path)
+    goc = k.tim
+    monkeypatch.setattr(td, "nap", lambda **kw: k)
+    monkeypatch.setattr(k, "tim", lambda *a: nhan.append(a[-1]) or goc(*a))
+    for them in ([], ["--toi-da-moi-van-ban", "2"]):
+        monkeypatch.setattr(sys, "argv", ["tim_dieu.py", "cấp giấy", "--tai-ngay", "2026-11-08", *them])
+        assert td.main() == 0
+    assert nhan == [None, 2]
+
+
+def test_that_bang_tu_thong_dung_thuat_ngu_co_trong_kho(kho_that):
+    """Mỗi dòng từ thông dụng: không trùng cách nói, và mỗi thuật ngữ có nguyên cụm trong ít nhất một Điều của kho
+    ngữ liệu (thuật ngữ không có thật thì thêm vào câu tìm chỉ gây nhiễu)."""
+    bang = json.loads((ROOT / "data" / "config" / "tu_thong_dung.json").read_text(encoding="utf-8"))["tu"]
+    assert len(bang) >= 50
+    cach_noi = [td.chuan(r["thong_dung"]) for r in bang]
+    assert len(cach_noi) == len(set(cach_noi))
+    chu = [" " + " ".join(td.tach_tu(kho_that.cay.chu(m))) + " " for m in kho_that.don_vi]
+    thieu = [t for r in bang for t in r["thuat_ngu"]
+             if not any(" " + " ".join(td.tach_tu(t)) + " " in c for c in chu)]
+    assert thieu == []
+
+
+@pytest.mark.parametrize("cau, thuat_ngu", [
+    ("Cổ đông muốn sang tay cổ phần", "chuyển nhượng"),
+    ("Nghị định này bắt đầu áp dụng lúc nào", "hiệu lực thi hành"),
+    ("Mảnh đất đã có sổ thì góp vốn được chưa", "giấy chứng nhận quyền sử dụng đất"),
+])
+def test_that_loi_thuong_duoc_them_thuat_ngu(kho_that, cau, thuat_ngu):
+    assert thuat_ngu in kho_that.tim(cau, NGAY)["tu_thong_dung_them"]

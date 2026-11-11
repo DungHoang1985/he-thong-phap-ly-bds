@@ -18,7 +18,14 @@ Cách tìm:
      ngữ liệu → ưu tiên Điều của văn bản đó; văn bản chỉ có trong danh mục → cảnh báo "chưa nạp vào kho ngữ liệu".
   2. "Điều N", "khoản K Điều N", "điểm x khoản K Điều N" đi kèm tên văn bản → đưa thẳng Điều đó lên đầu.
   3. Phần còn lại của câu: thêm thuật ngữ cho từ thông dụng (data/config/tu_thong_dung.json), chấm BM25 trên từ đơn
-     và cặp từ liền nhau, cộng điểm khi trùng tiêu đề Điều; mỗi văn bản tối đa --toi-da-moi-van-ban Điều.
+     và cặp từ liền nhau, cộng điểm khi trùng tiêu đề Điều; mỗi văn bản tối đa 5 Điều (--toi-da-moi-van-ban để đặt
+     trần cứng khác).
+  4. Thêm ngoài danh sách chính (sửa 11/11/2026 theo chẩn đoán bộ câu viết mù thứ ba — N01, N05, N09):
+     - Điều có điểm thuộc --so hạng đầu chung nhưng bị trần mỗi văn bản chặn (một văn bản áp đảo); không thêm khi
+       người gọi tự đặt trần;
+     - Điều đứng đầu của mỗi văn bản trong 4 văn bản điểm cao nhất (điểm từ một nửa điểm cao nhất trở lên) — câu hỏi
+       thuộc hai luật thì luật thứ hai vẫn có chỗ;
+     - Điều quy định hiệu lực thi hành của mỗi văn bản được nêu tên trong câu hỏi (kèm hàng sửa đổi của Điều đó).
 
 Dùng:
   python scripts/tim_dieu.py "Xin chủ trương đầu tư thì cơ quan nào có thẩm quyền quyết?"
@@ -52,6 +59,12 @@ HE_SO_VAN_BAN_NHAN_RA = 1.5
 TRAN_DAN_CHIEU_RIENG = 3  # câu dẫn chiếu tới quá 3 Điều là câu liệt kê, không tính là hướng dẫn riêng
 SO_KET_QUA = 8
 TOI_DA_MOI_VAN_BAN = 5
+SO_VAN_BAN_BAO_DAM = 4  # Điều đứng đầu của mỗi văn bản trong 4 văn bản điểm cao nhất luôn có chỗ
+TY_LE_BAO_DAM = 0.5     # … khi điểm của Điều đó từ một nửa điểm cao nhất trở lên
+LY_DO_TRUNG_CHU = "trùng chữ"
+LY_DO_VUOT_TRAN = "trùng chữ — điểm thuộc nhóm đầu, thêm ngoài trần mỗi văn bản"
+LY_DO_DAU_VAN_BAN = "trùng chữ — Điều đứng đầu của văn bản này"
+LY_DO_HIEU_LUC = "Điều hiệu lực thi hành của văn bản nêu trong câu hỏi"
 CHUA_DU = tra_cuu.CHUA_DU
 
 # Bỏ dấu kiểu cũ ("hoà", "thuỷ") về kiểu mới ở cuối âm tiết; áp cho cả văn bản và câu hỏi nên luôn nhất quán.
@@ -299,7 +312,11 @@ class KhoTim:
 
     # -- tìm
     def tim(self, cau: str, ngay: date, hom_nay: date | None = None, so: int = SO_KET_QUA,
-            toi_da_moi_van_ban: int = TOI_DA_MOI_VAN_BAN) -> dict[str, Any]:
+            toi_da_moi_van_ban: int | None = None) -> dict[str, Any]:
+        """`toi_da_moi_van_ban` để trống: trần 5 Điều mỗi văn bản, có nới cho Điều điểm thuộc `so` hạng đầu chung;
+        người gọi đặt số thì đó là trần cứng."""
+        tran_cung = toi_da_moi_van_ban is not None
+        tran = toi_da_moi_van_ban if toi_da_moi_van_ban is not None else TOI_DA_MOI_VAN_BAN
         if not cau.strip():
             raise LoiTimDieu("câu hỏi rỗng")
         nhan, con_lai = self.nhan_van_ban(cau)
@@ -328,14 +345,16 @@ class KhoTim:
         chon: list[tuple[str, float | None, str]] = [(m, None, "chỉ định trong câu hỏi") for m in
                                                      dict.fromkeys(self.don_vi_cua(n) for n in chi_dinh)]
         dem = Counter(tra_cuu.doc_id_cua(m) for m, _, _ in chon)
-        for m, d in sorted(diem.items(), key=lambda kv: (-kv[1], kv[0])):
+        xep = sorted(diem.items(), key=lambda kv: (-kv[1], kv[0]))
+        for m, d in xep:
             if len(chon) >= max(so, len(chi_dinh)):
                 break
             did = tra_cuu.doc_id_cua(m)
-            if any(m == c[0] for c in chon) or dem[did] >= toi_da_moi_van_ban:
+            if any(m == c[0] for c in chon) or dem[did] >= tran:
                 continue
-            chon.append((m, d, "trùng chữ"))
+            chon.append((m, d, LY_DO_TRUNG_CHU))
             dem[did] += 1
+        chon += self._them_ngoai_danh_sach(xep, {c[0] for c in chon}, so, tran_cung, vb_nhan)
 
         tu_thieu = sorted({t for t in tu if t not in TU_DUNG and not t.isdigit() and not self.chi_muc.co_tu(t)})
         if tu_thieu:
@@ -353,6 +372,39 @@ class KhoTim:
                 "tu_tim": cau_tim, "tu_thong_dung_them": them, "canh_bao": canh_bao, "ket_qua": ket_qua,
                 "ghi_chu": "Công cụ chỉ tìm và xếp hạng theo chữ; đọc nguyên văn và tình trạng tại ngày "
                            "(tra_cuu.py --tai-ngay <ngày> <mã> --chu) trước khi kết luận."}
+
+    def _them_ngoai_danh_sach(self, xep: list[tuple[str, float]], da_chon: set[str], so: int, tran_cung: bool,
+                              vb_nhan: set[str]) -> list[tuple[str, float | None, str]]:
+        """Điều thêm ngoài danh sách chính (chẩn đoán bộ câu viết mù thứ ba, 11/11/2026). Chỉ thêm, không bỏ Điều nào
+        của danh sách chính: (1) Điều thuộc `so` hạng đầu chung bị trần mỗi văn bản chặn — N05: Điều 127 Luật Doanh
+        nghiệp hạng 7 chung nhưng thứ 7 trong luật; (2) Điều đứng đầu của mỗi văn bản trong SO_VAN_BAN_BAO_DAM văn bản
+        điểm cao nhất, điểm ≥ TY_LE_BAO_DAM × điểm cao nhất — N01: Điều 27 Luật Đất đai đứng đầu luật thứ 4 mà không
+        có chỗ; (3) Điều hiệu lực thi hành của văn bản nêu tên trong câu hỏi — N09."""
+        them: list[tuple[str, float | None, str]] = []
+        co = set(da_chon)
+
+        def ghi(m: str, d: float | None, ly_do: str) -> None:
+            if m not in co:
+                co.add(m)
+                them.append((m, d, ly_do))
+
+        if not tran_cung:
+            for m, d in xep[:so]:
+                ghi(m, d, LY_DO_VUOT_TRAN)
+        if xep:
+            dau: dict[str, tuple[str, float]] = {}
+            for m, d in xep:
+                dau.setdefault(tra_cuu.doc_id_cua(m), (m, d))
+                if len(dau) >= SO_VAN_BAN_BAO_DAM:
+                    break
+            for m, d in dau.values():
+                if d >= TY_LE_BAO_DAM * xep[0][1]:
+                    ghi(m, d, LY_DO_DAU_VAN_BAN)
+        for did in sorted(vb_nhan):
+            m = self._dieu_hieu_luc(did)
+            if m:
+                ghi(m, None, LY_DO_HIEU_LUC)
+        return them
 
     def _dieu_chi_dinh(self, con_lai: str, nhan: list[dict[str, Any]], canh_bao: list[str]) -> tuple[list[str], str]:
         """"[điểm x] [khoản K] Điều N" → mã nút trong văn bản được nêu ngay sau (hoặc văn bản duy nhất nêu trong câu)."""
@@ -482,7 +534,8 @@ def in_chu(kq: dict[str, Any]) -> str:
     for i, r in enumerate(kq["ket_qua"], 1):
         d.append("")
         d.append(f"{i}. {r['ma']} — {r['van_ban']} · {r['tieu_de']}"
-                 + (f"  [điểm {r['diem']}]" if r["diem"] is not None else f"  [{r['ly_do_chon']}]"))
+                 + (f"  [điểm {r['diem']}]" if r["diem"] is not None else "")
+                 + (f"  [{r['ly_do_chon']}]" if r["ly_do_chon"] != LY_DO_TRUNG_CHU else ""))
         d.append(f"   Tình trạng tại {kq['ngay_tra']}: văn bản {r['tinh_trang_van_ban']}; Điều: {r['tinh_trang_dieu']}")
         for n in r["nut_chi_dinh"]:
             d.append(f"   Nút nêu trong câu hỏi {n['nut']}: {n['tinh_trang_nut']}")
@@ -515,7 +568,8 @@ def main() -> int:
     ap.add_argument("--tai-ngay", help="ngày tra, dạng YYYY-MM-DD (mặc định hôm nay)")
     ap.add_argument("--hom-nay", help="ngày dùng để nhắc ngay_kiem_tra (mặc định hôm nay)")
     ap.add_argument("--so", type=int, default=SO_KET_QUA, help=f"số Điều tối đa (mặc định {SO_KET_QUA})")
-    ap.add_argument("--toi-da-moi-van-ban", type=int, default=TOI_DA_MOI_VAN_BAN)
+    ap.add_argument("--toi-da-moi-van-ban", type=int, default=None,
+                    help=f"trần cứng số Điều mỗi văn bản (mặc định {TOI_DA_MOI_VAN_BAN}, có nới cho Điều điểm cao)")
     ap.add_argument("--json", action="store_true", help="in JSON thay cho chữ")
     a = ap.parse_args()
     try:
