@@ -7,10 +7,13 @@ trong phần mà mô hình AI được đọc, trên hai đường trả lời:
     (Điều sửa, Điều hiệu lực của văn bản sửa, dẫn chiếu đi, dẫn chiếu đến riêng);
   - tro_ly: ngữ cảnh trợ lý chat của cổng ghép từ 8 mục đầu (docs/js/legal_ai.js: retrieve + buildContext), chạy bằng
     node trên docs/js/search_index.js.
-Không gọi mô hình AI, không gọi mạng, không ghi vào cây mã nguồn. Ba bộ câu:
+Không gọi mô hình AI, không gọi mạng, không ghi vào cây mã nguồn. Bốn bộ câu:
   - cu: 16 câu duyệt 08/11/2026, đã được nhìn khi làm tim_dieu.py → số đo lạc quan, chỉ dùng chống tụt;
   - moi: 10 câu duyệt 10/11/2026, khóa băm và lưu Git trước lần chạy đầu → thước đo độc lập hơn;
-  - ba: 12 câu viết mù (người viết không xem công cụ tìm), lời thường của người làm nghề, duyệt 10/11/2026.
+  - ba: 12 câu viết mù (người viết không xem công cụ tìm), lời thường của người làm nghề, duyệt 10/11/2026; đã được
+    nhìn khi sửa tim_dieu.py ngày 11/11/2026 → từ đó chỉ dùng chống tụt;
+  - bon: 12 câu viết mù, duyệt 11/11/2026, khóa băm và lưu Git sau khi phần sửa tim_dieu.py đã lưu Git và trước lần
+    chạy đầu → thước đo độc lập của lần sửa đó.
 Ngưỡng (anh Dũng chọn 10/11/2026, phương án "Chống tụt + 80% bộ mới") ở hằng NGUONG; đổi ngưỡng phải lập ngoại lệ
 QUY-TAC mục 4. Tệp câu hỏi lệch mã băm đã khóa, thiếu thư viện (không tra được hiệu lực) hay không chạy được node →
 không đạt.
@@ -45,9 +48,12 @@ DUONG = ("tim_dieu", "tro_ly")
 # chống tụt: bộ cũ ≥ 17/25 (số đo rà soát 08/11); bộ mới ≥ 6/13, số đo lần đầu sau khi khóa (10/11/2026).
 # Bộ ba (12 câu viết mù, khóa 10/11/2026): anh Dũng chọn "chống tụt cả hai đường" — sàn là số đo lần đầu sau khi khóa:
 # tim_dieu 12/16, trợ lý chat 8/16. Nâng sàn khi công cụ tốt lên; hạ sàn phải lập ngoại lệ.
+# 11/11/2026: tim_dieu.py sửa theo chẩn đoán bộ ba → sàn bộ ba của tim_dieu nâng lên 16/16 (số đo sau sửa). Bộ bốn
+# (12 câu viết mù, khóa 11/11/2026): sàn chống tụt là số đo lần đầu sau khi khóa — tim_dieu 13/16 (bản trước khi sửa
+# đo trên cùng bộ: 12/16), trợ lý chat 6/16.
 NGUONG: dict[str, dict[str, tuple[str, float]]] = {
-    "tim_dieu": {"cu": ("so", 25), "moi": ("ty_le", 0.8), "ba": ("so", 12)},
-    "tro_ly": {"cu": ("so", 17), "moi": ("so", 6), "ba": ("so", 8)},
+    "tim_dieu": {"cu": ("so", 25), "moi": ("ty_le", 0.8), "ba": ("so", 16), "bon": ("so", 13)},
+    "tro_ly": {"cu": ("so", 17), "moi": ("so", 6), "ba": ("so", 8), "bon": ("so", 6)},
 }
 SO_NGUON_TRO_LY = 8  # TOP_K của docs/js/legal_ai.js
 
