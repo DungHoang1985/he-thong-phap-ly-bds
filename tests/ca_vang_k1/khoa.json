@@ -1,0 +1,54 @@
+{
+  "ghi_chu": "Khóa các ca vàng đợt K1 (lỗi S2 của rà soát kiến trúc 12/11/2026: mẫu «Luật + tên riêng» nuốt cả mệnh đề). Để ở tệp riêng theo lựa chọn của anh Dũng ngày 12/11/2026 («Tệp riêng»): không thêm vào tests/gold_set_citations.json nên Gate 3 (C4) không đếm; chấm ở tests/test_ten_luat_k1.py bằng cách khớp đúng đoạn. Đáp án viết từ nguyên văn và lưu Git trước khi sửa máy dẫn chiếu, trước khi xem kết quả máy trên các đoạn này (QUY-TAC mục 2.3).",
+  "nguoi_viet": "Claude (phiên K1)",
+  "ngay_viet": "2026-11-12",
+  "nguoi_duyet": "chưa duyệt — anh Dũng xem khi nghiệm thu K1",
+  "so_ca": 11,
+  "sha256_tep": "0bffac3b80cb605dfe84f1b321f0f711d81f980f3e3787991c20537d19f8e46a",
+  "ca": [
+    {
+      "id": "GOLD-K1-001",
+      "sha256": "8b15d4a7558ffc9f29932197547d5fa60a57c2273360add1bfcf8ba87a4254c7"
+    },
+    {
+      "id": "GOLD-K1-002",
+      "sha256": "f07e4d82fd86c8551cf124d270ba4d572e310e489964cd5a384fef3f21e57b3f"
+    },
+    {
+      "id": "GOLD-K1-003",
+      "sha256": "a82c0fc1c323f9912371a5af5c060446d5032402af8a8142c2d0fdbe3558f4a3"
+    },
+    {
+      "id": "GOLD-K1-004",
+      "sha256": "1e89edcb00e8d028e064732c487978e9a33b38240d3106ec09c4e64e39eb251b"
+    },
+    {
+      "id": "GOLD-K1-005",
+      "sha256": "2bfa1937f92b2f3c866996a1444cd1494df1746220a73b753813b692336652c6"
+    },
+    {
+      "id": "GOLD-K1-006",
+      "sha256": "97d4e1fe6f3fa3d2c73fa64d92e1c79521c83e65e3a8567a5cade09c01aad6bc"
+    },
+    {
+      "id": "GOLD-K1-007",
+      "sha256": "215fd5a53ec9585145445564e97acbf08c3f809e39691cde24b79ac1acfba1ef"
+    },
+    {
+      "id": "GOLD-K1-008",
+      "sha256": "2c5e601ef16ec98d58c6a19190e1ae0f092ebdcfa3da46d355f6d24c09e333e7"
+    },
+    {
+      "id": "GOLD-K1-009",
+      "sha256": "4a646fc00a32d0a9caf7339e5820eb55ea7cf9a9edfb023a27df197fc8173e57"
+    },
+    {
+      "id": "GOLD-K1-010",
+      "sha256": "e797b5c3fe996f5b739b680674bb948e31a3f8ae8654d5dac8ef2e346cae8bbf"
+    },
+    {
+      "id": "GOLD-K1-011",
+      "sha256": "22374ad05ee79b90cea97264d89096ee10f09d2dbc2ba96e747dc6ac462dc9be"
+    }
+  ]
+}
