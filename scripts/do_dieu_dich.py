@@ -13,7 +13,9 @@ Không gọi mô hình AI, không gọi mạng, không ghi vào cây mã nguồn
   - ba: 12 câu viết mù (người viết không xem công cụ tìm), lời thường của người làm nghề, duyệt 10/11/2026; đã được
     nhìn khi sửa tim_dieu.py ngày 11/11/2026 → từ đó chỉ dùng chống tụt;
   - bon: 12 câu viết mù, duyệt 11/11/2026, khóa băm và lưu Git sau khi phần sửa tim_dieu.py đã lưu Git và trước lần
-    chạy đầu → thước đo độc lập của lần sửa đó.
+    chạy đầu → thước đo độc lập của lần sửa đó;
+  - nam: 12 câu viết mù (có loại "Hỏi theo tên văn bản", "Điều dài"), duyệt 12/11/2026, khóa băm và lưu Git trước khi
+    sửa trợ lý chat (Đ2, Đ5, Đ6) → thước đo độc lập của các lần sửa trợ lý.
 Ngưỡng (anh Dũng chọn 10/11/2026, phương án "Chống tụt + 80% bộ mới") ở hằng NGUONG; đổi ngưỡng phải lập ngoại lệ
 QUY-TAC mục 4. Tệp câu hỏi lệch mã băm đã khóa, thiếu thư viện (không tra được hiệu lực) hay không chạy được node →
 không đạt.
@@ -51,9 +53,12 @@ DUONG = ("tim_dieu", "tro_ly")
 # 11/11/2026: tim_dieu.py sửa theo chẩn đoán bộ ba → sàn bộ ba của tim_dieu nâng lên 16/16 (số đo sau sửa). Bộ bốn
 # (12 câu viết mù, khóa 11/11/2026): sàn chống tụt là số đo lần đầu sau khi khóa — tim_dieu 13/16 (bản trước khi sửa
 # đo trên cùng bộ: 12/16), trợ lý chat 6/16.
+# 12/11/2026, Đ2 (nhãn và tên văn bản của trợ lý lấy từ chỉ mục). Bộ năm (12 câu viết mù, khóa 12/11/2026 trước khi sửa
+# trợ lý): sàn chống tụt là số đo lần đầu sau khi khóa — tim_dieu 13/14, trợ lý chat 7/14 (trước và sau Đ2 như nhau;
+# Đ2 không đổi số Điều đích lọt ở bộ nào). Nâng sàn trợ lý sau Đ5, Đ6 theo số đo.
 NGUONG: dict[str, dict[str, tuple[str, float]]] = {
-    "tim_dieu": {"cu": ("so", 25), "moi": ("ty_le", 0.8), "ba": ("so", 16), "bon": ("so", 13)},
-    "tro_ly": {"cu": ("so", 17), "moi": ("so", 6), "ba": ("so", 8), "bon": ("so", 6)},
+    "tim_dieu": {"cu": ("so", 25), "moi": ("ty_le", 0.8), "ba": ("so", 16), "bon": ("so", 13), "nam": ("so", 13)},
+    "tro_ly": {"cu": ("so", 17), "moi": ("so", 6), "ba": ("so", 8), "bon": ("so", 6), "nam": ("so", 7)},
 }
 SO_NGUON_TRO_LY = 8  # TOP_K của docs/js/legal_ai.js
 

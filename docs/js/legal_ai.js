@@ -82,22 +82,101 @@
   }
   const store = { local: makeStore('localStorage'), session: makeStore('sessionStorage') };
 
-  const DOC_LABELS = {
-    'L143-2025-QH15': 'Luật Đầu tư 143/2025/QH15',
-    'ND96-2026-CP': 'Nghị định 96/2026/NĐ-CP',
-    'TT55-2026-BTC': 'Thông tư 55/2026/TT-BTC'
-  };
+  // Đ2 (rà soát 08/11/2026): tên, nhãn và cách gọi của từng văn bản lấy từ bảng `van_ban` của chỉ mục
+  // (scripts/render_md.py sinh lúc dựng từ registry) — không ghi tay ở đây.
+  let VAN_BAN = null;
 
-  const SYSTEM_PROMPT = [
-    'Bạn là trợ lý tra cứu pháp luật đầu tư Việt Nam, trả lời bằng tiếng Việt.',
-    'Bạn CHỈ được dựa vào các đoạn "NGUỒN" trong phần NGỮ CẢNH của mỗi câu hỏi. Tuyệt đối không bịa điều, khoản hay số liệu.',
-    'Nếu ngữ cảnh không đủ để trả lời, hãy nói rõ là chưa tìm thấy quy định trong các văn bản hiện có và gợi ý người dùng đặt câu hỏi cụ thể hơn.',
-    'Mỗi ý quan trọng phải kèm trích dẫn dưới dạng hyperlink Markdown [Điều X Khoản Y — tên văn bản](LINK), trong đó LINK phải COPY NGUYÊN VĂN từ dòng "LINK:" của nguồn tương ứng. Không tự chế hay sửa đường dẫn.',
-    'Chỉ trích Khoản/Điểm khi thấy rõ trong nội dung nguồn; nếu không chắc, chỉ trích đến cấp Điều.',
-    'Nguồn là nguyên văn khi ban hành, không kèm tình trạng hiệu lực hay sửa đổi: không khẳng định một quy định đang có hiệu lực; nếu các nguồn mâu thuẫn hoặc có văn bản sửa đổi, nêu rõ và để người dùng kiểm tra.',
-    'Trình bày ngắn gọn, ưu tiên danh sách gạch đầu dòng. Khi các văn bản liên quan (Luật, Nghị định hướng dẫn, Thông tư biểu mẫu), nêu rõ mối liên hệ.',
-    'Kết thúc bằng một dòng nhắc ngắn: đây là thông tin tra cứu tham khảo, cần đối chiếu văn bản gốc.'
-  ].join('\n');
+  /** Chuỗi để so tên văn bản: bỏ dấu, chữ thường, mọi dấu câu thành một khoảng trắng. */
+  function chuanTen(s) {
+    return tokenize(stripVN(s)).join(' ');
+  }
+
+  function getVanBan() {
+    if (VAN_BAN) return VAN_BAN;
+    const g = typeof window !== 'undefined' ? window : globalThis;
+    const raw = (g.__SEARCH_INDEX__ && g.__SEARCH_INDEX__.van_ban) || [];
+    const ds = raw.filter(v => v && v.doc_id && v.nhan).map(v => ({
+      doc_id: v.doc_id,
+      nhan: v.nhan,
+      ten: v.ten || v.nhan,
+      ngoai: !!v.ngoai, // văn bản chưa nạp vào chỉ mục: chỉ dùng để khỏi nhận nhầm, không ghi nhãn, không ưu tiên
+      goi: Array.from(new Set((v.ten_goi || []).map(chuanTen).filter(Boolean)))
+    }));
+    // Một cách gọi trùng ở hai văn bản của chỉ mục thì không dùng để nhận (không đoán văn bản nào).
+    const trong = ds.filter(v => !v.ngoai);
+    const dem = {};
+    trong.forEach(v => v.goi.forEach(x => { dem[x] = (dem[x] || 0) + 1; }));
+    const theoMa = {};
+    trong.forEach(v => { v.goi = v.goi.filter(x => dem[x] === 1); });
+    trong.forEach(v => { theoMa[v.doc_id] = v; });
+    VAN_BAN = { ds, trong, theoMa };
+    return VAN_BAN;
+  }
+
+  /** Nhãn gửi cho AI và hiện ở ô nguồn: "<tên văn bản> (<số hiệu>)"; văn bản không có trong bảng thì trả mã. */
+  function nhanVanBan(doc_id) {
+    const v = getVanBan().theoMa[doc_id];
+    return v ? v.nhan : doc_id;
+  }
+
+  /**
+   * Văn bản được gọi tên trong câu hỏi (theo tên, tên gọi tắt, bí danh, số hiệu). Hai chốt chống nhận nhầm:
+   *  - cách gọi nằm lọt trong một cách gọi dài hơn của văn bản khác thì bỏ ("Luật Đầu tư" trong "Luật Đầu tư công");
+   *  - ngay sau cách gọi là năm hoặc số hiệu mà không thuộc cách gọi đó thì bỏ (người hỏi đang gọi một văn bản khác
+   *    cùng tên, ví dụ luật cùng tên của năm khác).
+   */
+  function nhanRaVanBan(question) {
+    const s = ' ' + chuanTen(question) + ' ';
+    const khop = [];
+    for (const v of getVanBan().ds) {
+      for (const g of v.goi) {
+        let i = s.indexOf(' ' + g + ' ');
+        while (i !== -1) {
+          const cuoi = i + g.length + 1;
+          if (!/^ (nam )?(so )?\d/.test(s.slice(cuoi))) khop.push({ doc_id: v.doc_id, ngoai: v.ngoai, dau: i, cuoi: cuoi });
+          i = s.indexOf(' ' + g + ' ', i + 1);
+        }
+      }
+    }
+    const ra = new Set();
+    for (const k of khop) {
+      const biTrum = khop.some(o => o.doc_id !== k.doc_id && o.dau <= k.dau && o.cuoi >= k.cuoi &&
+        (o.cuoi - o.dau) > (k.cuoi - k.dau));
+      if (!biTrum && !k.ngoai) ra.add(k.doc_id);
+    }
+    return ra;
+  }
+
+  /** Lời dặn hệ thống; danh sách văn bản sinh từ bảng `van_ban`. */
+  function systemPrompt() {
+    const vb = getVanBan().trong;
+    const dong = ['Bạn là trợ lý tra cứu văn bản pháp luật Việt Nam, trả lời bằng tiếng Việt.'];
+    if (vb.length) {
+      dong.push('Hệ thống hiện có ' + vb.length + ' văn bản: ' + vb.map(v => v.nhan).join('; ') + '.');
+      dong.push('Dòng tiêu đề của mỗi "NGUỒN" ghi tên và số hiệu văn bản. Các văn bản có tên gần giống nhau là những văn bản khác nhau: khi trích dẫn ghi đúng tên văn bản của nguồn, không lấy quy định của văn bản này để trả lời cho văn bản khác.');
+      dong.push('Nếu người dùng hỏi về một văn bản không có trong danh sách trên, nói rõ hệ thống chưa có văn bản đó.');
+    }
+    return dong.concat([
+      'Bạn CHỈ được dựa vào các đoạn "NGUỒN" trong phần NGỮ CẢNH của mỗi câu hỏi. Tuyệt đối không bịa điều, khoản hay số liệu.',
+      'Nếu ngữ cảnh không đủ để trả lời, hãy nói rõ là chưa tìm thấy quy định trong các văn bản hiện có và gợi ý người dùng đặt câu hỏi cụ thể hơn.',
+      'Mỗi ý quan trọng phải kèm trích dẫn dưới dạng hyperlink Markdown [Điều X Khoản Y — tên văn bản](LINK), trong đó LINK phải COPY NGUYÊN VĂN từ dòng "LINK:" của nguồn tương ứng. Không tự chế hay sửa đường dẫn.',
+      'Chỉ trích Khoản/Điểm khi thấy rõ trong nội dung nguồn; nếu không chắc, chỉ trích đến cấp Điều.',
+      'Nguồn là nguyên văn khi ban hành, không kèm tình trạng hiệu lực hay sửa đổi: không khẳng định một quy định đang có hiệu lực; nếu các nguồn mâu thuẫn hoặc có văn bản sửa đổi, nêu rõ và để người dùng kiểm tra.',
+      'Trình bày ngắn gọn, ưu tiên danh sách gạch đầu dòng. Khi các văn bản liên quan (Luật, Nghị định hướng dẫn, Thông tư biểu mẫu), nêu rõ mối liên hệ.',
+      'Kết thúc bằng một dòng nhắc ngắn: đây là thông tin tra cứu tham khảo, cần đối chiếu văn bản gốc.'
+    ]).join('\n');
+  }
+
+  /** Lời chào: số văn bản và vài tên ngắn, sinh từ bảng `van_ban`. */
+  function loiChao() {
+    const vb = getVanBan().trong;
+    if (!vb.length) return 'Xin chào! Tôi trả lời dựa trên các văn bản trong hệ thống, kèm liên kết đến đúng Điều/Khoản.';
+    const ngan = vb.map(v => v.ten).filter(t => t.length <= 45);
+    const neu = ngan.slice(0, 6);
+    return 'Xin chào! Tôi trả lời dựa trên ' + vb.length + ' văn bản trong hệ thống' +
+      (neu.length ? ' (' + neu.join(', ') + (vb.length > neu.length ? ' và các văn bản khác' : '') + ')' : '') +
+      ', kèm liên kết đến đúng Điều/Khoản.';
+  }
 
   // ── Text helpers ─────────────────────────────────────────────────────────
   /** Lowercase + strip Vietnamese diacritics; keeps string length (so positions align). */
@@ -174,10 +253,7 @@
     let m;
     while ((m = re.exec(nq))) dieuRefs.push(m[1]);
 
-    const docHints = new Set();
-    if (/luat dau tu|\b143\b/.test(nq)) docHints.add('L143-2025-QH15');
-    if (/nghi dinh|\b96\b/.test(nq)) docHints.add('ND96-2026-CP');
-    if (/thong tu|\b55\b/.test(nq)) docHints.add('TT55-2026-BTC');
+    const docHints = nhanRaVanBan(question);
 
     return { tokens, bigrams, dieuRefs, docHints };
   }
@@ -206,10 +282,13 @@
     let score = titleScore + textScore / Math.log2(2 + d.nx.length / 1500);
     score += (matched / q.tokens.length) * 60;
 
+    // Đ2: văn bản được gọi tên trong câu hỏi được ưu tiên; "Điều N" của đúng văn bản đó đứng trên "Điều N" của
+    // các văn bản khác.
+    const dungVanBan = q.docHints.has(d.doc_id);
     for (const ref of q.dieuRefs) {
-      if (new RegExp('^dieu\\s+' + ref + '(?![a-z0-9])').test(d.nt)) score += 200;
+      if (new RegExp('^dieu\\s+' + ref + '(?![a-z0-9])').test(d.nt)) score += dungVanBan ? 500 : 200;
     }
-    if (q.docHints.has(d.doc_id)) score += 25;
+    if (dungVanBan) score += 60;
     return score;
   }
 
@@ -273,7 +352,7 @@
     const parts = [];
     let total = 0;
     hits.forEach((h, i) => {
-      const label = DOC_LABELS[h.doc_id] || h.doc_id;
+      const label = nhanVanBan(h.doc_id);
       const block =
         '### NGUỒN ' + (i + 1) + ': ' + label + ' — ' + h.title + '\n' +
         'LINK: ' + buildUrl(base, h.location) + '\n' +
@@ -353,7 +432,7 @@
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
         signal: ctrl.signal,
         body: JSON.stringify({
-          system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+          system_instruction: { parts: [{ text: systemPrompt() }] },
           contents: history.concat([{ role: 'user', parts: [{ text: userText }] }]),
           generationConfig: { temperature: 0.2 }
         })
@@ -405,7 +484,7 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
     const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
     let res;
     try {
-      const msgs = [{ role: 'system', content: SYSTEM_PROMPT }];
+      const msgs = [{ role: 'system', content: systemPrompt() }];
       for (const m of history) {
         msgs.push({ role: m.role === 'model' ? 'assistant' : 'user', content: m.parts[0].text });
       }
@@ -502,10 +581,7 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
     box.innerHTML = '';
     if (!messages.length) {
       const welcome = el('div', { class: 'lai-msg lai-ai lai-welcome' });
-      welcome.innerHTML =
-        '<p>Xin chào! Tôi trả lời dựa trên <strong>Luật Đầu tư 143/2025/QH15</strong>, ' +
-        '<strong>Nghị định 96/2026/NĐ-CP</strong> và <strong>Thông tư 55/2026/TT-BTC</strong> trong hệ thống, ' +
-        'kèm liên kết đến đúng Điều/Khoản.</p><p>Ví dụ bạn có thể hỏi:</p>';
+      welcome.innerHTML = '<p>' + escapeHtml(loiChao()) + '</p><p>Ví dụ bạn có thể hỏi:</p>';
       const chips = el('div', { class: 'lai-chips' });
       [
         'Thủ tục cấp Giấy chứng nhận đăng ký đầu tư gồm những bước nào?',
@@ -612,7 +688,7 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
           sources: hits.map(h => ({
             url: buildUrl(base, h.location),
             label: shortLabel(h.doc_id, h.title),
-            title: (DOC_LABELS[h.doc_id] || h.doc_id) + ' — ' + h.title
+            title: nhanVanBan(h.doc_id) + ' — ' + h.title
           }))
         });
       }
@@ -756,7 +832,7 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
   }
 
   // ── Exports & bootstrap ──────────────────────────────────────────────────
-  const api = { stripVN, extractQuery, retrieve, buildContext, buildUrl, renderMarkdown, isSafeUrl, classifyHttpError, SYSTEM_PROMPT, CANH_BAO_DU_AN,
+  const api = { stripVN, extractQuery, retrieve, buildContext, buildUrl, renderMarkdown, isSafeUrl, classifyHttpError, systemPrompt, loiChao, nhanVanBan, nhanRaVanBan, CANH_BAO_DU_AN,
     OR_MODELS, chonMoHinhOpenRouter, GIOI_HAN_HIEU_LUC };
   if (typeof window !== 'undefined') window.LegalAI = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

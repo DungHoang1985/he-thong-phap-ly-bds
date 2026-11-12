@@ -450,12 +450,60 @@ def collect_node_plain_text(node: dict) -> list:
     return texts
 
 
-def generate_search_index(data_docs_dir: Path, output_file: Path):
+TU_LOAI_VAN_BAN = {"LUAT": "Luật", "NGHI_DINH": "Nghị định", "THONG_TU": "Thông tư", "NGHI_QUYET": "Nghị quyết",
+                    "QUYET_DINH": "Quyết định"}
+
+
+def bang_van_ban(registry: dict, doc_ids: list[str]) -> list[dict]:
+    """Đ2 (rà soát 08/11/2026): bảng tên các văn bản có trong chỉ mục, sinh từ registry (thẻ + bi_danh.json),
+    để trợ lý chat ghi nhãn nguồn và nhận tên văn bản trong câu hỏi — không ghi tay trong legal_ai.js.
+
+    Mỗi dòng: doc_id, nhan ("<tên> (<số hiệu>)"), ten (tên văn bản), ten_goi (các cách gọi: tên, tên gọi tắt,
+    bí danh, số hiệu, "<loại> [số] <số hiệu>", "<loại> [số] <số/năm>", "<tên> [năm] <năm>" với tên ngắn).
+    Văn bản có trong chỉ mục mà thiếu ở registry hoặc thiếu tên, số hiệu → báo lỗi (không sinh nhãn rỗng).
+    Sau các văn bản của chỉ mục là các văn bản khác của registry (chưa nạp vào chỉ mục), mang "ngoai": true —
+    trợ lý chỉ dùng để khỏi nhận nhầm một văn bản ngoài chỉ mục thành văn bản có tên gần giống trong chỉ mục."""
+    theo_ma = {d["doc_id"]: d for d in registry.get("documents", [])}
+    ra = []
+    for doc_id in [*doc_ids, *sorted(m for m in theo_ma if m not in set(doc_ids))]:
+        ngoai = doc_id not in doc_ids
+        d = theo_ma.get(doc_id)
+        if d is None:
+            raise ValueError(f"bang_van_ban: {doc_id} có trong chỉ mục nhưng không có trong registry")
+        ten = (d.get("title") or "").strip()
+        so = (d.get("official_number") or d.get("number") or "").strip()
+        if not ten or not so:
+            if ngoai:
+                continue
+            raise ValueError(f"bang_van_ban: {doc_id} thiếu tên hoặc số hiệu trong registry")
+        loai = TU_LOAI_VAN_BAN.get(d.get("type", ""), "")
+        goi = [ten, *d.get("short_names", []), *d.get("aliases", []), so]
+        m = re.match(r"^(\d+)/(\d{4})/", so)
+        if loai:
+            goi += [f"{loai} {so}", f"{loai} số {so}"]
+            if m:
+                goi += [f"{loai} {m.group(1)}/{m.group(2)}", f"{loai} số {m.group(1)}/{m.group(2)}"]
+        if m and len(ten) <= 60:
+            goi += [f"{ten} {m.group(2)}", f"{ten} năm {m.group(2)}"]
+        ten_goi = []
+        for g in goi:
+            g = g.strip()
+            if g and g not in ten_goi:
+                ten_goi.append(g)
+        ra.append({"doc_id": doc_id, "nhan": f"{ten} ({so})", "ten": ten, "ten_goi": ten_goi,
+                   **({"ngoai": True} if ngoai else {})})
+    return ra
+
+
+def generate_search_index(data_docs_dir: Path, output_file: Path, registry: dict | None = None):
     """
-    Generate docs/js/search_index.js with window.__SEARCH_INDEX__ = { "docs": [...] }
-    containing all 3 documents for genuine offline full-text search on file:// protocol.
+    Generate docs/js/search_index.js with window.__SEARCH_INDEX__ = { "docs": [...], "van_ban": [...] }
+    for genuine offline full-text search on file:// protocol. "van_ban": bảng tên văn bản (bang_van_ban).
     """
+    if registry is None:
+        registry = load_json(REGISTRY_FILE)
     search_docs = []
+    ma_van_ban = []
 
     # 1. Portal index entry
     search_docs.append({
@@ -472,6 +520,7 @@ def generate_search_index(data_docs_dir: Path, output_file: Path):
         title = doc_data.get("title", doc_id)
         doc_type = doc_data.get("type", "")
         number = doc_data.get("official_number", "")
+        ma_van_ban.append(doc_id)
 
         # Document root entry
         search_docs.append({
@@ -545,7 +594,7 @@ def generate_search_index(data_docs_dir: Path, output_file: Path):
             process_node(n)
 
     output_file.parent.mkdir(parents=True, exist_ok=True)
-    payload = {"docs": search_docs}
+    payload = {"docs": search_docs, "van_ban": bang_van_ban(registry, ma_van_ban)}
     js_content = f"window.__SEARCH_INDEX__ = {json.dumps(payload, ensure_ascii=False)};\n"
     output_file.write_text(js_content, encoding="utf-8")
     print(f"Generated search index with {len(search_docs)} entries at {output_file}")
@@ -615,7 +664,7 @@ def main():
 
     search_index_js = DOCS_DIR / "js" / "search_index.js"
     print("Generating search index...")
-    generate_search_index(DATA_DOCS_DIR, search_index_js)
+    generate_search_index(DATA_DOCS_DIR, search_index_js, registry_data)
 
     print("Done. Now run: .venv\\Scripts\\mkdocs.exe build")
 

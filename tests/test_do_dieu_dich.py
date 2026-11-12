@@ -84,9 +84,10 @@ def ngu_canh_tro_ly(bo_that):
 # ------------------------------------------------------------------ chạy thật
 
 def test_that_hai_bo_khop_khoa_du_cau_du_dich(bo_that):
-    assert {t: len(b["cau"]) for t, b in bo_that.items()} == {"ba": 12, "bon": 12, "cu": 16, "moi": 10}
-    assert {t: sum(len(q["dich"]) for q in b["cau"]) for t, b in bo_that.items()} == {"ba": 16, "bon": 16, "cu": 25, "moi": 13}
-    assert {t: b["ngay"].isoformat() for t, b in bo_that.items()} == {"ba": "2026-11-10", "bon": "2026-11-11", "cu": "2026-11-08", "moi": "2026-11-10"}
+    assert {t: len(b["cau"]) for t, b in bo_that.items()} == {"ba": 12, "bon": 12, "cu": 16, "moi": 10, "nam": 12}
+    assert {t: sum(len(q["dich"]) for q in b["cau"]) for t, b in bo_that.items()} == {"ba": 16, "bon": 16, "cu": 25, "moi": 13, "nam": 14}
+    assert {t: b["ngay"].isoformat() for t, b in bo_that.items()} == {"ba": "2026-11-10", "bon": "2026-11-11", "cu": "2026-11-08", "moi": "2026-11-10",
+                                                                         "nam": "2026-11-12"}
     assert all(b["nguoi_duyet"] == "Dũng" for b in bo_that.values())
 
 
@@ -103,6 +104,7 @@ def test_that_ca_hai_duong_dat_nguong_tren_ca_hai_bo(kho_that):
     assert bc["bo"]["cu"]["tro_ly"]["lot"] >= 17 and bc["bo"]["moi"]["tro_ly"]["lot"] >= 6
     assert bc["bo"]["ba"]["tim_dieu"]["lot"] == 16 and bc["bo"]["ba"]["tro_ly"]["lot"] >= 8 and bc["bo"]["ba"]["tim_dieu"]["tong"] == 16
     assert bc["bo"]["bon"]["tim_dieu"]["lot"] >= 13 and bc["bo"]["bon"]["tro_ly"]["lot"] >= 6 and bc["bo"]["bon"]["tim_dieu"]["tong"] == 16
+    assert bc["bo"]["nam"]["tim_dieu"]["lot"] >= 13 and bc["bo"]["nam"]["tro_ly"]["lot"] >= 7 and bc["bo"]["nam"]["tim_dieu"]["tong"] == 14
 
 
 def test_that_chay_dong_lenh():
@@ -110,15 +112,17 @@ def test_that_chay_dong_lenh():
                        capture_output=True, timeout=600, check=False)
     assert r.returncode == 0, r.stderr.decode("utf-8", "replace")[-800:]
     bc = json.loads(r.stdout.decode("utf-8"))
-    assert bc["dat"] is True and set(bc["bo"]) == {"ba", "bon", "cu", "moi"}
+    assert bc["dat"] is True and set(bc["bo"]) == {"ba", "bon", "cu", "moi", "nam"}
 
 
 def test_nguong_la_muc_anh_dung_chon_va_khop_quy_tac():
-    assert dd.NGUONG == {"tim_dieu": {"cu": ("so", 25), "moi": ("ty_le", 0.8), "ba": ("so", 16), "bon": ("so", 13)},
-                         "tro_ly": {"cu": ("so", 17), "moi": ("so", 6), "ba": ("so", 8), "bon": ("so", 6)}}
+    assert dd.NGUONG == {"tim_dieu": {"cu": ("so", 25), "moi": ("ty_le", 0.8), "ba": ("so", 16), "bon": ("so", 13),
+                                      "nam": ("so", 13)},
+                         "tro_ly": {"cu": ("so", 17), "moi": ("so", 6), "ba": ("so", 8), "bon": ("so", 6), "nam": ("so", 7)}}
     s = (ROOT / "QUY-TAC.md").read_text(encoding="utf-8")
     dong = next(d for d in s.splitlines() if d.startswith("| B8 |"))
-    assert all(x in dong for x in ("25/25", "≥ 80%", "bộ ba 16/16", "bộ bốn ≥ 13/16", "≥ 17/25", "≥ 6/13", "≥ 8/16", "bộ bốn ≥ 6/16"))
+    assert all(x in dong for x in ("25/25", "≥ 80%", "bộ ba 16/16", "bộ bốn ≥ 13/16", "≥ 17/25", "≥ 6/13", "≥ 8/16", "bộ bốn ≥ 6/16",
+                                 "bộ năm ≥ 13/14", "bộ năm ≥ 7/14"))
 
 
 # ------------------------------------------------------------------ đếm, ngưỡng
@@ -204,7 +208,7 @@ def test_dot_bien_khong_co_tep_khoa_la_khong_dat(tmp_path):
 def test_dot_bien_cong_cu_tim_tra_rong_la_khong_dat(tmp_path):
     bc = dd.kiem(goc_tam(tmp_path), kho_tim=KhoRong(), tro_ly=du_dich)
     assert bc["dat"] is False and bc["bo"]["cu"]["tim_dieu"]["lot"] == 0 and bc["bo"]["cu"]["tro_ly"]["dat"] is True
-    assert len(bc["loi"]) == len(dd.NGUONG["tim_dieu"]) == 4
+    assert len(bc["loi"]) == len(dd.NGUONG["tim_dieu"]) == 5
 
 
 def test_dot_bien_bo_nhan_ten_van_ban_thi_bo_cu_tut(kho_that, monkeypatch):
