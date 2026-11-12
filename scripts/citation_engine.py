@@ -1110,15 +1110,14 @@ class CitationEngine:
             "_target_meta": target_meta,
         }
 
-    def process_document(self, doc_id: str) -> list[dict[str, Any]]:
-        """Processes all paragraphs and tables of a single document."""
+    def cac_doan_nhac(self, doc_id: str):
+        """Stage 1 trên cả văn bản: từng đoạn nhắc dò được, kèm vị trí ô bảng (None nếu ngoài bảng) và cite_id.
+        Dùng chung cho process_document và phép kiểm độ phủ của công đoạn AUDIT (kiem_do_phu)."""
         doc_data = self.canonical_docs.get(doc_id)
         if not doc_data:
-            return []
+            return
 
-        all_citations: list[dict[str, Any]] = []
-
-        def walk_node(node: dict[str, Any]) -> None:
+        def walk_node(node: dict[str, Any]):
             cid = node.get("canonical_id") or node.get("id")
             for b_idx, block in enumerate(node.get("blocks", [])):
                 if block.get("noi_cong_bao"):  # đầu số báo, dòng chuyển số: không phải nội dung văn bản
@@ -1126,33 +1125,35 @@ class CitationEngine:
                 if block.get("kind") == "para":
                     text = block.get("text", "")
                     if text:
-                        mentions = self.detect_and_normalize(text, cid, b_idx)
-                        for m in mentions:
-                            cite_record = self.resolve_and_validate(m, doc_id)
-                            all_citations.append(cite_record)
+                        for m in self.detect_and_normalize(text, cid, b_idx):
+                            yield m, None, self.compute_cite_id(cid, b_idx, m["start"], m["end"])
                 elif block.get("kind") == "table":
                     for r_idx, row in enumerate(block.get("rows", [])):
                         for c_idx, cell in enumerate(row.get("cells", [])):
                             for cb_idx, cb in enumerate(cell.get("blocks", [])):
                                 if cb.get("kind") == "para" and cb.get("text"):
-                                    mentions = self.detect_and_normalize(cb["text"], cid, b_idx)
-                                    for m in mentions:
-                                        cite_record = self.resolve_and_validate(m, doc_id)
-                                        # FIX: record the cell so the renderer can place the link
-                                        cite_record["source"]["cell"] = [r_idx, c_idx, cb_idx]
+                                    for m in self.detect_and_normalize(cb["text"], cid, b_idx):
                                         # cite_id must identify the mention uniquely: include the cell
-                                        cite_record["cite_id"] = self.compute_cite_id(
-                                            cid, b_idx, cite_record["source"]["start"],
-                                            cite_record["source"]["end"], cell=(r_idx, c_idx, cb_idx),
-                                        )
-                                        all_citations.append(cite_record)
+                                        vi_tri = (r_idx, c_idx, cb_idx)
+                                        yield m, vi_tri, self.compute_cite_id(cid, b_idx, m["start"], m["end"],
+                                                                              cell=vi_tri)
 
             for child in node.get("children", []):
-                walk_node(child)
+                yield from walk_node(child)
 
         for top_node in doc_data.get("nodes", []):
-            walk_node(top_node)
+            yield from walk_node(top_node)
 
+    def process_document(self, doc_id: str) -> list[dict[str, Any]]:
+        """Processes all paragraphs and tables of a single document."""
+        all_citations: list[dict[str, Any]] = []
+        for m, vi_tri, cite_id in self.cac_doan_nhac(doc_id):
+            cite_record = self.resolve_and_validate(m, doc_id)
+            if vi_tri is not None:
+                # FIX: record the cell so the renderer can place the link
+                cite_record["source"]["cell"] = list(vi_tri)
+                cite_record["cite_id"] = cite_id
+            all_citations.append(cite_record)
         return all_citations
 
     def process_all(self) -> list[dict[str, Any]]:
@@ -1322,6 +1323,136 @@ class CitationEngine:
             json.dump({"total": len(unresolved), "unresolved": unresolved}, f, ensure_ascii=False, indent=2)
 
 
+TRANG_THAI_HOP_LE = ("VALIDATED", "SAME_DOC_DEFAULT", "AMBIGUOUS", "UNRESOLVED", "NOT_A_CITATION")
+TRANG_THAI_KHONG_DICH = ("AMBIGUOUS", "UNRESOLVED", "NOT_A_CITATION")
+
+
+def kiem_do_phu(engine: "CitationEngine", output_dir: Path, toi_da_mau: int = 5) -> dict[str, Any]:
+    """Công đoạn AUDIT (v2.1 §20): kiểm dữ liệu dẫn chiếu ĐÃ GHI ở output_dir (đọc lại từ tệp).
+
+    Lỗi S4 của rà soát kiến trúc 12/11/2026: `--coverage-audit` chỉ chạy lại công đoạn CITE, không có điều kiện
+    hỏng. Nay kiểm (mỗi dòng lỗi một vi phạm; có lỗi → không đạt, main() thoát mã 1):
+      1. Độ phủ: dò lại mọi đoạn nhắc trong kho ngữ liệu (Stage 1) — mỗi đoạn dò được phải có đúng một bản ghi
+         trong citations.json (không rơi đoạn nhắc), mỗi bản ghi phải ứng với một đoạn dò được (không bản ghi thừa);
+         tổng và số theo trạng thái ở metadata khớp số bản ghi; cite_id không trùng; trạng thái cuối hợp lệ.
+      2. Không mồ côi: nút nguồn của mọi bản ghi và nút đích của mọi dẫn chiếu VALIDATED có trong kho ngữ liệu
+         (kể cả đích do người duyệt ghi ở review_decisions.json); VALIDATED phải có đích; AMBIGUOUS, UNRESOLVED,
+         NOT_A_CITATION không được có đích.
+      3. Đồ thị khớp bản ghi: các cạnh, dẫn chiếu ngược của citation_graph.json đúng bằng đồ thị dựng lại từ
+         citations.json; mọi đầu cạnh là nút có thật.
+      4. Hàng chờ khớp: review_queue (AMBIGUOUS), candidate_queue (SAME_DOC_DEFAULT), unresolved_docs (UNRESOLVED).
+    """
+    loi: list[str] = []
+    so_lieu: dict[str, Any] = {}
+
+    def doc(tep: Path) -> Any:
+        try:
+            return json.loads(tep.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            loi.append(f"không đọc được {tep.name}: {exc}")
+            return None
+
+    def mau(ds: list[Any]) -> str:
+        return ", ".join(str(x) for x in ds[:toi_da_mau]) + (" …" if len(ds) > toi_da_mau else "")
+
+    output_dir = Path(output_dir)
+    du_lieu = doc(output_dir / "citations.json")
+    do_thi = doc(output_dir / "citation_graph.json")
+    if not isinstance(du_lieu, dict) or not isinstance(du_lieu.get("citations"), list):
+        loi.append("citations.json thiếu danh sách 'citations'")
+        return {"dat": False, "loi": loi, "so_lieu": so_lieu}
+    ban_ghi = du_lieu["citations"]
+    meta = du_lieu.get("metadata") or {}
+
+    # 1. Độ phủ
+    do_duoc: dict[str, str] = {}
+    for doc_id in sorted(engine.canonical_docs.keys()):
+        for m, _vi_tri, cite_id in engine.cac_doan_nhac(doc_id):
+            do_duoc[cite_id] = f"{m['source_node']} «{m['raw_text'][:60]}»"
+    dem_id: dict[str, int] = {}
+    for c in ban_ghi:
+        dem_id[str(c.get("cite_id"))] = dem_id.get(str(c.get("cite_id")), 0) + 1
+    trung = sorted(k for k, v in dem_id.items() if v > 1)
+    roi = sorted(set(do_duoc) - set(dem_id))
+    thua = sorted(set(dem_id) - set(do_duoc))
+    if trung:
+        loi.append(f"{len(trung)} cite_id trùng trong citations.json: {mau(trung)}")
+    if roi:
+        loi.append(f"rơi {len(roi)} đoạn nhắc (dò được nhưng không có bản ghi): {mau([do_duoc[k] for k in roi])}")
+    if thua:
+        loi.append(f"{len(thua)} bản ghi thừa (không ứng với đoạn nhắc nào dò được): {mau(thua)}")
+    if meta.get("total_citations") != len(ban_ghi):
+        loi.append(f"metadata ghi {meta.get('total_citations')} dẫn chiếu, tệp có {len(ban_ghi)} bản ghi")
+    theo_trang_thai = {t: sum(1 for c in ban_ghi if c.get("status") == t) for t in TRANG_THAI_HOP_LE}
+    if (meta.get("by_status") or {}) != theo_trang_thai:
+        loi.append(f"metadata by_status {meta.get('by_status')} khác số đếm lại {theo_trang_thai}")
+    la = [str(c.get("cite_id")) for c in ban_ghi if c.get("status") not in TRANG_THAI_HOP_LE]
+    if la:
+        loi.append(f"{len(la)} bản ghi không có trạng thái cuối hợp lệ: {mau(la)}")
+
+    # 2. Không mồ côi
+    nut = engine.all_nodes
+    nguon_mo_coi = sorted({str((c.get("source") or {}).get("node")) for c in ban_ghi
+                           if (c.get("source") or {}).get("node") not in nut})
+    if nguon_mo_coi:
+        loi.append(f"{len(nguon_mo_coi)} nút nguồn mồ côi (không có trong kho ngữ liệu): {mau(nguon_mo_coi)}")
+    dich_mo_coi = sorted({f"{c.get('cite_id')}→{t}" for c in ban_ghi if c.get("status") == "VALIDATED"
+                          for t in c.get("targets") or [] if t not in nut})
+    if dich_mo_coi:
+        loi.append(f"{len(dich_mo_coi)} nút đích mồ côi của dẫn chiếu VALIDATED: {mau(dich_mo_coi)}")
+    khong_dich = [str(c.get("cite_id")) for c in ban_ghi if c.get("status") == "VALIDATED" and not c.get("targets")]
+    if khong_dich:
+        loi.append(f"{len(khong_dich)} dẫn chiếu VALIDATED không có đích: {mau(khong_dich)}")
+    co_dich = [str(c.get("cite_id")) for c in ban_ghi if c.get("status") in TRANG_THAI_KHONG_DICH and c.get("targets")]
+    if co_dich:
+        loi.append(f"{len(co_dich)} dẫn chiếu không liên kết (AMBIGUOUS/UNRESOLVED/NOT_A_CITATION) lại có đích: "
+                   f"{mau(co_dich)}")
+
+    # 3. Đồ thị khớp bản ghi
+    so_canh = 0
+    if isinstance(do_thi, dict) and isinstance(do_thi.get("edges"), list):
+        def khoa_canh(ds: list[dict[str, Any]]) -> list[tuple[str, str, str]]:
+            return sorted((str(e.get("source")), str(e.get("target")), str(e.get("cite_id"))) for e in ds)
+
+        canh = do_thi["edges"]
+        so_canh = len(canh)
+        hop_le = [c for c in ban_ghi if isinstance(c.get("source"), dict) and c.get("cite_id")]
+        dung_lai = khoa_canh(engine.generate_graph(hop_le)["edges"])
+        if khoa_canh(canh) != dung_lai:
+            thieu = sorted(set(dung_lai) - set(khoa_canh(canh)))
+            du = sorted(set(khoa_canh(canh)) - set(dung_lai))
+            loi.append(f"cạnh đồ thị khác bản ghi: thiếu {len(thieu)} ({mau(thieu)}), thừa {len(du)} ({mau(du)}); "
+                       f"đồ thị {len(canh)} cạnh, dựng lại từ bản ghi {len(dung_lai)}")
+        dau_mo_coi = sorted({str(x) for e in canh for x in (e.get("source"), e.get("target")) if x not in nut})
+        if dau_mo_coi:
+            loi.append(f"{len(dau_mo_coi)} đầu cạnh đồ thị không phải nút có thật: {mau(dau_mo_coi)}")
+        nguoc = do_thi.get("backlinks") or {}
+        cap_nguoc = sorted((str(b.get("source")), str(t), str(b.get("cite_id"))) for t, ds in nguoc.items() for b in ds)
+        if cap_nguoc != khoa_canh(canh):
+            loi.append(f"dẫn chiếu ngược ({len(cap_nguoc)}) không khớp từng cạnh ({len(canh)})")
+    else:
+        loi.append("citation_graph.json thiếu danh sách 'edges'")
+
+    # 4. Hàng chờ
+    reports_dir = output_dir.parent / "reports"
+    for tep, khoa, trang_thai in ((output_dir / "review_queue.json", "queue", "AMBIGUOUS"),
+                                  (output_dir / "candidate_queue.json", "candidates", "SAME_DOC_DEFAULT"),
+                                  (reports_dir / "unresolved_docs.json", "unresolved", "UNRESOLVED")):
+        hang = doc(tep)
+        if not isinstance(hang, dict):
+            continue
+        co = sorted(str(c.get("cite_id")) for c in (hang.get(khoa) or []))
+        can = sorted(str(c.get("cite_id")) for c in ban_ghi if c.get("status") == trang_thai)
+        if co != can or hang.get("total") != len(can):
+            loi.append(f"{tep.name}: {len(co)} mục (total {hang.get('total')}), citations.json có {len(can)} "
+                       f"{trang_thai}")
+
+    so_lieu.update({"doan_nhac_do_duoc": len(do_duoc), "ban_ghi": len(ban_ghi), "roi": len(roi), "thua": len(thua),
+                    "nut_nguon_mo_coi": len(nguon_mo_coi), "nut_dich_mo_coi": len(dich_mo_coi), "canh": so_canh,
+                    "theo_trang_thai": theo_trang_thai})
+    return {"dat": not loi, "loi": loi, "so_lieu": so_lieu}
+
+
 def parse_args():
     parser = argparse.ArgumentParser(description="5-Stage Citation Engine & Graph Generator")
     parser.add_argument("--all", action="store_true", help="Process all documents in corpus")
@@ -1329,7 +1460,9 @@ def parse_args():
     parser.add_argument("--docs-dir", type=Path, default=PROJECT_ROOT / "data" / "documents", help="Documents directory")
     parser.add_argument("--config-dir", type=Path, default=PROJECT_ROOT / "data" / "config", help="Config directory")
     parser.add_argument("--output-dir", type=Path, default=PROJECT_ROOT / "data" / "citations", help="Output directory")
-    parser.add_argument("--coverage-audit", action="store_true", help="Run and display coverage audit statistics")
+    parser.add_argument("--coverage-audit", action="store_true",
+                        help="Process all documents, then audit what was written (coverage, zero orphans, graph, "
+                             "queues); exit 1 on any violation")
     parser.add_argument("--ngay-tra", type=str, default=None, help="Ngày tra YYYY-MM-DD (mặc định: hôm nay)")
     return parser.parse_args()
 
@@ -1369,6 +1502,22 @@ def main():
         print(f"  Nodes: {len(graph['nodes'])}")
         print(f"  Edges: {len(graph['edges'])}")
         print(f"  Backlink targets: {len(graph['backlinks'])}")
+
+        if args.coverage_audit:
+            # Công đoạn AUDIT: đọc lại các tệp vừa ghi và kiểm; có vi phạm thì thoát mã 1.
+            kq = kiem_do_phu(engine, args.output_dir)
+            sl = kq["so_lieu"]
+            print("\nCoverage & Zero-Orphan Audit:")
+            print(f"  Mentions detected : {sl.get('doan_nhac_do_duoc')}")
+            print(f"  Records on disk   : {sl.get('ban_ghi')} (dropped {sl.get('roi')}, spurious {sl.get('thua')})")
+            print(f"  Orphan sources    : {sl.get('nut_nguon_mo_coi')}")
+            print(f"  Orphan targets    : {sl.get('nut_dich_mo_coi')}")
+            print(f"  Graph edges       : {sl.get('canh')}")
+            for dong in kq["loi"]:
+                print(f"  [VI PHẠM] {dong}")
+            print(f"Audit Verdict: {'PASSED (Exit 0)' if kq['dat'] else 'FAILED (Exit 1)'}")
+            if not kq["dat"]:
+                sys.exit(1)
     else:
         print("Please specify --all or --doc-id <doc_id>")
         sys.exit(1)
