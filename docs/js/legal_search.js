@@ -390,18 +390,33 @@
   }
 
   // ── 5. Cross-Document URL Resolution (file:// compatible) ─────────────────
-  function resolveResultUrl(targetLoc) {
-    const currentPath = window.location.pathname.replace(/\\/g, '/');
-    const isInLuatDauTu = currentPath.includes('/luat-dau-tu/');
-    if (isInLuatDauTu) {
-      if (targetLoc.startsWith('luat-dau-tu/')) {
-        return targetLoc.substring('luat-dau-tu/'.length);
-      } else {
-        return '../' + targetLoc;
+  // Gốc cổng tính từ trang đang mở: MkDocs ghi sẵn trong từng trang (#__config.base: '.', '..', '../..'), cùng cách
+  // docs/js/legal_ai.js đang làm. Trước K1 (lỗi S6, 12/11/2026) hàm chỉ dò chuỗi "/luat-dau-tu/" trong địa chỉ nên
+  // tìm từ trang chủ đề (chu-de/…) trả liên kết hỏng "chu-de/luat-dau-tu/…".
+  function getBase() {
+    try {
+      const el = document.getElementById('__config');
+      if (el) {
+        const b = JSON.parse(el.textContent).base;
+        if (typeof b === 'string') return b === '' ? '.' : b;
       }
-    } else {
-      return targetLoc;
+    } catch (_) { /* dùng cách dự phòng bên dưới */ }
+    // Dự phòng khi trang không có #__config: trang văn bản nằm trong luat-dau-tu/
+    const p = (window.location && window.location.pathname) ? window.location.pathname.replace(/\\/g, '/') : '';
+    return p.includes('/luat-dau-tu/') ? '..' : '.';
+  }
+
+  function resolveResultUrl(targetLoc) {
+    const base = getBase();
+    if (base === '.') return targetLoc;
+    // Thư mục của trang đang mở, tính từ gốc cổng (số cấp '..' của base): đích cùng thư mục thì chỉ cần tên tệp
+    const soCap = base.split('/').filter(function (x) { return x === '..'; }).length;
+    const currentPath = (window.location && window.location.pathname) ? window.location.pathname.replace(/\\/g, '/') : '';
+    const thuMuc = soCap > 0 ? currentPath.split('/').slice(0, -1).slice(-soCap).join('/') : '';
+    if (thuMuc && targetLoc.startsWith(thuMuc + '/')) {
+      return targetLoc.substring(thuMuc.length + 1);
     }
+    return base.replace(/\/+$/, '') + '/' + targetLoc;
   }
 
   function docBadge(docId) {
