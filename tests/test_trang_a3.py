@@ -321,10 +321,15 @@ class TestTrangChuDe:
 def _loi_lien_ket_sau(soup: bs4.BeautifulSoup, doc: dict) -> list[str]:
     """Mọi khoản, điểm có neo là liên kết sâu tới chính nó (rỗng chữ, có lời thường ở chú thích)."""
     loi = []
+    # Bảng id → phần tử ĐẦU TIÊN mang id đó (đúng như soup.find(id=...)), dựng một lần cho cả trang: tra từng neo bằng
+    # soup.find duyệt lại cả cây mỗi lần (~84 giây mỗi lượt cổng, K2).
+    theo_id: dict = {}
+    for el in soup.find_all(id=True):
+        theo_id.setdefault(el["id"], el)
 
     def di(n):
         if n.get("type") in ("CLAUSE", "POINT"):
-            el = soup.find(id=n["anchor"])
+            el = theo_id.get(n["anchor"])
             if el is None or el.name != "a" or "lien-ket-sau" not in (el.get("class") or []):
                 loi.append(f"{n['id']}: không có liên kết sâu")
             elif el.get("href") != "#" + n["anchor"] or ids.nhan_nut(n["id"]) not in (el.get("title") or "") \
@@ -397,6 +402,17 @@ class TestLienKetSauIn:
         k[1]["class"] = []  # khoản mất lớp liên kết sâu
         loi = " ".join(_loi_lien_ket_sau(s, doc))
         assert k[0]["id"] in loi and ids.to_anchor(k[1]["id"]) in loi.replace("::", "-")
+
+    def test_dot_bien_id_trung_dung_truoc_lien_ket_sau_thi_lo(self):
+        """Tra neo bằng bảng id (K2) phải giữ nghĩa của soup.find: phần tử ĐẦU TIÊN mang id. Chèn một phần tử khác
+        cùng id đứng trước liên kết sâu của một khoản → khoản đó phải bị báo."""
+        f = ROOT / "data" / "documents" / "L143-2025-QH15.json"
+        doc = json.loads(f.read_text(encoding="utf-8"))
+        s = _soup(SITE / "luat-dau-tu" / "L143-2025-QH15.html")
+        k = next(a for a in s.select("a.lien-ket-sau") if re.search(r"-K\d+$", a["id"]))
+        gia = s.new_tag("span", id=k["id"])
+        s.body.insert(0, gia)
+        assert k["id"] in " ".join(_loi_lien_ket_sau(s, doc)).replace("::", "-")
 
     def test_dot_bien_in_a3_thi_lo(self, tmp_path):
         src = A3_JS.read_text(encoding="utf-8")
