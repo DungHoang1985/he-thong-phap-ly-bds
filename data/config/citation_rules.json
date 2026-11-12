@@ -149,6 +149,17 @@
       "reason": "explicit_exclusion"
     }
   ],
+  "ten_luat_co_tu_noi_ghi_chu": "Tên luật thật có chứa từ nối (và, của…) đã gặp trong nguyên văn kho ngữ liệu. Máy dẫn chiếu khớp các tên này trước; tên luật khác dừng ở từ nối (TU_KET_THUC_TEN_LUAT trong scripts/citation_engine.py). Gặp tên luật mới có từ nối thì thêm vào đây.",
+  "ten_luat_co_tu_noi": [
+    "Luật Địa chất và khoáng sản",
+    "Luật Bảo vệ và kiểm dịch thực vật",
+    "Luật Đo đạc và bản đồ",
+    "Luật Hôn nhân và gia đình",
+    "Luật Khoa học và công nghệ",
+    "Luật Hỗ trợ doanh nghiệp nhỏ và vừa",
+    "Luật Phí và lệ phí",
+    "Luật Hoạt động giám sát của Quốc hội và Hội đồng nhân dân"
+  ],
   "exclusion_terms": [
     "hợp đồng",
     "điều lệ",

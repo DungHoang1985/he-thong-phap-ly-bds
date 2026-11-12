@@ -56,6 +56,23 @@ def norm_str(s: str) -> str:
     return " ".join(s.split())
 
 
+# Từ viết thường không thuộc tên riêng của một luật: gặp một trong các từ này thì tên luật dừng ở đó (lỗi S2, rà soát
+# kiến trúc 12/11/2026 — trước đây mẫu «Luật + tên riêng» ăn hết các từ đứng sau: «Luật Quản lý thuế tính trên số tiền
+# chậm trả và thời gian chậm trả»). Tên luật thật có chứa các từ này («Luật Địa chất và khoáng sản») khai ở
+# citation_rules.json khóa `ten_luat_co_tu_noi`, hoặc là tên văn bản trong registry.json.
+TU_KET_THUC_TEN_LUAT = (
+    "và", "hoặc", "hay", "thì", "là", "được", "bị", "có", "không", "chưa", "đã", "đang", "sẽ", "phải", "cần",
+    "của", "về", "theo", "tại", "trong", "ngoài", "trên", "dưới", "trước", "sau", "khi", "nếu", "để", "do", "bởi",
+    "với", "cho", "từ", "đến", "trừ", "mà", "nhưng", "cũng", "còn", "vẫn", "này", "đó", "kia", "khác", "năm", "ngày",
+    "như", "tính", "hết", "nêu", "các", "những", "mọi", "mỗi", "kể", "gồm", "bao gồm", "quy định", "hiện hành", "hiện nay",
+    "đối với", "thực hiện", "áp dụng", "ban hành",
+)
+# Chữ hoa và chữ thường THẬT của tiếng Việt. Khoảng `À-Ỹ` chứa cả chữ thường («đ», «ư», «ấ»…) nên không dùng được để
+# đòi chữ đầu tên riêng viết hoa.
+CHU_HOA = "A-Z" + "".join(c for c in map(chr, range(0xC0, 0x1EFA)) if c.isupper())
+CHU_THUONG = "a-z" + "".join(c for c in map(chr, range(0xC0, 0x1EFA)) if c.islower())
+
+
 class CitationEngine:
     """Production 5-stage citation extraction, disambiguation, and graph generation engine."""
 
@@ -98,6 +115,7 @@ class CitationEngine:
         self.negative_starters: list[str] = []
 
         self.all_short_names: set[str] = set()
+        self.ten_luat_co_tu_noi: list[str] = []  # tên luật thật có chứa từ nối (citation_rules.json)
 
         self.load_configs_and_corpus()
         self.build_regexes()
@@ -152,6 +170,7 @@ class CitationEngine:
             self.followers_forbidden = set(self.citation_rules.get("followers_forbidden", []))
             self.exclusion_terms = self.citation_rules.get("exclusion_terms", [])
             self.negative_starters = self.citation_rules.get("negative_word_starters", [])
+            self.ten_luat_co_tu_noi = list(self.citation_rules.get("ten_luat_co_tu_noi", []))
 
         # 3. Load Human Review Decisions
         if self.review_decisions_path.exists():
@@ -283,9 +302,36 @@ class CitationEngine:
         # ký hiệu bắt đầu bằng chữ hoa (bật lại phân biệt hoa thường) để không nhận "3/tháng".
         so_hieu_vb = r"\d+/(?:\d{4}/)?(?-i:[A-ZĐ][A-Za-zĐ0-9\-]*)"
 
+        # Tên luật đã biết có chứa từ nối: tên khai ở citation_rules.json và tên văn bản trong registry.json (không
+        # kể «Luật sửa đổi, bổ sung…» có dấu phẩy). Xếp dài trước, đứng trước mọi mẫu khác để «Luật Quy hoạch đô thị
+        # và nông thôn» không bị cắt thành «Luật Quy hoạch». Chữ «Luật» phải viết hoa.
+        hau_to = r"(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
+        tu_dung = set(TU_KET_THUC_TEN_LUAT)
+        da_biet = {norm_str(t) for t in self.ten_luat_co_tu_noi}
+        for doc in self.registry.get("documents", []):
+            ten = norm_str(doc.get("title") or "")
+            if re.fullmatch(r"Luật [^,]+", ten) and tu_dung & set(ten.split()[2:]):
+                da_biet.add(ten)
+        ten_da_biet = "".join(
+            r"(?-i:Luật)" + re.escape(t[len("Luật"):]).replace("\\ ", r"\s+") + hau_to + "|"
+            for t in sorted(da_biet, key=lambda x: (-len(x), x)) if t.startswith("Luật ")
+        )
+        # Tên riêng của luật chưa biết: «Luật» và chữ đầu của tên phải viết hoa thật; tên dừng ở từ nối
+        # (TU_KET_THUC_TEN_LUAT), ở «số <chữ số>», hoặc khi hết chữ.
+        tu_dung_re = "|".join(
+            re.escape(t).replace("\\ ", r"\s+") for t in sorted(TU_KET_THUC_TEN_LUAT, key=lambda x: (-len(x), x))
+        )
+        chu = f"{CHU_HOA}{CHU_THUONG}"
+        ten_rieng_chung = (
+            rf"(?-i:Luật\s+[{CHU_HOA}][{CHU_THUONG}]+"
+            rf"(?:(?!\s+(?:{tu_dung_re})(?![{chu}0-9]))(?!\s+số\s+\d)\s+[{chu}0-9\-]+)*)"
+            + hau_to
+        )
+
         # Official titles and external normative documents
         self.doc_names = (
             r"(?:"
+            + ten_da_biet +
             r"Luật\s+Đầu\s+tư\s+công(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
             r"|Luật\s+Đầu\s+tư(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
             r"|Luật\s+Doanh\s+nghiệp(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
@@ -304,7 +350,7 @@ class CitationEngine:
             r"|Bộ\s+luật\s+Dân\s+sự(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
             r"|Bộ\s+luật\s+Lao\s+động(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
             r"|Luật\s+Ban\s+hành\s+văn\s+bản\s+quy\s+phạm\s+pháp\s+luật"
-            r"|Luật\s+[A-ZÀ-Ỹ][a-zà-ỹ]+(?:\s+[A-ZÀ-Ỹa-zà-ỹ0-9\-]+)*(?:\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
+            "|" + ten_rieng_chung +
             r"|Nghị\s+định(?:\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+|\s+\d+/\d+)?"
             r"|Thông\s+tư(?:\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+|\s+\d+/\d+)?"
             r"|Quyết\s+định\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+"

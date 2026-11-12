@@ -1497,16 +1497,17 @@
   },
   {
     "id": "GOLD-UNR-006",
-    "category": "UNRESOLVED",
+    "category": "NEGATIVE",
     "split": "holdout",
     "source_doc": "L143-2025-QH15",
     "source_node": "L143-2025-QH15::D4::K5",
     "context_sentence": "Trường hợp luật khác ban hành sau ngày Luật Đầu tư có hiệu lực thi hành cần quy định đặc thù về đầu tư khác với quy định của Luật Đầu tư thì phải xác định cụ thể nội dung thực hiện hoặc không thực hiện theo quy định của Luật Đầu tư, nội dung thực hiện theo quy định của luật khác đó.",
     "span": "luật khác đó",
     "mention_text": "luật khác đó",
-    "expected_status": "UNRESOLVED",
+    "expected_status": "NOT_A_CITATION",
     "expected_targets": [],
-    "reason": "not_in_registry"
+    "reason": "non_citation_term",
+    "can_cu": "Ngoại lệ E-K1-01 (anh Dũng duyệt 12/11/2026). «luật khác đó» viết thường, chỉ lại «luật khác ban hành sau ngày Luật Đầu tư có hiệu lực thi hành» ở đầu câu — không nêu tên một văn bản cụ thể nên không phải dẫn chiếu tới văn bản nào. Đáp án cũ (UNRESOLVED, not_in_registry) ghi lại lỗi S2 của máy: mẫu «Luật + tên riêng» chạy không phân biệt hoa thường (rà soát kiến trúc 12/11/2026). Câu ngữ cảnh, nút nguồn, đoạn giữ nguyên."
   },
   {
     "id": "GOLD-UNR-007",

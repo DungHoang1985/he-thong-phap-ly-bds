@@ -1844,6 +1844,14 @@
       "ngoai_le": "E-GD2-07",
       "sha256_cu": "74564c6dc6730798c35c380ac6c106d3ccff5c1aad37f3b0258a19ead207313a",
       "sha256_moi": "3b0685152f8da8c7160adec376e86385384b80699cea7aa771b1bb9b0071ec76"
+    },
+    {
+      "id": "GOLD-UNR-006",
+      "ngoai_le": "E-K1-01",
+      "sha256_cu": "ffa32611182bcc130df58335f0e21883a59f5f9e18b6a2620ef7376811836822",
+      "sha256_moi": "7ffd2d860d1a83a29dfe8c3beae13332aace449fc3089421d3bc05bef3f6e348",
+      "thay_doi": "category UNRESOLVED → NEGATIVE; expected_status UNRESOLVED → NOT_A_CITATION; reason not_in_registry → non_citation_term; thêm can_cu (câu ngữ cảnh, nút nguồn, span giữ nguyên)",
+      "ly_do": "Đáp án cũ ghi lại lỗi S2 (rà soát kiến trúc 12/11/2026): «luật khác đó» viết thường không phải tên một văn bản; anh Dũng chọn «Sửa ca cũ, lập ngoại lệ» ngày 12/11/2026"
     }
   ]
 }
