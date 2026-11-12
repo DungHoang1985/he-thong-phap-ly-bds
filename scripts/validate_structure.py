@@ -330,27 +330,21 @@ class StructureValidator:
                 continue
             act_val = actual_counts[key]
 
-            # Special case handlings for ND96 and TT55 verified structural counts
-            if self.doc_id == "ND96-2026-CP" and key == "clauses":
-                # 520 top-level structural clauses (+3 inside quotation amendment blocks = 523 regex mentions)
-                if act_val not in (exp_val, 520):
-                    mismatches.append(f"{key}: expected {exp_val} (or 520 top-level), got {act_val}")
-                continue
-
-            if self.doc_id == "ND96-2026-CP" and key == "points":
-                # 610 top-level structural points (+5 inside quotation amendment blocks = 615 regex mentions)
-                if act_val not in (exp_val, 610):
-                    mismatches.append(f"{key}: expected {exp_val} (or 610 top-level), got {act_val}")
-                continue
-
-            if self.doc_id == "TT55-2026-BTC" and key == "forms":
-                # 91 unique FORM nodes under body (182 total mentions including table catalog entries)
-                if act_val not in (exp_val, 91):
-                    mismatches.append(f"{key}: expected {exp_val} (or 91 unique), got {act_val}")
-                continue
-
+            # Một con số cho mỗi loại nút: expected_counts đếm theo cấu trúc (số nút trong cây). Không có ngoại lệ
+            # theo mã văn bản (lỗi S5, rà soát 12/11/2026: trước đây chấp nhận cả số đếm theo số lần nhắc).
             if act_val != exp_val:
                 mismatches.append(f"{key}: expected {exp_val}, got {act_val}")
+
+        # Số đếm theo số lần nhắc (bản kiểm đếm cũ) khai riêng: phải bằng số nút + số nằm ngoài cấu trúc.
+        nhac = self.meta.get("dem_theo_so_lan_nhac") or {}
+        for key, d in nhac.items():
+            if key not in actual_counts or key not in expected or not isinstance(d, dict):
+                mismatches.append(f"dem_theo_so_lan_nhac.{key}: không ứng với loại nút nào trong expected_counts")
+                continue
+            so, ngoai = d.get("so"), d.get("ngoai_cau_truc")
+            if not isinstance(so, int) or not isinstance(ngoai, int) or ngoai < 0 or so != actual_counts[key] + ngoai:
+                mismatches.append(f"dem_theo_so_lan_nhac.{key}: khai {so} = số nút + {ngoai} ngoài cấu trúc, "
+                                  f"cây có {actual_counts[key]} nút")
 
         exp_tbl = warnings.get("tables_total", 0)
         if actual_counts["tables_total"] != exp_tbl:

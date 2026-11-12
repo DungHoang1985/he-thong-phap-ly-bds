@@ -161,6 +161,8 @@ def sinh(cac_the: dict[str, dict[str, Any]], cau_truc: dict[str, Any], bi_danh: 
             }
             if [x["tep"] for x in tep_doc] != [thu_vien.TEP_GOC]:
                 m["tep_doc"] = tep_doc
+            if ct.get("dem_theo_so_lan_nhac"):
+                m["dem_theo_so_lan_nhac"] = ct["dem_theo_so_lan_nhac"]
             if ct.get("khoan_lech_so"):
                 m["khoan_lech_so"] = ct["khoan_lech_so"]
             if ct.get("ghi_chu_tep_goc"):

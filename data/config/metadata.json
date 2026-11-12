@@ -76,8 +76,8 @@
       "chapters": 8,
       "sections": 14,
       "articles": 112,
-      "clauses": 523,
-      "points": 615,
+      "clauses": 520,
+      "points": 610,
       "appendices": 2,
       "tables_total": 2,
       "tables": 2
@@ -94,6 +94,18 @@
       "du_kien_nguon": "",
       "du_kien_tin_cay": "",
       "du_kien_ngay_ghi": ""
+    },
+    "dem_theo_so_lan_nhac": {
+      "clauses": {
+        "so": 523,
+        "ngoai_cau_truc": 3,
+        "ghi_chu": "Số của bản kiểm đếm GĐ1 đếm theo dòng đánh số kiểu khoản trong tệp Word. 3 dòng (\"5.\", \"1.\", \"2.\") nằm trong đoạn trích điều được sửa ở khoản 3 và khoản 4 Điều 99 — là khoản của văn bản bị sửa, không phải khoản của Nghị định, nên không thành nút. expected_counts đếm theo cấu trúc (số nút trong cây): 520."
+      },
+      "points": {
+        "so": 615,
+        "ngoai_cau_truc": 5,
+        "ghi_chu": "Số của bản kiểm đếm GĐ1 đếm theo dòng đánh chữ kiểu điểm trong tệp Word. 5 dòng nằm trong đoạn trích điều được sửa ở điểm b và điểm d khoản 6 Điều 99, không thành nút. expected_counts đếm theo cấu trúc: 610."
+      }
     },
     "ghi_chu_tep_goc": {
       "mo_ta": "Tệp TVPL đã sửa 4 lỗi gõ của bản Công báo số 215 (câu hỏi mở 18); ca vàng không lấy nguyên văn các chỗ này; khi trích nguyên văn ghi rõ đã đối chiếu bản Công báo.",
@@ -152,7 +164,7 @@
       "clauses": 8,
       "points": 0,
       "appendices": 2,
-      "forms": 182,
+      "forms": 91,
       "tables_total": 230,
       "tables": 230
     },
@@ -168,6 +180,13 @@
       "du_kien_nguon": "",
       "du_kien_tin_cay": "",
       "du_kien_ngay_ghi": ""
+    },
+    "dem_theo_so_lan_nhac": {
+      "forms": {
+        "so": 182,
+        "ngoai_cau_truc": 91,
+        "ghi_chu": "Số của bản kiểm đếm GĐ1 đếm mọi dòng bắt đầu bằng \"Mẫu\": mỗi mẫu được nhắc 2 lần — 91 tiêu đề mẫu (thành nút) và 91 dòng trong bảng Danh mục mẫu ở phần cuối văn bản (không thành nút). expected_counts đếm theo cấu trúc: 91."
+      }
     }
   },
   "L31-2024-QH15": {
