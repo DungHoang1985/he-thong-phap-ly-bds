@@ -199,23 +199,9 @@ def render_backlinks(doc_id: str, incoming: list, registry_map: dict) -> list:
         return []
     lines = [""]
 
-    # Warning kept from the existing renderer (v2.1 is silent on it, QUY-TAC 1.2).
-    # Flagged sources are still listed in the backlinks block below, which must
-    # contain every incoming edge of the graph.
-    amendments = []
-    for bl in incoming:
-        bl_doc_title = registry_map.get(bl.split("::")[0], {}).get("title", "").lower()
-        if "sửa đổi, bổ sung" in bl_doc_title or "sửa đổi" in bl_doc_title:
-            amendments.append(bl)
-    if amendments:
-        lines.append('!!! danger "CẢNH BÁO: ĐÃ BỊ SỬA ĐỔI, BỔ SUNG"')
-        lines.append('    Điều khoản này đã bị sửa đổi, bổ sung bởi:')
-        for bl in amendments:
-            e = registry_map.get(bl.split("::")[0], {})
-            vb = e.get("number") or e.get("title") or bl.split("::")[0]
-            lines.append(f'    - [{_md_text(vb + " — " + ids.nhan_nut(bl))}]({_href(bl, doc_id)} "{bl}")')
-        lines.append("")
-
+    # Khung cảnh báo sửa đổi KHÔNG dựng ở đây: trước K1 (12/11/2026) nó đoán theo "văn bản dẫn chiếu tới có tên chứa
+    # chữ «sửa đổi»" (lỗi S1). Nay dựng từ bảng sửa đổi của thư viện ở render_canh_bao_sua_doi. Ô dưới đây vẫn chứa
+    # mọi cạnh đến của đồ thị.
     by_doc: dict = {}
     for bl in incoming:
         by_doc.setdefault(bl.split("::")[0], []).append(bl)
@@ -240,8 +226,85 @@ def render_backlinks(doc_id: str, incoming: list, registry_map: dict) -> list:
     return lines
 
 
+NHAN_HANH_DONG = {"sửa đổi": "Sửa đổi", "bổ sung": "Bổ sung", "bãi bỏ": "Bãi bỏ", "thay cụm từ": "Thay cụm từ"}
+TIEU_DE_CANH_BAO = "CẢNH BÁO: CÓ SỬA ĐỔI, BỔ SUNG"
+
+
+def lap_ban_do_sua_doi(hang: list) -> dict:
+    """Bảng sửa đổi của thư viện (tra_cuu.doc_bang) → {mã nút bị sửa: các hàng}, mỗi hàng một lần, xếp theo ngày
+    hiệu lực rồi nút sửa, hành động — thứ tự cố định để dựng lại cho cùng kết quả."""
+    ban_do: dict = {}
+    da_co: set = set()
+    for h in sorted(hang, key=lambda x: (x["ngay_hieu_luc"], x["nut_moi"], x["hanh_dong"], x["nut"])):
+        k = (h["nut"], h["hanh_dong"], h["nut_moi"], h["ngay_hieu_luc"])
+        if k not in da_co:
+            da_co.add(k)
+            ban_do.setdefault(h["nut"], []).append(h)
+    return ban_do
+
+
+def render_canh_bao_sua_doi(node_id: str, doc_id: str, hang_cua_nut: list, registry_map: dict,
+                            nut_co_that) -> list:
+    """Khung cảnh báo của MỘT nút, dựng từ các hàng sua-doi.yaml có `nut` là chính nút đó (lỗi S1, rà soát kiến
+    trúc 12/11/2026). Mỗi hàng một dòng: hành động, văn bản sửa (liên kết tới nút sửa nếu nút đó có trong kho ngữ
+    liệu), ngày hiệu lực của lần sửa. Trang là tĩnh nên KHÔNG ghi "đã/chưa có hiệu lực": chỉ ghi ngày; phần tử
+    span.sua-doi-ngay mang data-ngay-hieu-luc để docs/js/legal_a3.js đánh dấu theo ngày mở trang."""
+    if not hang_cua_nut:
+        return []
+    lines = ["",
+             f'<div class="admonition danger canh-bao-sua-doi" data-nut="{html.escape(node_id, quote=True)}" markdown="1">',
+             f'<p class="admonition-title">{TIEU_DE_CANH_BAO}</p>',
+             "",
+             "Nội dung tại đây có văn bản sửa đổi, bổ sung, bãi bỏ hoặc thay cụm từ. Chữ hiển thị là nguyên văn lúc ban "
+             "hành, chưa ghép nội dung sửa. Mỗi lần sửa có ngày hiệu lực riêng — so với ngày cần tra:",
+             ""]
+    for h in hang_cua_nut:
+        nut_moi = h["nut_moi"]
+        ngay = h["ngay_hieu_luc"].isoformat()
+        ma_vb = nut_moi.split("::")[0] if nut_moi else ""
+        e = registry_map.get(ma_vb, {})
+        vb = e.get("number") or e.get("title") or ma_vb
+        if nut_moi and nut_moi in nut_co_that:
+            nguon = f'bởi [{_md_text(vb + " — " + ids.nhan_nut(nut_moi))}]({_href(nut_moi, doc_id)} "{nut_moi}")'
+        elif nut_moi:
+            nguon = f"bởi {_md_text(vb + ' — ' + ids.nhan_nut(nut_moi))} (văn bản sửa chưa có trong cổng tra cứu)"
+        else:
+            # Hàng không ghi nút sửa: văn bản sửa là văn bản giữ bảng (bảng nằm trong thư mục thẻ của văn bản sửa)
+            e = next((d for d in registry_map.values()
+                      if (d.get("the_van_ban") or {}).get("thu_muc") == h["bang"]), {})
+            vb = e.get("number") or e.get("title") or h["bang"]
+            nguon = f"bởi {_md_text(vb)} (bảng sửa đổi không ghi điều khoản sửa)"
+        lines.append(
+            f'- **{NHAN_HANH_DONG.get(h["hanh_dong"], h["hanh_dong"])}** {nguon} — '
+            f'<span class="sua-doi-ngay" data-hanh-dong="{html.escape(h["hanh_dong"], quote=True)}" '
+            f'data-nut-moi="{html.escape(nut_moi, quote=True)}" data-ngay-hieu-luc="{ngay}">'
+            f'lần sửa này có hiệu lực từ ngày {ngay_vn(ngay)}</span>')
+    lines += ["", "</div>", ""]
+    return lines
+
+
+def render_chi_dan_sua_doi(node: dict, sua_doi_map: dict) -> list:
+    """Dòng chỉ dẫn ở Điều: liệt kê khoản, điểm bên trong có hàng sửa đổi (khung cảnh báo nằm ở từng khoản, điểm)."""
+    ben_trong: list = []
+
+    def di(n: dict) -> None:
+        for c in n.get("children", []):
+            if isinstance(c, dict):
+                if c.get("id") in sua_doi_map:
+                    ben_trong.append(c)
+                di(c)
+
+    di(node)
+    if not ben_trong:
+        return []
+    lk = ", ".join(f'[{_md_text(ids.nhan_nut(c["id"]))}](#{c.get("anchor") or ids.to_anchor(c["id"])} "{c["id"]}")'
+                   for c in ben_trong)
+    return ["", f'<p class="sua-doi-ben-trong" data-nut="{html.escape(node["id"], quote=True)}" markdown="1">'
+                f'⚠ Trong Điều này có phần bị sửa đổi, bổ sung (xem cảnh báo tại chỗ): {lk}</p>', ""]
+
+
 def render_node_recursive(node: dict, doc_id: str, citation_map, backlink_map, registry_map,
-                           depth: int = 0) -> list:
+                           depth: int = 0, sua_doi_map: dict | None = None, nut_co_that=None) -> list:
     """
     Recursively render a node and all its children to a list of Markdown lines.
     depth=0: CHAPTER/PREAMBLE/APPENDIX/TRAILER
@@ -344,13 +407,20 @@ def render_node_recursive(node: dict, doc_id: str, citation_map, backlink_map, r
                           if len(k) == 4 and k[0] == doc_id and k[1] == node_id and k[2] == block_idx}
             lines.extend(render_table(block, cell_cites, doc_id))
 
+    # ── Cảnh báo sửa đổi (từ bảng sửa đổi của thư viện) ───────────────────────
+    if sua_doi_map:
+        lines.extend(render_canh_bao_sua_doi(node_id, doc_id, sua_doi_map.get(node_id, []), registry_map,
+                                             nut_co_that or ()))
+        if t == "ARTICLE":
+            lines.extend(render_chi_dan_sua_doi(node, sua_doi_map))
+
     # ── Backlinks ────────────────────────────────────────────────────────────
     lines.extend(render_backlinks(doc_id, backlink_map.get(node_id, []), registry_map))
 
     # ── Children ─────────────────────────────────────────────────────────────
     for child in children:
         child_lines = render_node_recursive(child, doc_id, citation_map,
-                                            backlink_map, registry_map, depth + 1)
+                                            backlink_map, registry_map, depth + 1, sua_doi_map, nut_co_that)
         lines.extend(child_lines)
 
     return lines
@@ -393,7 +463,8 @@ def render_hieu_luc(doc_id: str, registry_map: dict) -> list:
     return ["\n".join(dong), ""]
 
 
-def render_doc(doc_data: dict, citation_map, backlink_map, registry_map) -> str:
+def render_doc(doc_data: dict, citation_map, backlink_map, registry_map, sua_doi_map: dict | None = None,
+               nut_co_that=None) -> str:
     doc_id = doc_data["doc_id"]
     title = doc_data.get("title", doc_id)
     doc_type = doc_data.get("type", "")
@@ -415,7 +486,8 @@ def render_doc(doc_data: dict, citation_map, backlink_map, registry_map) -> str:
     ]
 
     for node in doc_data.get("nodes", []):
-        node_lines = render_node_recursive(node, doc_id, citation_map, backlink_map, registry_map)
+        node_lines = render_node_recursive(node, doc_id, citation_map, backlink_map, registry_map,
+                                           sua_doi_map=sua_doi_map, nut_co_that=nut_co_that)
         lines.extend(node_lines)
         lines.append("")
 
@@ -616,6 +688,9 @@ def main():
     REGISTRY = registry_data
     citation_map, backlink_map = build_maps(citations_data, graph_data)
     cac_the, hang_sua_doi = render_a3.nap_tu_thu_vien()
+    # Khung cảnh báo sửa đổi trên trang Điều lấy từ bảng sửa đổi của thư viện (lỗi S1, 12/11/2026)
+    sua_doi_map = lap_ban_do_sua_doi(hang_sua_doi)
+    nut_co_that = render_a3.cac_nut_co_that(DATA_DOCS_DIR)
 
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -645,7 +720,7 @@ def main():
         out_file = field_dir / f"{doc_id}.md"
         print(f"  Rendering {doc_id} ({stats.get('nodes_count', '?')} logical nodes)...")
 
-        content = render_doc(doc_data, citation_map, backlink_map, registry_map)
+        content = render_doc(doc_data, citation_map, backlink_map, registry_map, sua_doi_map, nut_co_that)
         out_file.write_text(content, encoding="utf-8")
 
         hl = (registry_map.get(doc_id) or {}).get("hieu_luc") or {}

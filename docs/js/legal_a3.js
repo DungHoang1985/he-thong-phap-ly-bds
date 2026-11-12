@@ -5,6 +5,8 @@
  *    chủ đề) được gắn lời nhắc khi ngày kiểm tra thẻ quá 30 ngày so với ngày MỞ TRANG, hoặc thẻ chưa ghi ngày.
  *    Tính lúc xem vì cổng là trang tĩnh, mở lại nhiều ngày sau khi dựng.
  *  - Ý 1: dòng mốc (data-ngay) được đánh dấu đã qua / hôm nay / sắp tới theo ngày mở trang.
+ *  - Cảnh báo sửa đổi (K1, lỗi S1): mỗi lần sửa trong khung cảnh báo (span.sua-doi-ngay[data-ngay-hieu-luc]) được
+ *    đánh dấu "đã có hiệu lực" / "CHƯA có hiệu lực" theo ngày MỞ TRANG — trang tĩnh chỉ ghi ngày hiệu lực.
  *  - Ý 7: nút "In khổ A3" (gắn lớp in-a3 cho body → CSS @page kho-a3, mở mọi khối thu gọn rồi in) và
  *    "Chép liên kết" (chép địa chỉ đầy đủ, kể cả #neo của chỗ đang xem).
  *
@@ -62,7 +64,36 @@
     return d < 0 ? 'da-qua' : (d === 0 ? 'hom-nay' : 'sap-toi');
   }
 
+  /** Lần sửa có hiệu lực từ isoNgay: 'chua' khi ngày mở trang còn trước ngày đó, 'da' khi từ ngày đó trở đi. */
+  function phanLoaiSuaDoi(isoNgay, isoHomNay) {
+    var d = soNgayGiua(isoHomNay, isoNgay);
+    if (d === null) return null;
+    return d > 0 ? 'chua' : 'da';
+  }
+
   function coHam(o, ten) { return o && typeof o[ten] === 'function'; }
+
+  /** Đánh dấu từng lần sửa trong khung cảnh báo theo ngày mở trang. Trả số lần sửa đã đánh dấu. */
+  function apDungSuaDoi(doc, isoHomNay) {
+    if (!coHam(doc, 'querySelectorAll')) return 0;
+    var ds = doc.querySelectorAll('.sua-doi-ngay[data-ngay-hieu-luc]');
+    var so = 0;
+    for (var i = 0; i < ds.length; i++) {
+      var el = ds[i];
+      if (!coHam(el, 'getAttribute') || el.getAttribute('data-da-danh-dau') === '1') continue;
+      var loai = phanLoaiSuaDoi(el.getAttribute('data-ngay-hieu-luc'), isoHomNay);
+      if (!loai) continue;
+      if (el.classList) el.classList.add('sua-doi-ngay--' + loai);
+      var nhan = doc.createElement('span');
+      nhan.className = 'sua-doi-nhan sua-doi-nhan--' + loai;
+      nhan.textContent = (loai === 'chua' ? ' — CHƯA có hiệu lực' : ' — đã có hiệu lực') +
+                         ' vào hôm nay (' + ngayVn(isoHomNay) + ')';
+      el.appendChild(nhan);
+      if (coHam(el, 'setAttribute')) el.setAttribute('data-da-danh-dau', '1');
+      so++;
+    }
+    return so;
+  }
 
   /** Gắn lời nhắc vào mọi phần tử [data-ngay-kiem-tra]. Trả số lời nhắc đã gắn. */
   function apDungNhac(doc, isoHomNay) {
@@ -167,13 +198,15 @@
 
   function khoiDong(doc, win, isoHomNay) {
     isoHomNay = isoHomNay || ngayIsoHomNay();
-    return { nhac: apDungNhac(doc, isoHomNay), moc: apDungMoc(doc, isoHomNay), nut: ganNut(doc, win) };
+    return { nhac: apDungNhac(doc, isoHomNay), moc: apDungMoc(doc, isoHomNay),
+             sua_doi: apDungSuaDoi(doc, isoHomNay), nut: ganNut(doc, win) };
   }
 
   var api = {
     SO_NGAY_NHAC: SO_NGAY_NHAC, soNgayGiua: soNgayGiua, loiNhacKiemTra: loiNhacKiemTra, phanLoaiMoc: phanLoaiMoc,
     ngayVn: ngayVn, ngayIsoHomNay: ngayIsoHomNay, apDungNhac: apDungNhac, apDungMoc: apDungMoc, inKhoA3: inKhoA3,
-    chepLienKet: chepLienKet, ganNut: ganNut, khoiDong: khoiDong
+    chepLienKet: chepLienKet, ganNut: ganNut, khoiDong: khoiDong, phanLoaiSuaDoi: phanLoaiSuaDoi,
+    apDungSuaDoi: apDungSuaDoi
   };
   if (root) root.__LEGAL_A3__ = api;
   if (typeof module === 'object' && module && module.exports) module.exports = api;

@@ -1084,3 +1084,13 @@ ul.chu-giai li { margin: 0; display: flex; align-items: center; gap: 6px; }
   h1, h2, h3 { break-after: avoid; }
   tr.moc--da-qua, a.o-moc.moc--da-qua { opacity: 1; }
 }
+
+/* ── Cảnh báo sửa đổi từ bảng sửa đổi của thư viện (K1, lỗi S1) ─────────────── */
+.md-typeset .canh-bao-sua-doi ul { margin: 4px 0 6px 0; }
+.md-typeset .canh-bao-sua-doi .sua-doi-ngay { white-space: normal; }
+.md-typeset .canh-bao-sua-doi .sua-doi-nhan--chua { color: #b71c1c; font-weight: 700; }
+.md-typeset .canh-bao-sua-doi .sua-doi-nhan--da { color: #5d4037; }
+.md-typeset p.sua-doi-ben-trong { margin: 6px 0; padding: 4px 8px; border-left: 3px solid #c62828;
+  background: rgba(198, 40, 40, 0.06); font-size: 0.72rem; }
+[data-md-color-scheme="slate"] .md-typeset .canh-bao-sua-doi .sua-doi-nhan--chua { color: #ef9a9a; }
+[data-md-color-scheme="slate"] .md-typeset .canh-bao-sua-doi .sua-doi-nhan--da { color: #d7ccc8; }
