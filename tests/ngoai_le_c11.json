@@ -1,0 +1,329 @@
+{
+ "mo_ta": "C11 (QUY-TAC mục 3): vi phạm sàn được miễn THEO TỪNG DÒNG. Mỗi mục khớp đúng một vi phạm (tệp, loại, chi tiết nguyên văn) và trỏ một ngoại lệ đã duyệt ở QUY-TAC mục 4 có nêu tệp đó. Câu kiểm tra chỉ khác vì đợt đổi mã E-GD2-01 do máy tự xác minh, không ghi ở đây. Thêm mục chỉ khi có ngoại lệ đã duyệt (K2, 12/11/2026).",
+ "mien": [
+  {
+   "ngoai_le": "E-GD1-01",
+   "tep": "tests/test_citation_cases.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert len(gold_set_data) in (130, 133), f\"Expected 130 or 133 cases, got {len(gold_set_data)}\""
+  },
+  {
+   "ngoai_le": "E-GD1-02",
+   "tep": "tests/test_citation_stress.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert len(leaked_edges) == 0, ("
+  },
+  {
+   "ngoai_le": "E-GD2-04",
+   "tep": "tests/test_e2e_portal.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert docx_path.exists() and json_path.exists()"
+  },
+  {
+   "ngoai_le": "E-GD2-04",
+   "tep": "tests/test_e2e_portal.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert len(doc_htmls) == 3, f\"Expected 3 doc HTMLs, got {len(doc_htmls)}\""
+  },
+  {
+   "ngoai_le": "E-GD2-04",
+   "tep": "tests/test_final_acceptance.js",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert(stat.size > 1500000 && stat.size < 2500000, `search_index.json size (${stat.size} bytes) outside expected ~1.9MB range`);"
+  },
+  {
+   "ngoai_le": "E-GD2-04",
+   "tep": "tests/test_final_acceptance.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert 1_500_000 < size < 2_500_000, f\"search_index.json size {size} bytes not in expected ~1.9MB range\""
+  },
+  {
+   "ngoai_le": "E-GD1-03",
+   "tep": "tests/test_live_cdp_m7.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert res[\"searchBtnPosition\"] == \"fixed\", \"Search button must be fixed\""
+  },
+  {
+   "ngoai_le": "E-GD2-04",
+   "tep": "tests/test_m2_ingest.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert len(data[\"documents\"]) == 3"
+  },
+  {
+   "ngoai_le": "E-GD2-08",
+   "tep": "tests/test_toc_adversarial_m7.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert res['totalLinks'] == 66"
+  },
+  {
+   "ngoai_le": "E-GD2-08",
+   "tep": "tests/test_toc_adversarial_m7.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert res['totalLinks'] == 7"
+  },
+  {
+   "ngoai_le": "E-GD1-06",
+   "tep": "tests/test_toc_scroll.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert os.path.exists(MKDOCS_BIN), f\"mkdocs binary not found at {MKDOCS_BIN}\""
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_chay_cong_bat.py",
+   "loai": "mat-ham-kiem-thu",
+   "chi_tiet": "test_bundle_moi_hon_cay_sach_thi_dat_cay_len_ban_trong_bundle"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_chay_cong_bat.py",
+   "loai": "mat-ham-kiem-thu",
+   "chi_tiet": "test_dot_bien_da_luu_git_nhung_chua_tao_lai_bundle_thi_dung"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_chay_cong_bat.py",
+   "loai": "mat-ham-kiem-thu",
+   "chi_tiet": "test_thieu_bundle_thi_bao_loi_va_ma_thoat_khac_0"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_chay_cong_bat.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert any(\"git status --porcelain\" in d for d in truoc), \"phải kiểm thay đổi chưa lưu trước khi đặt lại\""
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_chay_cong_bat.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert \"git merge-base --is-ancestor HEAD FETCH_HEAD\" in truoc, \"phải kiểm HEAD đã nằm trong bundle trước khi đặt lại\""
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_chay_cong_bat.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert dong.count(\"git reset -q --hard FETCH_HEAD\") == 1"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_chay_cong_bat.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert git(cay[\"kho\"], \"rev-parse\", \"HEAD\", env=cay[\"env\"]) == dau, \"lần lưu chưa vào bundle bị đặt lại mất\""
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_chay_cong_bat.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert \"[DUNG]\" in r.stdout and \"chua nam trong\" in r.stdout and \"bundle\" in r.stdout, r.stdout[-800:]"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_chay_cong_bat.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert not (cay[\"kho\"] / \".venv\").exists(), \"CHAY_CONG_CHI_DAT_LAI phải dừng trước bước tạo môi trường\""
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_chay_cong_bat.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert git(cay[\"kho\"], \"rev-parse\", \"HEAD\", env=cay[\"env\"]) == moi"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "mat-ham-kiem-thu",
+   "chi_tiet": "test_a7_khong_co_bundle_la_chua_kiem"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "mat-ham-kiem-thu",
+   "chi_tiet": "test_a7_khop_va_dot_bien_lech"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "mat-ham-kiem-thu",
+   "chi_tiet": "test_a8_khong_co_kho_la_chua_kiem"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "mat-ham-kiem-thu",
+   "chi_tiet": "test_a8_khop_va_dot_bien_trang_cu"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "mat-ham-kiem-thu",
+   "chi_tiet": "test_b0_dat_khi_c_h_a_dat"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "mat-ham-kiem-thu",
+   "chi_tiet": "test_b6_dat_khi_ca_dot_bien_hai_cong_cu_deu_dat"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "mat-ham-kiem-thu",
+   "chi_tiet": "test_dot_bien_a1_c_hong_la_khong_dat"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "mat-ham-kiem-thu",
+   "chi_tiet": "test_dot_bien_b0_mot_tieu_chi_nen_hong"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "mat-ham-kiem-thu",
+   "chi_tiet": "test_dot_bien_b0_thieu_tieu_chi_nen_la_chua_kiem"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "mat-ham-kiem-thu",
+   "chi_tiet": "test_dot_bien_b6_mot_ca_hong_hoac_thieu_ca_khong_dat"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "giam-cau-kiem-tra",
+   "chi_tiet": "117 → 101"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert [x[\"ma\"] for x in tc] == MA_B"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert re.findall(r\"^\\| (B\\d) \\|\", muc, re.M) == MA_B"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert (\"A1\" in ma) is co_a and (ma[-len(MA_B):] == MA_B) is co_b"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert kc.a1_gd1_doc_thu_vien(_gd1(), _cay_a1(tmp_path, thieu_json=True))[\"ket_qua\"] == CHUA_KIEM"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert r[\"ket_qua\"] == KHONG_DAT and r[\"bang_chung\"][\"c1_c11_chua_dat\"] == [\"C5\"]"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert kc.a1_gd1_doc_thu_vien(_gd1(), _cay_a1(tmp_path, sha_lech=True))[\"ket_qua\"] == KHONG_DAT"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert kc.a1_gd1_doc_thu_vien(_gd1(), _cay_a1(tmp_path))[\"ket_qua\"] == DAT"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert kc.a7_bundle(None)[\"ket_qua\"] == CHUA_KIEM"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert kc.a7_bundle(tmp_path / \"khong-co.bundle\")[\"ket_qua\"] == CHUA_KIEM"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert kc.a7_bundle(b, cay)[\"ket_qua\"] == DAT"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert r[\"ket_qua\"] == KHONG_DAT and r[\"bang_chung\"][\"tep_sua\"] == [\"scripts/build_all.py\"]"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert kc.a8_tinh_trang(None, None, tmp_path / \"T.md\", None, [])[\"ket_qua\"] == CHUA_KIEM"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert kc.a8_tinh_trang(kho, so, tt, None, [], mn)[\"ket_qua\"] == KHONG_DAT  # chưa có trang"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert kc.a8_tinh_trang(kho, so, tt, None, [], mn)[\"ket_qua\"] == DAT"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert kc.a8_tinh_trang(kho, so, tt, None, [], mn)[\"ket_qua\"] == KHONG_DAT"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert kc.b6_tra_cuu_kiem_phieu(_kq_py_b6())[\"ket_qua\"] == DAT"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert kc.b6_tra_cuu_kiem_phieu(_kq_py_b6(hong=(\"tests.test_kiem_phieu::test_dot_bien_b\",)))[\"ket_qua\"] == KHONG_DAT"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert kc.b6_tra_cuu_kiem_phieu(chi_mot)[\"ket_qua\"] == KHONG_DAT"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert kc.b6_tra_cuu_kiem_phieu(None)[\"ket_qua\"] == CHUA_KIEM"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert kc.b0_nen_van_dat(_nen())[\"ket_qua\"] == DAT"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert b0[\"ket_qua\"] == KHONG_DAT and ma in b0[\"bang_chung\"][\"chua_dat\"]"
+  },
+  {
+   "ngoai_le": "E-K2-04",
+   "tep": "tests/test_kiem_cong_gd.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert kc.b0_nen_van_dat(tc)[\"ket_qua\"] == CHUA_KIEM"
+  }
+ ]
+}

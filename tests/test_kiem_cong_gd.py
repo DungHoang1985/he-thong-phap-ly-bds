@@ -1,9 +1,10 @@
 """
 tests/test_kiem_cong_gd.py — kiểm thử đột biến cho phần theo giai đoạn của scripts/kiem_cong.py (bước L2).
 
-Không chạy cả cổng (chậm); kiểm từng hàm quyết định của GĐ2a trên dữ liệu giả: kết luận, A1, A5, A6, A7, A8,
-tham số --gd. Mỗi đột biến (một tiêu chí CHƯA KIỂM, C hỏng, kiểm thử công cụ hỏng một lần, thiếu ca đột biến,
-công cụ mới chưa đăng ký, khóa bí mật cấy vào mã, bundle lệch, trang tình trạng cũ) phải làm cổng không đạt.
+Không chạy cả cổng (chậm); kiểm từng hàm quyết định trên dữ liệu giả: kết luận, A1, A5, A6, tham số --gd.
+Mỗi đột biến (một tiêu chí CHƯA KIỂM, kiểm thử công cụ hỏng một lần, thiếu ca đột biến, công cụ mới chưa đăng ký,
+khóa bí mật cấy vào mã) phải làm cổng không đạt. A7, A8, B0, B6 bỏ ở K2 (E-K2-04); C6 mới, cổng nhanh, phần người
+kiểm, C11 theo từng dòng kiểm ở tests/test_kiem_cong_k2.py.
 """
 
 import json
@@ -63,7 +64,8 @@ def test_dot_bien_ket_luan_mot_tieu_chi_chua_dat(ma, kq):
 
 # ------------------------------------------------------------ khung GĐ2b (L6a)
 
-MA_B = [f"B{i}" for i in range(9)]
+MA_KHUNG = ["B1", "B2", "B3", "B4", "B5", "B7", "B8"]
+MA_B = [m for m in MA_KHUNG if m != "B4"]  # B4 là người kiểm (E-K2-03)
 
 
 def test_tham_so_gd_2b_va_ten_bao_cao():
@@ -76,17 +78,16 @@ def test_khung_gd2b_du_ma_va_tieu_chi_chua_co_may_kiem_con_chua_kiem(monkeypatch
     monkeypatch.setattr(kc, "b5_chi_muc_mo_trang", lambda g=None: _tc("B5"))
     monkeypatch.setattr(kc, "b2_ma_nut_sua_doi", lambda k, g=None: _tc("B2"))
     monkeypatch.setattr(kc, "b3_tai_ngay_dieu_khoan", lambda k, g=None: _tc("B3"))
-    monkeypatch.setattr(kc, "b6_tra_cuu_kiem_phieu", lambda k, g=None: _tc("B6"))
     tc = kc.tieu_chi_gd2b()
-    assert [x["ma"] for x in tc] == MA_B
-    co_may = ("B1", "B2", "B3", "B5", "B6")
+    assert [x["ma"] for x in tc] == MA_KHUNG
+    co_may = ("B1", "B2", "B3", "B5")
     assert all(x["ket_qua"] == CHUA_KIEM and x["bang_chung"]["ly_do"] for x in tc if x["ma"] not in co_may)
 
 
 def test_khung_gd2b_khop_muc_3b_quy_tac():
     s = (ROOT / "QUY-TAC.md").read_text(encoding="utf-8")
     muc = s[s.index("## 3b."):s.index("## 4.")]
-    assert re.findall(r"^\| (B\d) \|", muc, re.M) == MA_B
+    assert re.findall(r"^\| (B\d) \|", muc, re.M) == MA_KHUNG
     for ma, ten, _, _ in kc.KHUNG_GD2B:
         assert re.search(rf"^\| {ma} \| {re.escape(ten)} \|", muc, re.M), ma
 
@@ -106,8 +107,8 @@ def test_dot_bien_ket_luan_moi_tieu_chi_b_con_chua_kiem(ma):
 @pytest.mark.parametrize("gd,co_a,co_b", [("1", False, False), ("2a", True, False), ("2b", True, True)])
 def test_tieu_chi_theo_gd(monkeypatch, gd, co_a, co_b):
     monkeypatch.setattr(kc, "tieu_chi_gd2a", lambda *a: [_tc("A1")])
-    ma = [x["ma"] for x in kc.tieu_chi_theo_gd(gd, [], [], {}, None)]
-    assert ("A1" in ma) is co_a and (ma[-len(MA_B):] == MA_B) is co_b
+    ma = [x["ma"] for x in kc.tieu_chi_theo_gd(gd, [], {}, None)]
+    assert ("A1" in ma) is co_a and (ma[-len(MA_KHUNG):] == MA_KHUNG) is co_b
 
 
 def test_thu_tu_c_h_a_b():
@@ -136,32 +137,25 @@ def _cay_a1(tmp_path, co_khoa=True, nguon="thu_vien", sha_lech=False, thieu_json
 
 
 def test_a1_chua_doc_thu_vien_la_chua_kiem(tmp_path):
-    r = kc.a1_gd1_doc_thu_vien(_gd1(), _cay_a1(tmp_path, co_khoa=False))
+    r = kc.a1_gd1_doc_thu_vien(_cay_a1(tmp_path, co_khoa=False))
     assert r["ket_qua"] == CHUA_KIEM and "thu_vien" in r["bang_chung"]["ly_do"]
 
 
 def test_a1_thieu_canonical_json_la_chua_kiem(tmp_path):
-    assert kc.a1_gd1_doc_thu_vien(_gd1(), _cay_a1(tmp_path, thieu_json=True))["ket_qua"] == CHUA_KIEM
-
-
-def test_dot_bien_a1_c_hong_la_khong_dat(tmp_path):
-    tc = _gd1()
-    tc[4]["ket_qua"] = KHONG_DAT
-    r = kc.a1_gd1_doc_thu_vien(tc, _cay_a1(tmp_path))
-    assert r["ket_qua"] == KHONG_DAT and r["bang_chung"]["c1_c11_chua_dat"] == ["C5"]
+    assert kc.a1_gd1_doc_thu_vien(_cay_a1(tmp_path, thieu_json=True))["ket_qua"] == CHUA_KIEM
 
 
 def test_dot_bien_a1_doc_tu_source_dir_la_khong_dat(tmp_path):
-    r = kc.a1_gd1_doc_thu_vien(_gd1(), _cay_a1(tmp_path, nguon="source_dir"))
+    r = kc.a1_gd1_doc_thu_vien(_cay_a1(tmp_path, nguon="source_dir"))
     assert r["ket_qua"] == KHONG_DAT and r["bang_chung"]["van_ban_khong_tu_thu_vien"] == ["L1-2026-QH16"]
 
 
 def test_dot_bien_a1_sha_lech_la_khong_dat(tmp_path):
-    assert kc.a1_gd1_doc_thu_vien(_gd1(), _cay_a1(tmp_path, sha_lech=True))["ket_qua"] == KHONG_DAT
+    assert kc.a1_gd1_doc_thu_vien(_cay_a1(tmp_path, sha_lech=True))["ket_qua"] == KHONG_DAT
 
 
 def test_a1_dat_khi_doc_thu_vien(tmp_path):
-    assert kc.a1_gd1_doc_thu_vien(_gd1(), _cay_a1(tmp_path))["ket_qua"] == DAT
+    assert kc.a1_gd1_doc_thu_vien(_cay_a1(tmp_path))["ket_qua"] == DAT
 
 
 # ------------------------------------------------------------ A5
@@ -260,64 +254,6 @@ def test_dot_bien_a6_tep_kiem_thu_khong_co_ca_dot_bien(tmp_path):
     kq = [{"tests.test_x::test_x": "passed"}]
     r = kc.a6_kiem_thu_dot_bien(kq, {}, [], tmp_path, {"scripts/x.py": "tests/test_x.py"})
     assert r["ket_qua"] == KHONG_DAT
-
-
-# ------------------------------------------------------------ A7, A8
-
-def test_a7_khong_co_bundle_la_chua_kiem(tmp_path):
-    assert kc.a7_bundle(None)["ket_qua"] == CHUA_KIEM
-    assert kc.a7_bundle(tmp_path / "khong-co.bundle")["ket_qua"] == CHUA_KIEM
-
-
-def _repo_bundle(tmp_path):
-    repo = tmp_path / "repo"
-    shutil.copytree(ROOT / "scripts", repo / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
-    for lenh in (["init", "-q", "-b", "main"], ["config", "user.email", "kiem-thu@example.invalid"],
-                 ["config", "user.name", "kiem thu"], ["config", "core.autocrlf", "false"], ["add", "-A"],
-                 ["commit", "-q", "-m", "a"], ["tag", "goc-project7"], ["tag", "quy-tac-gd1"], ["tag", "cong-gd1-dat"]):
-        subprocess.run(["git", *lenh], cwd=repo, check=True, capture_output=True)
-    b = tmp_path / "b.bundle"
-    subprocess.run(["git", "bundle", "create", str(b), "HEAD", "main", "--tags"], cwd=repo, check=True,
-                   capture_output=True)
-    cay = tmp_path / "cay"
-    shutil.copytree(repo, cay, ignore=shutil.ignore_patterns(".git"))
-    return b, cay
-
-
-def test_a7_khop_va_dot_bien_lech(tmp_path):
-    b, cay = _repo_bundle(tmp_path)
-    assert kc.a7_bundle(b, cay)["ket_qua"] == DAT
-    (cay / "scripts" / "build_all.py").write_text("# đã sửa\n", encoding="utf-8")
-    r = kc.a7_bundle(b, cay)
-    assert r["ket_qua"] == KHONG_DAT and r["bang_chung"]["tep_sua"] == ["scripts/build_all.py"]
-
-
-@pytest.fixture()
-def kho_nho(tmp_path):
-    kho = tmp_path / "kho"
-    (kho / "hs").mkdir(parents=True)
-    (kho / "hs" / "a.md").write_text('---\nthe_ho_so:\n  ma: GD-TT-01\n  ten: "A"\n  phien_ban: "1.0.0"\n'
-                                     '  trang_thai: "đã khóa"\n  cap_nhat: "2026-10-01"\n---\n', encoding="utf-8")
-    so = tmp_path / "SO-THEO-DOI.md"
-    so.write_text("Cập nhật lần cuối: 25/10/2026\n\n## 3. Câu hỏi mở\n\n5. Một.\n", encoding="utf-8")
-    mn = tmp_path / "mn"
-    mn.mkdir()
-    return kho, so, mn, tmp_path / "TINH-TRANG.md"
-
-
-def test_a8_khong_co_kho_la_chua_kiem(tmp_path):
-    assert kc.a8_tinh_trang(None, None, tmp_path / "T.md", None, [])["ket_qua"] == CHUA_KIEM
-
-
-def test_a8_khop_va_dot_bien_trang_cu(kho_nho):
-    kho, so, mn, tt = kho_nho
-    stt = __import__("sinh_tinh_trang")
-    assert kc.a8_tinh_trang(kho, so, tt, None, [], mn)["ket_qua"] == KHONG_DAT  # chưa có trang
-    tt.write_text(stt.sinh(kho, so, mn), encoding="utf-8")
-    assert kc.a8_tinh_trang(kho, so, tt, None, [], mn)["ket_qua"] == DAT
-    (kho / "hs" / "a.md").write_text((kho / "hs" / "a.md").read_text(encoding="utf-8").replace("1.0.0", "1.1.0"),
-                                     encoding="utf-8")
-    assert kc.a8_tinh_trang(kho, so, tt, None, [], mn)["ket_qua"] == KHONG_DAT
 
 
 def test_bao_cao_gd2a_cu_khong_lam_hong_doc_json(tmp_path):
@@ -564,7 +500,7 @@ def test_dot_bien_b2_khong_co_kho_la_chua_kiem(tmp_path):
     assert kc.b2_ma_nut_sua_doi(None, tmp_path)["ket_qua"] == CHUA_KIEM
 
 
-# ------------------------------------------------------------ B3, B6 (L6c)
+# ------------------------------------------------------------ B3 (L6c)
 
 def _goc_b3(tmp_path):
     goc = tmp_path / "goc"
@@ -618,44 +554,7 @@ def test_dot_bien_b3_thieu_tep_la_chua_kiem(tmp_path):
     assert kc.b3_tai_ngay_dieu_khoan(None, tmp_path)["ket_qua"] == CHUA_KIEM
 
 
-def _kq_py_b6(hong=()):
-    ten = ["tests.test_tra_cuu::test_dot_bien_a", "tests.test_kiem_phieu::test_dot_bien_b"]
-    return [{t: ("failed" if t in hong else "passed") for t in ten}] * 3
-
-
-def test_b6_dat_khi_ca_dot_bien_hai_cong_cu_deu_dat():
-    assert kc.b6_tra_cuu_kiem_phieu(_kq_py_b6())["ket_qua"] == DAT
-
-
-def test_dot_bien_b6_mot_ca_hong_hoac_thieu_ca_khong_dat():
-    assert kc.b6_tra_cuu_kiem_phieu(_kq_py_b6(hong=("tests.test_kiem_phieu::test_dot_bien_b",)))["ket_qua"] == KHONG_DAT
-    chi_mot = [{"tests.test_tra_cuu::test_dot_bien_a": "passed"}]
-    assert kc.b6_tra_cuu_kiem_phieu(chi_mot)["ket_qua"] == KHONG_DAT
-    assert kc.b6_tra_cuu_kiem_phieu(None)["ket_qua"] == CHUA_KIEM
-
-
-# ------------------------------------------------------------ B0, B4, B7 (L6d)
-
-def _nen(kq=DAT):
-    return _gd1() + [_tc(f"A{i}") for i in range(1, 9)]
-
-
-def test_b0_dat_khi_c_h_a_dat():
-    assert kc.b0_nen_van_dat(_nen())["ket_qua"] == DAT
-
-
-@pytest.mark.parametrize("ma", ["C3", "H1", "A7"])
-def test_dot_bien_b0_mot_tieu_chi_nen_hong(ma):
-    tc = _nen()
-    next(x for x in tc if x["ma"] == ma)["ket_qua"] = KHONG_DAT
-    b0 = kc.b0_nen_van_dat(tc)
-    assert b0["ket_qua"] == KHONG_DAT and ma in b0["bang_chung"]["chua_dat"]
-
-
-def test_dot_bien_b0_thieu_tieu_chi_nen_la_chua_kiem():
-    tc = [x for x in _nen() if x["ma"] != "A4"]
-    assert kc.b0_nen_van_dat(tc)["ket_qua"] == CHUA_KIEM
-
+# ------------------------------------------------------------ B4, B7 (L6d)
 
 def _ban_do_gia(tmp_path):
     (tmp_path / "tests").mkdir()
