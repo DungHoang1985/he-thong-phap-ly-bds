@@ -653,6 +653,7 @@ def main() -> int:
                     help=f"trần cứng số Điều mỗi văn bản (mặc định {TOI_DA_MOI_VAN_BAN}, có nới cho Điều điểm cao)")
     ap.add_argument("--json", action="store_true", help="in JSON thay cho chữ")
     a = ap.parse_args()
+    tra_cuu.dat_dau_ra_utf8()
     try:
         ngay = date.fromisoformat(a.tai_ngay) if a.tai_ngay else date.today()
         hom_nay = date.fromisoformat(a.hom_nay) if a.hom_nay else None

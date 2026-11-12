@@ -223,6 +223,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Đo Điều đích lọt ngữ cảnh trên bộ câu hỏi kiểm đã khóa (B8)")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
+    tim_dieu.tra_cuu.dat_dau_ra_utf8()
     bc = kiem(kho_vbpl=Path(os.environ["THU_VIEN_VBPL"]) if os.environ.get("THU_VIEN_VBPL") else None)
     print(json.dumps(bc, ensure_ascii=False, indent=2) if a.json else in_chu(bc))
     return 0 if bc["dat"] else 1

@@ -283,6 +283,15 @@ def kiem_ca(tep_ca: Path, tep_khoa: Path, cay: CayNut, hang: list[dict[str, Any]
 
 # ------------------------------------------------------------------ chính
 
+def dat_dau_ra_utf8() -> None:
+    """Đầu ra chuẩn và đầu ra lỗi luôn là UTF-8, dù máy có đặt PYTHONUTF8 hay không (lỗi S7, rà soát 12/11/2026):
+    khi đầu ra bị dẫn ống, Python trên Windows dùng bảng mã của máy (cp1252) và chữ Việt làm công cụ hỏng với
+    "'charmap' codec can't encode" — người gọi dễ hiểu nhầm là tra không ra."""
+    for luong in (sys.stdout, sys.stderr):
+        if hasattr(luong, "reconfigure"):
+            luong.reconfigure(encoding="utf-8", errors="backslashreplace")
+
+
 def doc_ban_chup(thu_muc: Path) -> tuple[CayNut, list[dict[str, Any]], dict[str, dict[str, Any]]]:
     """Bản chụp của bộ ca B3: the/*.md (thẻ để phẳng) và sua-doi/*.yaml, đúng như người viết mù đã đọc."""
     cac_the: dict[str, dict[str, Any]] = {}
@@ -311,6 +320,7 @@ def main() -> int:
     ap.add_argument("--khoa")
     ap.add_argument("--ban-chup", help="thư mục bản chụp có the/ và sua-doi/ (bộ ca B3)")
     a = ap.parse_args()
+    dat_dau_ra_utf8()
     try:
         if a.ban_chup:
             cay, hang, cac_the = doc_ban_chup(Path(a.ban_chup))
