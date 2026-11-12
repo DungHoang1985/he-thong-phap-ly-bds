@@ -16,6 +16,7 @@ Kiểm:
 from __future__ import annotations
 
 import copy
+from datetime import date
 import hashlib
 import json
 from pathlib import Path
@@ -105,6 +106,36 @@ def test_dot_bien_sua_ca_vang_k1_sau_khoa_bi_bat(ca_vang, dot_bien):
     else:
         ca.append({**ca[0], "id": "GOLD-K1-999"})
     assert kiem_khoa(ca, doc(TEP_KHOA))
+
+
+def kiem_duyet(khoa: dict) -> list[str]:
+    """Khóa ca vàng phải có người duyệt thật (K2, 13/11/2026: anh Dũng duyệt cả 11 ca ngày 12/11/2026): trường
+    `nguoi_duyet` có tên, không phải lời chờ ("chưa duyệt", "chờ duyệt"); `ngay_duyet` là ngày ISO, không trước ngày viết."""
+    loi = []
+    nguoi = str(khoa.get("nguoi_duyet") or "").strip()
+    if not nguoi or any(t in nguoi.lower() for t in ("chưa", "chờ")):
+        loi.append(f"khóa chưa có người duyệt: {nguoi!r}")
+    try:
+        ngay = date.fromisoformat(str(khoa.get("ngay_duyet") or ""))
+    except ValueError:
+        loi.append(f"ngay_duyet không phải ngày ISO: {khoa.get('ngay_duyet')!r}")
+    else:
+        if ngay < date.fromisoformat(str(khoa.get("ngay_viet"))):
+            loi.append(f"ngay_duyet {ngay} trước ngay_viet {khoa.get('ngay_viet')}")
+    return loi
+
+
+def test_khoa_ca_vang_k1_co_nguoi_duyet():
+    khoa = doc(TEP_KHOA)
+    assert kiem_duyet(khoa) == []
+    assert "Dũng" in khoa["nguoi_duyet"] and khoa["ngay_duyet"] == "2026-11-12"
+
+
+@pytest.mark.parametrize("doi", [{"nguoi_duyet": "chưa duyệt — anh Dũng xem khi nghiệm thu K1"},
+                                 {"nguoi_duyet": "chờ duyệt"}, {"nguoi_duyet": ""}, {"ngay_duyet": None},
+                                 {"ngay_duyet": "12/11/2026"}, {"ngay_duyet": "2026-11-11"}])
+def test_dot_bien_khoa_ca_vang_k1_thieu_hoac_sai_nguoi_duyet_bi_bat(doi):
+    assert kiem_duyet({**doc(TEP_KHOA), **doi})
 
 
 def test_ca_vang_k1_chep_nguyen_van_va_dich_co_that(ca_vang):

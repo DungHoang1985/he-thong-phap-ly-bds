@@ -2,7 +2,9 @@
   "ghi_chu": "Khóa các ca vàng đợt K1 (lỗi S2 của rà soát kiến trúc 12/11/2026: mẫu «Luật + tên riêng» nuốt cả mệnh đề). Để ở tệp riêng theo lựa chọn của anh Dũng ngày 12/11/2026 («Tệp riêng»): không thêm vào tests/gold_set_citations.json nên Gate 3 (C4) không đếm; chấm ở tests/test_ten_luat_k1.py bằng cách khớp đúng đoạn. Đáp án viết từ nguyên văn và lưu Git trước khi sửa máy dẫn chiếu, trước khi xem kết quả máy trên các đoạn này (QUY-TAC mục 2.3).",
   "nguoi_viet": "Claude (phiên K1)",
   "ngay_viet": "2026-11-12",
-  "nguoi_duyet": "chưa duyệt — anh Dũng xem khi nghiệm thu K1",
+  "nguoi_duyet": "anh Dũng",
+  "ngay_duyet": "2026-11-12",
+  "ghi_chu_duyet": "Anh Dũng duyệt cả 11 ca (lời duyệt ở phiên K1 ngày 12/11/2026, anh xác nhận trực tiếp ở phiên K2 ngày 13/11/2026: «anh Dũng duyệt cả 11 ca, ngày 12/11/2026»). Nội dung ca và mã băm từng ca không đổi.",
   "so_ca": 11,
   "sha256_tep": "0bffac3b80cb605dfe84f1b321f0f711d81f980f3e3787991c20537d19f8e46a",
   "ca": [
