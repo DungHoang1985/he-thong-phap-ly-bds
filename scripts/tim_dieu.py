@@ -26,10 +26,17 @@ Cách tìm:
      - Điều đứng đầu của mỗi văn bản trong 4 văn bản điểm cao nhất (điểm từ một nửa điểm cao nhất trở lên) — câu hỏi
        thuộc hai luật thì luật thứ hai vẫn có chỗ;
      - Điều quy định hiệu lực thi hành của mỗi văn bản được nêu tên trong câu hỏi (kèm hàng sửa đổi của Điều đó).
+  5. Nhiều cách hỏi một lượt (hướng A, anh Dũng chọn 11/11/2026 — thay cho việc mở rộng thêm bảng từ thông dụng): người
+     gọi đưa câu hỏi gốc và các cách hỏi khác (đổi lời thường sang thuật ngữ, tách từng ý); mỗi cách hỏi tìm riêng theo
+     các bước 1–4 rồi gộp. Gộp chỉ thêm, không bỏ: kết quả chứa mọi Điều của từng cách hỏi, mỗi Điều một lần, ghi cách
+     hỏi nào tìm ra và ở hạng nào. Thứ tự: Điều chỉ định đích danh trước; rồi theo tổng 1/hạng qua các cách hỏi (Điều
+     được nhiều cách hỏi tìm ra, hạng cao, đứng trên). Điểm BM25 của các cách hỏi khác nhau không so được với nhau nên
+     không dùng để xếp. Cảnh báo riêng của một cách hỏi ghi kèm số cách hỏi; một cách hỏi thì kết quả như cũ.
 
 Dùng:
   python scripts/tim_dieu.py "Xin chủ trương đầu tư thì cơ quan nào có thẩm quyền quyết?"
   python scripts/tim_dieu.py "Khoản 3 Điều 34 Luật Đầu tư" --tai-ngay 2026-11-08 --json
+  python scripts/tim_dieu.py "Nhà đang cầm ngân hàng có bán được không?" "thế chấp nhà ở" "điều kiện nhà ở tham gia giao dịch"
 """
 
 from __future__ import annotations
@@ -61,6 +68,8 @@ SO_KET_QUA = 8
 TOI_DA_MOI_VAN_BAN = 5
 SO_VAN_BAN_BAO_DAM = 4  # Điều đứng đầu của mỗi văn bản trong 4 văn bản điểm cao nhất luôn có chỗ
 TY_LE_BAO_DAM = 0.5     # … khi điểm của Điều đó từ một nửa điểm cao nhất trở lên
+TOI_DA_CACH_HOI = 6     # số cách hỏi tối đa một lượt (mỗi cách hỏi ra 8–12 Điều)
+LY_DO_CHI_DINH = "chỉ định trong câu hỏi"
 LY_DO_TRUNG_CHU = "trùng chữ"
 LY_DO_VUOT_TRAN = "trùng chữ — điểm thuộc nhóm đầu, thêm ngoài trần mỗi văn bản"
 LY_DO_DAU_VAN_BAN = "trùng chữ — Điều đứng đầu của văn bản này"
@@ -342,7 +351,7 @@ class KhoTim:
         if vb_nhan:
             diem = {m: d * (HE_SO_VAN_BAN_NHAN_RA if tra_cuu.doc_id_cua(m) in vb_nhan else 1.0) for m, d in diem.items()}
 
-        chon: list[tuple[str, float | None, str]] = [(m, None, "chỉ định trong câu hỏi") for m in
+        chon: list[tuple[str, float | None, str]] = [(m, None, LY_DO_CHI_DINH) for m in
                                                      dict.fromkeys(self.don_vi_cua(n) for n in chi_dinh)]
         dem = Counter(tra_cuu.doc_id_cua(m) for m, _, _ in chon)
         xep = sorted(diem.items(), key=lambda kv: (-kv[1], kv[0]))
@@ -372,6 +381,20 @@ class KhoTim:
                 "tu_tim": cau_tim, "tu_thong_dung_them": them, "canh_bao": canh_bao, "ket_qua": ket_qua,
                 "ghi_chu": "Công cụ chỉ tìm và xếp hạng theo chữ; đọc nguyên văn và tình trạng tại ngày "
                            "(tra_cuu.py --tai-ngay <ngày> <mã> --chu) trước khi kết luận."}
+
+    def tim_nhieu(self, cac_cau: list[str], ngay: date, hom_nay: date | None = None, so: int = SO_KET_QUA,
+                  toi_da_moi_van_ban: int | None = None) -> dict[str, Any]:
+        """Tìm theo nhiều cách hỏi của cùng một câu hỏi rồi gộp (xem `gop`). Cách hỏi trùng nhau (chỉ khác chữ hoa,
+        dấu câu) tính một; còn một cách hỏi thì trả đúng kết quả của `tim`."""
+        if not cac_cau:  # cách hỏi rỗng trong danh sách do tim() từ chối
+            raise LoiTimDieu("câu hỏi rỗng")
+        rieng: dict[str, str] = {}
+        for c in cac_cau:
+            rieng.setdefault(" ".join(tach_tu(c)), c)
+        if len(rieng) > TOI_DA_CACH_HOI:
+            raise LoiTimDieu(f"quá {TOI_DA_CACH_HOI} cách hỏi một lượt ({len(rieng)})")
+        lan = [self.tim(c, ngay, hom_nay, so, toi_da_moi_van_ban) for c in rieng.values()]
+        return lan[0] if len(lan) == 1 else gop(lan)
 
     def _them_ngoai_danh_sach(self, xep: list[tuple[str, float]], da_chon: set[str], so: int, tran_cung: bool,
                               vb_nhan: set[str]) -> list[tuple[str, float | None, str]]:
@@ -501,6 +524,58 @@ class KhoTim:
         return list(dict.fromkeys(ra))
 
 
+# ------------------------------------------------------------------ gộp nhiều cách hỏi
+
+def gop(lan: list[dict[str, Any]]) -> dict[str, Any]:
+    """Gộp kết quả `tim` của nhiều cách hỏi (cùng ngày tra). Chỉ thêm, không bỏ: mọi Điều của từng cách hỏi đều có,
+    mỗi Điều một lần (lấy bản ghi ở cách hỏi xếp nó cao nhất), kèm `tim_boi` = cách hỏi nào tìm ra, hạng, điểm, lý do.
+    Thứ tự: Điều chỉ định đích danh (theo thứ tự gặp), rồi tổng 1/hạng giảm dần, số cách hỏi tìm ra, hạng tốt nhất, mã.
+    Cảnh báo: gộp theo nguyên văn; cảnh báo không phải của mọi cách hỏi thì ghi "Cách hỏi i, j: …" — nên "Không tìm
+    thấy Điều nào" chỉ đứng không kèm số khi mọi cách hỏi đều không ra."""
+    muc: dict[str, dict[str, Any]] = {}
+    for i, kq in enumerate(lan, 1):
+        for hang, r in enumerate(kq["ket_qua"], 1):
+            x = muc.setdefault(r["ma"], {"r": r, "hang": hang, "tong": 0.0, "boi": [], "nut": [], "chi_dinh": False,
+                                         "thu_tu": len(muc)})
+            if hang < x["hang"]:
+                x["r"], x["hang"] = r, hang
+            x["tong"] += 1.0 / hang
+            x["boi"].append({"cach_hoi": i, "hang": hang, "diem": r["diem"], "ly_do_chon": r["ly_do_chon"]})
+            x["nut"] += [n for n in r["nut_chi_dinh"] if n not in x["nut"]]
+            x["chi_dinh"] = x["chi_dinh"] or r["ly_do_chon"] == LY_DO_CHI_DINH
+    xep = sorted(muc.items(), key=lambda kv: ((0, kv[1]["thu_tu"], 0, 0) if kv[1]["chi_dinh"] else
+                                              (1, -kv[1]["tong"], -len(kv[1]["boi"]), kv[1]["hang"]), kv[0]))
+    ket_qua = []
+    for _, x in xep:
+        r = dict(x["r"])
+        if x["chi_dinh"]:
+            r["diem"], r["ly_do_chon"] = None, LY_DO_CHI_DINH
+        r["nut_chi_dinh"] = x["nut"]
+        r["tim_boi"] = x["boi"]
+        ket_qua.append(r)
+
+    cua: dict[str, list[int]] = {}
+    for i, kq in enumerate(lan, 1):
+        for c in dict.fromkeys(kq["canh_bao"]):
+            cua.setdefault(c, []).append(i)
+    canh_bao = [c if len(ds) == len(lan) else f"Cách hỏi {', '.join(map(str, ds))}: {c}" for c, ds in cua.items()]
+    van_ban: dict[str, dict[str, Any]] = {}
+    for kq in lan:
+        for v in kq["van_ban_nhan_ra"]:
+            van_ban.setdefault(v["doc_id"], v)
+
+    def hop(khoa: str) -> list[str]:
+        return list(dict.fromkeys(t for kq in lan for t in kq[khoa]))
+
+    return {"cau_hoi": lan[0]["cau_hoi"], "cac_cach_hoi": [kq["cau_hoi"] for kq in lan],
+            "ngay_tra": lan[0]["ngay_tra"], "van_ban_nhan_ra": list(van_ban.values()),
+            "tu_tim": hop("tu_tim"), "tu_thong_dung_them": hop("tu_thong_dung_them"), "canh_bao": canh_bao,
+            "ket_qua": ket_qua,
+            "theo_cach_hoi": [{"cach_hoi": i, "cau": kq["cau_hoi"], "ma": [r["ma"] for r in kq["ket_qua"]]}
+                              for i, kq in enumerate(lan, 1)],
+            "ghi_chu": lan[0]["ghi_chu"]}
+
+
 # ------------------------------------------------------------------ nạp, in
 
 def nap(goc: Path = ROOT, kho_vbpl: Path | None = None) -> KhoTim:
@@ -523,7 +598,10 @@ def nap(goc: Path = ROOT, kho_vbpl: Path | None = None) -> KhoTim:
 
 
 def in_chu(kq: dict[str, Any]) -> str:
-    d = [f"Câu hỏi: {kq['cau_hoi']}", f"Ngày tra: {kq['ngay_tra']}"]
+    d = [f"Câu hỏi: {kq['cau_hoi']}"]
+    for x in kq.get("theo_cach_hoi") or []:
+        d.append(f"Cách hỏi {x['cach_hoi']}: {x['cau']} — {len(x['ma'])} Điều")
+    d.append(f"Ngày tra: {kq['ngay_tra']}")
     if kq["van_ban_nhan_ra"]:
         d.append("Văn bản nêu trong câu hỏi: " + "; ".join(
             f"{x['nhan']} [{x['doc_id']}]" + ("" if x["trong_kho"] else " — CHƯA NẠP") for x in kq["van_ban_nhan_ra"]))
@@ -535,7 +613,9 @@ def in_chu(kq: dict[str, Any]) -> str:
         d.append("")
         d.append(f"{i}. {r['ma']} — {r['van_ban']} · {r['tieu_de']}"
                  + (f"  [điểm {r['diem']}]" if r["diem"] is not None else "")
-                 + (f"  [{r['ly_do_chon']}]" if r["ly_do_chon"] != LY_DO_TRUNG_CHU else ""))
+                 + (f"  [{r['ly_do_chon']}]" if r["ly_do_chon"] != LY_DO_TRUNG_CHU else "")
+                 + ("  [cách hỏi " + ", ".join(f"{b['cach_hoi']} (hạng {b['hang']})" for b in r["tim_boi"]) + "]"
+                    if r.get("tim_boi") else ""))
         d.append(f"   Tình trạng tại {kq['ngay_tra']}: văn bản {r['tinh_trang_van_ban']}; Điều: {r['tinh_trang_dieu']}")
         for n in r["nut_chi_dinh"]:
             d.append(f"   Nút nêu trong câu hỏi {n['nut']}: {n['tinh_trang_nut']}")
@@ -564,7 +644,8 @@ def in_chu(kq: dict[str, Any]) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Tìm Điều theo câu hỏi, kèm tình trạng tại ngày, sửa đổi, dẫn chiếu")
-    ap.add_argument("cau_hoi")
+    ap.add_argument("cau_hoi", nargs="+", help=f"câu hỏi; viết thêm các cách hỏi khác của cùng câu hỏi (tối đa "
+                    f"{TOI_DA_CACH_HOI}, mỗi cách một cặp ngoặc kép) để tìm một lượt và gộp kết quả")
     ap.add_argument("--tai-ngay", help="ngày tra, dạng YYYY-MM-DD (mặc định hôm nay)")
     ap.add_argument("--hom-nay", help="ngày dùng để nhắc ngay_kiem_tra (mặc định hôm nay)")
     ap.add_argument("--so", type=int, default=SO_KET_QUA, help=f"số Điều tối đa (mặc định {SO_KET_QUA})")
@@ -576,7 +657,7 @@ def main() -> int:
         ngay = date.fromisoformat(a.tai_ngay) if a.tai_ngay else date.today()
         hom_nay = date.fromisoformat(a.hom_nay) if a.hom_nay else None
         kho = nap(kho_vbpl=Path(os.environ["THU_VIEN_VBPL"]) if os.environ.get("THU_VIEN_VBPL") else None)
-        kq = kho.tim(a.cau_hoi, ngay, hom_nay, a.so, a.toi_da_moi_van_ban)
+        kq = kho.tim_nhieu(a.cau_hoi, ngay, hom_nay, a.so, a.toi_da_moi_van_ban)
     except (LoiTimDieu, ValueError) as exc:
         print(json.dumps({"loi": str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 2

@@ -5,7 +5,8 @@ bảng sửa đổi, thẻ giả — không chạm thư viện): nhận tên vă
 hàng sửa đổi (kèm Điều sửa, Điều hiệu lực của văn bản sửa), dẫn chiếu đi và dẫn chiếu đến riêng (bỏ câu liệt kê), tối đa
 mỗi văn bản, thiếu thư viện → CHƯA ĐỦ CƠ SỞ; Điều sửa văn bản khác chưa nạp → cảnh báo (bài học 5 rà soát 08/11); các ca
 đột biến (bỏ một thành phần → kết quả phải đổi). Ca chạy trên kho ngữ liệu thật: "Điều 34 Luật Đầu tư", "Luật Đầu tư
-công", câu C15 thuế GTGT, Điều 250 Luật Đất đai.
+công", câu C15 thuế GTGT, Điều 250 Luật Đất đai. Nhiều cách hỏi một lượt (hướng A, 11/11/2026): gộp chỉ thêm không bỏ,
+ghi cách hỏi tìm ra, thứ tự, cảnh báo theo cách hỏi, một cách hỏi thì như cũ.
 """
 
 from __future__ import annotations
@@ -542,3 +543,180 @@ def test_that_bang_tu_thong_dung_thuat_ngu_co_trong_kho(kho_that):
 ])
 def test_that_loi_thuong_duoc_them_thuat_ngu(kho_that, cau, thuat_ngu):
     assert thuat_ngu in kho_that.tim(cau, NGAY)["tu_thong_dung_them"]
+
+
+# ------------------------------------------------------------------ nhiều cách hỏi một lượt (hướng A, 11/11/2026)
+
+DA_QUY = [f"{X}::D{i}" for i in range(1, 6)] + [f"{Z}::D{i}" for i in range(1, 4)] + [f"{X}::D6", f"{Y}::D1"]
+
+
+def boi(kq):
+    return {r["ma"]: [(b["cach_hoi"], b["hang"]) for b in r["tim_boi"]] for r in kq["ket_qua"]}
+
+
+def test_mot_cach_hoi_thi_ket_qua_nhu_cu(kho):
+    """Một cách hỏi (kể cả viết lặp lại, chỉ khác chữ hoa, dấu câu): đúng kết quả của tim(), không thêm trường nào."""
+    mot = kho.tim("Làm sổ đỏ ở đâu?", NGAY)
+    assert kho.tim_nhieu(["Làm sổ đỏ ở đâu?"], NGAY) == mot
+    assert kho.tim_nhieu(["Làm sổ đỏ ở đâu?", "làm sổ đỏ ở đâu"], NGAY) == mot
+    assert "cac_cach_hoi" not in mot and "tim_boi" not in mot["ket_qua"][0]
+
+
+def test_gop_chi_them_khong_bo(tmp_path):
+    """Kết quả gộp chứa mọi Điều của từng cách hỏi, mỗi Điều một lần; phần mở rộng (cac_ma) cũng không mất."""
+    k = kho_da_quy(tmp_path)
+    cau = ["đá quý", "hồ sơ bản đồ", "ủy ban hòa giải cấp giấy"]
+    rieng = [k.tim(c, NGAY) for c in cau]
+    kq = k.tim_nhieu(cau, NGAY)
+    assert ma(rieng[0]) == DA_QUY and f"{C}::D5" in ma(rieng[1]) and f"{A}::D2" in ma(rieng[2])
+    assert len(ma(kq)) == len(set(ma(kq)))
+    assert set(ma(kq)) == set().union(*(ma(r) for r in rieng))
+    assert set(k.cac_ma(kq)) == set().union(*(k.cac_ma(r) for r in rieng))
+    assert kq["cac_cach_hoi"] == cau and kq["cau_hoi"] == "đá quý"
+    assert [x["ma"] for x in kq["theo_cach_hoi"]] == [ma(r) for r in rieng]
+    assert [x["cach_hoi"] for x in kq["theo_cach_hoi"]] == [1, 2, 3]
+
+
+def test_dot_bien_bo_cach_hoi_thu_hai_thi_mat_dieu_dich(tmp_path):
+    """Lời thường không trùng chữ ("giấy tờ nộp kèm") không ra Điều 5 nghị định; thêm cách hỏi bằng thuật ngữ thì ra."""
+    k = kho_da_quy(tmp_path)
+    assert f"{C}::D5" not in ma(k.tim_nhieu(["đá quý"], NGAY))
+    kq = k.tim_nhieu(["đá quý", "hồ sơ bản đồ"], NGAY)
+    assert boi(kq)[f"{C}::D5"] == [(2, 1)]
+
+
+def test_gop_ghi_cach_hoi_tim_ra_va_hang(tmp_path):
+    kq = kho_da_quy(tmp_path).tim_nhieu(["đá quý", "thuế kho bạc"], NGAY)
+    b = boi(kq)
+    assert b[f"{Y}::D1"] == [(1, 10), (2, 1)]
+    assert b[f"{X}::D1"] == [(1, 1)] and b[f"{X}::D6"] == [(1, 9)]
+    r = next(r for r in kq["ket_qua"] if r["ma"] == f"{Y}::D1")
+    assert [x["ly_do_chon"] for x in r["tim_boi"]] == [td.LY_DO_DAU_VAN_BAN, td.LY_DO_TRUNG_CHU]
+    assert r["ly_do_chon"] == td.LY_DO_TRUNG_CHU and r["diem"] == r["tim_boi"][1]["diem"]  # bản ghi ở hạng tốt nhất
+
+
+def test_thu_tu_gop_dieu_nhieu_cach_hoi_tim_ra_dung_tren(tmp_path):
+    """Điều 1 luật Y: hạng 10 ở cách hỏi 1, hạng 1 ở cách hỏi 2 → tổng 1/hạng = 1,1, đứng trên Điều hạng 1 của một
+    cách hỏi (1,0); các Điều còn lại giữ thứ tự theo hạng."""
+    k = kho_da_quy(tmp_path)
+    kq = k.tim_nhieu(["đá quý", "thuế kho bạc"], NGAY)
+    assert ma(kq)[:3] == [f"{Y}::D1", f"{X}::D1", f"{X}::D2"]
+    assert [m for m in ma(kq) if m in DA_QUY[:9]] == DA_QUY[:9]
+
+
+def test_thu_tu_gop_theo_tong_1_tren_hang_khong_chi_dem_cach_hoi(tmp_path):
+    """Ba Điều luật Z: hạng 6, 7, 8 ở cách hỏi 1 và hạng 1, 2, 3 ở cách hỏi 2 → tổng 1,17 · 0,64 · 0,46, xen với Điều
+    luật X chỉ một cách hỏi tìm ra (1 · 0,5 · 0,33). Chỉ đếm số cách hỏi thì cả ba Điều Z đứng trên Điều 1 luật X."""
+    kq = kho_da_quy(tmp_path).tim_nhieu(["đá quý", "vận chuyển"], NGAY)
+    assert boi(kq)[f"{Z}::D2"] == [(1, 7), (2, 2)]
+    assert ma(kq)[:6] == [f"{Z}::D1", f"{X}::D1", f"{Z}::D2", f"{X}::D2", f"{Z}::D3", f"{X}::D3"]
+
+
+def test_dot_bien_bo_cach_hoi_thi_dieu_do_ve_cuoi(tmp_path):
+    assert ma(kho_da_quy(tmp_path).tim_nhieu(["đá quý"], NGAY))[-1] == f"{Y}::D1"
+
+
+def test_thu_tu_gop_bang_tong_thi_theo_so_cach_hoi_roi_ma(tmp_path):
+    """Hai cách hỏi cho cùng danh sách: thứ tự giữ nguyên, mỗi Điều do cả hai tìm ra."""
+    k = kho_da_quy(tmp_path)
+    kq = k.tim_nhieu(["đá quý", "đá quý thì sao"], NGAY)
+    assert ma(kq) == DA_QUY and all(len(v) == 2 for v in boi(kq).values())
+
+
+def test_gop_dieu_chi_dinh_o_cach_hoi_sau_van_len_dau(tmp_path):
+    k = kho_da_quy(tmp_path)
+    kq = k.tim_nhieu(["đá quý", "khoản 1 Điều 2 Luật Rừng thiêng"], NGAY)
+    r = kq["ket_qua"][0]
+    assert r["ma"] == f"{A}::D2" and r["ly_do_chon"] == td.LY_DO_CHI_DINH and r["diem"] is None
+    assert r["nut_chi_dinh"] == [{"nut": f"{A}::D2::K1", "tinh_trang_nut": "nguyên văn"}]
+    assert ma(kq)[1] == f"{X}::D1"
+
+
+def test_gop_dieu_chi_dinh_giu_khi_cach_hoi_khac_tim_ra_bang_chu(kho):
+    """Cách hỏi 1 ra Điều 2 theo chữ (hạng 1), cách hỏi 2 chỉ định khoản 1 Điều 2: vẫn là chỉ định, giữ nút chỉ định."""
+    kq = kho.tim_nhieu(["ủy ban hòa giải", "khoản 1 Điều 2 Luật Rừng thiêng"], NGAY)
+    r = kq["ket_qua"][0]
+    assert r["ma"] == f"{A}::D2" and r["ly_do_chon"] == td.LY_DO_CHI_DINH and r["diem"] is None
+    assert [n["nut"] for n in r["nut_chi_dinh"]] == [f"{A}::D2::K1"]
+    assert [b["ly_do_chon"] for b in r["tim_boi"]] == [td.LY_DO_TRUNG_CHU, td.LY_DO_CHI_DINH]
+
+
+def test_gop_canh_bao_rieng_ghi_so_cach_hoi(kho):
+    kq = kho.tim_nhieu(["thuế suất", "Làm sổ đỏ ở đâu?", "Điều kiện theo Luật Suối nguồn"], NGAY)
+    cb = kq["canh_bao"]
+    assert f"Cách hỏi 1: Không tìm thấy Điều nào — {tc.CHUA_DU}." in cb
+    assert not any(c.startswith("Không tìm thấy") for c in cb)
+    chua_nap = [c for c in cb if "chưa nạp vào kho ngữ liệu" in c]
+    assert len(chua_nap) == 1 and chua_nap[0].startswith("Cách hỏi 3: Luật Suối nguồn") and tc.CHUA_DU in chua_nap[0]
+    assert [x["doc_id"] for x in kq["van_ban_nhan_ra"]] == ["L9-2020-QH14"]
+    assert kq["tu_thong_dung_them"] == ["giấy chứng nhận khai thác"]
+    assert f"{A}::D1" in ma(kq)
+
+
+def test_dot_bien_moi_cach_hoi_deu_khong_ra_thi_chua_du_co_so_chung(kho):
+    kq = kho.tim_nhieu(["thuế suất", "nhập khẩu"], NGAY)
+    assert kq["ket_qua"] == [] and f"Không tìm thấy Điều nào — {tc.CHUA_DU}." in kq["canh_bao"]
+
+
+def test_gop_canh_bao_chung_khong_lap(tmp_path):
+    """Cảnh báo giống nhau ở mọi cách hỏi (thiếu thư viện) chỉ ghi một lần, không kèm số cách hỏi."""
+    k = kho_gia(tmp_path, loi="LoiThuVien: không thấy thư viện")
+    k.hang = k.cac_the = None
+    kq = k.tim_nhieu(["cấp giấy", "phí thủy lợi"], NGAY)
+    assert [c for c in kq["canh_bao"] if "Không tra được hiệu lực" in c] == \
+        [f"Không tra được hiệu lực (LoiThuVien: không thấy thư viện) — tình trạng ghi {tc.CHUA_DU}."]
+
+
+def test_gop_canh_bao_dieu_sua_van_ban_chua_nap_khong_mat(tmp_path):
+    kq = kho_sua(tmp_path).tim_nhieu(["cấp giấy", "Điều 1 Luật 5/2025 sửa gì?"], NGAY)
+    cb = [c for c in kq["canh_bao"] if f"{S}::D1" in c]
+    assert len(cb) == 1 and cb[0].startswith("Cách hỏi 2: ") and "Luật Suối nguồn (9/2020/QH14)" in cb[0] \
+        and tc.CHUA_DU in cb[0]
+
+
+def test_nhieu_cach_hoi_tu_choi_rong_va_qua_nhieu(kho):
+    with pytest.raises(td.LoiTimDieu):
+        kho.tim_nhieu(["cấp giấy", "  "], NGAY)
+    with pytest.raises(td.LoiTimDieu):
+        kho.tim_nhieu([], NGAY)
+    cau = [f"cấp giấy {i}" for i in range(td.TOI_DA_CACH_HOI + 1)]
+    assert len(kho.tim_nhieu(cau[:-1], NGAY)["cac_cach_hoi"]) == td.TOI_DA_CACH_HOI
+    with pytest.raises(td.LoiTimDieu, match="quá 6 cách hỏi"):
+        kho.tim_nhieu(cau, NGAY)
+
+
+def test_nhieu_cach_hoi_giu_ngay_tra_va_tran(tmp_path):
+    """Mỗi cách hỏi tìm với đúng ngày tra, số Điều và trần người gọi đặt."""
+    k = kho_da_quy(tmp_path)
+    kq = k.tim_nhieu(["đá quý", "Khoản 1 Điều 2 Luật Rừng thiêng"], date(2027, 1, 1), toi_da_moi_van_ban=5)
+    assert kq["ngay_tra"] == "2027-01-01" and f"{X}::D6" not in ma(kq)
+    assert kq["ket_qua"][0]["sua_doi"][0]["co_hieu_luc"] is True
+    assert f"{X}::D6" not in ma(k.tim_nhieu(["đá quý", "cấp giấy"], NGAY, so=5))
+
+
+def test_in_chu_nhieu_cach_hoi(tmp_path):
+    k = kho_da_quy(tmp_path)
+    s = td.in_chu(k.tim_nhieu(["đá quý", "thuế kho bạc"], NGAY))
+    assert "Cách hỏi 1: đá quý — 10 Điều" in s and "Cách hỏi 2: thuế kho bạc — 1 Điều" in s
+    assert "[cách hỏi 1 (hạng 10), 2 (hạng 1)]" in s and "[cách hỏi 1 (hạng 1)]" in s
+    assert "cách hỏi" not in td.in_chu(k.tim("đá quý", NGAY)).lower()
+
+
+def test_that_chay_dong_lenh_nhieu_cach_hoi(tmp_path):
+    p = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / "tim_dieu.py"), "Điều 79 Luật Đất đai",
+                        "Điều 34 Luật Đầu tư", "--tai-ngay", "2026-11-08", "--json"], capture_output=True, text=True,
+                       encoding="utf-8", cwd=tmp_path, timeout=120)
+    assert p.returncode == 0, p.stderr
+    kq = json.loads(p.stdout)
+    assert kq["cac_cach_hoi"] == ["Điều 79 Luật Đất đai", "Điều 34 Luật Đầu tư"]
+    assert [r["ma"] for r in kq["ket_qua"][:2]] == ["L31-2024-QH15::D79", "L143-2025-QH15::D34"]
+    assert set(r["ma"] for r in kq["ket_qua"]) == set(sum((x["ma"] for x in kq["theo_cach_hoi"]), []))
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_that_nhieu_cach_hoi_khong_kem_hon_tung_cach(kho_that):
+    cau = ["Cổ đông muốn sang tay cổ phần", "Mảnh đất đã có sổ thì góp vốn được chưa",
+           "Điều kiện chuyển nhượng dự án bất động sản"]
+    kq = kho_that.tim_nhieu(cau, NGAY)
+    for c in cau:
+        assert set(kho_that.cac_ma(kho_that.tim(c, NGAY))) <= set(kho_that.cac_ma(kq))
