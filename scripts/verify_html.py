@@ -296,6 +296,11 @@ class Gate2Verifier:
             "breakdown_by_doc": breakdown,
         }
 
+    @classmethod
+    def _css_tai_tu_mang(cls, css: str) -> bool:
+        """CSS có `url(http(s)://…)`, `url(//…)` hoặc `@import` trỏ ra máy chủ ngoài."""
+        return bool(cls.CSS_URL_PATTERN.search(css) or cls.CSS_IMPORT_PATTERN.search(css))
+
     def _check_offline_autonomy(self, html_docs: Dict[Path, HTMLDocument]) -> Dict[str, Any]:
         """Verifies zero external resources (http/https/fonts/CDNs) across all HTML, CSS, and JS assets."""
         violations = []
@@ -322,10 +327,12 @@ class Gate2Verifier:
                             "reason": "External resource leak in HTML tag",
                         })
 
-            # Check style attributes and <style> tags
+            # Check style attributes and <style> tags.
+            # CSS viết trong trang: tài nguyên ngoài nằm giữa chuỗi (`background: url(https://…)`, `@import '//…'`)
+            # nên phải dùng mẫu CSS; biểu thức neo đầu chuỗi EXTERNAL_URL_REGEX không bao giờ khớp (lỗi S3, 12/11/2026).
             for el in doc.soup.find_all(attrs={"style": True}):
                 style_val = el["style"]
-                if self.EXTERNAL_URL_REGEX.search(style_val):
+                if self._css_tai_tu_mang(style_val):
                     violations.append({
                         "file": doc.rel_path,
                         "tag": el.name,
@@ -335,8 +342,8 @@ class Gate2Verifier:
                     })
 
             for st in doc.soup.find_all("style"):
-                content = st.string or ""
-                if self.EXTERNAL_URL_REGEX.search(content):
+                content = st.get_text()  # .string trả None khi khối có hơn một nút con
+                if self._css_tai_tu_mang(content):
                     violations.append({
                         "file": doc.rel_path,
                         "tag": "style",
@@ -468,24 +475,32 @@ class Gate4Verifier:
            (c) Node B contains backlink pointing back to anchor A.
     """
 
-    CORPUS_REQUIRED_FILES = [
-        "index.html",
-        "luat-dau-tu/L143-2025-QH15.html",
-        "luat-dau-tu/ND96-2026-CP.html",
-        "luat-dau-tu/TT55-2026-BTC.html",
-    ]
+    TRANG_CHU = "index.html"
 
     def __init__(
         self,
         site_dir: Path,
         graph_path: Path,
         quiet: bool = False,
+        metadata_path: Optional[Path] = None,
     ):
         self.site_dir = site_dir.resolve()
         self.graph_path = graph_path.resolve()
         self.quiet = quiet
+        # Trang bắt buộc lấy từ metadata.json — mọi văn bản của kho ngữ liệu, không ghi cứng (lỗi S3, 12/11/2026).
+        self.metadata_path = (metadata_path or PROJECT_ROOT / "data" / "config" / "metadata.json").resolve()
         self.errors: List[str] = []
         self.warnings: List[str] = []
+
+    def required_files(self) -> List[str]:
+        """Trang chủ và trang của từng văn bản trong metadata.json. Không đọc được hoặc rỗng → ValueError."""
+        try:
+            meta = json.loads(self.metadata_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise ValueError(f"không đọc được danh sách văn bản {self.metadata_path}: {exc}") from exc
+        if not isinstance(meta, dict) or not meta:
+            raise ValueError(f"danh sách văn bản {self.metadata_path} rỗng hoặc sai dạng")
+        return [self.TRANG_CHU] + [f"luat-dau-tu/{doc_id}.html" for doc_id in sorted(meta)]
 
     def log(self, msg: str) -> None:
         if not self.quiet:
@@ -554,7 +569,7 @@ class Gate4Verifier:
 
         self.log("-" * 70)
         self.log(f"Gate 4 Verdict: {'PASSED (Exit 0)' if overall_passed else 'FAILED (Exit 1)'}")
-        self.log(f"  * Portal Completeness: {completeness_result.get('present_count', 0)}/{len(self.CORPUS_REQUIRED_FILES)} required files")
+        self.log(f"  * Portal Completeness: {completeness_result.get('present_count', 0)}/{completeness_result.get('required_count', 0)} required files")
         self.log(f"  * Hyperlink Integrity: {link_integrity_result.get('total_links', 0)} links checked, {link_integrity_result.get('broken_links_count', 0)} broken")
         self.log(f"  * Strict Non-Link Violations: {non_link_result.get('forbidden_a_violations_count', 0)}")
         self.log(f"  * Graph Round-Trip Symmetry: {edges_total - edges_failed}/{edges_total} edges ({roundtrip_pct}%)")
@@ -563,11 +578,18 @@ class Gate4Verifier:
         return report
 
     def _check_portal_completeness(self) -> Dict[str, Any]:
-        """Verifies that index.html and all 3 compiled documents are present in site/."""
+        """Verifies that index.html and the page of every corpus document (metadata.json) are present in site/."""
         missing = []
         present = []
 
-        for req in self.CORPUS_REQUIRED_FILES:
+        try:
+            required = self.required_files()
+        except ValueError as exc:
+            self.errors.append(f"Portal completeness cannot be checked: {exc}")
+            return {"status": "FAIL", "required_count": 0, "present_count": 0, "required_documents": [],
+                    "missing_documents": [], "error": str(exc)}
+
+        for req in required:
             target_path = (self.site_dir / req).resolve()
             if not target_path.exists() or not target_path.is_file():
                 missing.append(req)
@@ -578,8 +600,9 @@ class Gate4Verifier:
         passed = len(missing) == 0
         return {
             "status": "PASS" if passed else "FAIL",
-            "required_count": len(self.CORPUS_REQUIRED_FILES),
+            "required_count": len(required),
             "present_count": len(present),
+            "required_documents": required,
             "missing_documents": missing,
         }
 
@@ -1180,7 +1203,8 @@ def main() -> None:
 
     # 2. Execute Gate 4
     if run_gate4:
-        g4_verifier = Gate4Verifier(site_dir=site_dir, graph_path=graph_path, quiet=args.quiet)
+        g4_verifier = Gate4Verifier(site_dir=site_dir, graph_path=graph_path, quiet=args.quiet,
+                                    metadata_path=data_dir / "config" / "metadata.json")
         g4_report = g4_verifier.verify(html_docs)
         g4_report_file = reports_dir / "gate4_report.json"
         with open(g4_report_file, "w", encoding="utf-8") as f:
