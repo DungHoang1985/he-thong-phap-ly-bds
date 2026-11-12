@@ -167,12 +167,11 @@ def test_dot_bien_a1_lech_danh_sach_phan_bi_bat(tmp_path):
     phan = [{"tep": "ban-chuyen-doi.docx", "sha256": "ef" * 32}]
     (tmp_path / "data" / "config" / "metadata.json").write_text(
         json.dumps({"L1-2026-QH16": {"sha256": "ab" * 32, "tep_doc": phan}}), encoding="utf-8")
-    tc = [{"ma": f"C{i}", "ket_qua": kiem_cong.DAT} for i in range(1, 12)]
 
     def chay(cac_phan):
         (tmp_path / "data" / "documents" / "L1-2026-QH16.json").write_text(
             json.dumps({"nguon_tep": {"nguon": "thu_vien", "sha256": "ab" * 32, "cac_phan": cac_phan}}), encoding="utf-8")
-        return kiem_cong.a1_gd1_doc_thu_vien(tc, tmp_path)["ket_qua"]
+        return kiem_cong.a1_gd1_doc_thu_vien(tmp_path)["ket_qua"]  # K2 (E-K2-04): A1 không còn nhận kết quả C1–C11
 
     assert chay(phan) == kiem_cong.DAT
     assert chay([{"tep": "ban-chuyen-doi.docx", "sha256": "00" * 32}]) == kiem_cong.KHONG_DAT

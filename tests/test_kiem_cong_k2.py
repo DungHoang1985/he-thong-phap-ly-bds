@@ -233,6 +233,7 @@ def test_tieu_chi_bi_bo_khong_con_trong_may_kiem():
 
 
 # ------------------------------------------------------------ C11 theo từng dòng (siết, K2)
+# [giữ mã cũ] — các ca dưới cố ý dùng mã kiểu cũ L143-2025 để thử phép tự xác minh đổi mã E-GD2-01
 
 CU = """def test_a():
     assert f(1) == 2
@@ -307,6 +308,7 @@ def test_c11_doi_ma_may_tu_xac_minh_tung_dong():
     con, _, _ = kc.phan_xu_mien([_v('assert g("L143-2025") == 3', moc="cong-k1-dat")], NGOAI_LE, [], "goc",
                                 {"tests/test_x.py": dong_moi})
     assert len(con) == 1
+# [hết giữ mã cũ]
 
 
 def test_c11_that_dat_va_bao_ve_tep_them_sau_goc_project7():
