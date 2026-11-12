@@ -46,6 +46,15 @@
    "ngay_duyet": "2026-11-11",
    "ngay_hoi_gia_dinh": "2026-11-11",
    "ghi_chu": "Viết mù 11/11/2026 để đo lại sau khi sửa tim_dieu.py theo chẩn đoán bộ ba (bộ ba đã bị nhìn thấy khi sửa). Tác tử mới chỉ đọc danh sách tiêu đề Điều và nguyên văn bằng tra_cuu.py --chu (đặc tả ở _ra-soat/bo-4/dac-ta.md), không xem mã công cụ tìm, bảng từ thông dụng, kiểm thử, các bộ câu trước. Phần sửa tim_dieu.py lưu Git (736a369) trước khi người rà mở bộ câu; người rà chỉ đối chiếu sáu con số, ngoại lệ với nguyên văn, không sửa câu hỏi hay đáp án (chỉ đổi dòng tiêu đề tệp đáp án). Khóa băm và lưu Git trước lần chạy đầu của tim_dieu.py và trợ lý chat trên các câu này."
+  },
+  "nam": {
+   "tep": "bo-nam.json",
+   "dap_an": "dap-an-bo-nam.md",
+   "so_cau": 12,
+   "nguoi_duyet": "Dũng",
+   "ngay_duyet": "2026-11-12",
+   "ngay_hoi_gia_dinh": "2026-11-12",
+   "ghi_chu": "Viết mù 12/11/2026 để đo trợ lý chat trước và sau Đ2, Đ5, Đ6 (kế hoạch anh Dũng duyệt 12/11/2026). Tác tử mới chỉ đọc danh sách tiêu đề Điều và nguyên văn bằng tra_cuu.py --chu (đặc tả ở _ra-soat/bo-5/dac-ta.md), không xem mã công cụ tìm, mã trợ lý, kiểm thử, các bộ câu trước. Một tác tử khác rà độc lập với nguyên văn hai lượt; người viết sửa theo (thay một câu, chỉnh ghi chú sáu câu). Người sửa trợ lý không đọc câu hỏi, đáp án; chỉ chạy kiểm máy (_ra-soat/bo-5/kiem_may.py) và nhận báo cáo rà theo mã câu — báo cáo rà có nhắc mã một số Điều đích nên không mù hoàn toàn; bản sửa Đ2 đã viết xong trên bản sao trước khi nhận báo cáo đó. Khóa băm và lưu Git trước lần chạy đầu của tim_dieu.py và trợ lý chat trên các câu này, và trước khi sửa docs/js/legal_ai.js."
   }
  },
  "sha256": {
@@ -56,6 +65,8 @@
   "bo-ba.json": "e1331d5ea5d9211170a7a2c7df7656b5a7d8f052802bf910cd0bf84ccf57862a",
   "dap-an-bo-ba.md": "493896b98b44a28f3d3fd60b0cb2693218abe6828c26475af6999bccb0ded34e",
   "bo-bon.json": "edaa2bbaed08ef4b4abe564e671b4f19b53b90883736e1bc4154c3c95bfa3fd4",
-  "dap-an-bo-bon.md": "2524afc5c692c9dcd11d8560164728a32f848616d2f8006b6d45aa2262e31b42"
+  "dap-an-bo-bon.md": "2524afc5c692c9dcd11d8560164728a32f848616d2f8006b6d45aa2262e31b42",
+  "bo-nam.json": "928fac9c3e57dacea9de203b6abe8d5b498f7fee9b22d4418da52956225d07f7",
+  "dap-an-bo-nam.md": "634c26a2eb8c1c4887c1220d539afdc6ac6dc47ef589066075c7d7b6ae0cfaa9"
  }
 }

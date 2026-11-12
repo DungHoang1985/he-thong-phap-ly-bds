@@ -1,0 +1,14 @@
+[
+  {"ma":"Q01","loai":"Hỏi theo tên văn bản","hoi":"Theo Điều 8 Luật Quy hoạch đô thị và nông thôn, hai quy hoạch cùng cấp độ mà vênh nhau thì ai quyết định dự án bám theo quy hoạch nào?","dich":["L47-2024-QH15-D8"]},
+  {"ma":"Q02","loai":"Hỏi theo tên văn bản","hoi":"Điều 13 Luật Xây dựng 2025 coi những sự kiện nào là bất khả kháng, và việc Nhà nước đổi chính sách có nằm trong số đó không?","dich":["L135-2025-QH15-D13"]},
+  {"ma":"Q03","loai":"Hỏi theo tên văn bản","hoi":"Theo Luật Đất đai 2024, doanh nghiệp đang thuê đất trả tiền hằng năm muốn chuyển sang trả một lần thì có được không, giá đất tính tại lúc nào?","dich":["L31-2024-QH15-D30"]},
+  {"ma":"Q04","loai":"Hỏi theo tên văn bản","hoi":"Nghị định 19/2026 về giám sát, đánh giá đầu tư cho ban giám sát của dân được đòi chủ đầu tư cung cấp những thông tin gì về dự án?","dich":["ND19-2026-CP-D79"]},
+  {"ma":"Q05","loai":"Điều kiện rải nhiều chỗ","hoi":"Nhà đầu tư nước ngoài lập công ty trước rồi mới xin giấy đăng ký đầu tư thì có được không, sau đó phải hoàn tất thủ tục trong bao lâu?","dich":["L143-2025-QH15-D19","ND96-2026-CP-D72"]},
+  {"ma":"Q06","loai":"Điều kiện rải nhiều chỗ","hoi":"Công ty có vốn nước ngoài không phải chủ đầu tư dự án nhà ở muốn mua căn hộ tại Việt Nam thì được mua từ ai và cần giấy tờ gì?","dich":["L27-2023-QH15-D17","L27-2023-QH15-D18"]},
+  {"ma":"Q07","loai":"Điều dài","hoi":"Dự án nhà ở thương mại triển khai trước khi luật mới có hiệu lực, chưa dành quỹ đất làm nhà ở xã hội, nay nghĩa vụ đó theo quy định cũ hay mới?","dich":["L27-2023-QH15-D198"]},
+  {"ma":"Q08","loai":"Điều dài","hoi":"Dự án nằm ở nơi pháp luật không buộc phải có quy hoạch cấp phân khu, vậy lúc xét duyệt chủ trương đầu tư cơ quan đối chiếu với quy hoạch nào?","dich":["ND96-2026-CP-D32"]},
+  {"ma":"Q09","loai":"Hiệu lực","hoi":"Dự án thuộc diện ưu đãi, hỗ trợ đầu tư đặc biệt có được tính là ngành nghề ưu đãi thuế thu nhập doanh nghiệp không, quy định này gần đây sửa gì?","dich":["L67-2025-QH15-D12","L143-2025-QH15-D50"]},
+  {"ma":"Q10","loai":"Hiệu lực","hoi":"Được giao đất chuyên trồng lúa để làm dự án phi nông nghiệp thì nay còn phải có phương án sử dụng tầng đất mặt không, còn những nghĩa vụ gì?","dich":["L31-2024-QH15-D182","L146-2025-QH15-D16"]},
+  {"ma":"Q11","loai":"Nguồn không trả lời","hoi":"Chuyên gia người nước ngoài sang làm giám đốc dự án cho chủ đầu tư thì có phải xin giấy phép lao động không, giấy phép có thời hạn tối đa bao lâu?","dich":[]},
+  {"ma":"Q12","loai":"Nguồn không trả lời","hoi":"Một ngân hàng được cho một chủ đầu tư và các công ty liên quan vay tổng cộng tối đa bao nhiêu phần trăm vốn tự có của ngân hàng?","dich":[]}
+]
