@@ -198,7 +198,8 @@ def anh_san_pham() -> dict[str, str]:
         if p.exists():
             out[p.relative_to(ROOT).as_posix()] = bam(json.dumps(bo_dau_thoi_gian(doc_json(p)),
                                                                  sort_keys=True, ensure_ascii=False).encode())
-    for p in sorted((ROOT / "docs" / "luat-dau-tu").glob("*.md")) + [ROOT / "docs" / "js" / "search_index.js", ROOT / "docs" / "js" / "tinh_trang.js"] + \
+    for p in sorted((ROOT / "docs" / "luat-dau-tu").glob("*.md")) + [ROOT / "docs" / "js" / "search_index.js", ROOT / "docs" / "js" / "tinh_trang.js",
+                                                          ROOT / "docs" / "js" / "chi_muc_tim.js"] + \
             sorted((ROOT / "site" / "luat-dau-tu").glob("*.html")):
         if p.exists():
             out[p.relative_to(ROOT).as_posix()] = bam(p.read_bytes())
@@ -640,6 +641,9 @@ CONG_CU_MOI = {
     "scripts/render_a3.py": "tests/test_trang_a3.py",
     # K3b N1: bảng tình trạng hiệu lực dùng chung
     "scripts/bang_tinh_trang.py": "tests/test_bang_tinh_trang.py",
+    # K3b N2: một lõi tìm — ô «Tìm Điều» trên web (kiểm thử ngang hàng với tim_dieu.py, có đột biến)
+    "docs/js/loi_tim.js": "tests/test_loi_tim.py",
+    "docs/js/tim_dieu_web.js": "tests/test_loi_tim.py",
     # Đ3 (rà soát 08/11/2026): thước đo Điều đích lọt ngữ cảnh, cổng GĐ2b B8
     "scripts/do_dieu_dich.py": "tests/test_do_dieu_dich.py",
     # K2: nhóm kiểm thử mở trình duyệt (C6 mới, E-K2-01)
@@ -1000,8 +1004,9 @@ KHUNG_GD2B = (
     ("B5", "Kích thước chỉ mục, thời gian mở trang", "theo ngưỡng chốt ở L6b", "L6b"),
     ("B7", "Câu mở 8, 9, 13, 14, 22, 23; A3 ý 1, 3, 7", "mỗi việc có kiểm thử", "L6d"),
     ("B8", "Điều đích lọt ngữ cảnh trên các bộ câu hỏi kiểm đã khóa",
-     "tim_dieu.py: bộ cũ 25/25, bộ mới ≥ 80%, bộ ba 16/16, bộ bốn ≥ 13/16, bộ năm ≥ 13/14; trợ lý chat không tụt: "
-     "bộ cũ ≥ 17/25, bộ mới ≥ 6/13, bộ ba ≥ 8/16, bộ bốn ≥ 6/16, bộ năm ≥ 7/14", "Đ3"),
+     "tim_dieu.py: bộ cũ 25/25, bộ mới ≥ 80%, bộ ba 16/16, bộ bốn ≥ 13/16, bộ năm ≥ 13/14; ô Tìm Điều cùng sàn và "
+     "kiểm thử ngang hàng với tim_dieu.py đạt (E-K3-03); ngữ cảnh AI tùy chọn không tụt (E-K3-06): "
+     "bộ cũ ≥ 20/25, bộ mới ≥ 13/13, bộ ba ≥ 11/16, bộ bốn ≥ 10/16, bộ năm ≥ 9/14", "Đ3"),
 )
 
 
@@ -1285,6 +1290,16 @@ def b7_cau_mo_co_kiem_thu(ket_qua_py: list[dict] | None, goc: Path = ROOT, ban_d
     return tieu_chi("B7", ten, nguong, KHONG_DAT if chua else DAT, {"viec": viec, "chua_dat": chua})
 
 
+def kiem_thu_ngang_hang_dat(ket_qua_py: list[dict], tep_test: str = "tests/test_loi_tim.py") -> dict:
+    """E-K3-03: các kiểm thử tên có 'ngang_hang' của tệp kiểm thử lõi web — có ở mọi lần chạy và đạt hết."""
+    mod = tep_test[len("tests/"):-3]
+    cua_tep = [{t: v for t, v in kq.items() if mod in t.split("::")[0].split(".") and "ngang_hang" in t}
+               for kq in ket_qua_py]
+    so = [len(x) for x in cua_tep]
+    hong = sorted({t for x in cua_tep for t, v in x.items() if v != "passed"})
+    return {"tep": tep_test, "so_ca_ngang_hang_moi_lan": so, "khong_dat": hong, "ok": bool(so) and min(so) > 0 and not hong}
+
+
 def b8_dieu_dich_lot(kho: Path | None, ket_qua_py: list[dict] | None = None, goc: Path = ROOT) -> dict:
     """B8 (Đ3 rà soát 08/11/2026): hai bộ câu hỏi kiểm khớp mã băm đã khóa; số Điều đích lọt ngữ cảnh của
     scripts/tim_dieu.py và của trợ lý chat đạt ngưỡng anh Dũng chọn 10/11/2026 (scripts/do_dieu_dich.py: NGUONG);
@@ -1293,14 +1308,19 @@ def b8_dieu_dich_lot(kho: Path | None, ket_qua_py: list[dict] | None = None, goc
     if kho is None or not (kho / "van-ban-phap-luat").is_dir():
         return tieu_chi(ma, ten, nguong, CHUA_KIEM, {"ly_do": "không có kho (--kho)"})
     try:
-        bc = nap_cong_cu("do_dieu_dich").kiem(goc, kho / "van-ban-phap-luat")
+        dd = nap_cong_cu("do_dieu_dich")
+        bc = dd.kiem(goc, kho / "van-ban-phap-luat")
+        web = dd.kiem_o_tim_dieu(goc)  # E-K3-03 (K3b N2): ô «Tìm Điều», cùng sàn với tim_dieu.py
     except Exception as exc:  # công cụ hỏng thì tiêu chí không đạt, không làm sập máy kiểm
         return tieu_chi(ma, ten, nguong, KHONG_DAT, {"ly_do": f"do_dieu_dich.kiem lỗi: {type(exc).__name__}: {exc}"})
     db = kiem_thu_dot_bien_dat(ket_qua_py, "tests/test_do_dieu_dich.py") if ket_qua_py is not None else None
-    ok = bc["dat"] and (db is None or db["ok"])
-    bc["dot_bien"] = db
+    nh = kiem_thu_ngang_hang_dat(ket_qua_py) if ket_qua_py is not None else None
+    ok = bc["dat"] and web["dat"] and (db is None or db["ok"]) and (nh is None or nh["ok"])
+    bc["dot_bien"], bc["o_tim_dieu"], bc["ngang_hang"] = db, web, nh
     if not ok:
-        bc["ly_do"] = "; ".join(bc["loi"]) or "ca đột biến của tests/test_do_dieu_dich.py không đạt"
+        bc["ly_do"] = ("; ".join(bc["loi"] + web["loi"])
+                       or ("ca đột biến của tests/test_do_dieu_dich.py không đạt" if db and not db["ok"] else "")
+                       or "kiểm thử ngang hàng ô Tìm Điều ↔ tim_dieu.py (tests/test_loi_tim.py) thiếu hoặc không đạt")
     return tieu_chi(ma, ten, nguong, DAT if ok else KHONG_DAT, bc)
 
 

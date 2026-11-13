@@ -1110,3 +1110,30 @@ ul.chu-giai li { margin: 0; display: flex; align-items: center; gap: 6px; }
 .tinh-trang-tai-ngay--chua-du, .tinh-trang-tai-ngay--het-hieu-luc { color: #b71c1c; }
 .tinh-trang-tai-ngay--chua-hieu-luc { color: #e65100; }
 .bai-bo-nut-chua { border-left: 3px solid #c62828; padding-left: 0.6em; font-size: 0.9em; }
+
+/* N2 (K3b): ô «Tìm Điều theo câu hỏi» (docs/js/tim_dieu_web.js) — không gọi AI */
+#tim-dieu-btn {
+  position: fixed; right: 20px; bottom: 84px; width: 52px; height: 52px; border-radius: 50%; border: none;
+  background: #2e7d32; color: #fff; font-size: 1.45rem; line-height: 1; cursor: pointer; z-index: 2500;
+  box-shadow: 0 4px 14px rgba(46, 125, 50, 0.45);
+}
+#tim-dieu-btn:hover { background: #1b5e20; }
+#tim-dieu-panel {
+  position: fixed; right: 84px; bottom: 20px; width: min(480px, calc(100vw - 100px)); max-height: calc(100vh - 60px);
+  display: none; flex-direction: column; overflow: auto; z-index: 2501; font-size: 0.8rem;
+  background: var(--md-default-bg-color, #fff); color: var(--md-default-fg-color, #212121);
+  border: 1px solid #a5d6a7; border-radius: 14px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.28); padding: 0 12px 12px;
+}
+#tim-dieu-panel.open { display: flex; }
+#tim-dieu-panel .td-dau { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; font-weight: 700; }
+#tim-dieu-panel .td-dong { border: none; background: none; cursor: pointer; font-size: 1rem; }
+#tim-dieu-panel .td-ghi-chu { margin: 0 0 8px; opacity: 0.8; }
+#tim-dieu-panel .td-form { display: flex; flex-direction: column; gap: 6px; }
+#tim-dieu-panel .td-cau { width: 100%; box-sizing: border-box; font: inherit; padding: 6px; }
+#tim-dieu-panel .td-nut-tim { align-self: flex-start; background: #2e7d32; color: #fff; border: none; border-radius: 6px; padding: 5px 14px; cursor: pointer; }
+#tim-dieu-panel .td-canh-bao { color: #b71c1c; margin: 4px 0; }
+#tim-dieu-panel .td-danh-sach { padding-left: 1.4em; }
+#tim-dieu-panel .td-dieu { margin: 6px 0; }
+#tim-dieu-panel .td-tinh-trang { font-weight: 600; }
+#tim-dieu-panel .td-tt--chua-du, #tim-dieu-panel .td-sua-doi--chua { color: #b71c1c; }
+#tim-dieu-panel .td-sua-doi, #tim-dieu-panel .td-dan-chieu, #tim-dieu-panel .td-chi-dinh { opacity: 0.85; }

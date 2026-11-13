@@ -191,7 +191,7 @@
    "ngoai_le": "E-K2-04",
    "tep": "tests/test_kiem_cong_gd.py",
    "loai": "giam-cau-kiem-tra",
-   "chi_tiet": "117 → 101"
+   "chi_tiet": "117 → 104"
   },
   {
    "ngoai_le": "E-K2-04",
@@ -324,6 +324,24 @@
    "tep": "tests/test_kiem_cong_gd.py",
    "loai": "doi-cau-kiem-tra",
    "chi_tiet": "assert kc.b0_nen_van_dat(tc)[\"ket_qua\"] == CHUA_KIEM"
+  },
+  {
+   "ngoai_le": "E-K3-06",
+   "tep": "tests/test_do_dieu_dich.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert all(x in dong for x in (\"25/25\", \"≥ 80%\", \"bộ ba 16/16\", \"bộ bốn ≥ 13/16\", \"≥ 17/25\", \"≥ 6/13\", \"≥ 8/16\", \"bộ bốn ≥ 6/16\","
+  },
+  {
+   "ngoai_le": "E-K3-06",
+   "tep": "tests/test_do_dieu_dich.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert truoc[\"lot\"] == 17 and truoc[\"dat\"] is True"
+  },
+  {
+   "ngoai_le": "E-K3-06",
+   "tep": "tests/test_do_dieu_dich.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert sau[\"lot\"] == 16 and sau[\"dat\"] is False"
   }
  ]
 }

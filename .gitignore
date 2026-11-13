@@ -3,6 +3,7 @@ site/
 docs/luat-dau-tu/*.md
 docs/js/search_index.js
 docs/js/tinh_trang.js
+docs/js/chi_muc_tim.js
 docs/index.md
 docs/lich-hieu-luc.md
 docs/chu-de/

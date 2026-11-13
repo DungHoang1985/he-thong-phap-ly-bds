@@ -499,7 +499,7 @@ class KhoTim:
                 chi_dinh.append({"nut": n, "tinh_trang_nut": t2["tinh_trang_nut"]})
         return {
             "ma": m, "van_ban": self.nhan_vb(did), "tieu_de": self.tieu_de[m],
-            "diem": None if diem is None else round(diem, 2), "ly_do_chon": ly_do,
+            "diem": None if diem is None else round(diem, 2), "diem_tho": diem, "ly_do_chon": ly_do,
             "nut_chi_dinh": chi_dinh,
             "tinh_trang_van_ban": tt["tinh_trang_van_ban"], "tinh_trang_dieu": tt["tinh_trang_nut"],
             "sua_doi": sua,
@@ -574,6 +574,116 @@ def gop(lan: list[dict[str, Any]]) -> dict[str, Any]:
             "theo_cach_hoi": [{"cach_hoi": i, "cau": kq["cau_hoi"], "ma": [r["ma"] for r in kq["ket_qua"]]}
                               for i, kq in enumerate(lan, 1)],
             "ghi_chu": lan[0]["ghi_chu"]}
+
+
+# ------------------------------------------------------------------ xuất chỉ mục cho web (N2, K3b 13/11/2026)
+
+PHIEN_BAN_CHI_MUC = 1
+_RE_NUT_DIEU = re.compile(r"^[^:]+::D\d+[a-zđ]?(?:::K\d+(?:::P-[^:]+)?)?$")
+
+
+def _b36(so: int) -> str:
+    ky = "0123456789abcdefghijklmnopqrstuvwxyz"
+    if so == 0:
+        return "0"
+    ra = ""
+    while so:
+        so, du = divmod(so, 36)
+        ra = ky[du] + ra
+    return ra
+
+
+def xuat_chi_muc(kho: KhoTim, bang: dict[str, Any], trang: dict[str, str]) -> dict[str, Any]:
+    """Chỉ mục cho ô «Tìm Điều» trên web (docs/js/loi_tim.js), lấy THẲNG từ trạng thái KhoTim đã dựng — không có bộ
+    dựng thứ hai. JS chỉ chấm điểm theo đúng thứ tự phép tính của KhoTim.tim; mọi thứ cần quy tắc hay hàm log (IDF theo
+    số đơn vị chứa từ, Điều hiệu lực thi hành, văn bản bị sửa, phần mở rộng) tính sẵn ở đây.
+    `bang`: bảng tình trạng chung (bang_tinh_trang.lap_bang) — hàng sửa đổi tra theo chỉ số của bảng. `trang`: doc_id →
+    đường dẫn trang ("<lĩnh vực>/<doc_id>.html")."""
+    import bang_tinh_trang
+    if kho.hang is None or kho.cac_the is None:
+        raise LoiTimDieu(f"xuất chỉ mục cần thư viện (thẻ, bảng sửa đổi): {kho.loi_hieu_luc}")
+    cm = kho.chi_muc
+    tu_don_vi = [tach_tu(kho.cay.chu(m)) for m in cm.ma]
+    tu_tieu_de = [tach_tu(kho.tieu_de[m]) for m in cm.ma]
+    for i, tu in enumerate(tu_don_vi):
+        if len(tu) != cm.dai[i]:
+            raise LoiTimDieu(f"độ dài {cm.ma[i]} lệch chỉ mục")
+    tu_dien = sorted({t for tu in tu_don_vi + tu_tieu_de for t in tu})
+    so_tu = {t: i for i, t in enumerate(tu_dien)}
+
+    def ma_hoa(tu: list[str]) -> str:
+        return " ".join(_b36(so_tu[t]) for t in tu)
+
+    nut_dieu = sorted(m for m in kho.cay.nut if _RE_NUT_DIEU.match(m))
+    for m in nut_dieu:
+        if kho.don_vi_cua(m) != "::".join(m.split("::")[:2]):
+            raise LoiTimDieu(f"đơn vị của {m} không phải {'::'.join(m.split('::')[:2])} — lõi JS sẽ chọn sai")
+    chi_so_hang = {bang_tinh_trang.khoa_hien_thi(h): i for i, h in enumerate(bang["hang"])}
+    mo_rong: dict[str, Any] = {}
+    x = date(2100, 1, 1)  # phạm vi hàng không phụ thuộc ngày; co_hieu_luc tra theo bảng ở JS
+    for m in cm.ma:
+        r: dict[str, Any] = {}
+        if kho.di.get(m):
+            r["di"] = sorted(kho.di[m])
+        if kho.den.get(m):
+            r["den"] = sorted(kho.den[m])
+        sua = []
+        for h in tra_cuu.tai_ngay(m, x, kho.cay, kho.hang, kho.cac_the, hom_nay=x)["chi_tiet_hang"]:
+            k = (h["nut"], h["hanh_dong"], h["nut_moi"], h["ngay_hieu_luc"])
+            sua.append([h["nut"], h["hanh_dong"], h["nut_moi"], h["ngay_hieu_luc"], h["quan_he"],
+                        kho.don_vi_cua(h["nut_moi"]) if h["nut_moi"] else None,
+                        kho._dieu_hieu_luc(tra_cuu.doc_id_cua(h["nut_moi"])) if h["nut_moi"] else None,
+                        chi_so_hang[k]])
+        if sua:
+            r["sua"] = sua
+        bi = kho.van_ban_bi_sua(m)
+        if bi:
+            r["bi_sua"] = bi
+        if r:
+            mo_rong[m] = r
+    van_ban = []
+    for did, d in kho.van_ban.items():
+        van_ban.append({"doc_id": did, "nhan": kho.nhan_vb(did), "trong_kho": kho.trong_kho(did),
+                        "so_bo_0": re.sub(r"^0+(?=\d)", "", str(d.get("number") or "")),
+                        "dieu_hieu_luc": kho._dieu_hieu_luc(did), "huong_dan": list(d.get("guided_by") or []),
+                        "trang": trang.get(did, "")})
+    goc = {
+        "phien_ban": PHIEN_BAN_CHI_MUC,
+        "hang_so": {"K1": K1, "B": B, "HE_SO_TIEU_DE": HE_SO_TIEU_DE, "HE_SO_VAN_BAN_NHAN_RA": HE_SO_VAN_BAN_NHAN_RA,
+                    "SO_KET_QUA": SO_KET_QUA, "TOI_DA_MOI_VAN_BAN": TOI_DA_MOI_VAN_BAN,
+                    "SO_VAN_BAN_BAO_DAM": SO_VAN_BAN_BAO_DAM, "TY_LE_BAO_DAM": TY_LE_BAO_DAM},
+        "ly_do": {"CHI_DINH": LY_DO_CHI_DINH, "TRUNG_CHU": LY_DO_TRUNG_CHU, "VUOT_TRAN": LY_DO_VUOT_TRAN,
+                  "DAU_VAN_BAN": LY_DO_DAU_VAN_BAN, "HIEU_LUC": LY_DO_HIEU_LUC},
+        "chua_du": CHUA_DU,
+        "tu_dung": sorted(TU_DUNG),
+        "dau_cu": _DAU_CU,
+        "tu_dien": tu_dien,
+        "don_vi": [[m, kho.tieu_de[m], ma_hoa(tu_don_vi[i]), ma_hoa(tu_tieu_de[i])] for i, m in enumerate(cm.ma)],
+        "idf": [math.log(1 + (cm.n - df + 0.5) / (df + 0.5)) for df in range(cm.n + 1)],
+        "dai_tb": cm.dai_tb,
+        "van_ban": van_ban,
+        "ten": [[k, sorted(ids)] for k, ids in kho.ten],
+        "tu_thong_dung": [[k, list(tns)] for k, tns in kho.tu_thong_dung],
+        "nut_dieu": nut_dieu,
+        "mo_rong": mo_rong,
+        "bam_bang_tinh_trang": bang["nguon"],
+    }
+    return goc
+
+
+def noi_dung_chi_muc(chi_muc: dict[str, Any]) -> str:
+    """docs/js/chi_muc_tim.js: window.__CHI_MUC_TIM__ = {...}; (không dấu thời gian — dựng lại cho cùng kết quả)."""
+    return "window.__CHI_MUC_TIM__ = " + json.dumps(chi_muc, ensure_ascii=False, sort_keys=True,
+                                                   separators=(",", ":")) + ";\n"
+
+
+def trang_van_ban(goc: Path = ROOT) -> dict[str, str]:
+    """doc_id → đường dẫn trang đã dựng ("<lĩnh vực>/<doc_id>.html"), như render_md (trường `field` của tài liệu)."""
+    ra = {}
+    for f in sorted((goc / "data" / "documents").glob("*.json")):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        ra[d["doc_id"]] = f"{d.get('field', 'luat-dau-tu')}/{d['doc_id']}.html"
+    return ra
 
 
 # ------------------------------------------------------------------ nạp, in

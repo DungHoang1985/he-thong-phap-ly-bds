@@ -350,6 +350,28 @@
     }));
   }
 
+  /** N2 (K3b): ngữ cảnh cho AI tùy chọn lấy từ LÕI CHUNG (docs/js/loi_tim.js — cùng kết quả với scripts/tim_dieu.py):
+   *  `limit` Điều đầu của danh sách chính tại ngày `ngay`, chữ lấy từ chỉ mục ô tìm. Lõi hoặc chỉ mục chưa nạp → null
+   *  (gọi nơi khác dùng bộ tìm cũ `retrieve`). */
+  function retrieveLoiTim(question, ngay, limit) {
+    const g = typeof window !== 'undefined' ? window : globalThis;
+    if (!g.LoiTim || !g.__CHI_MUC_TIM__ || !g.__TINH_TRANG__) return null;
+    let kq;
+    try { kq = g.LoiTim.tim(g.__CHI_MUC_TIM__, g.__TINH_TRANG__, question, ngay); } catch (e) { return null; }
+    const theoNeo = new Map();
+    getIndex().forEach(d => theoNeo.set(d.location.split('#')[1], d));
+    const q = extractQuery(question);
+    return kq.ket_qua.map(r => {
+      const d = theoNeo.get(r.neo);
+      return d ? { doc_id: d.doc_id, location: d.location, title: d.title, score: r.diem_tho, text: excerpt(d, q) } : null;
+    }).filter(Boolean).slice(0, limit || TOP_K);
+  }
+
+  function ngayHomNay() {
+    const d = new Date(), p = n => (n < 10 ? '0' : '') + n;
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+
   // ── Link building & context ──────────────────────────────────────────────
   function getBase() {
     try {
@@ -704,7 +726,9 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
     renderMessages();
 
     const base = getBase();
-    const hits = retrieve(retrievalQuery, TOP_K);
+    // N2: lõi chung khi nạp được (ô «Tìm Điều» nạp chỉ mục khi cần); không thì bộ tìm cũ
+    try { if (typeof window !== 'undefined' && window.TimDieuWeb) await window.TimDieuWeb.napChiMuc(document); } catch (e) { /* bộ cũ */ }
+    const hits = retrieveLoiTim(retrievalQuery, ngayHomNay(), TOP_K) || retrieve(retrievalQuery, TOP_K);
     try {
       if (!hits.length) {
         messages.push({
@@ -900,7 +924,7 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
   }
 
   // ── Exports & bootstrap ──────────────────────────────────────────────────
-  const api = { stripVN, extractQuery, retrieve, buildContext, buildUrl, renderMarkdown, isSafeUrl, classifyHttpError, systemPrompt, loiChao, nhanVanBan, nhanRaVanBan, CANH_BAO_DU_AN,
+  const api = { stripVN, extractQuery, retrieve, retrieveLoiTim, buildContext, buildUrl, renderMarkdown, isSafeUrl, classifyHttpError, systemPrompt, loiChao, nhanVanBan, nhanRaVanBan, CANH_BAO_DU_AN,
     OR_MODELS, chonMoHinhOpenRouter, GIOI_HAN_HIEU_LUC };
   if (typeof window !== 'undefined') window.LegalAI = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

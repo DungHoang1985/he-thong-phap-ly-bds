@@ -419,22 +419,28 @@
     return base.replace(/\/+$/, '') + '/' + targetLoc;
   }
 
-  function docBadge(docId) {
-    if (docId === 'L143-2025-QH15') return 'L143';
-    if (docId === 'ND96-2026-CP') return 'NĐ96';
-    if (docId === 'TT55-2026-BTC') return 'TT55';
-    return docId;
+  // N2 (K3b): nhãn văn bản lấy từ bảng `van_ban` của chỉ mục (scripts/render_md.py sinh từ registry) — không ghi
+  // tay 3 văn bản của Project 7 ở đây nữa. Bảng chưa nạp thì dùng mã văn bản, không giữ kết quả rỗng.
+  let VAN_BAN_THEO_MA = null;
+  function vanBan(docId) {
+    if (!VAN_BAN_THEO_MA) {
+      const ds = (window.__SEARCH_INDEX__ && window.__SEARCH_INDEX__.van_ban) || [];
+      if (!ds.length) return null;
+      VAN_BAN_THEO_MA = {};
+      ds.forEach(v => { VAN_BAN_THEO_MA[v.doc_id] = v; });
+    }
+    return VAN_BAN_THEO_MA[docId] || null;
   }
 
-  const DOC_TITLES = {
-    'L143-2025-QH15': 'Luật Đầu tư 143/2025/QH15',
-    'ND96-2026-CP': 'Nghị định 96/2026/NĐ-CP',
-    'TT55-2026-BTC': 'Thông tư 55/2026/TT-BTC',
-    'PORTAL':    'Cổng Tra cứu'
-  };
+  function docBadge(docId) {
+    const v = vanBan(docId);
+    return (v && v.nhan_ngan) || docId;
+  }
 
   function getDocGroupTitle(docId) {
-    return DOC_TITLES[docId] || docId;
+    if (docId === 'PORTAL') return 'Cổng Tra cứu';
+    const v = vanBan(docId);
+    return (v && v.nhan) || docId;
   }
 
   function withHighlightQuery(url, query) {

@@ -557,6 +557,7 @@ def collect_node_plain_text(node: dict) -> list:
 
 TU_LOAI_VAN_BAN = {"LUAT": "Luật", "NGHI_DINH": "Nghị định", "THONG_TU": "Thông tư", "NGHI_QUYET": "Nghị quyết",
                     "QUYET_DINH": "Quyết định"}
+TAT_LOAI_VAN_BAN = {"LUAT": "Luật", "NGHI_DINH": "NĐ", "THONG_TU": "TT", "NGHI_QUYET": "NQ", "QUYET_DINH": "QĐ"}
 
 
 def bang_van_ban(registry: dict, doc_ids: list[str]) -> list[dict]:
@@ -595,7 +596,10 @@ def bang_van_ban(registry: dict, doc_ids: list[str]) -> list[dict]:
             g = g.strip()
             if g and g not in ten_goi:
                 ten_goi.append(g)
-        ra.append({"doc_id": doc_id, "nhan": f"{ten} ({so})", "ten": ten, "ten_goi": ten_goi,
+        # N2 (K3b): nhãn ngắn cho ô tìm Ctrl+K — thay nhãn ghi cứng 3 văn bản Project 7 trong legal_search.js
+        nhan_ngan = (f"{TAT_LOAI_VAN_BAN.get(d.get('type', ''), loai or '')} {int(m.group(1))}/{m.group(2)}".strip()
+                     if m else so)
+        ra.append({"doc_id": doc_id, "nhan": f"{ten} ({so})", "nhan_ngan": nhan_ngan, "ten": ten, "ten_goi": ten_goi,
                    **({"ngoai": True} if ngoai else {})})
     return ra
 
@@ -728,6 +732,14 @@ def main():
     bang = bang_tinh_trang.lap_bang(cac_the, hang_sua_doi, tra_cuu.CayNut(DATA_DOCS_DIR))
     bang_tinh_trang.ghi(bang)
     bai_bo_map = {m: [bang["hang"][i] for i in ds] for m, ds in bang["bai_bo_nut_chua"].items()}
+    # N2 (K3b): chỉ mục của ô «Tìm Điều» xuất thẳng từ KhoTim của tim_dieu.py (một lõi tìm) — docs/js/chi_muc_tim.js
+    import tim_dieu
+    kho_tim = tim_dieu.nap(BASE_DIR)
+    if kho_tim.loi_hieu_luc:
+        raise RuntimeError(f"không xuất được chỉ mục Tìm Điều (thiếu thư viện?): {kho_tim.loi_hieu_luc}")
+    (DOCS_DIR / "js").mkdir(parents=True, exist_ok=True)
+    (DOCS_DIR / "js" / "chi_muc_tim.js").write_bytes(tim_dieu.noi_dung_chi_muc(
+        tim_dieu.xuat_chi_muc(kho_tim, bang, tim_dieu.trang_van_ban(BASE_DIR))).encode("utf-8"))
 
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
 

@@ -671,7 +671,8 @@ def _kho_b8(tmp_path):
 
 
 def _kq_py_b8(hong=()):
-    ten = ["tests.test_do_dieu_dich::test_dot_bien_a", "tests.test_do_dieu_dich::test_that_b"]
+    ten = ["tests.test_do_dieu_dich::test_dot_bien_a", "tests.test_do_dieu_dich::test_that_b",
+           "tests.test_loi_tim::test_ngang_hang_a"]  # E-K3-03: B8 đòi kiểm thử ngang hàng ô Tìm Điều
     return [{t: ("failed" if t in hong else "passed") for t in ten}] * 3
 
 
@@ -681,6 +682,8 @@ def _gia_thuoc_do(monkeypatch, bc=None, loi=None):
             raise loi
         return dict(bc)
     monkeypatch.setattr(kc.nap_cong_cu("do_dieu_dich"), "kiem", kiem)
+    # E-K3-03: đường ô «Tìm Điều» đạt (đo thật ở test_b8_o_tim_dieu_*)
+    monkeypatch.setattr(kc.nap_cong_cu("do_dieu_dich"), "kiem_o_tim_dieu", lambda goc: {"dat": True, "loi": [], "bo": {}})
 
 
 def test_b8_dat_khi_thuoc_do_dat_va_ca_dot_bien_dat(tmp_path, monkeypatch):
@@ -710,6 +713,23 @@ def test_dot_bien_b8_thuoc_do_nem_loi_la_khong_dat(tmp_path, monkeypatch):
 def test_dot_bien_b8_khong_co_kho_la_chua_kiem(tmp_path):
     assert kc.b8_dieu_dich_lot(None)["ket_qua"] == CHUA_KIEM
     assert kc.b8_dieu_dich_lot(tmp_path)["ket_qua"] == CHUA_KIEM
+
+
+def test_dot_bien_b8_o_tim_dieu_khong_dat_la_khong_dat(tmp_path, monkeypatch):
+    _gia_thuoc_do(monkeypatch, {"dat": True, "loi": [], "bo": {}})
+    monkeypatch.setattr(kc.nap_cong_cu("do_dieu_dich"), "kiem_o_tim_dieu",
+                        lambda goc: {"dat": False, "loi": ["bộ nam, ô Tìm Điều: 9/14"], "bo": {}})
+    r = kc.b8_dieu_dich_lot(_kho_b8(tmp_path), _kq_py_b8())
+    assert r["ket_qua"] == KHONG_DAT and "9/14" in r["bang_chung"]["ly_do"]
+
+
+def test_dot_bien_b8_ngang_hang_hong_hoac_thieu_la_khong_dat(tmp_path, monkeypatch):
+    _gia_thuoc_do(monkeypatch, {"dat": True, "loi": [], "bo": {}})
+    r = kc.b8_dieu_dich_lot(_kho_b8(tmp_path), _kq_py_b8(hong=("tests.test_loi_tim::test_ngang_hang_a",)))
+    assert r["ket_qua"] == KHONG_DAT and "ngang hàng" in r["bang_chung"]["ly_do"]
+    thieu = [{t: v for t, v in kq.items() if "test_loi_tim" not in t} for kq in _kq_py_b8()]
+    r2 = kc.b8_dieu_dich_lot(_kho_b8(tmp_path / "lan2"), thieu)
+    assert r2["ket_qua"] == KHONG_DAT and "ngang hàng" in r2["bang_chung"]["ly_do"]
 
 
 def test_b8_co_trong_khung_gd2b_va_cong_cu_da_dang_ky():

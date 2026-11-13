@@ -1,0 +1,287 @@
+"""tests/test_loi_tim.py
+N2 (K3b, 13/11/2026; rà soát kiến trúc 12/11/2026 mục 3.1, 3.2): MỘT lõi tìm. Ô «Tìm Điều theo câu hỏi» trên web
+(docs/js/loi_tim.js, chỉ mục docs/js/chi_muc_tim.js xuất thẳng từ KhoTim của scripts/tim_dieu.py) phải cho KẾT QUẢ
+GIỐNG HỆT tim_dieu.py:
+  - 62 câu của 5 bộ câu hỏi kiểm đã khóa (tests/cau_hoi_kiem/), mỗi bộ tại ngày hỏi giả định của bộ;
+  - đầu vào sinh tự động có hạt giống (tiêu đề Điều, đoạn chữ 3–12 từ, «điểm/khoản/Điều + tên văn bản», số hiệu,
+    «hoà/thuỷ», chữ tổ hợp NFD, chữ hoa).
+So: toàn bộ danh sách chính đúng thứ tự — từng vị trí cùng mã, lý do chọn, điểm thô (số thực, bằng nhau tuyệt đối)
+và điểm làm tròn; tình trạng văn bản, tình trạng Điều tại ngày, nút nêu trong câu hỏi; cùng từ tìm, từ thông dụng
+thêm, văn bản nhận ra, danh sách cảnh báo và cac_ma (đúng thứ tự). Thêm: tệp chỉ mục đã dựng khớp bản vừa xuất; ô
+«Tìm Điều» vẽ kết quả có liên kết đúng chỗ, không gọi mạng. Ca đột biến (tên có dot_bien) đổi lõi JS từng cách — mỗi
+cách phải làm kiểm thử ngang hàng hỏng.
+"""
+
+from __future__ import annotations
+
+from datetime import date
+import json
+from pathlib import Path
+import random
+import shutil
+import subprocess
+import sys
+import unicodedata
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import bang_tinh_trang as bt
+import tim_dieu
+import tra_cuu
+
+NODE = shutil.which("node") or "node"
+JS = ROOT / "docs" / "js"
+LOI = JS / "loi_tim.js"
+HAT = 20261113
+
+HARNESS = r"""
+'use strict';
+const fs = require('fs'), vm = require('vm');
+const [loi, chiMuc, bang, tepHoi] = process.argv.slice(1);
+const win = {};
+const ctx = { console, Date, Math, String, Set, Map, Promise, Array, Number, Object, JSON, RegExp, parseInt, Uint8Array,
+              window: win };
+vm.createContext(ctx);
+for (const t of [bang, chiMuc, loi]) vm.runInContext(fs.readFileSync(t, 'utf8'), ctx, { filename: t });
+const L = win.LoiTim, cm = win.__CHI_MUC_TIM__, tt = win.__TINH_TRANG__;
+const ra = JSON.parse(fs.readFileSync(tepHoi, 'utf8')).map(([cau, ngay]) => {
+  try {
+    const k = L.tim(cm, tt, cau, ngay);
+    return { ket_qua: k.ket_qua.map(r => ({ ma: r.ma, ly_do_chon: r.ly_do_chon, diem: r.diem, diem_tho: r.diem_tho,
+               tinh_trang_van_ban: r.tinh_trang_van_ban, tinh_trang_dieu: r.tinh_trang_dieu,
+               nut_chi_dinh: r.nut_chi_dinh })),
+             tu_tim: k.tu_tim, tu_thong_dung_them: k.tu_thong_dung_them, van_ban_nhan_ra: k.van_ban_nhan_ra,
+             canh_bao: k.canh_bao, cac_ma: k.cac_ma };
+  } catch (e) { return { loi: String(e && e.message) }; }
+});
+process.stdout.write(JSON.stringify(ra));
+"""
+
+
+@pytest.fixture(scope="module")
+def kho():
+    k = tim_dieu.nap()
+    assert not k.loi_hieu_luc, k.loi_hieu_luc
+    return k
+
+
+def rut_gon_py(kho, cau: str, ngay: str) -> dict:
+    try:
+        k = kho.tim(cau, date.fromisoformat(ngay), date.fromisoformat(ngay))
+    except tim_dieu.LoiTimDieu as exc:
+        return {"loi": str(exc)}
+    return {"ket_qua": [{"ma": r["ma"], "ly_do_chon": r["ly_do_chon"], "diem": r["diem"], "diem_tho": r["diem_tho"],
+                         "tinh_trang_van_ban": r["tinh_trang_van_ban"], "tinh_trang_dieu": r["tinh_trang_dieu"],
+                         "nut_chi_dinh": r["nut_chi_dinh"]} for r in k["ket_qua"]],
+            "tu_tim": k["tu_tim"], "tu_thong_dung_them": k["tu_thong_dung_them"],
+            "van_ban_nhan_ra": k["van_ban_nhan_ra"], "canh_bao": k["canh_bao"], "cac_ma": kho.cac_ma(k)}
+
+
+def chay_js(hoi: list[list[str]], tmp_path: Path, loi: Path = LOI, chi_muc: Path = JS / "chi_muc_tim.js",
+            bang: Path = JS / "tinh_trang.js") -> list[dict]:
+    t = tmp_path / f"hoi-{len(hoi)}-{loi.name}.json"
+    t.write_text(json.dumps(hoi, ensure_ascii=False), encoding="utf-8")
+    r = subprocess.run([NODE, "-e", HARNESS, str(loi), str(chi_muc), str(bang), str(t)], capture_output=True,
+                       timeout=900, check=False)
+    assert r.returncode == 0, r.stderr.decode("utf-8", "replace")[-2000:]
+    return json.loads(r.stdout.decode("utf-8"))
+
+
+def so_sanh(hoi, py: list[dict], js: list[dict]) -> list[str]:
+    loi = []
+    for (cau, ngay), a, b in zip(hoi, py, js):
+        if a != b:
+            if "loi" in a or "loi" in b:
+                loi.append(f"{cau!r} @ {ngay}: lỗi {a.get('loi')!r} ≠ {b.get('loi')!r}")
+                continue
+            for k in a:
+                if a[k] != b.get(k):
+                    if k == "ket_qua":
+                        for i, (x, y) in enumerate(zip(a[k] + [None] * 20, b[k] + [None] * 20)):
+                            if x != y:
+                                loi.append(f"{cau!r} @ {ngay}: hạng {i + 1}: py {x} ≠ js {y}")
+                                break
+                    else:
+                        loi.append(f"{cau!r} @ {ngay}: {k}: py {a[k]} ≠ js {b.get(k)}")
+    return loi
+
+
+def hoi_bo_kiem() -> list[list[str]]:
+    thu_muc = ROOT / "tests" / "cau_hoi_kiem"
+    khoa = json.loads((thu_muc / "khoa.json").read_text(encoding="utf-8"))
+    hoi = []
+    for ten, k in sorted(khoa["bo"].items()):
+        for q in json.loads((thu_muc / k["tep"]).read_text(encoding="utf-8")):
+            hoi.append([q["hoi"], k["ngay_hoi_gia_dinh"]])
+    return hoi
+
+
+def hoi_sinh(kho, so_moi_loai: int = 80) -> list[list[str]]:
+    """Đầu vào sinh tự động, hạt giống cố định."""
+    rd = random.Random(HAT)
+    ma = sorted(kho.don_vi)
+    ngay = ["2024-07-15", "2025-03-01", "2026-11-13", "2027-06-01"]
+    ten_vb = [d.get("title") or "" for d in kho.van_ban.values()] + \
+        [s for d in kho.van_ban.values() for s in d.get("short_names") or []]
+    so_hieu = [str(d.get("number")) for d in kho.van_ban.values() if d.get("number")]
+    hoi = []
+    for m in rd.sample(ma, so_moi_loai):
+        hoi.append(kho.tieu_de[m])
+    for m in rd.sample(ma, so_moi_loai):
+        tu = kho.cay.chu(m).split()
+        if len(tu) > 3:
+            a = rd.randrange(0, max(1, len(tu) - 3))
+            hoi.append(" ".join(tu[a:a + rd.randint(3, 12)]))
+    for _ in range(so_moi_loai):
+        n = rd.randint(1, 260)
+        mau = rd.choice(["Điều {n} {t}", "khoản {k} Điều {n} của {t}", "điểm {p} khoản {k} Điều {n} {t}",
+                         "Theo Điều {n} thì sao", "Điều {n} và Điều {n2} {t}"])
+        hoi.append(mau.format(n=n, n2=rd.randint(1, 120), k=rd.randint(1, 9), p=rd.choice("abcdđe"),
+                              t=rd.choice(ten_vb)))
+    for _ in range(so_moi_loai // 2):
+        s = rd.choice(so_hieu)
+        hoi.append(rd.choice([f"{s} quy định gì về hồ sơ", f"Nghị định {s.split('/')[0]}/{s.split('/')[1]} thẩm quyền",
+                              f"văn bản số {s} hiệu lực"]))
+    for c in ["hoà giải tranh chấp đất đai", "thuỷ lợi và thuỷ sản", "Uỷ ban nhân dân cấp tỉnh quyết định",
+              "quy hoạch thuỷ lợi", "hoà nhập cộng đồng", "khoẻ mạnh", "thuý"]:
+        hoi.append(c)
+    for k, _ in kho.tu_thong_dung:  # mọi dòng từ thông dụng, lồng trong câu hỏi lời thường
+        hoi.append(rd.choice(["{k} thì phải làm gì", "Trường hợp {k} có được không?", "hỏi về {k} và hồ sơ"]).format(k=k))
+    goc = list(hoi)
+    for c in rd.sample(goc, so_moi_loai // 2):
+        hoi.append(unicodedata.normalize("NFD", c))
+    for c in rd.sample(goc, so_moi_loai // 2):
+        hoi.append(c.upper())
+    hoi += ["   ", "?", "Điều", "luật", "Luật Đầu tư Luật Đất đai Luật Nhà ở"]
+    return [[c, rd.choice(ngay)] for c in hoi]
+
+
+# ------------------------------------------------------------------ chỉ mục đã dựng
+
+def test_tep_chi_muc_da_dung_khop_ban_vua_xuat(kho):
+    cac_the, hang, cay = bt.nap()
+    bang = bt.lap_bang(cac_the, hang, cay)
+    moi = tim_dieu.noi_dung_chi_muc(tim_dieu.xuat_chi_muc(kho, bang, tim_dieu.trang_van_ban()))
+    assert (JS / "chi_muc_tim.js").read_bytes() == moi.encode("utf-8"), "chạy lại đường ống (RENDER xuất chỉ mục)"
+    assert json.loads(moi[len("window.__CHI_MUC_TIM__ = "):-2])["bam_bang_tinh_trang"] == \
+        json.loads(bt.TEP_BANG.read_text(encoding="utf-8"))["nguon"], "chỉ mục và bảng tình trạng phải cùng một lượt dựng"
+
+
+# ------------------------------------------------------------------ ngang hàng
+
+@pytest.fixture(scope="module")
+def bo_kiem(kho):
+    hoi = hoi_bo_kiem()
+    return hoi, [rut_gon_py(kho, c, n) for c, n in hoi]
+
+
+def test_ngang_hang_62_cau_cua_5_bo(bo_kiem, tmp_path):
+    hoi, py = bo_kiem
+    assert len(hoi) == 62
+    js = chay_js(hoi, tmp_path)
+    loi = so_sanh(hoi, py, js)
+    assert not loi, f"{len(loi)} lệch:\n" + "\n".join(loi[:10])
+    assert sum(len(x["ket_qua"]) for x in py) > 500
+
+
+def test_ngang_hang_dau_vao_sinh_tu_dong(kho, tmp_path):
+    hoi = hoi_sinh(kho)
+    assert len(hoi) >= 300
+    py = [rut_gon_py(kho, c, n) for c, n in hoi]
+    js = chay_js(hoi, tmp_path)
+    loi = so_sanh(hoi, py, js)
+    assert not loi, f"{len(loi)} lệch:\n" + "\n".join(loi[:10])
+    # đầu vào phủ đủ các nhánh: Điều chỉ định, văn bản nhận ra, từ thông dụng, cảnh báo, câu rỗng
+    assert any(r["ly_do_chon"] == tim_dieu.LY_DO_CHI_DINH for x in py if "ket_qua" in x for r in x["ket_qua"])
+    assert any(x.get("van_ban_nhan_ra") for x in py) and any(x.get("tu_thong_dung_them") for x in py)
+    assert any("loi" in x for x in py) and any(x.get("canh_bao") for x in py)
+
+
+# ------------------------------------------------------------------ đột biến lõi JS
+
+DOT_BIEN = {
+    "k1": ("w * n * (hs.K1 + 1)", "w * n * (hs.K1 + 1.01)"),
+    "pha_hoa": ("(a[0] < b[0] ? -1 : (a[0] > b[0] ? 1 : 0))", "(a[0] > b[0] ? -1 : (a[0] < b[0] ? 1 : 0))"),
+    "bo_cap_tu": ("return Array.from(new Set(don.concat(cap)));", "return Array.from(new Set(don));"),
+    "bo_he_so_van_ban": ("hs.HE_SO_VAN_BAN_NHAN_RA : 1.0", "1.0 : 1.0"),
+    "tran_6": ("var tran = tranCung ? opts.toi_da_moi_van_ban : hs.TOI_DA_MOI_VAN_BAN;",
+               "var tran = tranCung ? opts.toi_da_moi_van_ban : hs.TOI_DA_MOI_VAN_BAN + 1;"),
+    "bo_dau_cu": ("return s.replace(cm.reDauCu, function (m, g) { return cm.dau_cu[g]; });", "return s;"),
+    "bot_tu_dung": ("cm.tuDung = new Set(cm.tu_dung);", "cm.tuDung = new Set(cm.tu_dung.filter(function (t) { return t !== 'nào'; }));"),
+    "doan_ngat": ("if (doan[i][0] <= x) chon = doan[i]; else break;", "if (doan[i][0] < x) chon = doan[i]; else break;"),
+}
+
+
+def _dot_bien(ten: str, tmp_path: Path, kho, hoi_them: list | None = None) -> list[str]:
+    cu, moi = DOT_BIEN[ten]
+    goc = LOI.read_text(encoding="utf-8")
+    assert goc.count(cu) == 1, f"đoạn mã để đột biến {ten} không còn hoặc lặp"
+    hong = tmp_path / f"loi_tim_{ten}.js"
+    hong.write_text(goc.replace(cu, moi), encoding="utf-8")
+    hoi = hoi_bo_kiem() + (hoi_them or [])
+    py = [rut_gon_py(kho, c, n) for c, n in hoi]
+    return so_sanh(hoi, py, chay_js(hoi, tmp_path, hong))
+
+
+@pytest.mark.parametrize("ten", sorted(DOT_BIEN))
+def test_dot_bien_loi_tim_bi_ngang_hang_bat(ten, kho, tmp_path):
+    them = []
+    if ten in ("bo_dau_cu",):
+        them = [["hoà giải tranh chấp đất đai", "2026-11-13"], ["Uỷ ban nhân dân cấp tỉnh quyết định", "2026-11-13"]]
+    if ten == "pha_hoa":
+        them = hoi_sinh(kho, 40)
+    if ten == "doan_ngat":
+        # ngày đúng bằng ngày hiệu lực của một lần sửa (mốc của bảng)
+        them = [["Điều 251 Luật Đất đai", "2024-08-01"], ["khoản 2 Điều 251 Luật Đất đai 2024", "2024-08-01"]]
+    assert _dot_bien(ten, tmp_path, kho, them), f"đột biến {ten} không làm kiểm thử ngang hàng hỏng"
+
+
+# ------------------------------------------------------------------ ô «Tìm Điều» (DOM giả)
+
+HARNESS_UI = r"""
+'use strict';
+const fs = require('fs'), vm = require('vm');
+const [web, loi, chiMuc, bang] = process.argv.slice(1);
+class El { constructor(t){ this.tag = t; this.a = {}; this.children = []; this.textContent = ''; this.className = ''; }
+  setAttribute(k, v){ this.a[k] = String(v); } getAttribute(k){ return k in this.a ? this.a[k] : null; }
+  appendChild(c){ this.children.push(c); return c; } }
+const doc = { createElement: t => new El(t) };
+const win = {};
+const ctx = { console, Date, Math, String, Set, Map, Promise, Array, Number, Object, JSON, RegExp, parseInt, Uint8Array,
+              window: win };
+vm.createContext(ctx);
+for (const t of [bang, chiMuc, loi, web]) vm.runInContext(fs.readFileSync(t, 'utf8'), ctx, { filename: t });
+const kq = win.LoiTim.tim(win.__CHI_MUC_TIM__, win.__TINH_TRANG__,
+  'Thu hồi đất để thực hiện dự án đầu tư thì cơ quan nào quyết định?', '2026-11-13');
+const hop = win.TimDieuWeb.veKetQua(doc, kq, win.__TINH_TRANG__, '..');
+const di = (e, f) => { f(e); e.children.forEach(c => di(c, f)); };
+const lk = [], tt = [];
+di(hop, e => { if (e.tag === 'a') lk.push(e.a.href); if (e.className.indexOf('td-tinh-trang') === 0) tt.push(e.textContent); });
+process.stdout.write(JSON.stringify({ so: kq.ket_qua.length, ma: kq.ket_qua.map(r => r.ma), lk, tt }));
+"""
+
+
+def test_o_tim_dieu_ve_lien_ket_dung_cho_va_tinh_trang_tai_ngay(kho):
+    r = subprocess.run([NODE, "-e", HARNESS_UI, str(JS / "tim_dieu_web.js"), str(LOI), str(JS / "chi_muc_tim.js"),
+                        str(JS / "tinh_trang.js")], capture_output=True, timeout=300, check=False)
+    assert r.returncode == 0, r.stderr.decode("utf-8", "replace")[-2000:]
+    kq = json.loads(r.stdout.decode("utf-8"))
+    py = kho.tim("Thu hồi đất để thực hiện dự án đầu tư thì cơ quan nào quyết định?", date(2026, 11, 13),
+                 date(2026, 11, 13))
+    assert kq["ma"] == [x["ma"] for x in py["ket_qua"]] and kq["so"] >= 8
+    trang = tim_dieu.trang_van_ban()
+    assert kq["lk"] == [f"../{trang[tra_cuu.doc_id_cua(m)]}#{m.replace('::', '-')}" for m in kq["ma"]]
+    assert all(t.startswith("Tại 13/11/2026: văn bản ") and "; Điều: " in t for t in kq["tt"]) and len(kq["tt"]) == kq["so"]
+
+
+def test_o_tim_dieu_khong_goi_mang_khong_goi_ai():
+    for t in ("loi_tim.js", "tim_dieu_web.js"):
+        s = (JS / t).read_text(encoding="utf-8")
+        for cam in ("fetch(", "XMLHttpRequest", "http://", "https://", "WebSocket", "importScripts", "Worker(",
+                    "sendBeacon", "localStorage", "legal_ai", "LegalAI"):
+            assert cam not in s, f"{t} chứa {cam!r}"

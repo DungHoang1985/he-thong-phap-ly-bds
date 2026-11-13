@@ -58,19 +58,28 @@ DUONG = ("tim_dieu", "tro_ly")
 # Đ2 không đổi số Điều đích lọt ở bộ nào). Nâng sàn trợ lý sau Đ5, Đ6 theo số đo.
 NGUONG: dict[str, dict[str, tuple[str, float]]] = {
     "tim_dieu": {"cu": ("so", 25), "moi": ("ty_le", 0.8), "ba": ("so", 16), "bon": ("so", 13), "nam": ("so", 13)},
-    "tro_ly": {"cu": ("so", 17), "moi": ("so", 6), "ba": ("so", 8), "bon": ("so", 6), "nam": ("so", 7)},
+    # E-K3-06 (K3b, anh Dũng duyệt 13/11/2026): ngữ cảnh AI tùy chọn lấy từ lõi chung — sàn nâng lên số đo lần đầu
+    # sau khi đổi (13/11/2026): 20/25 · 13/13 · 11/16 · 10/16 · 9/14 (trước: 17/6/8/6/7 của bộ tìm cũ).
+    "tro_ly": {"cu": ("so", 20), "moi": ("so", 13), "ba": ("so", 11), "bon": ("so", 10), "nam": ("so", 9)},
 }
 SO_NGUON_TRO_LY = 8  # TOP_K của docs/js/legal_ai.js
 
-# Chạy đúng hai hàm của trợ lý (retrieve, buildContext) trong node; in JSON [{ma, top, trong_ngu_canh}].
+# Chạy đúng các hàm của trợ lý trong node; in JSON [{ma, top, trong_ngu_canh}]. Từ K3b (N2): ngữ cảnh của AI tùy
+# chọn lấy từ lõi chung (retrieveLoiTim — loi_tim.js, chỉ mục chi_muc_tim.js, bảng tinh_trang.js) tại ngày hỏi; thiếu
+# tệp lõi chung thì như trợ lý trên trang: bộ tìm cũ (retrieve).
 MA_NODE_TRO_LY = r"""
 const fs = require('fs');
-const [tepChiMuc, tepTroLy, soNguon] = process.argv.slice(1);
-const chu = fs.readFileSync(tepChiMuc, 'utf8');
-globalThis.__SEARCH_INDEX__ = JSON.parse(chu.replace(/^window\.__SEARCH_INDEX__ = /, '').replace(/;\s*$/, ''));
+const [tepChiMuc, tepTroLy, soNguon, tepLoi, tepChiMucTim, tepBang, ngay] = process.argv.slice(1);
+const doc = (t, ten) => JSON.parse(fs.readFileSync(t, 'utf8').replace(new RegExp('^window\\.' + ten + ' = '), '').replace(/;\s*$/, ''));
+globalThis.__SEARCH_INDEX__ = doc(tepChiMuc, '__SEARCH_INDEX__');
+if (tepLoi && fs.existsSync(tepLoi) && fs.existsSync(tepChiMucTim) && fs.existsSync(tepBang)) {
+  require(tepLoi);
+  globalThis.__CHI_MUC_TIM__ = doc(tepChiMucTim, '__CHI_MUC_TIM__');
+  globalThis.__TINH_TRANG__ = doc(tepBang, '__TINH_TRANG__');
+}
 const AI = require(tepTroLy);
 const ra = JSON.parse(fs.readFileSync(0, 'utf8')).map(q => {
-  const hits = AI.retrieve(q.hoi, Number(soNguon));
+  const hits = AI.retrieveLoiTim(q.hoi, ngay, Number(soNguon)) || AI.retrieve(q.hoi, Number(soNguon));
   const top = hits.map(h => h.location.split('#')[1]);
   const nguCanh = AI.buildContext(hits, '.') + '\n';
   return { ma: q.ma, top: top, trong_ngu_canh: top.filter(id => nguCanh.indexOf('#' + id + '\n') !== -1),
@@ -129,15 +138,19 @@ def do_tim_dieu(cau: list[dict[str, Any]], ngay: date, kho: Any) -> dict[str, li
     return {q["ma"]: [ma_gach(m) for m in kho.cac_ma(kho.tim(q["hoi"], ngay, ngay))] for q in cau}
 
 
-def do_tro_ly_chat(cau: list[dict[str, Any]], goc: Path = ROOT) -> dict[str, list[str]]:
-    """Mã câu → mã các mục nằm trong ngữ cảnh trợ lý chat gửi cho AI (8 mục đầu, sau giới hạn độ dài)."""
+def do_tro_ly_chat(cau: list[dict[str, Any]], goc: Path = ROOT, ngay: date | None = None) -> dict[str, list[str]]:
+    """Mã câu → mã các mục nằm trong ngữ cảnh trợ lý chat gửi cho AI (8 mục đầu, sau giới hạn độ dài), tại ngày hỏi
+    `ngay` (mặc định hôm nay) — từ K3b ngữ cảnh lấy từ lõi chung khi đã dựng chỉ mục của ô «Tìm Điều»."""
     chi_muc, tro_ly = goc / "docs" / "js" / "search_index.js", goc / "docs" / "js" / "legal_ai.js"
     thieu = [str(p) for p in (chi_muc, tro_ly) if not p.is_file()]
     if thieu:
         raise LoiDo("thiếu tệp của trợ lý chat (chưa dựng?): " + ", ".join(thieu))
     tep_cau = json.dumps(cau, ensure_ascii=False)
     try:
-        r = subprocess.run(["node", "-e", MA_NODE_TRO_LY, str(chi_muc), str(tro_ly), str(SO_NGUON_TRO_LY)],
+        js = goc / "docs" / "js"
+        r = subprocess.run(["node", "-e", MA_NODE_TRO_LY, str(chi_muc), str(tro_ly), str(SO_NGUON_TRO_LY),
+                            str(js / "loi_tim.js"), str(js / "chi_muc_tim.js"), str(js / "tinh_trang.js"),
+                            (ngay or date.today()).isoformat()],
                            input=tep_cau.encode("utf-8"), capture_output=True, timeout=300, check=False)
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise LoiDo(f"không chạy được node: {exc}") from exc
@@ -191,10 +204,10 @@ def kiem(goc: Path = ROOT, kho_vbpl: Path | None = None, *, kho_tim: Any = None,
             kho_tim = tim_dieu.nap(goc, kho_vbpl)
         if getattr(kho_tim, "loi_hieu_luc", ""):
             raise LoiDo(f"không tra được hiệu lực, sửa đổi (thiếu thư viện?): {kho_tim.loi_hieu_luc}")
-        tro_ly = tro_ly or (lambda cau: do_tro_ly_chat(cau, goc))
         for ten, b in bo.items():
+            do_tl = tro_ly or (lambda cau, _n=b["ngay"]: do_tro_ly_chat(cau, goc, _n))
             kq = {"tim_dieu": cham(b["cau"], do_tim_dieu(b["cau"], b["ngay"], kho_tim), nguong["tim_dieu"][ten]),
-                  "tro_ly": cham(b["cau"], tro_ly(b["cau"]), nguong["tro_ly"][ten])}
+                  "tro_ly": cham(b["cau"], do_tl(b["cau"]), nguong["tro_ly"][ten])}
             bc["bo"][ten] = {"tep": b["tep"], "so_cau": len(b["cau"]), "ngay_hoi": b["ngay"].isoformat(),
                              "nguoi_duyet": b["nguoi_duyet"], "ngay_duyet": b["ngay_duyet"], **kq}
             bc["loi"] += [f"bộ {ten}, {d}: {kq[d]['lot']}/{kq[d]['tong']} Điều đích lọt, ngưỡng {kq[d]['nguong']}"
@@ -202,6 +215,73 @@ def kiem(goc: Path = ROOT, kho_vbpl: Path | None = None, *, kho_tim: Any = None,
     except LoiDo as exc:
         bc["loi"].append(str(exc))
     bc["dat"] = bc["khoa_khop"] and not bc["loi"] and len(bc["bo"]) == len(nguong["tim_dieu"])
+    return bc
+
+
+# ------------------------------------------------------------------ ô «Tìm Điều» trên web (K3b N2, E-K3-03)
+# Anh Dũng duyệt E-K3-03 ngày 13/11/2026: B8 đo thêm ô «Tìm Điều theo câu hỏi» (docs/js/loi_tim.js, lõi chung với
+# tim_dieu.py, không gọi AI) — sàn bằng sàn tim_dieu.py, và đòi kiểm thử ngang hàng (tests/test_loi_tim.py) đạt;
+# đường «tro_ly» nay đo ngữ cảnh của AI tùy chọn (tắt sẵn), giữ sàn cũ. Ngưỡng để ở bảng riêng (NGUONG giữ nguyên).
+NGUONG_O_TIM_DIEU: dict[str, tuple[str, float]] = {"cu": ("so", 25), "moi": ("ty_le", 0.8), "ba": ("so", 16),
+                                                    "bon": ("so", 13), "nam": ("so", 13)}
+
+# Chạy lõi web (loi_tim.js) trên chỉ mục và bảng tình trạng đã dựng; in JSON [{ma, cac_ma, chinh}].
+MA_NODE_O_TIM_DIEU = r"""
+const fs = require('fs'), vm = require('vm');
+const [loi, chiMuc, bang] = process.argv.slice(1);
+const win = {};
+const ctx = { console, Date, Math, String, Set, Map, Promise, Array, Number, Object, JSON, RegExp, parseInt, Uint8Array,
+              window: win };
+vm.createContext(ctx);
+for (const t of [bang, chiMuc, loi]) vm.runInContext(fs.readFileSync(t, 'utf8'), ctx, { filename: t });
+const ra = JSON.parse(fs.readFileSync(0, 'utf8')).map(q => {
+  const k = win.LoiTim.tim(win.__CHI_MUC_TIM__, win.__TINH_TRANG__, q.hoi, q.ngay);
+  return { ma: q.ma, cac_ma: k.cac_ma, chinh: k.ket_qua.map(r => r.ma) };
+});
+process.stdout.write(JSON.stringify(ra));
+"""
+
+
+def do_o_tim_dieu(cau: list[dict[str, Any]], ngay: date, goc: Path = ROOT) -> dict[str, dict[str, list[str]]]:
+    """Mã câu → {"cac_ma": mọi mã đơn vị ô «Tìm Điều» đưa ra (kể cả mở rộng), "chinh": danh sách chính} (gạch nối)."""
+    js = goc / "docs" / "js"
+    tep = [js / "loi_tim.js", js / "chi_muc_tim.js", js / "tinh_trang.js"]
+    thieu = [str(p) for p in tep if not p.is_file()]
+    if thieu:
+        raise LoiDo("thiếu tệp của ô Tìm Điều (chưa dựng?): " + ", ".join(thieu))
+    vao = json.dumps([{"ma": q["ma"], "hoi": q["hoi"], "ngay": ngay.isoformat()} for q in cau], ensure_ascii=False)
+    try:
+        r = subprocess.run(["node", "-e", MA_NODE_O_TIM_DIEU, *map(str, tep)], input=vao.encode("utf-8"),
+                           capture_output=True, timeout=600, check=False)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise LoiDo(f"không chạy được node: {exc}") from exc
+    if r.returncode != 0:
+        raise LoiDo("node lỗi: " + r.stderr.decode("utf-8", "replace")[-500:])
+    return {x["ma"]: {"cac_ma": [ma_gach(m) for m in x["cac_ma"]], "chinh": [ma_gach(m) for m in x["chinh"]]}
+            for x in json.loads(r.stdout.decode("utf-8"))}
+
+
+def kiem_o_tim_dieu(goc: Path = ROOT, *, do: Callable[[list[dict[str, Any]], date], dict[str, dict[str, list[str]]]]
+                    | None = None, nguong: dict[str, tuple[str, float]] | None = None) -> dict[str, Any]:
+    """B8, đường ô «Tìm Điều» (E-K3-03): Điều đích lọt kết quả (kể cả mở rộng, như tim_dieu) trên 5 bộ đã khóa, mỗi
+    bộ tại ngày hỏi giả định. Báo kèm số lọt danh sách chính (không tính vào ngưỡng)."""
+    nguong = NGUONG_O_TIM_DIEU if nguong is None else nguong
+    bc: dict[str, Any] = {"thu_muc": THU_MUC_CAU, "khoa_khop": False, "loi": [], "bo": {}, "dat": False}
+    try:
+        bo = doc_bo(goc)
+        bc["khoa_khop"] = True
+        do = do or (lambda cau, ngay: do_o_tim_dieu(cau, ngay, goc))
+        for ten, b in bo.items():
+            ra = do(b["cau"], b["ngay"])
+            k = cham(b["cau"], {m: v["cac_ma"] for m, v in ra.items()}, nguong[ten])
+            k["lot_danh_sach_chinh"] = cham(b["cau"], {m: v["chinh"] for m, v in ra.items()}, nguong[ten])["lot"]
+            bc["bo"][ten] = {"tep": b["tep"], "so_cau": len(b["cau"]), "ngay_hoi": b["ngay"].isoformat(),
+                             "o_tim_dieu": k}
+            if not k["dat"]:
+                bc["loi"].append(f"bộ {ten}, ô Tìm Điều: {k['lot']}/{k['tong']} Điều đích lọt, ngưỡng {k['nguong']}")
+    except LoiDo as exc:
+        bc["loi"].append(str(exc))
+    bc["dat"] = bc["khoa_khop"] and not bc["loi"] and len(bc["bo"]) == len(nguong)
     return bc
 
 
@@ -225,8 +305,18 @@ def main() -> int:
     a = ap.parse_args()
     tim_dieu.tra_cuu.dat_dau_ra_utf8()
     bc = kiem(kho_vbpl=Path(os.environ["THU_VIEN_VBPL"]) if os.environ.get("THU_VIEN_VBPL") else None)
-    print(json.dumps(bc, ensure_ascii=False, indent=2) if a.json else in_chu(bc))
-    return 0 if bc["dat"] else 1
+    web = kiem_o_tim_dieu()
+    if a.json:
+        print(json.dumps({**bc, "o_tim_dieu": web, "dat": bc["dat"] and web["dat"]}, ensure_ascii=False, indent=2))
+    else:
+        print(in_chu(bc))
+        print(f"Ô Tìm Điều — {'ĐẠT' if web['dat'] else 'KHÔNG ĐẠT'}")
+        for ten, b in web["bo"].items():
+            k = b["o_tim_dieu"]
+            print(f"  bộ {ten}: {k['lot']}/{k['tong']} Điều đích (danh sách chính {k['lot_danh_sach_chinh']}) · "
+                  f"ngưỡng {k['nguong']} · {'đạt' if k['dat'] else 'KHÔNG ĐẠT'}")
+        print("\n".join(f"Lỗi: {x}" for x in web["loi"]))
+    return 0 if bc["dat"] and web["dat"] else 1
 
 
 if __name__ == "__main__":

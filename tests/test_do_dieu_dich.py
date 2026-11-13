@@ -118,11 +118,11 @@ def test_that_chay_dong_lenh():
 def test_nguong_la_muc_anh_dung_chon_va_khop_quy_tac():
     assert dd.NGUONG == {"tim_dieu": {"cu": ("so", 25), "moi": ("ty_le", 0.8), "ba": ("so", 16), "bon": ("so", 13),
                                       "nam": ("so", 13)},
-                         "tro_ly": {"cu": ("so", 17), "moi": ("so", 6), "ba": ("so", 8), "bon": ("so", 6), "nam": ("so", 7)}}
+                         "tro_ly": {"cu": ("so", 20), "moi": ("so", 13), "ba": ("so", 11), "bon": ("so", 10), "nam": ("so", 9)}}
     s = (ROOT / "QUY-TAC.md").read_text(encoding="utf-8")
     dong = next(d for d in s.splitlines() if d.startswith("| B8 |"))
-    assert all(x in dong for x in ("25/25", "≥ 80%", "bộ ba 16/16", "bộ bốn ≥ 13/16", "≥ 17/25", "≥ 6/13", "≥ 8/16", "bộ bốn ≥ 6/16",
-                                 "bộ năm ≥ 13/14", "bộ năm ≥ 7/14"))
+    assert all(x in dong for x in ("25/25", "≥ 80%", "bộ ba 16/16", "bộ bốn ≥ 13/16", "≥ 20/25", "≥ 13/13", "≥ 11/16", "bộ bốn ≥ 10/16",
+                                 "bộ năm ≥ 13/14", "bộ năm ≥ 9/14"))
 
 
 # ------------------------------------------------------------------ đếm, ngưỡng
@@ -254,10 +254,10 @@ def test_dot_bien_tro_ly_mat_mot_dieu_dich_dang_co_la_khong_dat(kho_that, ngu_ca
     cu = {ma: list(v) for ma, v in ngu_canh_tro_ly["cu"].items()}
     q = next(q for q in bo_that["cu"]["cau"] if q["dich"] and all(d in cu[q["ma"]] for d in q["dich"]))
     truoc = dd.cham(bo_that["cu"]["cau"], cu, dd.NGUONG["tro_ly"]["cu"])
-    assert truoc["lot"] == 17 and truoc["dat"] is True
+    assert truoc["lot"] == 20 and truoc["dat"] is True
     cu[q["ma"]].remove(q["dich"][0])
     sau = dd.cham(bo_that["cu"]["cau"], cu, dd.NGUONG["tro_ly"]["cu"])
-    assert sau["lot"] == 16 and sau["dat"] is False
+    assert sau["lot"] == 19 and sau["dat"] is False
 
 
 def test_dot_bien_tro_ly_khong_tim_duoc_gi_la_khong_dat(tmp_path, bo_that):
@@ -276,3 +276,55 @@ def test_dot_bien_thieu_chi_muc_tro_ly_la_khong_dat(tmp_path, bo_that):
     goc = goc_tam(tmp_path)
     bc = dd.kiem(goc, kho_tim=KhoDu(bo_that))
     assert bc["dat"] is False and "thiếu tệp của trợ lý chat" in bc["loi"][0]
+
+
+# ------------------------------------------------------------------ ô «Tìm Điều» (K3b N2, E-K3-03)
+
+def test_that_o_tim_dieu_dat_cung_san_tim_dieu_va_bao_danh_sach_chinh():
+    """E-K3-03: ô «Tìm Điều» (lõi web loi_tim.js) đo trên 5 bộ, sàn bằng sàn tim_dieu.py; báo kèm số lọt danh sách
+    chính. Số đo 13/11/2026: 25/13/16/13/13 = 80/84 (danh sách chính 20/13/13/11/10 = 67/84)."""
+    web = dd.kiem_o_tim_dieu(ROOT)
+    assert web["dat"] and web["khoa_khop"] and web["loi"] == [], web["loi"]
+    assert dd.NGUONG_O_TIM_DIEU == dd.NGUONG["tim_dieu"]
+    lot = {ten: b["o_tim_dieu"]["lot"] for ten, b in web["bo"].items()}
+    assert lot["cu"] == 25 and lot["ba"] == 16 and lot["moi"] >= 11 and lot["bon"] >= 13 and lot["nam"] >= 13, lot
+    assert all(b["o_tim_dieu"]["lot_danh_sach_chinh"] <= b["o_tim_dieu"]["lot"] for b in web["bo"].values())
+
+
+def test_dot_bien_o_tim_dieu_mat_mot_dieu_dich_la_khong_dat(bo_that):
+    def do_thieu(cau, ngay):
+        ra = {q["ma"]: {"cac_ma": list(q["dich"]), "chinh": list(q["dich"])} for q in cau}
+        for q in cau:
+            if q["dich"]:
+                ra[q["ma"]]["cac_ma"] = ra[q["ma"]]["cac_ma"][1:]
+                break
+        return ra
+    du = dd.kiem_o_tim_dieu(ROOT, do=lambda cau, ngay: {q["ma"]: {"cac_ma": list(q["dich"]), "chinh": []} for q in cau})
+    assert du["dat"] is True
+    thieu = dd.kiem_o_tim_dieu(ROOT, do=do_thieu)
+    assert thieu["dat"] is False and any("ô Tìm Điều" in x for x in thieu["loi"])
+
+
+def test_dot_bien_o_tim_dieu_thieu_tep_lo_i_web_la_khong_dat(tmp_path):
+    (tmp_path / "tests").mkdir()
+    shutil.copytree(ROOT / "tests" / "cau_hoi_kiem", tmp_path / "tests" / "cau_hoi_kiem")
+    web = dd.kiem_o_tim_dieu(tmp_path)
+    assert web["dat"] is False and any("ô Tìm Điều" in x for x in web["loi"])
+
+
+def test_ngu_canh_ai_tuy_chon_lay_tu_loi_chung_khong_tut():
+    """Đường «tro_ly» nay đo ngữ cảnh của AI tùy chọn (tắt sẵn) — 8 Điều đầu của lõi chung tại ngày hỏi. Số đo
+    13/11/2026: 20/13/11/10/9 = 63/84 (trợ lý cũ 44/84); sàn cũ giữ nguyên."""
+    bo = dd.doc_bo(ROOT)
+    tong = 0
+    for ten, b in bo.items():
+        k = dd.cham(b["cau"], dd.do_tro_ly_chat(b["cau"], ROOT, b["ngay"]), dd.NGUONG["tro_ly"][ten])
+        assert k["dat"], (ten, k["lot"], k["nguong"])
+        tong += k["lot"]
+    assert tong >= 60
+
+
+def test_quy_tac_ghi_b8_do_o_tim_dieu_e_k3_03():
+    s = (ROOT / "QUY-TAC.md").read_text(encoding="utf-8")
+    dong = next(d for d in s.splitlines() if d.startswith("| B8 |"))
+    assert "ô Tìm Điều" in dong and "ngang hàng" in dong and "E-K3-03" in s

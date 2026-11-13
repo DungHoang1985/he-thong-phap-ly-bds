@@ -58,4 +58,6 @@ extra_javascript:
   - js/legal_nav.js
   - js/legal_ai.js
   - js/tinh_trang.js
+  - js/loi_tim.js
+  - js/tim_dieu_web.js
   - js/legal_a3.js
