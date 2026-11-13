@@ -663,6 +663,14 @@ def nap_cong_cu(ten: str):
     return __import__(ten)
 
 
+def dat_ngay_tra_cua_luot(moi_truong: dict) -> None:
+    """S10 (K3, 13/11/2026): một ngày tra cho cả lượt cổng — đặt LEGAL_NGAY_TRA trước mọi lần dựng (C1, C10) và pytest
+    (C6), ghi vào báo cáo. Ngày tra quyết định đích của dẫn chiếu «Luật X» không số hiệu (QUY-TAC mục 1.5); trước đây
+    mỗi lần dựng tự lấy «hôm nay» và không nơi nào giữ lại."""
+    moi_truong["ngay_tra"], moi_truong["nguon_ngay_tra"] = nap_cong_cu("citation_engine").chon_ngay_tra(None)
+    os.environ["LEGAL_NGAY_TRA"] = moi_truong["ngay_tra"]
+
+
 def duong_ra_mac_dinh(gd: str, nhanh: bool = False) -> Path:
     return ROOT / "data" / "reports" / f"cong_gd{gd}{'_nhanh' if nhanh else ''}.json"
 
@@ -1356,6 +1364,7 @@ def main() -> int:
                   "commit": git("rev-parse", "HEAD").strip(),
                   "co_thay_doi_chua_luu": bool(chua_luu), "thay_doi_chua_luu": chua_luu[:50],
                   "trinh_duyet": os.environ.get("LEGAL_PORTAL_BROWSER", "(tự dò)")}
+    dat_ngay_tra_cua_luot(moi_truong)
     if a.nhanh:
         print(LOI_NHAN_CONG_NHANH, flush=True)
 

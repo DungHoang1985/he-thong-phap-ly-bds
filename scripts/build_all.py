@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass
+from datetime import datetime
 import os
 from pathlib import Path
 import shutil
@@ -230,6 +231,9 @@ def execute_pipeline(
 ) -> int:
     """Executes a list of pipeline stages sequentially with streaming output."""
     env = {**os.environ, "PYTHONUTF8": "1"}
+    # S10 (K3, 13/11/2026): một ngày tra cho cả đường ống — CITE và AUDIT (và mọi công đoạn sau) cùng một ngày, kể cả
+    # khi lượt dựng vắt qua nửa đêm. Đã có LEGAL_NGAY_TRA (kiem_cong.py hoặc --ngay-tra) thì giữ.
+    env.setdefault("LEGAL_NGAY_TRA", datetime.now().date().isoformat())
     total_stages = len(stages)
     stage_durations: List[Tuple[str, str, float]] = []
 
@@ -339,6 +343,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="Execute only the specified stage (options: INGEST, GATE1, CITE, AUDIT, GATE3, RENDER, BUILD, GATE2_4)",
     )
     parser.add_argument(
+        "--ngay-tra",
+        type=str,
+        default=None,
+        metavar="YYYY-MM-DD",
+        help="Ngày tra cho dẫn chiếu «Luật X» không số hiệu (mặc định: biến LEGAL_NGAY_TRA, rồi hôm nay)",
+    )
+    parser.add_argument(
         "--skip-tests",
         action="store_true",
         default=False,
@@ -353,6 +364,10 @@ def main() -> None:
     args = parser.parse_args()
 
     root = PROJECT_ROOT
+    if args.ngay_tra:
+        # S10: kiểm định dạng ngay khi nhận; các công đoạn đọc ngày tra qua biến môi trường
+        datetime.strptime(args.ngay_tra, "%Y-%m-%d")
+        os.environ["LEGAL_NGAY_TRA"] = args.ngay_tra
 
     # 1. Handle --clean or --clean-only
     if args.clean or args.clean_only:

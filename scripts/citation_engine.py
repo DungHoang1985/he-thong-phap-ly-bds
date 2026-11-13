@@ -13,7 +13,7 @@ Implements Feature F15, F16, F17 per Implementation Plan v2.1 §11 & PROJECT.md.
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 import hashlib
 import json
 import os
@@ -71,6 +71,28 @@ TU_KET_THUC_TEN_LUAT = (
 # đòi chữ đầu tên riêng viết hoa.
 CHU_HOA = "A-Z" + "".join(c for c in map(chr, range(0xC0, 0x1EFA)) if c.isupper())
 CHU_THUONG = "a-z" + "".join(c for c in map(chr, range(0xC0, 0x1EFA)) if c.islower())
+
+# S10 (K3, 13/11/2026): ngày tra của cả lượt dựng. Thứ tự: tham số → biến môi trường LEGAL_NGAY_TRA (build_all.py,
+# kiem_cong.py đặt một lần cho cả lượt) → hôm nay. Sai định dạng YYYY-MM-DD thì dừng, không lặng lẽ so chuỗi sai.
+BIEN_NGAY_TRA = "LEGAL_NGAY_TRA"
+
+
+def chon_ngay_tra(tham_so: Optional[str] = None) -> Tuple[str, str]:
+    """(ngày tra ISO, nguồn: 'tham_so' | 'bien_moi_truong' | 'hom_nay')."""
+    if tham_so:
+        ngay, nguon = tham_so, "tham_so"
+    elif os.environ.get(BIEN_NGAY_TRA):
+        ngay, nguon = os.environ[BIEN_NGAY_TRA], "bien_moi_truong"
+    else:
+        return datetime.now().date().isoformat(), "hom_nay"
+    try:
+        hop_le = date.fromisoformat(ngay).isoformat() == ngay
+    except ValueError:
+        hop_le = False
+    if not hop_le:
+        raise ValueError(f"ngày tra phải dạng YYYY-MM-DD, nhận {ngay!r} ({nguon})")
+    return ngay, nguon
+
 
 # Tên luật đứng liền trước số hiệu luật trong nguyên văn («Luật Quản lý, sử dụng tài sản công số 15/2017/QH14», «Luật
 # Đầu tư theo phương thức đối tác công tư số 64/2020/QH14») là tên đầy đủ của luật đó. K3 (13/11/2026): máy học các tên
@@ -136,8 +158,9 @@ class CitationEngine:
         ngay_tra: Optional[str] = None,
     ):
         self.docs_dir = Path(docs_dir)
-        # Ngày tra (YYYY-MM-DD): mặc định ngày dựng trang (anh Dũng, 03/11/2026).
-        self.ngay_tra = ngay_tra or datetime.now().date().isoformat()
+        # Ngày tra (YYYY-MM-DD): mặc định ngày dựng trang (anh Dũng, 03/11/2026). S10: tham số → LEGAL_NGAY_TRA → hôm nay.
+        self.ngay_tra, self.nguon_ngay_tra = chon_ngay_tra(ngay_tra)
+        self._ngay_ap_dung_cuoi: Optional[str] = None  # ngày tra (đã kẹp) mà lần giải dẫn chiếu vừa rồi đã dùng
         self.config_dir = Path(config_dir)
         self.output_dir = Path(output_dir)
         self.review_decisions_path = (
@@ -709,6 +732,8 @@ class CitationEngine:
         if not ca_luat or not docref_text.lstrip()[:1].isupper():
             return self._ban_tai_ngay_ban_hanh(source_doc, target_doc, giu)
         ngay = self.ngay_ap_dung(source_doc)
+        if ngay:
+            self._ngay_ap_dung_cuoi = ngay  # S10: đích của bản ghi này phụ thuộc ngày tra
         if not ngay or self._co_hieu_luc_tai(target_doc, ngay) is not False:
             return giu
         # Lần theo chuỗi thay thế cả hai chiều: bản cũ (supersedes) và bản mới (văn bản thay thế nó).
@@ -914,6 +939,7 @@ class CitationEngine:
         source_doc: str,
     ) -> dict[str, Any]:
         """Stage 3 & 4: RESOLVE and VALIDATE against canonical nodes index."""
+        self._ngay_ap_dung_cuoi = None
         raw_text = mention["raw_text"]
         context_sent = mention["context_sentence"]
         src_node = mention["source_node"]
@@ -1281,6 +1307,9 @@ class CitationEngine:
         all_citations: list[dict[str, Any]] = []
         for m, vi_tri, cite_id in self.cac_doan_nhac(doc_id):
             cite_record = self.resolve_and_validate(m, doc_id)
+            if self._ngay_ap_dung_cuoi:
+                # S10: đích chọn theo bản đang có hiệu lực tại ngày tra (đã kẹp vào thời gian văn bản nguồn còn hiệu lực)
+                cite_record["ngay_ap_dung"] = self._ngay_ap_dung_cuoi
             if vi_tri is not None:
                 # FIX: record the cell so the renderer can place the link
                 cite_record["source"]["cell"] = list(vi_tri)
@@ -1390,6 +1419,7 @@ class CitationEngine:
             "metadata": {
                 "generated_at": datetime.now(timezone.utc).isoformat(),
                 "generator": "scripts/citation_engine.py",
+                "ngay_tra": self.ngay_tra,
                 "counts": {
                     "nodes": len(nodes),
                     "edges": len(edges),
@@ -1416,6 +1446,8 @@ class CitationEngine:
             "metadata": {
                 "generated_at": datetime.now(timezone.utc).isoformat(),
                 "ngay_tra": self.ngay_tra,
+                "nguon_ngay_tra": self.nguon_ngay_tra,
+                "so_dan_chieu_theo_ngay_tra": sum(1 for c in citations if c.get("ngay_ap_dung")),
                 "total_citations": len(citations),
                 "by_status": {
                     "VALIDATED": sum(1 for c in citations if c.get("status") == "VALIDATED"),
