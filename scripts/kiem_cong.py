@@ -194,11 +194,11 @@ def anh_san_pham() -> dict[str, str]:
     out: dict[str, str] = {}
     for p in sorted((ROOT / "data" / "documents").glob("*.json")) + \
             sorted((ROOT / "data" / "citations").glob("*.json")) + \
-            [ROOT / "data" / "reports" / "unresolved_docs.json"]:
+            [ROOT / "data" / "reports" / "unresolved_docs.json", ROOT / "data" / "hieu_luc" / "bang_tinh_trang.json"]:
         if p.exists():
             out[p.relative_to(ROOT).as_posix()] = bam(json.dumps(bo_dau_thoi_gian(doc_json(p)),
                                                                  sort_keys=True, ensure_ascii=False).encode())
-    for p in sorted((ROOT / "docs" / "luat-dau-tu").glob("*.md")) + [ROOT / "docs" / "js" / "search_index.js"] + \
+    for p in sorted((ROOT / "docs" / "luat-dau-tu").glob("*.md")) + [ROOT / "docs" / "js" / "search_index.js", ROOT / "docs" / "js" / "tinh_trang.js"] + \
             sorted((ROOT / "site" / "luat-dau-tu").glob("*.html")):
         if p.exists():
             out[p.relative_to(ROOT).as_posix()] = bam(p.read_bytes())
@@ -638,6 +638,8 @@ CONG_CU_MOI = {
     "scripts/tim_dieu.py": "tests/test_tim_dieu.py",
     # L6d phần 2 (A3 ý 1, 3, 7)
     "scripts/render_a3.py": "tests/test_trang_a3.py",
+    # K3b N1: bảng tình trạng hiệu lực dùng chung
+    "scripts/bang_tinh_trang.py": "tests/test_bang_tinh_trang.py",
     # Đ3 (rà soát 08/11/2026): thước đo Điều đích lọt ngữ cảnh, cổng GĐ2b B8
     "scripts/do_dieu_dich.py": "tests/test_do_dieu_dich.py",
     # K2: nhóm kiểm thử mở trình duyệt (C6 mới, E-K2-01)

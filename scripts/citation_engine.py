@@ -28,6 +28,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 import scripts.ids as ids
+import scripts.bang_tinh_trang as bang_tinh_trang  # N1 (K3b): một nguồn hiệu lực
 
 # Configure UTF-8 stdout on Windows
 if sys.platform == "win32":
@@ -171,6 +172,7 @@ class CitationEngine:
 
         self.registry: dict[str, Any] = {}
         self.doc_map: dict[str, Any] = {}  # doc_id -> doc metadata
+        self._the_hieu_luc: Optional[dict[str, dict[str, Any]]] = None  # N1: thẻ hiệu lực rút từ registry
         self.alias_map: dict[str, str] = {}  # normalized alias -> doc_id or "COLLISION"
         self.citation_rules: dict[str, Any] = {}
         self.review_decisions: list[dict[str, Any]] = []
@@ -784,14 +786,13 @@ class CitationEngine:
         return ngay
 
     def _co_hieu_luc_tai(self, doc_id: str, ngay: str) -> Optional[bool]:
-        """True/False theo ngày hiệu lực, ngày hết hiệu lực; None nếu không rõ ngày hiệu lực."""
-        info = self.doc_map.get(doc_id, {})
-        hl = info.get("hieu_luc") or {}
-        bat_dau = hl.get("ngay_hieu_luc") or info.get("effective_date") or ""
-        if not bat_dau:
-            return None
-        het = hl.get("ngay_het_hieu_luc") or ""
-        return bat_dau <= ngay and (not het or ngay < het)
+        """True / False / None theo MỘT nguồn hiệu lực (N1, K3b; anh Dũng chọn 13/11/2026 «Dùng chung quy tắc»):
+        bang_tinh_trang.co_hieu_luc → hieu_luc.tai_ngay (quy tắc V) trên khối `hieu_luc` của registry (chép từ thẻ,
+        A2 kiểm khớp). Trước K3b hàm này chỉ xét ngày, nên thẻ thiếu tình trạng, ngày kiểm tra (NĐ 30/2020) bị coi là
+        đang có hiệu lực trong khi hieu_luc.py trả CHƯA ĐỦ CƠ SỞ. Đo 13/11/2026: 0/6.813 dẫn chiếu đổi."""
+        if self._the_hieu_luc is None:  # theo doc_map (registry đã nạp, kể cả mục thêm lúc chạy)
+            self._the_hieu_luc = bang_tinh_trang.the_tu_registry({"documents": list(self.doc_map.values())})
+        return bang_tinh_trang.co_hieu_luc(doc_id, ngay, self._the_hieu_luc)
 
     def parse_items(self, items_text: Optional[str]) -> list[dict[str, Any]]:
         """Parses compound items string into list of individual item components.

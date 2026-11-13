@@ -2,6 +2,7 @@
 site/
 docs/luat-dau-tu/*.md
 docs/js/search_index.js
+docs/js/tinh_trang.js
 docs/index.md
 docs/lich-hieu-luc.md
 docs/chu-de/
@@ -9,6 +10,7 @@ data/documents/*.json
 data/citations/*.json
 !data/citations/review_decisions.json
 data/reports/*.json
+data/hieu_luc/
 # Môi trường và tệp tạm
 .venv/
 venv/

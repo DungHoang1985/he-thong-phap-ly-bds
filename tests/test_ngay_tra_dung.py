@@ -162,7 +162,10 @@ def test_dot_bien_dung_o_ngay_khac_lam_doi_dich_va_du_lieu_da_danh_dau(du_lieu, 
         if dot_bien == "ban_thay_the":
             ma = "L99-2027-QH15"
             may.doc_map[ma] = {"doc_id": ma, "status": "IN_CORPUS", "type": "LUAT", "supersedes": ["L31-2024-QH15"],
-                               "hieu_luc": {"ngay_hieu_luc": "2027-07-01", "ngay_ban_hanh": "2027-01-15"}}
+                               "hieu_luc": {"ngay_hieu_luc": "2027-07-01", "ngay_ban_hanh": "2027-01-15",
+                                            # E-K3-05 (K3b N1): thẻ giả đủ trường như thẻ thật — máy dẫn chiếu xét
+                                            # hiệu lực theo cùng quy tắc với hieu_luc.py
+                                            "tinh_trang": "còn hiệu lực", "ngay_kiem_tra": "2027-07-01"}}
             may.all_nodes[f"{ma}::PRE"] = {"canonical_id": f"{ma}::PRE", "doc_id": ma, "type": "PREAMBLE"}
     sau = chay_may("2027-07-01", sua)
     khac = khac_nhau(chay_tai_ngay_da_ghi, sau)

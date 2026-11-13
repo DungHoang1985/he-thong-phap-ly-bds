@@ -25,18 +25,17 @@ import sys
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bang_tinh_trang  # N1 (K3b): một nguồn hiệu lực
 import ids
 
 TEN_CHU_DE = {
     "dat-dai": "Đất đai", "dau-tu": "Đầu tư", "kinh-doanh-bds": "Kinh doanh bất động sản",
     "lien-linh-vuc": "Liên lĩnh vực", "nha-o": "Nhà ở", "quy-hoach": "Quy hoạch", "xay-dung": "Xây dựng",
 }
-NHAN_TINH_TRANG = {
-    "còn hiệu lực": ("con", "Còn hiệu lực"),
-    "chưa hiệu lực": ("chua", "Chưa có hiệu lực"),
-    "hết hiệu lực một phần": ("het-mot-phan", "Hết hiệu lực một phần"),
-    "hết hiệu lực": ("het", "Hết hiệu lực"),
-}
+# Lớp CSS riêng của sơ đồ; nhãn lấy từ từ vựng chung (bang_tinh_trang.NHAN_VAN_BAN, N1).
+NHAN_TINH_TRANG = {k: (lop, bang_tinh_trang.NHAN_VAN_BAN[k][1]) for k, lop in (
+    ("còn hiệu lực", "con"), ("chưa hiệu lực", "chua"), ("hết hiệu lực một phần", "het-mot-phan"),
+    ("hết hiệu lực", "het"))}
 LOAI_MOC = {  # mã → (thứ tự trong cùng ngày, ký hiệu, lời)
     "het_hieu_luc": (0, "■", "Hết hiệu lực"),
     "hieu_luc": (1, "▶", "Có hiệu lực"),
@@ -73,8 +72,10 @@ def ten_chu_de(slug: str) -> str:
 
 # ------------------------------------------------------------------ dữ liệu
 
-def gop_van_ban(registry: dict[str, Any], cac_the: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    """Một bản ghi mỗi văn bản của registry (quan hệ đã đổi sang doc_id) + thu_bac, chu_de_phu, loai từ thẻ."""
+def gop_van_ban(registry: dict[str, Any], cac_the: dict[str, dict[str, Any]],
+                bang: dict[str, Any] | None = None) -> dict[str, dict[str, Any]]:
+    """Một bản ghi mỗi văn bản của registry (quan hệ đã đổi sang doc_id) + thu_bac, chu_de_phu, loai từ thẻ.
+    N1 (K3b): văn bản thay thế lấy từ bảng tình trạng chung (hieu_luc.tai_ngay, xét hai chiều) khi có bảng."""
     ra: dict[str, dict[str, Any]] = {}
     for d in registry.get("documents", []):
         did = d["doc_id"]
@@ -103,7 +104,8 @@ def gop_van_ban(registry: dict[str, Any], cac_the: dict[str, dict[str, Any]]) ->
             "amends": list(d.get("amends") or []),
             "amended_by": list(d.get("amended_by") or []),
             "supersedes": list(d.get("supersedes") or []),
-            "superseded_by": [d["superseded_by"]] if d.get("superseded_by") else [],
+            "superseded_by": (list((bang["van_ban"].get(did) or {}).get("thay_the_boi") or [])
+                              if bang is not None else ([d["superseded_by"]] if d.get("superseded_by") else [])),
             "guides": list(d.get("guides") or []),
             "guided_by": list(d.get("guided_by") or []),
         }
@@ -156,13 +158,9 @@ def dem_dan_chieu(citations: dict[str, Any]) -> dict[tuple[str, str], int]:
 
 
 def doc_id_cua_bang(hang: dict[str, Any], cac_the: dict[str, dict[str, Any]]) -> str:
-    """Văn bản sửa của một hàng: theo nut_moi, không có thì theo thư mục chứa sua-doi.yaml."""
-    if hang.get("nut_moi"):
-        return hang["nut_moi"].split("::")[0]
-    for did, the in cac_the.items():
-        if Path(str(the.get("_tep", ""))).parent.name == hang.get("bang"):
-            return did
-    return str(hang.get("bang") or "")
+    """Văn bản sửa của một hàng: theo nut_moi, không có thì theo thư mục chứa sua-doi.yaml (bang_tinh_trang.van_ban_sua,
+    cùng cách với khung cảnh báo — N1)."""
+    return bang_tinh_trang.van_ban_sua(hang, cac_the) or str(hang.get("bang") or "")
 
 
 def cac_moc(vb_map: dict[str, dict[str, Any]], hang: list[dict[str, Any]],
@@ -177,7 +175,7 @@ def cac_moc(vb_map: dict[str, dict[str, Any]], hang: list[dict[str, Any]],
             moc.append({"ngay": vb["ngay_het_hieu_luc"], "loai": "het_hieu_luc", "doc_id": did,
                         "boi": ", ".join(vb["superseded_by"]), "chi_tiet": []})
     nhom: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
-    for h in hang:
+    for h in bang_tinh_trang.gop_hang(hang):  # N1: cùng một cách gộp hàng trùng với khung cảnh báo
         ngay = h["ngay_hieu_luc"].isoformat() if hasattr(h["ngay_hieu_luc"], "isoformat") else str(h["ngay_hieu_luc"])
         nhom[(ngay, h["nut"].split("::")[0], doc_id_cua_bang(h, cac_the))].append(h)
     for (ngay, bi_sua, sua), cac in nhom.items():
@@ -509,7 +507,8 @@ def trang_chu_de(slug: str, vb_map, dan_chieu, moc, nut_co_that, tat_ca_chu_de: 
         + "".join(
             f'<tr data-doc-id="{e(d)}"><td>{e(vb_map[d]["thu_bac"] or CHUA_XEP)}</td><td>{a_van_ban(d, vb_map, tt)}<br>'
             f'<small>{e(vb_map[d]["ten"])}</small></td>'
-            f'<td>{e(NHAN_TINH_TRANG.get(vb_map[d]["tinh_trang"], ("", "Chưa kiểm tra tình trạng"))[1])}, {span_kiem_tra(vb_map[d])}</td>'
+            f'<td>{e(NHAN_TINH_TRANG.get(vb_map[d]["tinh_trang"], ("", "Chưa kiểm tra tình trạng"))[1])}, {span_kiem_tra(vb_map[d])} '
+            f'<span class="tinh-trang-tai-ngay" data-doc-id="{e(d)}"></span></td>'
             f'<td>{e(ngay_vn(vb_map[d]["ngay_hieu_luc"]) or "chưa ghi")}'
             f'{(" – " + e(ngay_vn(vb_map[d]["ngay_het_hieu_luc"]))) if vb_map[d]["ngay_het_hieu_luc"] else ""}</td>'
             f'<td>{"có" if vb_map[d]["trong_kho"] else "chưa nạp"}</td></tr>'
@@ -552,11 +551,16 @@ def nap_tu_thu_vien() -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
 
 
 def ghi_trang(docs_dir: Path, registry: dict[str, Any], citations: dict[str, Any], thu_muc_documents: Path,
-              cac_the: dict[str, dict[str, Any]] | None = None, hang: list[dict[str, Any]] | None = None) -> list[Path]:
-    """Ghi docs/lich-hieu-luc.md và docs/chu-de/<chủ đề>.md. Trả danh sách tệp đã ghi."""
+              cac_the: dict[str, dict[str, Any]] | None = None, hang: list[dict[str, Any]] | None = None,
+              bang: dict[str, Any] | None = None) -> list[Path]:
+    """Ghi docs/lich-hieu-luc.md và docs/chu-de/<chủ đề>.md. Trả danh sách tệp đã ghi. `bang`: bảng tình trạng
+    chung (bang_tinh_trang.lap_bang); không truyền thì lập từ thẻ, bảng sửa đổi và kho ngữ liệu."""
     if cac_the is None or hang is None:
         cac_the, hang = nap_tu_thu_vien()
-    vb_map = gop_van_ban(registry, cac_the)
+    if bang is None:
+        import tra_cuu
+        bang = bang_tinh_trang.lap_bang(cac_the, hang, tra_cuu.CayNut(Path(thu_muc_documents)))
+    vb_map = gop_van_ban(registry, cac_the, bang)
     nut_co_that = cac_nut_co_that(thu_muc_documents)
     moc = cac_moc(vb_map, hang, cac_the)
     dc = dem_dan_chieu(citations)

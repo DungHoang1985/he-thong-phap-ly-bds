@@ -7,6 +7,9 @@
  *  - Ý 1: dòng mốc (data-ngay) được đánh dấu đã qua / hôm nay / sắp tới theo ngày mở trang.
  *  - Cảnh báo sửa đổi (K1, lỗi S1): mỗi lần sửa trong khung cảnh báo (span.sua-doi-ngay[data-ngay-hieu-luc]) được
  *    đánh dấu "đã có hiệu lực" / "CHƯA có hiệu lực" theo ngày MỞ TRANG — trang tĩnh chỉ ghi ngày hiệu lực.
+ *  - N1 (K3b): mọi phần tử .tinh-trang-tai-ngay[data-doc-id] (khối hiệu lực trang văn bản, trang chủ, trang chủ đề)
+ *    được ghi tình trạng TẠI NGÀY MỞ TRANG, tra từ bảng chung window.__TINH_TRANG__ (docs/js/tinh_trang.js, sinh
+ *    bởi scripts/bang_tinh_trang.py). Tệp này chỉ tra đoạn (doanTai), không chứa quy tắc hiệu lực nào.
  *  - Ý 7: nút "In khổ A3" (gắn lớp in-a3 cho body → CSS @page kho-a3, mở mọi khối thu gọn rồi in) và
  *    "Chép liên kết" (chép địa chỉ đầy đủ, kể cả #neo của chỗ đang xem).
  *
@@ -72,6 +75,47 @@
   }
 
   function coHam(o, ten) { return o && typeof o[ten] === 'function'; }
+
+  /** N1: đoạn [từ ngày, ...] áp dụng tại isoNgay — đoạn cuối cùng có từ ngày ≤ isoNgay ('' = từ trước mọi mốc).
+   *  So chuỗi YYYY-MM-DD như bang_tinh_trang._doan_tai (Python). Không có đoạn → null. */
+  function doanTai(doan, isoNgay) {
+    if (!doan || !doan.length) return null;
+    var chon = doan[0];
+    for (var i = 0; i < doan.length; i++) {
+      if (doan[i][0] <= isoNgay) chon = doan[i];
+      else break;
+    }
+    return chon;
+  }
+
+  /** N1: tình trạng cấp văn bản tại isoNgay, chỉ đọc bảng: {tinh_trang, lop, nhan}. Văn bản không có trong bảng =
+   *  không có thẻ → "CHƯA ĐỦ CƠ SỞ" (như hieu_luc.py). Không có bảng → null. */
+  function tinhTrangVanBan(bang, docId, isoNgay) {
+    if (!bang || !bang.van_ban || !bang.nhan_van_ban) return null;
+    var v = bang.van_ban[docId];
+    var d = v ? doanTai(v.doan, isoNgay) : null;
+    var tt = d ? d[1] : 'CHƯA ĐỦ CƠ SỞ';
+    var nhan = bang.nhan_van_ban[tt] || [ 'chua-du', tt ];
+    return { tinh_trang: tt, lop: nhan[0], nhan: nhan[1] };
+  }
+
+  /** Ghi tình trạng tại ngày mở trang vào mọi .tinh-trang-tai-ngay[data-doc-id]. Trả số phần tử đã ghi. */
+  function apDungTinhTrang(doc, isoHomNay, bang) {
+    if (!coHam(doc, 'querySelectorAll') || !bang) return 0;
+    var ds = doc.querySelectorAll('.tinh-trang-tai-ngay[data-doc-id]');
+    var so = 0;
+    for (var i = 0; i < ds.length; i++) {
+      var el = ds[i];
+      if (!coHam(el, 'getAttribute') || el.getAttribute('data-da-ghi') === '1') continue;
+      var kq = tinhTrangVanBan(bang, el.getAttribute('data-doc-id'), isoHomNay);
+      if (!kq) continue;
+      el.textContent = 'Tại ngày xem (' + ngayVn(isoHomNay) + '): ' + kq.nhan;
+      if (el.classList) el.classList.add('tinh-trang-tai-ngay--' + kq.lop);
+      if (coHam(el, 'setAttribute')) { el.setAttribute('data-da-ghi', '1'); el.setAttribute('data-tinh-trang', kq.tinh_trang); }
+      so++;
+    }
+    return so;
+  }
 
   /** Đánh dấu từng lần sửa trong khung cảnh báo theo ngày mở trang. Trả số lần sửa đã đánh dấu. */
   function apDungSuaDoi(doc, isoHomNay) {
@@ -199,14 +243,15 @@
   function khoiDong(doc, win, isoHomNay) {
     isoHomNay = isoHomNay || ngayIsoHomNay();
     return { nhac: apDungNhac(doc, isoHomNay), moc: apDungMoc(doc, isoHomNay),
-             sua_doi: apDungSuaDoi(doc, isoHomNay), nut: ganNut(doc, win) };
+             sua_doi: apDungSuaDoi(doc, isoHomNay), nut: ganNut(doc, win),
+             tinh_trang: apDungTinhTrang(doc, isoHomNay, win && win.__TINH_TRANG__) };
   }
 
   var api = {
     SO_NGAY_NHAC: SO_NGAY_NHAC, soNgayGiua: soNgayGiua, loiNhacKiemTra: loiNhacKiemTra, phanLoaiMoc: phanLoaiMoc,
     ngayVn: ngayVn, ngayIsoHomNay: ngayIsoHomNay, apDungNhac: apDungNhac, apDungMoc: apDungMoc, inKhoA3: inKhoA3,
     chepLienKet: chepLienKet, ganNut: ganNut, khoiDong: khoiDong, phanLoaiSuaDoi: phanLoaiSuaDoi,
-    apDungSuaDoi: apDungSuaDoi
+    apDungSuaDoi: apDungSuaDoi, doanTai: doanTai, tinhTrangVanBan: tinhTrangVanBan, apDungTinhTrang: apDungTinhTrang
   };
   if (root) root.__LEGAL_A3__ = api;
   if (typeof module === 'object' && module && module.exports) module.exports = api;
