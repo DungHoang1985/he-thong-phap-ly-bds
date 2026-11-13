@@ -1,0 +1,165 @@
+{
+  "ghi_chu": "Khóa các ca vàng đợt K3 việc 1 (tên luật dài bị tên ngắn hơn đứng đầu nó «ăn» mất, tên luật có dấu phẩy bị cắt — phát hiện 13/11/2026: «Luật Đầu tư theo phương thức đối tác công tư» bị nhận thành «Luật Đầu tư»). Để ở tệp riêng như ca K1 (lựa chọn của anh Dũng ngày 12/11/2026 «Tệp riêng»): không thêm vào tests/gold_set_citations.json nên Gate 3 (C4) không đếm; chấm ở tests/test_ten_luat_k3.py bằng cách khớp đúng đoạn. Một tác tử mới viết mù từ nguyên văn (không đọc kết quả máy, mã máy dẫn chiếu, sổ theo dõi), hai tác tử khác rà độc lập (nguyên văn/độ phủ; đáp án/quy tắc), một tác tử sửa theo rà — ghi chép ở ghi-chu-viet.md. Khóa và lưu Git trước khi sửa máy dẫn chiếu (QUY-TAC mục 2.3).",
+  "nguoi_viet": "Claude (tác tử viết mù, đợt K3)",
+  "ngay_viet": "2026-11-13",
+  "so_ca": 39,
+  "sha256_tep": "140cb85eef201a84f9035e058e1e31ac70b363b13834cb58d3985e9e8194d767",
+  "ca": [
+    {
+      "id": "GOLD-K3-001",
+      "sha256": "cd4ba0697dffc2393aca2367d5251dada6ed7c29b0e9fb41947abd981d7b7732"
+    },
+    {
+      "id": "GOLD-K3-002",
+      "sha256": "7ca3877b0104b8fd03db8467da23597a33b8d1eaec21638bcb7c3478e6ed230b"
+    },
+    {
+      "id": "GOLD-K3-003",
+      "sha256": "a36660230ddf81742ddefc0b03ee9b0138b67f4dd2888ec8d7470e2096afcfe5"
+    },
+    {
+      "id": "GOLD-K3-004",
+      "sha256": "f0b508276347bee6d0f912929b7a8410812e42cdf8bfa34395d7947038b46888"
+    },
+    {
+      "id": "GOLD-K3-005",
+      "sha256": "fbb4d75bc3ff0d89834c348e98987053b5b3cfedadb1158aba0d32496e86c9ef"
+    },
+    {
+      "id": "GOLD-K3-006",
+      "sha256": "0f1efad8c1dd647900a1403d28a1f985623241983cefed2bc7275f0b50e41a22"
+    },
+    {
+      "id": "GOLD-K3-007",
+      "sha256": "ce3a10d50b9e4662d1347b9b451fc6722039cace203db96f4057dbeef236847c"
+    },
+    {
+      "id": "GOLD-K3-008",
+      "sha256": "fa592063d7ceb9ff3d921216edad22f505520c2bef13031db993c10343dd37bd"
+    },
+    {
+      "id": "GOLD-K3-009",
+      "sha256": "7020efe72d2665a90ecc3a327478b9a69c89e598c63cd6ba00ba82447d391acf"
+    },
+    {
+      "id": "GOLD-K3-010",
+      "sha256": "4bb002334196c0cb9b4235d3dd0d3e750cb4c48b998afb1e7dd269acc8acf0ca"
+    },
+    {
+      "id": "GOLD-K3-011",
+      "sha256": "031df15a3cee30d320cc76ad37506c8fa547947da1cfe2b54a32ceb6f85705a1"
+    },
+    {
+      "id": "GOLD-K3-012",
+      "sha256": "6abbf427a337e1e6a5639dc272e4ddae416731406726b095fb1f196662319859"
+    },
+    {
+      "id": "GOLD-K3-013",
+      "sha256": "36bd6a32504b9f95389b346b7dc9b8a95464aec5b69399c62939268e38cb0568"
+    },
+    {
+      "id": "GOLD-K3-014",
+      "sha256": "c6ec15d718de169b2b3328fde2ec0ea4715f4a5fddc65c7aaddaf83dc62ccaae"
+    },
+    {
+      "id": "GOLD-K3-015",
+      "sha256": "d005e20e78e8086ccfc7861264eed49c4cceb23b68caa102086a6f09f33d911b"
+    },
+    {
+      "id": "GOLD-K3-016",
+      "sha256": "b9de846d717d93e96bc44dccea1e3f918977f826beaedffc4cd07505eff5ba56"
+    },
+    {
+      "id": "GOLD-K3-017",
+      "sha256": "610425f972549e689b07e46d9907176053316eecf187155df0c5f14e27c55da2"
+    },
+    {
+      "id": "GOLD-K3-018",
+      "sha256": "74df71846099eeb484c1115d84c6fc1aee751931bb86546741826b989238d33b"
+    },
+    {
+      "id": "GOLD-K3-019",
+      "sha256": "37a0286de58f65616cbe50236d9080f6d91a61f76cc40de5ec56167da71e2b67"
+    },
+    {
+      "id": "GOLD-K3-020",
+      "sha256": "f8c73d91ad5d5571d8cb347b3d2476101705ef758f5c7d7b55590f8146ab43a2"
+    },
+    {
+      "id": "GOLD-K3-021",
+      "sha256": "32b0ba257a059836507de90ef3455cfdcdaf0b911981a8d959dc8d02ad8f0cbe"
+    },
+    {
+      "id": "GOLD-K3-022",
+      "sha256": "9fbe17a8047a20fa68e06d8bbe3d481c4a5a9e98385adce73291b9e4a232b668"
+    },
+    {
+      "id": "GOLD-K3-023",
+      "sha256": "9f64504a403e9058c3bf91220a99533d77b456763668cd023bcabff92bfec433"
+    },
+    {
+      "id": "GOLD-K3-024",
+      "sha256": "9c282e6723eaf5fa527d07f12d518e710decbc76e08c70c9aaf4cea81f221383"
+    },
+    {
+      "id": "GOLD-K3-025",
+      "sha256": "e04a14472222710b118b9e87b16c3dbf7b6a5a9a5d4e3d206f21f6506a5862cd"
+    },
+    {
+      "id": "GOLD-K3-026",
+      "sha256": "9157f68b1aea337b4e69346c63d644ac4124cd7ac2774065e5ebf77b29fd5237"
+    },
+    {
+      "id": "GOLD-K3-027",
+      "sha256": "5561380870cd5b7a3c3d689e90236eb1c6bee39845bc71f968cc394fc93b5916"
+    },
+    {
+      "id": "GOLD-K3-028",
+      "sha256": "678a4336cf7c69cff60cd33be75c078f3953393d86ddb41692d9734e67c0e43c"
+    },
+    {
+      "id": "GOLD-K3-029",
+      "sha256": "8b41d7cfd8e79f54a0d1c9cdd0056d3aea47b73b0fb185973deb26e0345549a9"
+    },
+    {
+      "id": "GOLD-K3-030",
+      "sha256": "e760de71d753b9c07c211eaa55092ced58579df641c8d2bc0caa8d254bee4c77"
+    },
+    {
+      "id": "GOLD-K3-031",
+      "sha256": "fabb648cb5b36e824232c85c5a697c2232b2ff360b086651c4480ae81cb0e7a9"
+    },
+    {
+      "id": "GOLD-K3-032",
+      "sha256": "628e5aa88a1ed5b63a6f438c7a4db0c5794c82dbc5e3258626cb3aa53c51e8cd"
+    },
+    {
+      "id": "GOLD-K3-033",
+      "sha256": "92c121ffca3ecf3c8a02587269c27af5cc9247c5e154c143358cfa5a91596405"
+    },
+    {
+      "id": "GOLD-K3-034",
+      "sha256": "7e01e9681e0f6d71f09777d05fc8f669e1f67648d2182a20d2249b8df52d8466"
+    },
+    {
+      "id": "GOLD-K3-035",
+      "sha256": "4235fa3aab90f081c427895a179bf786282dddcfb47707bb35d9f95e5d04b72f"
+    },
+    {
+      "id": "GOLD-K3-037",
+      "sha256": "e42b126f5d201efca413c91d8bab3c2b4bc095537468622356308488149e5440"
+    },
+    {
+      "id": "GOLD-K3-038",
+      "sha256": "9994d124cd20a27a934e23c27d8f6cc8a502a9f01cc2641b8ad6a662d18e6f27"
+    },
+    {
+      "id": "GOLD-K3-039",
+      "sha256": "4df27594800df810a6187c7b0750a2aa9474897098ef032fcc75ed4a6850925c"
+    },
+    {
+      "id": "GOLD-K3-040",
+      "sha256": "2b84b1f8f5a0f800ce869d98bfa1a11d10a1dbd9be46ba8993eed1721e8a602b"
+    }
+  ]
+}
