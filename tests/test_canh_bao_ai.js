@@ -13,6 +13,10 @@
  * Đ1 (rà soát 08/11/2026, anh Dũng chọn): ô chọn mô hình OpenRouter không có mô hình miễn phí (":free"),
  * không có lựa chọn/ô nhập tay; mô hình miễn phí đã lưu từ trước không được gửi đi (kiểm cả đường gửi thật
  * bằng fetch giả); mỗi câu trả lời có nguồn kèm dòng giới hạn hiệu lực do mã gắn. 4 đột biến phải bị bắt.
+ *
+ * K3 (13/11/2026, ngoại lệ E-K3-02, anh Dũng duyệt): từ S8 trợ lý TẮT SẴN, khóa chỉ giữ trong phiên — khóa gieo vào
+ * localStorage không còn làm trợ lý «đã có key». Trạng thái «đã có key» và các phép kiểm Đ1 nay bật AI QUA GIAO DIỆN
+ * (tick đã đọc cảnh báo → Bật AI cho phiên này → nhập khóa → Lưu) trước khi kiểm; câu kiểm tra giữ nguyên.
  */
 'use strict';
 
@@ -100,7 +104,7 @@ function makeEnv(withKey, them) {
     };
   };
   const localStorage = storage();
-  if (withKey) localStorage.setItem('gemini_api_key', 'khoa-gia-cho-kiem-thu');
+  // K3 (E-K3-02): «đã có key» không còn gieo vào localStorage — boot() bật AI qua giao diện (batAiQuaGiaoDien).
   Object.keys(them.local || {}).forEach(k => localStorage.setItem(k, them.local[k]));
   const sessionStorage = storage();
   Object.keys(them.session || {}).forEach(k => sessionStorage.setItem(k, them.session[k]));
@@ -123,14 +127,35 @@ function makeEnv(withKey, them) {
   return { sandbox, body, window };
 }
 
+/** K3 (E-K3-02): bật AI qua giao diện như người dùng — tick «đã đọc cảnh báo», bấm «Bật AI cho phiên này», chọn nền
+ *  tảng, nhập khóa, bấm «Lưu cài đặt». */
+function batAiQuaGiaoDien(panel, nhaCungCap, khoa) {
+  const tim = dk => { let hit = null; walk(panel, n => { if (!hit && dk(n)) hit = n; }); return hit; };
+  const tick = tim(n => n.tagName === 'INPUT' && n.attrs.type === 'checkbox');
+  const bat = tim(n => n.tagName === 'BUTTON' && /Bật AI/.test(n.textContent));
+  assert.ok(tick && bat, 'không thấy ô tick và nút bật AI');
+  tick.checked = true;
+  bat.click();
+  const chon = tim(n => n.tagName === 'SELECT' && n.options.some(o => o.attrs.value === 'openrouter'));
+  if (chon && chon.value !== nhaCungCap) { chon.value = nhaCungCap; (chon.listeners.change || []).forEach(fn => fn({})); }
+  const o = tim(n => n.tagName === 'INPUT' && n.attrs.type === 'password');
+  const luu = tim(n => n.tagName === 'BUTTON' && /Lưu cài đặt/.test(n.textContent));
+  assert.ok(o && luu, 'không thấy ô nhập khóa và nút lưu');
+  o.value = khoa;
+  luu.click();
+}
+
 /** Chạy mã nguồn, mở khung trợ lý; trả về {panel, api}. */
 function boot(src, withKey, them) {
+  them = them || {};
   const env = makeEnv(withKey, them);
   vm.runInNewContext(src, env.sandbox, { filename: 'legal_ai.js' });
   const button = env.body.children.find(n => n.attrs.id === 'legal-ai-btn');
   const panel = env.body.children.find(n => n.attrs.id === 'legal-ai-panel');
   assert.ok(button && panel, 'không dựng được nút và khung trợ lý');
   button.click(); // mở khung → setOpen(true) → updateKeyUi(false)
+  if (withKey) batAiQuaGiaoDien(panel, 'gemini', 'khoa-gia-cho-kiem-thu');
+  else if (them.batAi) batAiQuaGiaoDien(panel, them.batAi.nhaCungCap, them.batAi.khoa);
   return { panel, api: env.window.LegalAI, window: env.window };
 }
 
@@ -224,7 +249,7 @@ function kiemMoHinhVaGioiHan(src) {
   let r;
   try {
     r = boot(src, false, { local: { legal_ai_provider: 'openrouter', openrouter_api_key: 'khoa-gia', openrouter_model: MO_HINH_MIEN_PHI_DA_LUU },
-      session: { legal_ai_chat: CHAT_CO_NGUON } });
+      session: { legal_ai_chat: CHAT_CO_NGUON }, batAi: { nhaCungCap: 'openrouter', khoa: 'khoa-gia' } });
   } catch (e) { return ['không chạy được mã: ' + e.message]; }
   const { panel, api } = r;
   const chon = timNut(panel, n => n.tagName === 'SELECT' && n.options.some(o => /gemini-2\.5-flash/.test(o.attrs.value || '')));
@@ -266,7 +291,7 @@ async function kiemGuiThat(src) {
   let r;
   try {
     r = boot(src, false, { local: { legal_ai_provider: 'openrouter', openrouter_api_key: 'khoa-gia', openrouter_model: MO_HINH_MIEN_PHI_DA_LUU },
-      chiMuc: CHI_MUC_GIA, fetch });
+      chiMuc: CHI_MUC_GIA, fetch, batAi: { nhaCungCap: 'openrouter', khoa: 'khoa-gia' } });
   } catch (e) { return ['không chạy được mã: ' + e.message]; }
   const { panel } = r;
   const o = timNut(panel, n => n.tagName === 'TEXTAREA');

@@ -3,12 +3,16 @@
  *
  * Flow:
  *   question → local retrieval (top-K provisions from window.__SEARCH_INDEX__)
- *            → Gemini API (key supplied by the user, stored in localStorage)
+ *            → Gemini/OpenRouter API (chỉ khi người dùng chủ động bật AI cho phiên; khóa chỉ giữ trong phiên)
  *            → Markdown answer whose citations are hyperlinks into this portal.
  *
  * Notes:
- *  - Works under file:// (no workers, no fetch of local files). Only the Gemini call needs internet.
- *  - The API key lives in localStorage ('gemini_api_key'); it is only ever sent to Google.
+ *  - Works under file:// (no workers, no fetch of local files). Only the AI call needs internet.
+ *  - S8 (K3, 13/11/2026; anh Dũng chọn «chỉ trong phiên»): AI TẮT SẴN — mở trang, mở khung, gõ câu hỏi đều không
+ *    gửi gì ra mạng. Bật là thao tác chủ động: tick «đã đọc cảnh báo» (QD-HT-04) rồi bấm bật; cờ bật và khóa API chỉ
+ *    giữ ở sessionStorage (đóng thẻ là mất); khóa cũ còn trong localStorage bị xoá khi nạp trang. Lệnh gọi AI không
+ *    gửi Referer (trước đây lộ đường dẫn thư mục máy và chữ đã gõ ở ô tìm), không gửi cookie; OpenRouter chỉ dùng nhà
+ *    cung cấp không thu dữ liệu (provider.data_collection = deny — điều kiện của E-GD1-05).
  *  - Styling hooks (classes/ids) are defined here; the stylesheet is added in Step 2.
  *  - Pure helpers are exported on window.LegalAI (and module.exports under Node) for testing.
  */
@@ -23,6 +27,7 @@
   const MODEL_STORAGE = 'gemini_model';
   const CHAT_STORAGE = 'legal_ai_chat';
   const OPEN_STORAGE = 'legal_ai_open';
+  const BAT_AI_STORAGE = 'legal_ai_bat'; // S8: cờ «đã bật AI cho phiên này» — chỉ ở sessionStorage
   const API_ROOT = 'https://generativelanguage.googleapis.com/v1beta/models/';
   const OR_API_ROOT = 'https://openrouter.ai/api/v1/chat/completions';
   const MODEL_CANDIDATES = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-2.5-flash'];
@@ -197,8 +202,24 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
+  // S8 (K3, 13/11/2026): danh sách CHO PHÉP thay danh sách cấm (bộ lọc cũ lọt ký tự điều khiển đứng đầu, «//máy-chủ»,
+  // «/\máy-chủ», mọi địa chỉ https ngoài). Chỉ nhận đường dẫn tương đối tới một trang của cổng, đúng dạng chỉ mục sinh ra
+  // («<base>/<thư mục>/<tệp>.html#<neo>»); khi đã có chỉ mục thì vị trí phải có trong chỉ mục. Còn lại hiện thành chữ.
+  const RE_LIEN_KET_NOI_BO = /^(?:\.{1,2}\/)*(?:[a-z0-9-]+\/)*[A-Za-z0-9-]+\.html(?:#[A-Za-z0-9-]+)?$/;
+  let VI_TRI = null;
+
+  function viTriTrongChiMuc() {
+    if (VI_TRI) return VI_TRI;
+    const g = typeof window !== 'undefined' ? window : globalThis;
+    const docs = (g.__SEARCH_INDEX__ && g.__SEARCH_INDEX__.docs) || [];
+    if (docs.length) VI_TRI = new Set(docs.map(d => d && d.location).filter(Boolean));
+    return VI_TRI;
+  }
+
   function isSafeUrl(url) {
-    return !/^\s*(javascript|data|vbscript):/i.test(url || '');
+    if (typeof url !== 'string' || !RE_LIEN_KET_NOI_BO.test(url)) return false;
+    const viTri = viTriTrongChiMuc();
+    return !viTri || viTri.has(url.replace(/^(?:\.{1,2}\/)+/, ''));
   }
 
   const STOP_WORDS = new Set((
@@ -375,9 +396,7 @@
     let html = escapeHtml(md);
     html = html.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, text, url) => {
       if (!isSafeUrl(url)) return text;
-      const external = /^https?:/i.test(url);
-      return '<a class="lai-link" href="' + url + '"' +
-        (external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + text + '</a>';
+      return '<a class="lai-link" href="' + url + '">' + text + '</a>';
     });
 
     const out = [];
@@ -429,6 +448,8 @@
     try {
       res = await fetch(API_ROOT + model + ':generateContent', {
         method: 'POST',
+        referrerPolicy: 'no-referrer',
+        credentials: 'omit',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
         signal: ctrl.signal,
         body: JSON.stringify({
@@ -492,17 +513,19 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
 
       res = await fetch(OR_API_ROOT, {
         method: 'POST',
+        referrerPolicy: 'no-referrer',
+        credentials: 'omit',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer ' + apiKey,
-          'HTTP-Referer': typeof window !== 'undefined' ? window.location.href : '',
           'X-Title': 'Legal Portal AI'
         },
         signal: ctrl.signal,
         body: JSON.stringify({
           model: chonMoHinhOpenRouter(modelId),
           messages: msgs,
-          temperature: 0.2
+          temperature: 0.2,
+          provider: { data_collection: 'deny' }
         })
       });
     } catch (e) {
@@ -574,7 +597,10 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
   }
 
   function getProvider() { return store.local.get(PROVIDER_STORAGE) || 'gemini'; }
-  function hasKey() { return !!store.local.get(getProvider() === 'openrouter' ? OR_KEY_STORAGE : KEY_STORAGE); }
+  // S8: AI chỉ chạy khi người dùng đã bật cho phiên này VÀ có khóa của phiên (sessionStorage).
+  function aiDaBat() { return store.session.get(BAT_AI_STORAGE) === '1'; }
+  function khoaPhien(provider) { return store.session.get(provider === 'openrouter' ? OR_KEY_STORAGE : KEY_STORAGE); }
+  function hasKey() { return aiDaBat() && !!khoaPhien(getProvider()); }
 
   function renderMessages() {
     const box = els.messages;
@@ -589,7 +615,7 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
         'Hồ sơ đề nghị chấp thuận chủ trương đầu tư gồm gì?'
       ].forEach(q => {
         const b = el('button', { type: 'button', class: 'lai-chip', text: q });
-        b.addEventListener('click', () => { els.input.value = q; send(); });
+        b.addEventListener('click', () => { els.input.value = q; if (hasKey()) send(); else updateKeyUi(false); });
         chips.appendChild(b);
       });
       welcome.appendChild(chips);
@@ -610,7 +636,9 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
         const src = el('div', { class: 'lai-sources' });
         src.appendChild(el('span', { class: 'lai-sources-label', text: 'Nguồn tham khảo:' }));
         m.sources.forEach(s => {
-          src.appendChild(el('a', { class: 'lai-source', href: s.url, text: s.label, title: s.title }));
+          src.appendChild(isSafeUrl(s && s.url)
+            ? el('a', { class: 'lai-source', href: s.url, text: s.label, title: s.title })
+            : el('span', { class: 'lai-source', text: s && s.label, title: s && s.title }));
         });
         div.appendChild(src);
       }
@@ -624,11 +652,23 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
   }
 
   function updateKeyUi(forceShow) {
-    const show = forceShow || !hasKey();
+    const bat = aiDaBat();
+    const show = bat && (forceShow || !hasKey());
+    els.batbox.style.display = bat ? 'none' : 'block';
     els.keybox.style.display = show ? 'block' : 'none';
-    els.messages.style.display = show ? 'none' : '';
-    els.footer.style.display = show ? 'none' : '';
+    els.messages.style.display = !bat || show ? 'none' : '';
+    els.footer.style.display = !bat || show ? 'none' : '';
     if (show) els.keyInput.focus();
+  }
+
+  /** S8: tắt AI — xoá cờ bật và khóa của phiên; khung trở về trạng thái tắt. */
+  function tatAi() {
+    store.session.del(BAT_AI_STORAGE);
+    store.session.del(KEY_STORAGE);
+    store.session.del(OR_KEY_STORAGE);
+    if (els.batTick) els.batTick.checked = false;
+    if (els.keyInput) els.keyInput.value = '';
+    updateKeyUi(false);
   }
 
   function setOpen(open) {
@@ -652,8 +692,8 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
     const question = els.input.value.trim();
     if (!question) return;
     const provider = getProvider();
-    const apiKey = store.local.get(provider === 'openrouter' ? OR_KEY_STORAGE : KEY_STORAGE);
-    if (!apiKey) { updateKeyUi(true); return; }
+    const apiKey = aiDaBat() ? khoaPhien(provider) : null;
+    if (!apiKey) { updateKeyUi(true); return; } // AI tắt hoặc chưa có khóa của phiên: không gửi gì
 
     els.input.value = '';
     // short follow-ups ("còn ... thì sao?") borrow the previous question for retrieval
@@ -708,12 +748,25 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
 
     const title = el('span', { class: 'lai-title', text: '🤖 Trợ lý Pháp lý AI' });
     const keyBtn = el('button', { type: 'button', class: 'lai-icon-btn', title: 'Cài đặt API key', 'aria-label': 'Cài đặt API key', text: '⚙' });
+    els.tatBtn = el('button', { type: 'button', class: 'lai-icon-btn lai-tat-ai', title: 'Tắt AI (xoá khóa của phiên)', 'aria-label': 'Tắt AI', text: '⏻' });
     const clearBtn = el('button', { type: 'button', class: 'lai-icon-btn', title: 'Xoá cuộc trò chuyện', 'aria-label': 'Xoá cuộc trò chuyện', text: '🗑' });
     const closeBtn = el('button', { type: 'button', class: 'lai-icon-btn', title: 'Đóng', 'aria-label': 'Đóng', text: '✕' });
-    const header = el('div', { class: 'lai-header' }, [title, keyBtn, clearBtn, closeBtn]);
+    const header = el('div', { class: 'lai-header' }, [title, els.tatBtn, keyBtn, clearBtn, closeBtn]);
 
     els.messages = el('div', { class: 'lai-messages', 'aria-live': 'polite' });
     els.warning = el('div', { class: 'lai-canh-bao', role: 'note', text: CANH_BAO_DU_AN });
+
+    // S8: AI tắt sẵn. Bật là thao tác chủ động: tick «đã đọc cảnh báo» rồi bấm bật (QD-HT-04, E-GD1-05).
+    els.batTick = el('input', { type: 'checkbox', class: 'lai-bat-tick', id: 'lai-bat-tick' });
+    els.batBtn = el('button', { type: 'button', class: 'lai-btn lai-btn-primary lai-bat-btn', text: 'Bật AI cho phiên này' });
+    els.batMsg = el('div', { class: 'lai-key-msg' });
+    els.batbox = el('div', { class: 'lai-batbox' }, [
+      el('p', { class: 'lai-bat-trang-thai', text: 'Trợ lý AI đang tắt: trang không gửi gì ra mạng. Tra cứu, tìm kiếm văn bản vẫn chạy offline.' }),
+      el('label', { class: 'lai-bat-nhan', for: 'lai-bat-tick' }, [els.batTick,
+        el('span', { text: ' Tôi đã đọc cảnh báo ở trên: không nhập thông tin dự án; câu hỏi sẽ được gửi tới máy chủ AI bên ngoài.' })]),
+      el('div', { class: 'lai-key-actions' }, [els.batBtn]),
+      els.batMsg
+    ]);
 
     els.providerSelect = el('select', { class: 'lai-select' }, [
       el('option', { value: 'gemini', text: 'Google Gemini (Mặc định)' }),
@@ -737,7 +790,7 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
       els.orModelSelect,
       el('div', { class: 'lai-key-actions' }, [saveBtn, delKeyBtn]),
       els.keyMsg,
-      el('p', { class: 'lai-key-note', text: 'Key chỉ lưu trên trình duyệt này (localStorage) và chỉ được gửi tới máy chủ tương ứng khi đặt câu hỏi.' })
+      el('p', { class: 'lai-key-note', text: 'Key chỉ giữ trong phiên này (sessionStorage, đóng thẻ là mất) và chỉ được gửi tới máy chủ tương ứng khi đặt câu hỏi.' })
     ]);
 
     const updateProviderUi = () => {
@@ -748,12 +801,12 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
         els.orModelSelect.style.display = 'block';
         
         els.orModelSelect.value = chonMoHinhOpenRouter(store.local.get(OR_MODEL_STORAGE));
-        els.keyInput.value = store.local.get(OR_KEY_STORAGE) || '';
+        els.keyInput.value = store.session.get(OR_KEY_STORAGE) || '';
       } else {
         els.providerDesc.innerHTML = 'Nhập <strong>Gemini API key</strong>. Lấy tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com</a>.';
         els.keyInput.placeholder = 'Dán Gemini API key...';
         els.orModelSelect.style.display = 'none';
-        els.keyInput.value = store.local.get(KEY_STORAGE) || '';
+        els.keyInput.value = store.session.get(KEY_STORAGE) || '';
       }
       els.keyMsg.textContent = '';
     };
@@ -771,7 +824,7 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
     const sendBtn = el('button', { type: 'button', class: 'lai-btn lai-btn-primary lai-send', text: 'Gửi' });
     els.footer = el('div', { class: 'lai-footer' }, [els.input, sendBtn]);
 
-    els.panel = el('div', { id: 'legal-ai-panel', role: 'dialog', 'aria-label': 'Trợ lý Pháp lý AI' }, [header, els.warning, els.messages, els.keybox, els.footer]);
+    els.panel = el('div', { id: 'legal-ai-panel', role: 'dialog', 'aria-label': 'Trợ lý Pháp lý AI' }, [header, els.warning, els.messages, els.batbox, els.keybox, els.footer]);
 
     document.body.appendChild(els.btn);
     document.body.appendChild(els.panel);
@@ -779,6 +832,17 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
     els.btn.addEventListener('click', () => setOpen(!els.panel.classList.contains('open')));
     closeBtn.addEventListener('click', () => setOpen(false));
     keyBtn.addEventListener('click', () => updateKeyUi(true));
+    els.tatBtn.addEventListener('click', tatAi);
+    els.batBtn.addEventListener('click', () => {
+      if (!els.batTick.checked) {
+        els.batMsg.textContent = 'Hãy đánh dấu ô «Tôi đã đọc cảnh báo» trước khi bật AI.';
+        return;
+      }
+      store.session.set(BAT_AI_STORAGE, '1');
+      els.batMsg.textContent = '';
+      updateKeyUi(false);
+      renderMessages();
+    });
     clearBtn.addEventListener('click', () => { messages = []; saveMessages(); renderMessages(); });
     sendBtn.addEventListener('click', send);
 
@@ -792,12 +856,13 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
       const p = els.providerSelect.value;
       if (!v) { els.keyMsg.textContent = 'Vui lòng dán API key.'; return; }
       
+      if (!aiDaBat()) { updateKeyUi(false); return; } // chưa bật AI thì không nhận khóa
       store.local.set(PROVIDER_STORAGE, p);
       if (p === 'openrouter') {
-        store.local.set(OR_KEY_STORAGE, v);
+        store.session.set(OR_KEY_STORAGE, v);
         store.local.set(OR_MODEL_STORAGE, chonMoHinhOpenRouter(els.orModelSelect.value));
       } else {
-        store.local.set(KEY_STORAGE, v);
+        store.session.set(KEY_STORAGE, v);
       }
       
       els.keyMsg.textContent = '';
@@ -811,9 +876,9 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
     delKeyBtn.addEventListener('click', () => {
       const p = els.providerSelect.value;
       if (p === 'openrouter') {
-        store.local.del(OR_KEY_STORAGE);
+        store.session.del(OR_KEY_STORAGE);
       } else {
-        store.local.del(KEY_STORAGE);
+        store.session.del(KEY_STORAGE);
         store.local.del(MODEL_STORAGE);
       }
       els.keyInput.value = '';
@@ -824,6 +889,9 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
 
   function init() {
     if (document.getElementById('legal-ai-btn')) return;
+    // S8: khóa API kiểu cũ lưu lâu dài trong localStorage → xoá; từ nay khóa chỉ giữ trong phiên.
+    store.local.del(KEY_STORAGE);
+    store.local.del(OR_KEY_STORAGE);
     loadMessages();
     buildUi();
     let wasOpen = false;

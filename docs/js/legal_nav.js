@@ -28,9 +28,24 @@
            (typeof document !== 'undefined' ? document.title : '');
   }
 
+  // S8 (K3, 13/11/2026): mục lịch sử đọc từ sessionStorage — có thể bị mã cùng nguồn khác ghi vào. Chỉ giữ mục có
+  // đường dẫn cùng nguồn với trang (bắt đầu bằng đúng một «/», không «//», không «\», không ký tự điều khiển, cùng
+  // giao thức và máy chủ với trang); mọi chữ hiển thị dựng bằng textContent, không ghép HTML.
+  function laDuongDanCungNguon(href) {
+    if (typeof href !== 'string' || !/^\/(?![/\\])/.test(href) || /[\\\u0000-\u001f\u007f]/.test(href)) return false;
+    try {
+      const u = new URL(href, window.location.href);
+      return u.protocol === window.location.protocol && u.host === window.location.host;
+    } catch (e) {
+      return false;
+    }
+  }
+
   function loadHistory() {
-    try { return JSON.parse(sessionStorage.getItem(HISTORY_KEY) || '[]'); }
+    let h;
+    try { h = JSON.parse(sessionStorage.getItem(HISTORY_KEY) || '[]'); }
     catch { return []; }
+    return Array.isArray(h) ? h.filter(e => e && typeof e === 'object' && laDuongDanCungNguon(e.href)) : [];
   }
   function saveHistory(h) {
     sessionStorage.setItem(HISTORY_KEY, JSON.stringify(h));
@@ -114,15 +129,19 @@
     const currentEntry = history[entryCount - 1];
     const currentLabel = currentEntry.fragment || currentEntry.docTitle || '';
 
-    // Header (always visible — acts as pill when collapsed)
+    // Header (always visible — acts as pill when collapsed). S8: dựng bằng textContent, không ghép HTML.
     const header = document.createElement('div');
     header.className = 'lnh-header';
-    header.innerHTML = `
-      <span>🗂</span>
-      <span id="lnh-pill-label">${currentLabel ? currentLabel.substring(0, 40) : 'Lịch sử'}</span>
-      <span style="opacity:0.7;font-size:0.7rem">(${entryCount})</span>
-      <button class="lnh-clear" title="Xoá lịch sử">✕</button>
-    `;
+    const chu = (tag, text, attrs) => {
+      const n = document.createElement(tag);
+      n.textContent = String(text == null ? '' : text);
+      Object.keys(attrs || {}).forEach(k => n.setAttribute(k, attrs[k]));
+      return n;
+    };
+    header.appendChild(chu('span', '🗂'));
+    header.appendChild(chu('span', currentLabel ? String(currentLabel).substring(0, 40) : 'Lịch sử', { id: 'lnh-pill-label' }));
+    header.appendChild(chu('span', '(' + entryCount + ')', { style: 'opacity:0.7;font-size:0.7rem' }));
+    header.appendChild(chu('button', '✕', { class: 'lnh-clear', title: 'Xoá lịch sử' }));
     panel.appendChild(header);
 
     // List
@@ -132,17 +151,20 @@
     history.forEach((entry, idx) => {
       const li = document.createElement('li');
       const isCurrent = idx === entryCount - 1;
-      const docSpan = `<span class="lnh-doc">${entry.docId || '?'}</span>`;
-      const fragSpan = `<span class="lnh-frag">${entry.fragment || entry.docTitle || entry.href}</span>`;
+      const docSpan = chu('span', entry.docId || '?', { class: 'lnh-doc' });
+      const fragSpan = chu('span', entry.fragment || entry.docTitle || entry.href, { class: 'lnh-frag' });
 
       if (isCurrent) {
         li.className = 'lnh-current';
-        li.innerHTML = `<span class="lnh-arrow">▶</span>${docSpan}${fragSpan}`;
+        li.appendChild(chu('span', '▶', { class: 'lnh-arrow' }));
+        li.appendChild(docSpan);
+        li.appendChild(fragSpan);
       } else {
         const a = document.createElement('a');
         a.className = 'lnh-link';
-        a.href = entry.href;
-        a.innerHTML = `${docSpan}${fragSpan}`;
+        a.href = entry.href; // loadHistory đã chỉ giữ đường dẫn cùng nguồn
+        a.appendChild(docSpan);
+        a.appendChild(fragSpan);
         li.appendChild(a);
       }
       list.appendChild(li);
@@ -573,6 +595,9 @@
     highlightInPage,
     flashTargetAnchor,
     anchorToLabel,
-    addTocTitles
+    addTocTitles,
+    laDuongDanCungNguon,
+    loadHistory,
+    renderHistoryPanel
   };
 })();
