@@ -20,7 +20,7 @@ import os
 from pathlib import Path
 import re
 import sys
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, Iterable, Iterator, List, Optional, Set, Tuple
 import unicodedata
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -72,6 +72,57 @@ TU_KET_THUC_TEN_LUAT = (
 CHU_HOA = "A-Z" + "".join(c for c in map(chr, range(0xC0, 0x1EFA)) if c.isupper())
 CHU_THUONG = "a-z" + "".join(c for c in map(chr, range(0xC0, 0x1EFA)) if c.islower())
 
+# Tên luật đứng liền trước số hiệu luật trong nguyên văn («Luật Quản lý, sử dụng tài sản công số 15/2017/QH14», «Luật
+# Đầu tư theo phương thức đối tác công tư số 64/2020/QH14») là tên đầy đủ của luật đó. K3 (13/11/2026): máy học các tên
+# này từ toàn kho ngữ liệu lúc nạp, để tên dài không bị một tên ngắn hơn đứng đầu nó («Luật Đầu tư», «Luật Quản lý»)
+# hay dấu phẩy cắt mất. Lấy từ chữ «Luật» viết hoa gần nhất trước «số …/…/QH…» (không kể «Bộ Luật»); bỏ đoạn có dấu
+# câu khác dấu phẩy, chữ số, tên loại văn bản khác, chữ «luật» thứ hai, chữ đầu tên viết thường, hoặc dài quá 20 từ.
+RE_SO_HIEU_LUAT = re.compile(r"\bsố\s+\d+/\d{4}/QH\d+")
+LOAI_VAN_BAN_KHAC = ("Nghị quyết", "Nghị định", "Thông tư", "Quyết định", "Pháp lệnh", "Hiến pháp", "Công văn")
+SO_TU_TOI_DA_TEN_LUAT = 20
+
+
+def ten_luat_co_so_hieu(cac_doan: Iterable[str]) -> set[str]:
+    """Tên luật học từ nguyên văn: phần «Luật <Tên>» đứng liền trước số hiệu luật."""
+    ten: set[str] = set()
+    for doan in cac_doan:
+        chu = norm_str(doan)
+        for m in RE_SO_HIEU_LUAT.finditer(chu):
+            truoc = chu[:m.start()]
+            vi_tri = [x.start() for x in re.finditer(r"(?<![\w])(?<!Bộ )Luật\s", truoc)]
+            if not vi_tri:
+                continue
+            ung_vien = truoc[vi_tri[-1]:].strip()
+            tu = ung_vien.split()
+            if (len(tu) < 2 or len(tu) > SO_TU_TOI_DA_TEN_LUAT or not re.match(rf"[{CHU_HOA}]", tu[1])
+                    or re.search(r"[;:()“”\"\.\d]", ung_vien)
+                    or any(loai in ung_vien for loai in LOAI_VAN_BAN_KHAC)
+                    or re.search(r"(?i)\bluật\b", " ".join(tu[1:]))):
+                continue
+            ten.add(ung_vien)
+    return ten
+
+
+def chu_cua_van_ban(doc_data: dict[str, Any]) -> Iterator[str]:
+    """Mọi chữ nguyên văn của một văn bản trong kho ngữ liệu: tiêu đề nút, đoạn văn, chữ trong ô bảng."""
+    def di(node: dict[str, Any]) -> Iterator[str]:
+        if node.get("title"):
+            yield node["title"]
+        for block in node.get("blocks", []):
+            if block.get("kind") == "para":
+                yield block.get("text", "")
+            elif block.get("kind") == "table":
+                for row in block.get("rows", []):
+                    for cell in row.get("cells", []):
+                        for cb in cell.get("blocks", []):
+                            if cb.get("kind") == "para":
+                                yield cb.get("text", "")
+        for child in node.get("children", []):
+            yield from di(child)
+
+    for top in doc_data.get("nodes", []):
+        yield from di(top)
+
 
 class CitationEngine:
     """Production 5-stage citation extraction, disambiguation, and graph generation engine."""
@@ -116,6 +167,7 @@ class CitationEngine:
 
         self.all_short_names: set[str] = set()
         self.ten_luat_co_tu_noi: list[str] = []  # tên luật thật có chứa từ nối (citation_rules.json)
+        self.ten_luat_tu_kho: set[str] = set()  # tên luật học từ nguyên văn kho ngữ liệu (K3)
 
         self.load_configs_and_corpus()
         self.build_regexes()
@@ -199,6 +251,8 @@ class CitationEngine:
                     for b in n.get("blocks", [])
                     if re.match(r"\s*Căn cứ", b.get("text", ""))
                 )
+        self.ten_luat_tu_kho = ten_luat_co_so_hieu(
+            d for doc_data in self.canonical_docs.values() for d in chu_cua_van_ban(doc_data))
 
     def _index_nodes(self, nodes: list[dict[str, Any]], doc_id: str) -> None:
         """Recursively indexes canonical node IDs into all_nodes dictionary."""
@@ -307,14 +361,29 @@ class CitationEngine:
         # và nông thôn» không bị cắt thành «Luật Quy hoạch». Chữ «Luật» phải viết hoa.
         hau_to = r"(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
         tu_dung = set(TU_KET_THUC_TEN_LUAT)
-        da_biet = {norm_str(t) for t in self.ten_luat_co_tu_noi}
+        # K3 (13/11/2026): tên đã biết gồm tên khai ở cấu hình, tên học từ nguyên văn kho ngữ liệu (ten_luat_co_so_hieu)
+        # và tên riêng trong registry có từ nối hoặc dấu phẩy. Xếp dài trước: tên dài không bị tên ngắn đứng đầu nó «ăn».
+        da_biet = {norm_str(t) for t in self.ten_luat_co_tu_noi} | self.ten_luat_tu_kho
+        ten_sua_doi: dict[str, str] = {}
         for doc in self.registry.get("documents", []):
             ten = norm_str(doc.get("title") or "")
-            if re.fullmatch(r"Luật [^,]+", ten) and tu_dung & set(ten.split()[2:]):
+            if (re.fullmatch(rf"Luật [{CHU_HOA}][^;]*", ten) and not re.search(r"\d", ten)
+                    and ("," in ten or tu_dung & set(ten.replace(",", " ").split()[2:]))):
                 da_biet.add(ten)
+            elif ten.startswith("Luật sửa đổi, bổ sung ") and doc.get("number"):
+                ten_sua_doi[ten] = norm_str(doc["number"])
         ten_da_biet = "".join(
             r"(?-i:Luật)" + re.escape(t[len("Luật"):]).replace("\\ ", r"\s+") + hau_to + "|"
             for t in sorted(da_biet, key=lambda x: (-len(x), x)) if t.startswith("Luật ")
+        )
+        # Tên đầy đủ của luật sửa đổi trong registry («Luật sửa đổi, bổ sung một số điều của Luật Đấu thầu, Luật Đầu tư
+        # theo phương thức đối tác công tư, … số 90/2025/QH15»): một dẫn chiếu tới luật sửa đổi, không phải dẫn chiếu tới
+        # từng luật bị sửa nêu trong tên. Chỉ nhận khi đi liền ĐÚNG số hiệu của chính luật sửa đổi đó: câu ban hành
+        # «… của Luật Đầu tư số 143/2025/QH15» mang số hiệu của luật bị sửa, và tên ngắn của luật sửa đổi này có thể là
+        # phần đầu tên dài của luật sửa đổi khác.
+        ten_luat_sua_doi = "".join(
+            r"(?-i:Luật)" + re.escape(t[len("Luật"):]).replace("\\ ", r"\s+") + r"\s+số\s+" + re.escape(so) + r"\b|"
+            for t, so in sorted(ten_sua_doi.items(), key=lambda x: (-len(x[0]), x[0]))
         )
         # Tên riêng của luật chưa biết: «Luật» và chữ đầu của tên phải viết hoa thật; tên dừng ở từ nối
         # (TU_KET_THUC_TEN_LUAT), ở «số <chữ số>», hoặc khi hết chữ.
@@ -329,9 +398,7 @@ class CitationEngine:
         )
 
         # Official titles and external normative documents
-        self.doc_names = (
-            r"(?:"
-            + ten_da_biet +
+        luat_co_dinh = (
             r"Luật\s+Đầu\s+tư\s+công(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
             r"|Luật\s+Đầu\s+tư(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
             r"|Luật\s+Doanh\s+nghiệp(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
@@ -349,7 +416,18 @@ class CitationEngine:
             r"|Luật\s+Thủ\s+đô(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
             r"|Bộ\s+luật\s+Dân\s+sự(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
             r"|Bộ\s+luật\s+Lao\s+động(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
-            r"|Luật\s+Ban\s+hành\s+văn\s+bản\s+quy\s+phạm\s+pháp\s+luật"
+            # K3: thêm số hiệu, năm như mọi tên cố định khác — thiếu phần này «… số 80/2015/QH13» (luật cũ) bị cắt
+            # thành tên trần và trỏ nhầm sang Luật 64/2025/QH15.
+            r"|Luật\s+Ban\s+hành\s+văn\s+bản\s+quy\s+phạm\s+pháp\s+luật(?:\s+(?:năm\s+)?\d{4}|\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+)?"
+        )
+        # Tên luật viết hoa đúng tên riêng, nhận ở mọi chỗ (K3): tên luật sửa đổi kèm số hiệu, tên đã biết, tên cố định,
+        # tên riêng chung. Chữ «Luật» phải viết hoa thật — tên cố định khớp không phân biệt hoa thường nên cần điều kiện
+        # nhìn trước, kẻo «pháp luật đầu tư» thành một lần nhắc.
+        self.ten_luat = ("(?:" + ten_luat_sua_doi + ten_da_biet + r"(?=(?-i:Luật)\s)(?:" + luat_co_dinh + ")|"
+                         + ten_rieng_chung + ")")
+        self.doc_names = (
+            r"(?:"
+            + ten_luat_sua_doi + ten_da_biet + luat_co_dinh +
             "|" + ten_rieng_chung +
             r"|Nghị\s+định(?:\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+|\s+\d+/\d+)?"
             r"|Thông\s+tư(?:\s+(?:số\s+)?\d+/\d+/[A-Z0-9Đ\-]+|\s+\d+/\d+)?"
@@ -366,7 +444,8 @@ class CitationEngine:
         self.re_full_citation = re.compile(
             rf"(?P<items>{self.compound_items})"
             rf"(?:\s*(?:(?P<conn>của|tại|theo|quy định tại|ban hành kèm theo)\s+)?(?P<docref>{self.full_docref}))?"
-            rf"|(?P<standalone_conn>theo\s+quy\s+định\s+của|quy\s+định\s+tại|căn\s+cứ\s+(?:vào\s+)?|áp\s+dụng\s+(?:theo\s+)?quy\s+định\s+của|hướng\s+dẫn\s+thi\s+hành|thay\s+thế|bãi\s+bỏ(?:\s+toàn\s+bộ)?)\s+(?P<standalone_doc>{self.full_docref})"
+            rf"|(?P<standalone_conn>theo\s+quy\s+định\s+của|quy\s+định\s+tại|căn\s+cứ(?:\s+vào)?|áp\s+dụng\s+(?:theo\s+)?quy\s+định\s+của|hướng\s+dẫn\s+thi\s+hành|thay\s+thế|bãi\s+bỏ(?:\s+toàn\s+bộ)?)\s+(?P<standalone_doc>{self.full_docref})"
+            rf"|(?P<ten_luat>{self.ten_luat})"
             rf"|(?P<formal_doc>Luật\s+số\s+\d+/\d+/[A-Z0-9Đ\-]+|Nghị\s+định\s+số\s+\d+/\d+/[A-Z0-9Đ\-]+|Thông\s+tư\s+số\s+\d+/\d+/[A-Z0-9Đ\-]+|Quyết\s+định\s+số\s+\d+/\d+/[A-Z0-9Đ\-]+|(?:Nghị\s+quyết|Quyết\s+định|Công\s+văn)\s+số\s+{so_hieu_vb}|Bộ\s+luật\s+Dân\s+sự|Bộ\s+luật\s+Lao\s+động|Luật\s+Đất\s+đai|Luật\s+Xây\s+dựng|Luật\s+Đấu\s+thầu)",
             re.IGNORECASE | re.UNICODE,
         )
@@ -421,12 +500,19 @@ class CitationEngine:
                 start = m.start("formal_doc")
                 end = m.end("formal_doc")
                 raw_text = text[start:end].strip()
+            elif m.group("ten_luat"):
+                # Tên luật viết hoa đứng ở chỗ không có từ dẫn («Luật Đấu thầu, Luật Đầu tư theo phương thức đối tác
+                # công tư», «2. Luật Quy hoạch đô thị số 30/2009/QH12 …») — K3, 13/11/2026.
+                start = m.start("ten_luat")
+                end = m.end("ten_luat")
+                raw_text = text[start:end].strip()
             else:
                 start = m.start()
                 end = m.end()
                 raw_text = text[start:end].strip()
 
-            docref_part = m.group("docref") or m.group("standalone_doc") or m.group("formal_doc")
+            docref_part = (m.group("docref") or m.group("standalone_doc") or m.group("formal_doc")
+                           or m.group("ten_luat"))
 
             # Fix Finding O4: Only ignore self-heading when article number matches current node
             # and NO document reference is present (e.g. 'Điều 5 Luật Đầu tư...' in D1 is kept).

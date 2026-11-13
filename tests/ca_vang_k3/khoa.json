@@ -2,6 +2,9 @@
   "ghi_chu": "Khóa các ca vàng đợt K3 việc 1 (tên luật dài bị tên ngắn hơn đứng đầu nó «ăn» mất, tên luật có dấu phẩy bị cắt — phát hiện 13/11/2026: «Luật Đầu tư theo phương thức đối tác công tư» bị nhận thành «Luật Đầu tư»). Để ở tệp riêng như ca K1 (lựa chọn của anh Dũng ngày 12/11/2026 «Tệp riêng»): không thêm vào tests/gold_set_citations.json nên Gate 3 (C4) không đếm; chấm ở tests/test_ten_luat_k3.py bằng cách khớp đúng đoạn. Một tác tử mới viết mù từ nguyên văn (không đọc kết quả máy, mã máy dẫn chiếu, sổ theo dõi), hai tác tử khác rà độc lập (nguyên văn/độ phủ; đáp án/quy tắc), một tác tử sửa theo rà — ghi chép ở ghi-chu-viet.md. Khóa và lưu Git trước khi sửa máy dẫn chiếu (QUY-TAC mục 2.3).",
   "nguoi_viet": "Claude (tác tử viết mù, đợt K3)",
   "ngay_viet": "2026-11-13",
+  "nguoi_duyet": "anh Dũng",
+  "ngay_duyet": "2026-11-13",
+  "ghi_chu_duyet": "Anh Dũng duyệt cả 39 ca, trực tiếp trong phiên K3 ngày 13/11/2026 (câu trắc nghiệm «Anh duyệt 39 ca vàng K3…», chọn «Duyệt cả 39 ca»), sau khi ca đã khóa và lưu Git (f098d6b). Nội dung ca và mã băm từng ca không đổi.",
   "so_ca": 39,
   "sha256_tep": "140cb85eef201a84f9035e058e1e31ac70b363b13834cb58d3985e9e8194d767",
   "ca": [

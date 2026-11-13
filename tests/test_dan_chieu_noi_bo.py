@@ -183,5 +183,7 @@ class TestTenLuatTheoCanCuVaThoiDiem:
         assert (c["status"], c["targets"]) == ("VALIDATED", ["L31-2024-QH15::PRE"])
 
     def test_co_so_hieu_thi_theo_so_hieu(self, engine):
-        c = _mot(engine, "theo Luật Đất đai số 31/2024/QH15;", "L27-2023-QH15::D5", "Luật Đất đai")
+        # E-K3-01 (anh Dũng, 13/11/2026): máy nay lấy đủ số hiệu vào đoạn (v2.1 §11.3: tên có số hiệu tra theo số
+        # hiệu) — đoạn tìm đổi từ «Luật Đất đai» sang cả «… số 31/2024/QH15»; câu kiểm giữ nguyên.
+        c = _mot(engine, "theo Luật Đất đai số 31/2024/QH15;", "L27-2023-QH15::D5", "Luật Đất đai số 31/2024/QH15")
         assert (c["status"], c["doc_ref"]) == ("VALIDATED", "L31-2024-QH15")

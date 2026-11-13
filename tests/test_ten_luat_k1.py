@@ -40,6 +40,20 @@ SO_TU_TOI_DA = 8
 # nguyên văn và chắc đó là tên một luật, không phải tên luật kèm mệnh đề.
 TEN_DAI_DA_RA: set[str] = {
     "Luật Hoạt động giám sát của Quốc hội và Hội đồng nhân dân",
+    # K3 (13/11/2026, ngoại lệ E-K3-01, anh Dũng duyệt): máy nay nhận đủ tên luật dài; mỗi tên dưới đây đã đọc nguyên
+    # văn — có chỗ ghi kèm số hiệu trong kho, là tên văn bản trong registry, thẻ thư viện ghi tên, hoặc nằm trong danh
+    # sách mà mỗi mục đều mở bằng «Luật» (ca vàng tests/ca_vang_k3/).
+    "Luật Đầu tư theo phương thức đối tác công tư",
+    "Luật Ban hành văn bản quy phạm pháp luật",
+    "Luật Tài nguyên, môi trường biển và hải đảo",
+    "Luật Khoa học, công nghệ và đổi mới sáng tạo",
+    "Luật Quản lý và đầu tư vốn nhà nước tại doanh nghiệp",
+    "Luật Quản lý, bảo vệ công trình quốc phòng và khu quân sự",
+    "Luật Quản lý, sử dụng vốn nhà nước đầu tư vào sản xuất, kinh doanh tại doanh nghiệp",
+    "Luật sửa đổi, bổ sung một số điều của Luật Quy hoạch, Luật Đầu tư, Luật Đầu tư theo phương thức đối tác công tư và "
+    "Luật Đấu thầu",
+    "Luật sửa đổi, bổ sung một số điều của Luật Đầu tư công, Luật Đầu tư theo phương thức đối tác công tư, Luật Đầu tư, "
+    "Luật Nhà ở, Luật Đấu thầu, Luật Điện lực, Luật Doanh nghiệp, Luật Thuế tiêu thụ đặc biệt và Luật Thi hành án dân sự",
 }
 
 

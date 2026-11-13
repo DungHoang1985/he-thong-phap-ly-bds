@@ -149,7 +149,7 @@
       "reason": "explicit_exclusion"
     }
   ],
-  "ten_luat_co_tu_noi_ghi_chu": "Tên luật thật có chứa từ nối (và, của…) đã gặp trong nguyên văn kho ngữ liệu. Máy dẫn chiếu khớp các tên này trước; tên luật khác dừng ở từ nối (TU_KET_THUC_TEN_LUAT trong scripts/citation_engine.py). Gặp tên luật mới có từ nối thì thêm vào đây.",
+  "ten_luat_co_tu_noi_ghi_chu": "Tên luật thật có chứa từ nối (và, của…) hoặc dấu phẩy đã gặp trong nguyên văn kho ngữ liệu. Máy dẫn chiếu khớp các tên này trước; tên luật khác dừng ở từ nối (TU_KET_THUC_TEN_LUAT trong scripts/citation_engine.py) hoặc dấu phẩy. Từ K3 (13/11/2026) máy tự học thêm tên luật đứng liền trước số hiệu luật trong kho («Luật Quản lý, sử dụng tài sản công số 15/2017/QH14» — ten_luat_co_so_hieu), nên ở đây chỉ cần khai tên KHÔNG có chỗ nào trong kho ghi kèm số hiệu: «Luật Cán bộ, công chức» (danh sách «Luật Cán bộ, công chức và Luật Viên chức»), «Luật Khoa học, công nghệ và đổi mới sáng tạo» (thẻ Luật 31/2024, 27/2023 ghi «93/2025 (Luật Khoa học, công nghệ và đổi mới sáng tạo)»), hai tên «Luật Quản lý, …» (phần sau dấu phẩy viết thường nối tiếp tên riêng). Gặp tên luật mới có từ nối hoặc dấu phẩy mà kho không ghi kèm số hiệu thì thêm vào đây; kiểm thử N5 ở tests/test_ten_luat_k3.py.",
   "ten_luat_co_tu_noi": [
     "Luật Địa chất và khoáng sản",
     "Luật Bảo vệ và kiểm dịch thực vật",
@@ -158,7 +158,11 @@
     "Luật Khoa học và công nghệ",
     "Luật Hỗ trợ doanh nghiệp nhỏ và vừa",
     "Luật Phí và lệ phí",
-    "Luật Hoạt động giám sát của Quốc hội và Hội đồng nhân dân"
+    "Luật Hoạt động giám sát của Quốc hội và Hội đồng nhân dân",
+    "Luật Cán bộ, công chức",
+    "Luật Khoa học, công nghệ và đổi mới sáng tạo",
+    "Luật Quản lý, bảo vệ công trình quốc phòng và khu quân sự",
+    "Luật Quản lý, sử dụng vốn nhà nước đầu tư vào sản xuất, kinh doanh tại doanh nghiệp"
   ],
   "exclusion_terms": [
     "hợp đồng",
