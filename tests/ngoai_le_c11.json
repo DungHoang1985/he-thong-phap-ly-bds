@@ -486,6 +486,12 @@
    "tep": "tests/test_ux_enhancements.py",
    "loai": "doi-cau-kiem-tra",
    "chi_tiet": "assert \"docs\" in data, \"search_index.json must contain 'docs' array\""
+  },
+  {
+   "ngoai_le": "E-K3-07",
+   "tep": "tests/test_adversarial_m8.js",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert.strictEqual(scrollBlock, 'center', 'scrollIntoView block must be \"center\"');"
   }
  ]
 }

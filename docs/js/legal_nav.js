@@ -253,7 +253,10 @@
         e.classList.remove('legal-anchor-highlight'));
       target.classList.add('legal-anchor-highlight');
       if (typeof target.scrollIntoView === 'function') {
-        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        // K3b (B5): đưa chỗ được dẫn tới lên ĐẦU vùng đọc (dưới thanh tiêu đề, theo scroll-margin của Material), không
+        // vào giữa màn hình — khi plugin search tắt, mục lục «theo chỗ đang đọc» của Material chạy đúng dưới file:// và
+        // tô Điều có tiêu đề ở đầu vùng đọc; cuộn vào giữa làm mục lục tô Điều liền trước Điều vừa bấm.
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
       setTimeout(() => target.classList.remove('legal-anchor-highlight'), 3000);
     }

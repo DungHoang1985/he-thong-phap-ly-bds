@@ -845,7 +845,8 @@ runStress('Anchor Flashing: Target Centering, Empty Anchors, & Missing Target Re
   flashTargetAnchor('ND96-2026-CP-D14');
   assert.strictEqual(targetHeading.classList.contains('legal-anchor-highlight'), true, 'Heading next to empty anchor must receive legal-anchor-highlight');
   assert.strictEqual(scrolled, true, 'scrollIntoView must be called');
-  assert.strictEqual(scrollBlock, 'center', 'scrollIntoView block must be "center"');
+  // E-K3-07 (K3b): đưa chỗ được dẫn tới lên đầu vùng đọc để mục lục của Material tô đúng Điều vừa bấm
+  assert.strictEqual(scrollBlock, 'start', 'scrollIntoView block must be "start" (TOC highlights the clicked article)');
 
   // Verify timer removal
   assert(sb.__pendingTimers && sb.__pendingTimers.length > 0, 'Highlight removal timer must be queued');
