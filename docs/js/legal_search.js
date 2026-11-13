@@ -581,15 +581,55 @@
     });
   }
 
+  // B5 (K3b, E-K3-04): chỉ mục KHÔNG nạp sẵn trên trang (4–5 MB mỗi lần mở trang) — nạp khi mở ô tìm lần đầu, bằng
+  // thẻ <script> (chạy được dưới file://, không fetch). Chỉ mục đã có sẵn thì mọi việc chạy đồng bộ như trước.
+  let dangNapChiMuc = null;
+
+  function gocTrang() {
+    try {
+      const el = document.getElementById('__config');
+      if (el) {
+        const b = JSON.parse(el.textContent).base;
+        if (typeof b === 'string') return b === '' ? '.' : b;
+      }
+    } catch (_) { /* tiếp */ }
+    return /\/luat-dau-tu\//.test((window.location && window.location.pathname) || '') ? '..' : '.';
+  }
+
+  function napChiMuc() {
+    if (window.__SEARCH_INDEX__) return Promise.resolve(window.__SEARCH_INDEX__);
+    if (dangNapChiMuc) return dangNapChiMuc;
+    dangNapChiMuc = new Promise((xong, loi) => {
+      const s = document.createElement('script');
+      s.src = gocTrang() + '/js/search_index.js';
+      s.onload = () => {
+        if (window.__SEARCH_INDEX__) xong(window.__SEARCH_INDEX__);
+        else { dangNapChiMuc = null; loi(new Error('chỉ mục rỗng')); }
+      };
+      s.onerror = () => { dangNapChiMuc = null; loi(new Error('không nạp được js/search_index.js')); };
+      (document.head || document.body).appendChild(s);
+    });
+    return dangNapChiMuc;
+  }
+
   function openModal() {
     if (!overlayEl) createSearchUI();
-    initIndex();
     overlayEl.classList.add('open');
     inputEl.focus();
     inputEl.select();
-    if (inputEl.value.trim()) {
-      handleSearch(inputEl.value);
+    if (window.__SEARCH_INDEX__) {
+      initIndex();
+      if (inputEl.value.trim()) {
+        handleSearch(inputEl.value);
+      }
+      return;
     }
+    statusEl.textContent = 'Đang nạp chỉ mục tìm kiếm…';
+    napChiMuc().then(() => {
+      initIndex();
+      if (inputEl.value.trim()) handleSearch(inputEl.value);
+      else statusEl.textContent = 'Nhập từ khóa hoặc số Điều để tra cứu (VD: Điều 14, uu dai dau tu)...';
+    }, () => { statusEl.textContent = 'Không nạp được chỉ mục tìm kiếm — dựng lại cổng tra cứu.'; });
   }
 
   function closeModal() {
@@ -714,6 +754,11 @@
   }
 
   function handleSearch(query) {
+    if (!window.__SEARCH_INDEX__) {  // B5: chỉ mục còn đang nạp — openModal chạy lại câu đang gõ khi nạp xong
+      statusEl.textContent = 'Đang nạp chỉ mục tìm kiếm…';
+      napChiMuc().then(() => { initIndex(); handleSearch(inputEl ? inputEl.value : query); }, () => {});
+      return;
+    }
     const qTrim = query.trim().replace(/\s+/g, ' ');
     if (!qTrim) {
       currentResults = [];
@@ -854,7 +899,9 @@
     renderResults,
     openModal,
     closeModal,
-    handleSearch
+    handleSearch,
+    napChiMuc
   };
+  window.__napChiMucTimKiem = napChiMuc;
   window.openLegalSearchModal = openModal;
 })();

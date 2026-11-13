@@ -762,15 +762,15 @@ challenge('withHighlightQuery handles adversarial query strings safely', () => {
 // ─────────────────────────────────────────────────────────────────────────────
 console.log('\n--- SUITE 6: Real Offline Search Engine & Index Integrity ---');
 
-challenge('Search index site/search/search_index.json exists, >= 1.8MB, valid JSON, contains all 3 documents', () => {
-  const indexPath = path.join(PROJECT_ROOT, 'site', 'search', 'search_index.json');
-  assert(fs.existsSync(indexPath), `search_index.json not found at ${indexPath}`);
+challenge('Search index site/js/search_index.js exists, >= 1.8MB, valid index, contains all 3 documents (B5 K3b: MkDocs JSON gone)', () => {
+  // E-K3-04 (K3b B5): plugin search của MkDocs tắt — chỉ mục duy nhất là site/js/search_index.js của ô tìm
+  const indexPath = path.join(PROJECT_ROOT, 'site', 'js', 'search_index.js');
+  assert(fs.existsSync(indexPath) && !fs.existsSync(path.join(PROJECT_ROOT, 'site', 'search', 'search_index.json')), `search_index.js not found at ${indexPath} or MkDocs search_index.json still built`);
   const stats = fs.statSync(indexPath);
-  assert(stats.size >= 1800000, `search_index.json size too small: ${stats.size} bytes (expected >= 1.8MB)`);
+  assert(stats.size >= 1800000, `search_index.js size too small: ${stats.size} bytes (expected >= 1.8MB)`);
 
-  const rawJson = fs.readFileSync(indexPath, 'utf8');
-  const parsed = JSON.parse(rawJson);
-  assert(parsed.docs && Array.isArray(parsed.docs), 'search_index.json must contain docs array');
+  const parsed = JSON.parse(fs.readFileSync(indexPath, 'utf8').replace(/^window\.__SEARCH_INDEX__ = /, '').replace(/;\s*$/, ''));
+  assert(parsed.docs && Array.isArray(parsed.docs), 'search_index.js must contain docs array');
   assert(parsed.docs.length > 200, `Expected > 200 documents, got ${parsed.docs.length}`);
 
   const hasL143 = parsed.docs.some(d => (d.location || '').includes('L143'));

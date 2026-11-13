@@ -54,7 +54,7 @@ runTest('mkdocs.yml contains dual palette (default & slate) and font: false', ()
   assert(content.includes('material/weather-night'), 'mkdocs.yml must include weather-night icon for light mode toggle');
   assert(content.includes('material/weather-sunny'), 'mkdocs.yml must include weather-sunny icon for dark mode toggle');
   assert(content.includes('extra_javascript:'), 'mkdocs.yml must define extra_javascript');
-  assert(content.includes('js/search_index.js'), 'mkdocs.yml must register js/search_index.js');
+  assert(!content.includes('js/search_index.js'), 'mkdocs.yml must NOT preload js/search_index.js (B5 K3b: loaded when the search box opens)');
   assert(content.includes('js/legal_search.js'), 'mkdocs.yml must register js/legal_search.js');
   assert(content.includes('js/legal_nav.js'), 'mkdocs.yml must register js/legal_nav.js');
 });

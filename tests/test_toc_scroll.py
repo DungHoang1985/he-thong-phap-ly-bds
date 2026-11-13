@@ -351,10 +351,10 @@ def test_mkdocs_clean_build():
     lower_out = (res.stdout + res.stderr).lower()
     assert "error" not in lower_out or "0 error" in lower_out, f"Errors in build output:\n{res.stdout}\n{res.stderr}"
 
-    # Verify site/search/search_index.json still exists and is populated
-    search_index_path = os.path.join(PROJECT_ROOT, "site", "search", "search_index.json")
-    assert os.path.exists(search_index_path), "site/search/search_index.json is missing after build"
-    assert os.path.getsize(search_index_path) > 100000, "search_index.json is unexpectedly small"
+    # Verify site/js/search_index.js (only search index; MkDocs search plugin off, B5 K3b) exists and is populated
+    search_index_path = os.path.join(PROJECT_ROOT, "site", "js", "search_index.js")
+    assert os.path.exists(search_index_path) and not os.path.exists(os.path.join(PROJECT_ROOT, "site", "search", "search_index.json")), "site/js/search_index.js is missing after build or MkDocs search_index.json still built"
+    assert os.path.getsize(search_index_path) > 100000, "search_index.js is unexpectedly small"
 
 
 if __name__ == "__main__":

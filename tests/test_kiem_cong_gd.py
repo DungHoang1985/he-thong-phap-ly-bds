@@ -422,11 +422,11 @@ def test_dot_bien_b1_thieu_bao_cao_khong_dat(tmp_path):
 
 
 def _site_gia(tmp_path, byte_chi_muc=100):
-    (tmp_path / "site" / "search").mkdir(parents=True)
-    (tmp_path / "site" / "js").mkdir()
+    # B5 K3b (E-K3-04): chỉ mục ở site/js (ô tìm, ô Tìm Điều), không còn site/search/search_index.json
+    (tmp_path / "site" / "js").mkdir(parents=True)
     (tmp_path / "site" / "luat").mkdir()
-    (tmp_path / "site" / "search" / "search_index.json").write_bytes(b"x" * byte_chi_muc)
-    (tmp_path / "site" / "js" / "search_index.js").write_bytes(b"x" * 10)
+    (tmp_path / "site" / "js" / "search_index.js").write_bytes(b"x" * byte_chi_muc)
+    (tmp_path / "site" / "js" / "chi_muc_tim.js").write_bytes(b"x" * 10)
     (tmp_path / "site" / "luat" / "a.html").write_text("a", encoding="utf-8")
     (tmp_path / "site" / "luat" / "b.html").write_text("bb", encoding="utf-8")
     return tmp_path
@@ -452,6 +452,33 @@ def test_dot_bien_b5_khong_do_duoc_la_chua_kiem(tmp_path):
     def hong(t):
         raise kc.KhongChayDuoc("không có trình duyệt")
     assert kc.b5_chi_muc_mo_trang(_site_gia(tmp_path), do=hong)["ket_qua"] == CHUA_KIEM
+
+
+def test_dot_bien_b5_con_chi_muc_mkdocs_hoac_trang_nap_san_khong_dat(tmp_path):
+    """B5 K3b (E-K3-04): plugin search MkDocs tắt, chỉ mục nạp khi mở ô — còn tệp JSON hoặc trang nạp sẵn là không đạt."""
+    do = lambda t: {"max_ms": 1, "trung_vi_ms": 1, "o_tim_max_ms": 1, "tim_dieu_max_ms": 1}
+    g = _site_gia(tmp_path / "a")
+    assert kc.b5_chi_muc_mo_trang(g, do=do)["ket_qua"] == DAT
+    (g / "site" / "search").mkdir()
+    (g / "site" / "search" / "search_index.json").write_bytes(b"x")
+    r = kc.b5_chi_muc_mo_trang(g, do=do)
+    assert r["ket_qua"] == KHONG_DAT and r["bang_chung"]["con_chi_muc_mkdocs"] is True
+    g2 = _site_gia(tmp_path / "b")
+    (g2 / "site" / "luat" / "a.html").write_text('<script src="../js/search_index.js"></script>', encoding="utf-8")
+    r2 = kc.b5_chi_muc_mo_trang(g2, do=do)
+    assert r2["ket_qua"] == KHONG_DAT and r2["bang_chung"]["trang_nap_san_chi_muc"] == ["luat/a.html"]
+    g3 = _site_gia(tmp_path / "c")
+    (g3 / "site" / "js" / "chi_muc_tim.js").unlink()
+    assert kc.b5_chi_muc_mo_trang(g3, do=do)["ket_qua"] == KHONG_DAT
+
+
+def test_dot_bien_b5_mo_o_tim_cham_khong_dat(tmp_path):
+    g = _site_gia(tmp_path)
+    for k in ("o_tim_max_ms", "tim_dieu_max_ms"):
+        do = lambda t, k=k: {"max_ms": 1, "trung_vi_ms": 1, "o_tim_max_ms": 1, "tim_dieu_max_ms": 1,
+                             k: kc.NGUONG_MO_O_TIM_MS + 1}
+        r = kc.b5_chi_muc_mo_trang(g, do=do)
+        assert r["ket_qua"] == KHONG_DAT and r["bang_chung"]["mo_o_tim_dat"] is False
 
 
 def test_dot_bien_b5_thieu_chi_muc_khong_dat(tmp_path):

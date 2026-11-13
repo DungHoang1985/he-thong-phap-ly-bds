@@ -32,7 +32,7 @@ def test_mkdocs_dual_palette_and_font_config():
     assert "scheme: slate" in content, "mkdocs.yml must have slate scheme"
     assert "material/weather-night" in content, "mkdocs.yml must have weather-night icon"
     assert "material/weather-sunny" in content, "mkdocs.yml must have weather-sunny icon"
-    assert "js/search_index.js" in content, "search_index.js must be in extra_javascript"
+    assert "js/search_index.js" not in content, "search_index.js must NOT be in extra_javascript (B5 K3b: loaded when the search box opens)"
     assert "js/legal_search.js" in content, "legal_search.js must be in extra_javascript"
     assert "js/legal_nav.js" in content, "legal_nav.js must be in extra_javascript"
     assert "css/legal.css" in content, "legal.css must be in extra_css"
@@ -96,7 +96,7 @@ def test_site_html_offline_and_dark_mode_compliance():
         assert "fonts.gstatic.com" not in html, f"Google Fonts static found in {rel}"
 
         # Script tags present
-        assert "js/search_index.js" in html, f"search_index.js not linked in {rel}"
+        assert "js/search_index.js" not in html, f"search_index.js preloaded in {rel} (B5 K3b: load when the search box opens)"
         assert "js/legal_search.js" in html, f"legal_search.js not linked in {rel}"
         assert "js/legal_nav.js" in html, f"legal_nav.js not linked in {rel}"
 
@@ -105,15 +105,16 @@ def test_site_html_offline_and_dark_mode_compliance():
 
 
 def test_site_search_index_json_preserved():
-    """Verify site/search/search_index.json exists and is approximately 1.9MB."""
-    index_path = os.path.join(PROJECT_ROOT, "site", "search", "search_index.json")
-    assert os.path.exists(index_path), "site/search/search_index.json missing"
+    """Verify site/js/search_index.js (only search index, B5 K3b) exists and is larger than 1.5 MB; MkDocs
+    site/search/search_index.json is not built any more."""
+    index_path = os.path.join(PROJECT_ROOT, "site", "js", "search_index.js")
+    assert os.path.exists(index_path) and not os.path.exists(os.path.join(PROJECT_ROOT, "site", "search", "search_index.json")), "site/js/search_index.js missing or MkDocs search_index.json still built"
     size = os.path.getsize(index_path)
-    assert size > 1_500_000, f"search_index.json is too small ({size} bytes)"
+    assert size > 1_500_000, f"search_index.js is too small ({size} bytes)"
 
     with open(index_path, "r", encoding="utf-8") as f:
-        data = json.load(f)
-    assert "docs" in data, "search_index.json must contain 'docs' array"
+        data = json.loads(f.read().removeprefix("window.__SEARCH_INDEX__ = ").rstrip().removesuffix(";"))
+    assert "docs" in data, "search_index.js must contain 'docs' array"
     assert len(data["docs"]) > 100, f"Expected >100 docs in index, found {len(data['docs'])}"
 
 

@@ -158,11 +158,11 @@ runTest('Initial visible items calculation >= 10 and scrollability to Điều 10
 // -------------------------------------------------------------
 // Test 4: Integrity of search_index.json and Site Assets
 // -------------------------------------------------------------
-runTest('site/search/search_index.json exists and is valid offline index', () => {
-  const indexPath = path.join(PROJECT_ROOT, 'site', 'search', 'search_index.json');
-  assert(fs.existsSync(indexPath), `search_index.json missing at ${indexPath}`);
-  const data = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
-  assert(data && data.docs && data.docs.length > 0, 'search_index.json is empty or invalid format');
+runTest('site/js/search_index.js exists and is valid offline index (MkDocs search_index.json gone, B5 K3b)', () => {
+  const indexPath = path.join(PROJECT_ROOT, 'site', 'js', 'search_index.js');
+  assert(fs.existsSync(indexPath) && !fs.existsSync(path.join(PROJECT_ROOT, 'site', 'search', 'search_index.json')), `search_index.js missing at ${indexPath} or MkDocs search_index.json still built`);
+  const data = JSON.parse(fs.readFileSync(indexPath, 'utf8').replace(/^window\.__SEARCH_INDEX__ = /, '').replace(/;\s*$/, ''));
+  assert(data && data.docs && data.docs.length > 0, 'search_index.js is empty or invalid format');
 });
 
 console.log(`\n===============================================================`);

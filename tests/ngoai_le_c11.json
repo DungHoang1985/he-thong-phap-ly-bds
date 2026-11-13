@@ -191,7 +191,7 @@
    "ngoai_le": "E-K2-04",
    "tep": "tests/test_kiem_cong_gd.py",
    "loai": "giam-cau-kiem-tra",
-   "chi_tiet": "117 → 104"
+   "chi_tiet": "117 → 109"
   },
   {
    "ngoai_le": "E-K2-04",
@@ -342,6 +342,150 @@
    "tep": "tests/test_do_dieu_dich.py",
    "loai": "doi-cau-kiem-tra",
    "chi_tiet": "assert sau[\"lot\"] == 16 and sau[\"dat\"] is False"
+  },
+  {
+   "ngoai_le": "E-K3-04",
+   "tep": "tests/test_challenger_m8_2.js",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert(fs.existsSync(indexPath), `search_index.json not found at ${indexPath}`);"
+  },
+  {
+   "ngoai_le": "E-K3-04",
+   "tep": "tests/test_challenger_m8_2.js",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert(stats.size >= 1800000, `search_index.json size too small: ${stats.size} bytes (expected >= 1.8MB)`);"
+  },
+  {
+   "ngoai_le": "E-K3-04",
+   "tep": "tests/test_challenger_m8_2.js",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert(parsed.docs && Array.isArray(parsed.docs), 'search_index.json must contain docs array');"
+  },
+  {
+   "ngoai_le": "E-K3-04",
+   "tep": "tests/test_final_acceptance.js",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert(fs.existsSync(indexPath), `search_index.json missing at ${indexPath}`);"
+  },
+  {
+   "ngoai_le": "E-K3-04",
+   "tep": "tests/test_final_acceptance.js",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert(data && typeof data === 'object', 'search_index.json must be a JSON object');"
+  },
+  {
+   "ngoai_le": "E-K3-04",
+   "tep": "tests/test_final_acceptance.js",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert(Array.isArray(data.docs), 'search_index.json must contain \"docs\" array');"
+  },
+  {
+   "ngoai_le": "E-K3-04",
+   "tep": "tests/test_final_acceptance.js",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert(data.docs.length >= 200, `Expected >= 200 documents in search_index.json, got ${data.docs.length}`);"
+  },
+  {
+   "ngoai_le": "E-K3-04",
+   "tep": "tests/test_final_acceptance.js",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert(yml.includes('- search'), 'mkdocs.yml must include search plugin');"
+  },
+  {
+   "ngoai_le": "E-K3-04",
+   "tep": "tests/test_final_acceptance.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert os.path.exists(index_path), f\"search_index.json missing at {index_path}\""
+  },
+  {
+   "ngoai_le": "E-K3-04",
+   "tep": "tests/test_final_acceptance.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert \"docs\" in data, \"search_index.json missing 'docs' key\""
+  },
+  {
+   "ngoai_le": "E-K3-04",
+   "tep": "tests/test_final_acceptance.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert \"search\" in content, \"mkdocs.yml must enable search plugin\""
+  },
+  {
+   "ngoai_le": "E-K3-04",
+   "tep": "tests/test_offline_search.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert \"js/search_index.js\" in extra_js, \"js/search_index.js must be registered in mkdocs.yml\""
+  },
+  {
+   "ngoai_le": "E-K3-04",
+   "tep": "tests/test_offline_search.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert '<script src=\"../js/search_index.js\">' in subpage_html"
+  },
+  {
+   "ngoai_le": "E-K3-04",
+   "tep": "tests/test_offline_search.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert '<script src=\"js/search_index.js\">' in index_html"
+  },
+  {
+   "ngoai_le": "E-K3-04",
+   "tep": "tests/test_toc.js",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert(fs.existsSync(indexPath), `search_index.json missing at ${indexPath}`);"
+  },
+  {
+   "ngoai_le": "E-K3-04",
+   "tep": "tests/test_toc.js",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert(data && data.docs && data.docs.length > 0, 'search_index.json is empty or invalid format');"
+  },
+  {
+   "ngoai_le": "E-K3-04",
+   "tep": "tests/test_toc_scroll.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert os.path.exists(search_index_path), \"site/search/search_index.json is missing after build\""
+  },
+  {
+   "ngoai_le": "E-K3-04",
+   "tep": "tests/test_toc_scroll.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert os.path.getsize(search_index_path) > 100000, \"search_index.json is unexpectedly small\""
+  },
+  {
+   "ngoai_le": "E-K3-04",
+   "tep": "tests/test_ux.js",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert(content.includes('js/search_index.js'), 'mkdocs.yml must register js/search_index.js');"
+  },
+  {
+   "ngoai_le": "E-K3-04",
+   "tep": "tests/test_ux_enhancements.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert \"js/search_index.js\" in content, \"search_index.js must be in extra_javascript\""
+  },
+  {
+   "ngoai_le": "E-K3-04",
+   "tep": "tests/test_ux_enhancements.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert \"js/search_index.js\" in html, f\"search_index.js not linked in {rel}\""
+  },
+  {
+   "ngoai_le": "E-K3-04",
+   "tep": "tests/test_ux_enhancements.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert os.path.exists(index_path), \"site/search/search_index.json missing\""
+  },
+  {
+   "ngoai_le": "E-K3-04",
+   "tep": "tests/test_ux_enhancements.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert size > 1_500_000, f\"search_index.json is too small ({size} bytes)\""
+  },
+  {
+   "ngoai_le": "E-K3-04",
+   "tep": "tests/test_ux_enhancements.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert \"docs\" in data, \"search_index.json must contain 'docs' array\""
   }
  ]
 }

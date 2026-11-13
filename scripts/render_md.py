@@ -658,12 +658,12 @@ def generate_search_index(data_docs_dir: Path, output_file: Path, registry: dict
                     if b.get("kind") == "para":
                         ch_prefix = b.get("text", "").strip()
                 display = f"{ch_prefix} — {node_title}" if ch_prefix and node_title else (node_title or ch_prefix)
-                ch_text = " ".join(collect_node_plain_text(node))[:1500]
+                # B5 (K3b): mục Chương chỉ giữ tiêu đề — chữ đã có ở mục từng Điều (trước: 1.500 ký tự đầu, ~97% trùng)
                 search_docs.append({
                     "location": f"{field}/{doc_id}.html#{anchor}",
                     "doc_id": doc_id,
                     "title": display,
-                    "text": ch_text
+                    "text": ""
                 })
             elif t == "DOAN":
                 doan_text = " ".join(collect_node_plain_text(node))
@@ -675,13 +675,20 @@ def generate_search_index(data_docs_dir: Path, output_file: Path, registry: dict
                         "text": doan_text
                     })
             elif t == "SECTION":
-                sec_title = f"Mục {node_title}" if not node_title.startswith("Mục") else node_title
-                sec_text = " ".join(collect_node_plain_text(node))[:1500]
+                # B5 (K3b): chỉ giữ tiêu đề; nút Mục không có trường title thì lấy đoạn đầu như dòng tiêu đề trên trang
+                # (trước: 93/125 mục có tiêu đề chỉ là "Mục ")
+                ten_muc = node_title
+                if not ten_muc:
+                    for b in node.get("blocks", [])[:2]:
+                        if b.get("kind") == "para" and b.get("text", "").strip():
+                            ten_muc = b["text"].strip()
+                            break
+                sec_title = ten_muc if ten_muc.startswith("Mục") else f"Mục {ten_muc}".strip()
                 search_docs.append({
                     "location": f"{field}/{doc_id}.html#{anchor}",
                     "doc_id": doc_id,
                     "title": sec_title,
-                    "text": sec_text
+                    "text": ""
                 })
             elif t == "APPENDIX":
                 disp = node_title

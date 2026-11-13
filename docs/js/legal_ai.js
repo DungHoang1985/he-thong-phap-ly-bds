@@ -100,6 +100,7 @@
     if (VAN_BAN) return VAN_BAN;
     const g = typeof window !== 'undefined' ? window : globalThis;
     const raw = (g.__SEARCH_INDEX__ && g.__SEARCH_INDEX__.van_ban) || [];
+    if (!raw.length) return { ds: [], trong: [], theoMa: {} };  // B5: chỉ mục chưa nạp — không giữ kết quả rỗng
     const ds = raw.filter(v => v && v.doc_id && v.nhan).map(v => ({
       doc_id: v.doc_id,
       nhan: v.nhan,
@@ -243,6 +244,7 @@
     if (INDEX) return INDEX;
     const g = typeof window !== 'undefined' ? window : globalThis;
     const raw = (g.__SEARCH_INDEX__ && g.__SEARCH_INDEX__.docs) || [];
+    if (!raw.length) return [];  // B5: chỉ mục chưa nạp — không giữ kết quả rỗng
     INDEX = raw
       .filter(d => d && d.doc_id && d.doc_id !== 'PORTAL' && d.location && d.location.indexOf('#') !== -1)
       // chapter-level entries duplicate the articles they contain → skip
@@ -726,6 +728,8 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
     renderMessages();
 
     const base = getBase();
+    // B5: chỉ mục ô tìm nạp khi cần (không nạp sẵn trên trang)
+    try { if (typeof window !== 'undefined' && window.__napChiMucTimKiem) await window.__napChiMucTimKiem(); } catch (e) { /* báo khi không tìm thấy */ }
     // N2: lõi chung khi nạp được (ô «Tìm Điều» nạp chỉ mục khi cần); không thì bộ tìm cũ
     try { if (typeof window !== 'undefined' && window.TimDieuWeb) await window.TimDieuWeb.napChiMuc(document); } catch (e) { /* bộ cũ */ }
     const hits = retrieveLoiTim(retrievalQuery, ngayHomNay(), TOP_K) || retrieve(retrievalQuery, TOP_K);

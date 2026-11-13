@@ -93,7 +93,7 @@ def test_mkdocs_extra_javascript_registered():
         conf = yaml.safe_load(f)
 
     extra_js = conf.get("extra_javascript", [])
-    assert "js/search_index.js" in extra_js, "js/search_index.js must be registered in mkdocs.yml"
+    assert "js/search_index.js" not in extra_js, "js/search_index.js must NOT be preloaded (B5 K3b: legal_search.js loads it when the box opens)"
     assert "js/legal_search.js" in extra_js, "js/legal_search.js must be registered in mkdocs.yml"
 
 
@@ -106,11 +106,11 @@ def test_built_html_script_tags():
     assert index_file.exists(), f"Missing {index_file}"
 
     subpage_html = subpage_file.read_text(encoding="utf-8")
-    assert '<script src="../js/search_index.js">' in subpage_html
+    assert '<script src="../js/search_index.js">' not in subpage_html and "js/search_index.js" in (PROJECT_ROOT / "site" / "js" / "legal_search.js").read_text(encoding="utf-8")
     assert '<script src="../js/legal_search.js">' in subpage_html
 
     index_html = index_file.read_text(encoding="utf-8")
-    assert '<script src="js/search_index.js">' in index_html
+    assert '<script src="js/search_index.js">' not in index_html
     assert '<script src="js/legal_search.js">' in index_html
 
 

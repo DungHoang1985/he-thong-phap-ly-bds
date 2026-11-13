@@ -1012,11 +1012,28 @@ KHUNG_GD2B = (
 
 NGUONG_CHI_MUC_BYTE = 10 * 1024 * 1024  # B5: anh Dũng chốt 01/11/2026
 NGUONG_MO_TRANG_MS = 3000               # B5: trang nặng nhất mở ≤ 3 giây
+NGUONG_MO_O_TIM_MS = 3000               # B5 (K3b, anh Dũng chọn 13/11/2026): mở ô tìm lần đầu → có kết quả ≤ 3 giây
 SO_LAN_DO_TRANG = 5
+# B5 (K3b, E-K3-04): chỉ mục của hai ô tìm — bắt buộc có, ≤ 10 MB, KHÔNG nạp sẵn trên trang (nạp khi mở ô)
+CHI_MUC_B5 = ("js/search_index.js", "js/chi_muc_tim.js")
+JSON_MKDOCS = "search/search_index.json"  # plugin search của MkDocs đã tắt — tệp này phải không còn
+# Mỗi lần đo một ngữ cảnh mới: thời gian mở trang (loadEventEnd); rồi mở ô tìm Ctrl+K và ô «Tìm Điều» lần đầu, gõ câu,
+# đo tới khi có kết quả (kể cả thời gian nạp chỉ mục).
 MA_DO_TRANG = """import sys, json, statistics
 from playwright.sync_api import sync_playwright
 uri, n = sys.argv[1], int(sys.argv[2])
-ms = []
+O_TIM = ("async () => { const t0 = performance.now(); window.openLegalSearchModal();"
+         " const o = document.getElementById('legal-search-input');"
+         " o.value = 'chủ trương đầu tư'; o.dispatchEvent(new Event('input', { bubbles: true }));"
+         " for (let i = 0; i < 400 && !document.querySelector('.lsr-item'); i++) await new Promise(r => setTimeout(r, 25));"
+         " return document.querySelector('.lsr-item') ? performance.now() - t0 : -1; }")
+TIM_DIEU = ("async () => { const t0 = performance.now(); document.getElementById('tim-dieu-btn').click();"
+            " const p = document.getElementById('tim-dieu-panel');"
+            " p.querySelector('.td-cau').value = 'Thẩm quyền chấp thuận chủ trương đầu tư';"
+            " p.querySelector('.td-nut-tim').click();"
+            " for (let i = 0; i < 400 && !p.querySelector('.td-dieu'); i++) await new Promise(r => setTimeout(r, 25));"
+            " return p.querySelector('.td-dieu') ? performance.now() - t0 : -1; }")
+ms, o, td = [], [], []
 with sync_playwright() as p:
     b = p.chromium.launch()
     for _ in range(n):
@@ -1024,9 +1041,14 @@ with sync_playwright() as p:
         g = c.new_page()
         g.goto(uri, wait_until="load")
         ms.append(g.evaluate("performance.getEntriesByType('navigation')[0].loadEventEnd"))
+        o.append(g.evaluate(O_TIM))
+        g.keyboard.press("Escape")
+        td.append(g.evaluate(TIM_DIEU))
         c.close()
     b.close()
-print(json.dumps({"max_ms": max(ms), "trung_vi_ms": statistics.median(ms)}))
+lon = lambda x: float("inf") if min(x) < 0 else max(x)
+print(json.dumps({"max_ms": max(ms), "trung_vi_ms": statistics.median(ms), "o_tim_max_ms": lon(o),
+                  "tim_dieu_max_ms": lon(td)}))
 """
 
 
@@ -1050,23 +1072,33 @@ def do_mo_trang(trang: Path, so_lan: int = SO_LAN_DO_TRANG) -> dict:
 
 
 def b5_chi_muc_mo_trang(goc: Path = ROOT, do=do_mo_trang) -> dict:
-    ten, nguong = "Kích thước chỉ mục, thời gian mở trang", "chỉ mục ≤ 10 MB; trang nặng nhất mở ≤ 3 giây"
+    """B5 (K3b, E-K3-04): chỉ mục của hai ô tìm (site/js) có, ≤ 10 MB; tệp chỉ mục MkDocs không còn; không trang nào
+    nạp sẵn chỉ mục; trang nặng nhất mở ≤ 3 giây; nếu `do` trả số đo mở ô tìm (máy đo thật luôn trả) thì mỗi ô ≤ 3 giây."""
+    ten = "Kích thước chỉ mục, thời gian mở trang"
+    nguong = ("chỉ mục ≤ 10 MB, không nạp sẵn trên trang, không còn chỉ mục MkDocs; trang nặng nhất mở ≤ 3 giây; "
+              "mở ô tìm lần đầu → có kết quả ≤ 3 giây")
     site = goc / "site"
-    chi_muc = [site / "search" / "search_index.json", site / "js" / "search_index.js"]
+    chi_muc = [site / x for x in CHI_MUC_B5]
     thieu = [str(x.relative_to(goc)) for x in chi_muc if not x.is_file()]
     trang = sorted(site.glob("*/*.html"), key=lambda x: -x.stat().st_size)
     if thieu or not trang:
         return tieu_chi("B5", ten, nguong, KHONG_DAT, {"ly_do": f"thiếu chỉ mục hoặc trang: {thieu or 'không có trang'}"})
-    kich_thuoc = {str(x.relative_to(goc)): x.stat().st_size for x in chi_muc}
-    bc: dict = {"chi_muc_byte": kich_thuoc, "trang_nang_nhat": trang[0].name, "byte_trang_nang_nhat": trang[0].stat().st_size}
-    ok_muc = max(kich_thuoc.values()) <= NGUONG_CHI_MUC_BYTE
+    json_mk = site / JSON_MKDOCS
+    kich_thuoc = {str(x.relative_to(goc)): x.stat().st_size for x in chi_muc + ([json_mk] if json_mk.is_file() else [])}
+    nap_san = sorted(p.relative_to(site).as_posix() for p in site.rglob("*.html")
+                     if re.search(r'<script[^>]+src="[^"]*js/(?:search_index|chi_muc_tim)\.js"',
+                                  p.read_text(encoding="utf-8", errors="replace")))
+    bc: dict = {"chi_muc_byte": kich_thuoc, "trang_nang_nhat": trang[0].name, "byte_trang_nang_nhat": trang[0].stat().st_size,
+                "con_chi_muc_mkdocs": json_mk.is_file(), "trang_nap_san_chi_muc": nap_san}
+    ok_muc = max(kich_thuoc.values()) <= NGUONG_CHI_MUC_BYTE and not json_mk.is_file() and not nap_san
     try:
         bc["mo_trang"] = do(trang[0])
     except KhongChayDuoc as exc:
         return tieu_chi("B5", ten, nguong, CHUA_KIEM, {**bc, "ly_do": str(exc)})
     ok_trang = bc["mo_trang"]["max_ms"] <= NGUONG_MO_TRANG_MS
-    bc.update({"chi_muc_dat": ok_muc, "mo_trang_dat": ok_trang})
-    return tieu_chi("B5", ten, nguong, DAT if ok_muc and ok_trang else KHONG_DAT, bc)
+    ok_o = all(bc["mo_trang"][k] <= NGUONG_MO_O_TIM_MS for k in ("o_tim_max_ms", "tim_dieu_max_ms") if k in bc["mo_trang"])
+    bc.update({"chi_muc_dat": ok_muc, "mo_trang_dat": ok_trang, "mo_o_tim_dat": ok_o})
+    return tieu_chi("B5", ten, nguong, DAT if ok_muc and ok_trang and ok_o else KHONG_DAT, bc)
 
 
 def b1_van_ban_moi(goc: Path = ROOT) -> dict:

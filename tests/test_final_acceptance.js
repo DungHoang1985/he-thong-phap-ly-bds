@@ -49,16 +49,16 @@ function recordTest(area, name, fn) {
 // =============================================================================
 console.log('--- AREA 0: Clean Master Build & Asset Synchronization ---');
 
-recordTest('CleanBuild', 'site/search/search_index.json exists, is valid JSON, and is at most 10 MB', () => {
-  const indexPath = path.join(PROJECT_ROOT, 'site', 'search', 'search_index.json');
-  assert(fs.existsSync(indexPath), `search_index.json missing at ${indexPath}`);
+recordTest('CleanBuild', 'site/js/search_index.js exists, is a valid index, and is at most 10 MB (MkDocs JSON gone, B5 K3b)', () => {
+  const indexPath = path.join(PROJECT_ROOT, 'site', 'js', 'search_index.js');
+  assert(fs.existsSync(indexPath) && !fs.existsSync(path.join(PROJECT_ROOT, 'site', 'search', 'search_index.json')), `search_index.js missing at ${indexPath} or MkDocs search_index.json still built`);
   const stat = fs.statSync(indexPath);
-  assert(stat.size > 1500000 && stat.size <= 10000000, `search_index.json size (${stat.size} bytes) outside 1.5-10 MB`);
+  assert(stat.size > 1500000 && stat.size <= 10000000, `search_index.js size (${stat.size} bytes) outside 1.5-10 MB`);
 
-  const data = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
-  assert(data && typeof data === 'object', 'search_index.json must be a JSON object');
-  assert(Array.isArray(data.docs), 'search_index.json must contain "docs" array');
-  assert(data.docs.length >= 200, `Expected >= 200 documents in search_index.json, got ${data.docs.length}`);
+  const data = JSON.parse(fs.readFileSync(indexPath, 'utf8').replace(/^window\.__SEARCH_INDEX__ = /, '').replace(/;\s*$/, ''));
+  assert(data && typeof data === 'object', 'search_index.js must hold a JSON object');
+  assert(Array.isArray(data.docs), 'search_index.js must contain "docs" array');
+  assert(data.docs.length >= 200, `Expected >= 200 documents in search_index.js, got ${data.docs.length}`);
 });
 
 recordTest('CleanBuild', 'Assets in docs/ and site/ are byte-identical (SHA-256 match)', () => {
@@ -83,13 +83,13 @@ recordTest('CleanBuild', 'Assets in docs/ and site/ are byte-identical (SHA-256 
   }
 });
 
-recordTest('CleanBuild', 'mkdocs.yml configuration has directory URLs disabled and search enabled', () => {
+recordTest('CleanBuild', 'mkdocs.yml configuration has directory URLs disabled and MkDocs search plugin off (B5 K3b)', () => {
   const ymlPath = path.join(PROJECT_ROOT, 'mkdocs.yml');
   const yml = fs.readFileSync(ymlPath, 'utf8');
 
   assert(yml.includes('use_directory_urls: false'), 'mkdocs.yml must specify use_directory_urls: false for file:// compatibility');
   assert(yml.includes('plugins:'), 'mkdocs.yml must have plugins section');
-  assert(yml.includes('- search'), 'mkdocs.yml must include search plugin');
+  assert(yml.includes('plugins: []'), 'mkdocs.yml must disable the MkDocs search plugin (own search box js/legal_search.js; B5 K3b)');
   assert(yml.includes('font: false'), 'mkdocs.yml must have font: false to eliminate remote font requests');
 });
 

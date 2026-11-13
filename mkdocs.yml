@@ -22,8 +22,6 @@ theme:
         icon: material/weather-sunny
         name: Chuyển sang chế độ sáng
   features:
-    - search.suggest
-    - search.highlight
     - navigation.top
     - toc.follow
     - content.tooltips
@@ -36,8 +34,9 @@ validation:
     anchors: warn
     not_found: ignore
 
-plugins:
-  - search
+# B5 (K3b, E-K3-04): tắt plugin search của MkDocs (chỉ mục 7,85 MB không dùng — ô tìm riêng ở js/legal_search.js).
+# Giữ khóa với danh sách rỗng: bỏ khóa thì MkDocs tự bật lại plugin search mặc định.
+plugins: []
 
 markdown_extensions:
   - toc:
@@ -53,7 +52,6 @@ extra_css:
   - css/legal.css
 
 extra_javascript:
-  - js/search_index.js
   - js/legal_search.js
   - js/legal_nav.js
   - js/legal_ai.js

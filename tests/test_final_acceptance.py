@@ -28,17 +28,18 @@ MKDOCS_BIN = os.path.join(PROJECT_ROOT, ".venv", "Scripts", "mkdocs.exe")
 # =============================================================================
 
 def test_clean_build_search_index_json_preserved():
-    """Verify site/search/search_index.json exists, is valid JSON, and is at most 10 MB."""
-    index_path = os.path.join(PROJECT_ROOT, "site", "search", "search_index.json")
-    assert os.path.exists(index_path), f"search_index.json missing at {index_path}"
+    """Verify site/js/search_index.js (the only search index — MkDocs search plugin off, B5 K3b E-K3-04) is a valid
+    index and is at most 10 MB; site/search/search_index.json is not built any more."""
+    index_path = os.path.join(PROJECT_ROOT, "site", "js", "search_index.js")
+    assert os.path.exists(index_path) and not os.path.exists(os.path.join(PROJECT_ROOT, "site", "search", "search_index.json")), f"search_index.js missing at {index_path} or MkDocs search_index.json still built"
 
     size = os.path.getsize(index_path)
-    assert 1_500_000 < size <= 10_000_000, f"search_index.json size {size} bytes outside 1.5–10 MB (ngưỡng B5, anh Dũng chốt L6b)"
+    assert 1_500_000 < size <= 10_000_000, f"search_index.js size {size} bytes outside 1.5–10 MB (ngưỡng B5, anh Dũng chốt L6b)"
 
     with open(index_path, "r", encoding="utf-8") as f:
-        data = json.load(f)
+        data = json.loads(f.read().removeprefix("window.__SEARCH_INDEX__ = ").rstrip().removesuffix(";"))
 
-    assert "docs" in data, "search_index.json missing 'docs' key"
+    assert "docs" in data, "search_index.js missing 'docs' key"
     assert len(data["docs"]) >= 200, f"Expected >= 200 indexed documents, got {len(data['docs'])}"
 
 
@@ -75,7 +76,7 @@ def test_mkdocs_offline_configuration():
 
     assert "use_directory_urls: false" in content, "mkdocs.yml must have use_directory_urls: false"
     assert "font: false" in content, "mkdocs.yml must disable remote fonts (font: false)"
-    assert "search" in content, "mkdocs.yml must enable search plugin"
+    assert "plugins: []" in content, "mkdocs.yml must disable the MkDocs search plugin (own search box js/legal_search.js; B5 K3b)"
 
 
 # =============================================================================

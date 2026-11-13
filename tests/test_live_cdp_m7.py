@@ -169,6 +169,10 @@ def test_live_document(d):
             };
         })()
         """
+        # B5 (K3b): chỉ mục ô tìm nạp khi mở ô — mở ô như người dùng rồi chờ nạp xong trước khi gõ
+        eval_js(ws, "document.querySelector('#legal-search-btn').click(); true", 91)
+        assert wait_until(lambda e: eval_js(ws, e, 92), "!!window.__SEARCH_INDEX__", timeout=20), \
+            "search index was not loaded after opening the search box"
         s_res = eval_js(ws, search_script, 2)
         print("Search Modal Result:", json.dumps(s_res, indent=2))
         assert s_res["isOpen"] is True, "Search modal must open on click"

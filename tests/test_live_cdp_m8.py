@@ -354,6 +354,9 @@ def test_2_modal_opens_on_click(live):
 # ── Test 3: Search Query Execution & Document Grouping ────────────────
 def test_3_search_grouping(live):
     ws = live.ws
+    # B5 (K3b): bước 2 đã mở ô tìm → chỉ mục bắt đầu nạp; chờ nạp xong trước khi gõ
+    assert wait_until(lambda e: eval_js(ws, e, 30), "!!window.__SEARCH_INDEX__", timeout=20), \
+        "search index was not loaded after opening the search box"
     res_search = eval_js(ws, EVAL_SCRIPT_SEARCH, 3)
     print("\n[Test 3] Search Query Execution & Document Grouping:")
     print(json.dumps(res_search, indent=2))
