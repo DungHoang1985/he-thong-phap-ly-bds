@@ -648,6 +648,8 @@ CONG_CU_MOI = {
     "scripts/do_dieu_dich.py": "tests/test_do_dieu_dich.py",
     # K2: nhóm kiểm thử mở trình duyệt (C6 mới, E-K2-01)
     "scripts/nhom_trinh_duyet.py": "tests/test_nhom_trinh_duyet.py",
+    # K4: máy chủ MCP tra cứu (tim_dieu, tra_cuu) — kiểm thử ngang hàng với công cụ dòng lệnh, có đột biến
+    "scripts/may_chu_mcp.py": "tests/test_may_chu_mcp.py",
 }
 TEP_CA_A4 = "tests/ca_tai_ngay_a4.json"
 TEP_KHOA_A4 = "tests/ca_tai_ngay_a4_khoa.json"

@@ -19,6 +19,7 @@ Nhắc khi ngay_kiem_tra của thẻ (văn bản của nút và văn bản sửa
 Dùng:
   python scripts/tra_cuu.py --tai-ngay 2026-11-03 L31-2024-QH15::D251::K2
   python scripts/tra_cuu.py --tai-ngay 2026-11-03 L31-2024-QH15::D251::K2 --chu      (kèm chữ đã ghép)
+  python scripts/tra_cuu.py --tai-ngay 2026-11-03 L31-2024-QH15::D251 L31-2024-QH15::D252 --chu   (nhiều mã một lượt)
   python scripts/tra_cuu.py --kiem-ca tests/ca_tai_ngay_b3.json --khoa tests/ca_tai_ngay_b3_khoa.json
 """
 
@@ -230,6 +231,22 @@ def tai_ngay(ma: str, ngay: str | date, cay: CayNut, hang: list[dict[str, Any]],
     return ra
 
 
+def tra_nhieu(cac_ma: list[str], ngay: str | date, cay: CayNut, hang: list[dict[str, Any]],
+              cac_the: dict[str, dict[str, Any]], hom_nay: date | None = None,
+              kem_chu: bool = False) -> list[dict[str, Any]]:
+    """Tra nhiều nút một lượt tại cùng ngày X (K4, rà soát kiến trúc 12/11/2026 mục 3.3): mỗi mã một kết quả của
+    `tai_ngay`, đúng thứ tự đưa vào. Mã sai dạng hoặc doc_id sai quy tắc → mục {"nut", "loi"} của riêng mã đó, các mã
+    khác vẫn tra (một mã gõ nhầm không làm mất cả lượt). Ngày sai thì ném ValueError cho cả lượt."""
+    x = ngay if isinstance(ngay, date) else date.fromisoformat(str(ngay))
+    ra: list[dict[str, Any]] = []
+    for ma in cac_ma:
+        try:
+            ra.append(tai_ngay(ma, x, cay, hang, cac_the, hom_nay, kem_chu))
+        except (LoiTraCuu, ValueError) as exc:
+            ra.append({"nut": ma, "loi": str(exc)})
+    return ra
+
+
 # ------------------------------------------------------------------ ca "tại ngày X" khóa băm (B3)
 
 def so_dap_an(dap_an: dict[str, Any], may: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
@@ -312,7 +329,7 @@ def nap_mac_dinh(kho_vbpl: Path | None = None) -> tuple[CayNut, list[dict[str, A
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Tra nút tại ngày X theo bảng sửa đổi cấp điều khoản (in JSON)")
-    ap.add_argument("ma_nut", nargs="?")
+    ap.add_argument("ma_nut", nargs="*", help="một hoặc nhiều mã nút; nhiều mã thì in một danh sách JSON")
     ap.add_argument("--tai-ngay", help="ngày X, dạng YYYY-MM-DD")
     ap.add_argument("--chu", action="store_true", help="kèm chữ nguyên văn và chữ các nút sửa (bản ghép, không lưu)")
     ap.add_argument("--hom-nay", help="ngày dùng để nhắc ngay_kiem_tra (mặc định hôm nay)")
@@ -336,8 +353,13 @@ def main() -> int:
         if not (a.ma_nut and a.tai_ngay):
             ap.error("cần mã nút và --tai-ngay, hoặc --kiem-ca và --khoa")
         hom_nay = date.fromisoformat(a.hom_nay) if a.hom_nay else None
-        print(json.dumps(tai_ngay(a.ma_nut, a.tai_ngay, cay, hang, cac_the, hom_nay, a.chu), ensure_ascii=False, indent=2))
-        return 0
+        if len(a.ma_nut) == 1:  # một mã: đầu ra như trước nay (một đối tượng; lỗi ra đầu ra lỗi, mã thoát 2)
+            print(json.dumps(tai_ngay(a.ma_nut[0], a.tai_ngay, cay, hang, cac_the, hom_nay, a.chu),
+                             ensure_ascii=False, indent=2))
+            return 0
+        kq = tra_nhieu(a.ma_nut, a.tai_ngay, cay, hang, cac_the, hom_nay, a.chu)
+        print(json.dumps(kq, ensure_ascii=False, indent=2))
+        return 2 if any("loi" in r for r in kq) else 0
     except (LoiTraCuu, ValueError) as exc:
         print(json.dumps({"loi": str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 2
