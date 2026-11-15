@@ -19,6 +19,10 @@ thăm dò `server/discover` của bản giao thức mới hơn — nhận lỗi 
 Dữ liệu sống: trước mỗi lượt gọi công cụ, máy chủ so "dấu vết" (giờ sửa và cỡ) của mọi tệp nguồn; đổi thì nạp lại.
 Tệp đang được ghi (đang dựng lại, đang chạy cổng), nạp hỏng, hoặc kho ngữ liệu trên đĩa thiếu văn bản so với danh mục
 → giữ bản đã nạp và ghi cảnh báo vào kết quả; chưa có bản nào thì công cụ báo LỖI (không trả "không tìm thấy").
+Cũng giữ bản đã nạp (rà soát mã K4 ngày 15/11/2026, P1 và P2) khi bản trên đĩa kém bản đang giữ: thư viện (thẻ, bảng
+sửa đổi) đọc hỏng mà bản đang giữ thì đọc được; hoặc bộ tài liệu trên đĩa không còn là bộ mà citations.json được dựng
+từ đó (so SHA-256 từng tệp với metadata.tai_lieu_nguon do citation_engine.py ghi) — đường ống đã nạp lại tài liệu
+nhưng chưa dựng lại dẫn chiếu. Chưa có bản nào thì vẫn nạp bản đó và nhắc bằng cảnh báo ở mọi lượt gọi.
 
 Trần đầu ra: chữ của nút không bao giờ bị cắt ngầm. Phần chữ không vừa một lượt được thay bằng mục `…_bi_luoc` nói rõ
 số ký tự và cách đọc tiếp (tham số `trang`, hoặc tra từng nút con).
@@ -133,7 +137,27 @@ def nap_that(goc: Path = ROOT) -> tuple[tim_dieu.KhoTim, dict[str, Any]]:
     kho = tim_dieu.nap(Path(goc), kho_vbpl)
     dc = json.loads((Path(goc) / "data" / "citations" / "citations.json").read_text(encoding="utf-8"))
     md = dc.get("metadata") if isinstance(dc, dict) else None
-    return kho, {"ngay_tra_dung": str((md or {}).get("ngay_tra") or "")}
+    thong_tin = {"ngay_tra_dung": str((md or {}).get("ngay_tra") or "")}
+    do_dang = lech_tai_lieu(Path(goc) / "data" / "documents", md)
+    if do_dang:
+        thong_tin["do_dang"] = do_dang
+    return kho, thong_tin
+
+
+def lech_tai_lieu(thu_muc: Path, metadata: Any, toi_da: int = 6) -> str:
+    """"" khi bộ tài liệu trên đĩa đúng là bộ mà citations.json được dựng từ đó (SHA-256 từng tệp khớp bảng
+    metadata.tai_lieu_nguon do citation_engine.py ghi), hoặc khi citations.json chưa có bảng đó (bản dựng trước ngày
+    15/11/2026). Ngược lại: một câu nêu các tệp lệch (đổi, thêm, mất) — dấu hiệu đường ống đang chạy giữa chừng."""
+    nguon = metadata.get("tai_lieu_nguon") if isinstance(metadata, dict) else None
+    if not isinstance(nguon, dict):
+        return ""
+    tren_dia = tra_cuu.bam_tai_lieu(thu_muc)
+    lech = sorted(t for t in set(nguon) | set(tren_dia) if nguon.get(t) != tren_dia.get(t))
+    if not lech:
+        return ""
+    return ("tài liệu trên đĩa khác bộ tài liệu mà dẫn chiếu (citations.json) được dựng từ đó: " + ", ".join(lech[:toi_da])
+            + (f" và {len(lech) - toi_da} tệp nữa" if len(lech) > toi_da else "")
+            + " — đường ống đang dựng dở hoặc đã dừng giữa chừng")
 
 
 def lech_danh_muc(kho: tim_dieu.KhoTim) -> tuple[list[str], list[str]]:
@@ -190,6 +214,10 @@ class KhoSong:
             if thua:
                 canh_bao.append("Kho ngữ liệu có văn bản mà danh mục chưa ghi nhận: " + ", ".join(thua)
                                 + " — tên các văn bản này không được nhận ra trong câu hỏi; sinh lại danh mục.")
+            if self.thong_tin.get("do_dang"):
+                canh_bao.append(f"Bản dữ liệu đang dùng được nạp lúc dữ liệu còn dở ({self.thong_tin['do_dang']}): "
+                                "«Dẫn chiếu tới», «Được dẫn chiếu» có thể thiếu hoặc theo bản cũ; chờ lượt dựng xong "
+                                "(hoặc chạy lại đường ống) rồi gọi lại.")
             if getattr(self.kho, "loi_hieu_luc", ""):
                 canh_bao.append(f"Thư viện (thẻ văn bản, bảng sửa đổi) không nạp được: {self.kho.loi_hieu_luc} — mọi "
                                 f"tình trạng hiệu lực ghi {tra_cuu.CHUA_DU}; kiểm biến THU_VIEN_VBPL.")
@@ -212,6 +240,12 @@ class KhoSong:
         thieu, _ = lech_danh_muc(kho)
         if thieu and self.kho is not None:
             return "kho ngữ liệu trên đĩa thiếu văn bản so với danh mục (" + ", ".join(thieu) + ")"
+        if self.kho is not None:  # bản trên đĩa kém bản đang giữ thì không thay (P1, P2); cùng kém thì lấy bản mới
+            if thong_tin.get("do_dang") and not self.thong_tin.get("do_dang"):
+                return str(thong_tin["do_dang"])
+            loi_tv = getattr(kho, "loi_hieu_luc", "")
+            if loi_tv and not getattr(self.kho, "loi_hieu_luc", ""):
+                return f"thư viện (thẻ văn bản, bảng sửa đổi) không nạp được — {loi_tv}"
         self.kho, self.thong_tin, self.dv = kho, dict(thong_tin), dv
         self.dv_hong, self.ly_do_hong = None, ""
         self.luc_nap = self._dong_ho().strftime("%H:%M:%S ngày %d/%m/%Y")

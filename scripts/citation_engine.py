@@ -183,6 +183,9 @@ class CitationEngine:
         self.all_nodes: dict[str, dict[str, Any]] = {}  # canonical_id -> node info
         self.dieu_sua_doi: set[str] = set()  # mã Điều sửa đổi đúng một văn bản có tên
         self.can_cu: dict[str, str] = {}  # doc_id -> các dòng "Căn cứ ..." ở đầu văn bản
+        # tên tệp data/documents -> SHA-256 của đúng những byte đã đọc; ghi vào citations.json để nơi dùng (máy chủ MCP)
+        # nhận ra bộ tài liệu trên đĩa không còn là bộ mà dẫn chiếu được dựng từ đó (đường ống đang chạy giữa chừng)
+        self.tai_lieu_nguon: dict[str, str] = {}
 
         # Whitelists and safety lists from config
         self.followers_close: set[str] = set()
@@ -262,8 +265,9 @@ class CitationEngine:
         # 4. Load Canonical Documents and index all valid node IDs
         if self.docs_dir.exists():
             for doc_path in sorted(self.docs_dir.glob("*.json")):
-                with open(doc_path, "r", encoding="utf-8") as f:
-                    doc_data = json.load(f)
+                du_lieu = doc_path.read_bytes()
+                self.tai_lieu_nguon[doc_path.name] = hashlib.sha256(du_lieu).hexdigest()
+                doc_data = json.loads(du_lieu.decode("utf-8"))
                 d_id = doc_data.get("doc_id") or doc_data.get("document_id")
                 if not d_id:
                     continue
@@ -1449,6 +1453,7 @@ class CitationEngine:
                 "ngay_tra": self.ngay_tra,
                 "nguon_ngay_tra": self.nguon_ngay_tra,
                 "so_dan_chieu_theo_ngay_tra": sum(1 for c in citations if c.get("ngay_ap_dung")),
+                "tai_lieu_nguon": dict(sorted(self.tai_lieu_nguon.items())),
                 "total_citations": len(citations),
                 "by_status": {
                     "VALIDATED": sum(1 for c in citations if c.get("status") == "VALIDATED"),

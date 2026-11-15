@@ -122,6 +122,13 @@ class CayNut:
         return "\n".join(dong)
 
 
+def bam_tai_lieu(thu_muc: Path = ROOT / "data" / "documents") -> dict[str, str]:
+    """Tên tệp → SHA-256 của từng tệp tài liệu (data/documents/*.json). citation_engine.py ghi bảng này vào
+    citations.json (metadata.tai_lieu_nguon) theo đúng những byte nó đọc; so bảng đó với bảng tính lại trên đĩa thì
+    biết dẫn chiếu có được dựng từ đúng bộ tài liệu đang có hay không (máy chủ MCP, rà soát mã K4 ngày 15/11/2026, P2)."""
+    return {f.name: hieu_luc.sha256_tep(f) for f in sorted(Path(thu_muc).glob("*.json"))}
+
+
 def cac_tep_bang(kho_vbpl: Path) -> list[Path]:
     return sorted(Path(kho_vbpl).glob("*/1-qppl/*/sua-doi.yaml"))
 

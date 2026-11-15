@@ -995,3 +995,126 @@ def test_may_chu_da_dang_ky_kiem_thu_dot_bien_va_chi_dung_thu_vien_chuan():
     nhap = sorted({d.split()[1].split(".")[0] for d in ma.splitlines() if d.startswith(("import ", "from "))})
     assert nhap == ["__future__", "argparse", "datetime", "json", "os", "pathlib", "re", "sys", "threading", "thu_vien",
                     "tim_dieu", "time", "tra_cuu", "typing"]
+
+
+# ------------------------------------------------------------------ rà soát mã K4 (15/11/2026): P1, P2, P8
+
+def ghi_dau_tai_lieu(goc: Path) -> None:
+    """Như công đoạn dẫn chiếu của đường ống (citation_engine.save_artifacts): ghi vào citations.json mã băm của bộ
+    tài liệu mà dẫn chiếu được dựng từ đó."""
+    tep = goc / "data" / "citations" / "citations.json"
+    dc = json.loads(tep.read_text(encoding="utf-8"))
+    dc["metadata"]["tai_lieu_nguon"] = tra_cuu.bam_tai_lieu(goc / "data" / "documents")
+    tep.write_text(json.dumps(dc, ensure_ascii=False), encoding="utf-8")
+
+
+def dong_canh_bao(kq) -> list[str]:
+    return [d for d in kq["content"][0]["text"].splitlines() if d.startswith("⚠")]
+
+
+def test_dot_bien_thu_vien_hong_khi_nap_lai_thi_giu_ban_tot_kem_canh_bao(goc):
+    """P1: đang có bản tốt mà lần nạp lại đọc thư viện hỏng (một thẻ đang sửa dở) → giữ bản tốt, ghi cảnh báo; không
+    được đổi sang bản mà mọi tình trạng ghi CHƯA ĐỦ CƠ SỞ."""
+    tt = {"dv": 1, "hong": ""}
+    ks = mc.KhoSong(lambda: nap_gia(goc, thu_vien_hong=tt["hong"]), lambda: tt["dv"], cho=0, ngu=lambda s: None)
+    may = mc.MayChu(ks, hom_nay=lambda: HOM_NAY)
+    tot = chinh(goi(may, "tim_dieu", cau_hoi=["giấy chứng nhận khai thác"], tai_ngay=NGAY))
+    assert tra_cuu.CHUA_DU not in tot
+    tt["dv"], tt["hong"] = 2, "LoiThuVien: Thẻ đang sửa dở"
+    tra = goi(may, "tra_cuu", ma_nut=[f"{A}::D2"], tai_ngay=NGAY)
+    assert json.loads(chinh(tra))["ket_qua"][0]["tinh_trang_van_ban"] == "còn hiệu lực", "bản tốt phải được giữ"
+    cb = dong_canh_bao(tra)
+    assert len(cb) == 1 and "chưa nạp lại được" in cb[0] and "thư viện" in cb[0] and "Thẻ đang sửa dở" in cb[0]
+    tim = goi(may, "tim_dieu", cau_hoi=["giấy chứng nhận khai thác"], tai_ngay=NGAY)
+    assert chinh(tim) == tot and len(dong_canh_bao(tim)) == 1
+    assert ks.so_lan_nap == 1
+    tt["dv"], tt["hong"] = 3, ""  # thư viện đọc lại được: nạp bản mới, hết cảnh báo
+    assert dong_canh_bao(goi(may, "tra_cuu", ma_nut=[f"{A}::D2"], tai_ngay=NGAY)) == [] and ks.so_lan_nap == 2
+
+
+def test_ban_dang_giu_cung_thieu_thu_vien_thi_van_nhan_ban_moi(goc):
+    """Bản đang giữ đã thiếu thư viện (không có bản tốt để giữ): dữ liệu đổi thì nạp bản mới, cảnh báo như cũ."""
+    tt = {"dv": 1}
+    ks = mc.KhoSong(lambda: nap_gia(goc, thu_vien_hong="LoiThuVien: Không thấy thư viện"), lambda: tt["dv"], cho=0,
+                    ngu=lambda s: None)
+    assert any("Thư viện (thẻ văn bản, bảng sửa đổi) không nạp được" in c for c in ks.lay()[1])
+    tt["dv"] = 2
+    cb = ks.lay()[1]
+    assert ks.so_lan_nap == 2 and len(cb) == 1 and "Thư viện (thẻ văn bản, bảng sửa đổi) không nạp được" in cb[0]
+
+
+def test_lech_tai_lieu_neu_tep_doi_them_mat_va_bo_qua_ban_dung_chua_ghi_ma_bam(goc):
+    td = goc / "data" / "documents"
+    nguon = tra_cuu.bam_tai_lieu(td)
+    assert set(nguon) == {f"{A}.json", f"{B}.json", f"{C}.json"} and all(len(v) == 64 for v in nguon.values())
+    assert mc.lech_tai_lieu(td, {"tai_lieu_nguon": nguon}) == ""
+    assert mc.lech_tai_lieu(td, {}) == "" and mc.lech_tai_lieu(td, None) == "", "bản dựng cũ chưa ghi mã băm: không báo"
+    them = mc.lech_tai_lieu(td, {"tai_lieu_nguon": {k: v for k, v in nguon.items() if k != f"{C}.json"}})
+    assert f"{C}.json" in them and f"{A}.json" not in them and "citations.json" in them
+    mat = mc.lech_tai_lieu(td, {"tai_lieu_nguon": {**nguon, "L5-2026-QH16.json": "0" * 64}})
+    assert "L5-2026-QH16.json" in mat and f"{A}.json" not in mat
+    (td / f"{A}.json").write_text((td / f"{A}.json").read_text(encoding="utf-8") + " ", encoding="utf-8")
+    doi = mc.lech_tai_lieu(td, {"tai_lieu_nguon": nguon})
+    assert f"{A}.json" in doi and f"{B}.json" not in doi
+    nhieu = mc.lech_tai_lieu(td, {"tai_lieu_nguon": {f"L{i}-2020-QH14.json": "0" * 64 for i in range(1, 12)}})
+    assert "tệp nữa" in nhieu
+
+
+def test_chua_co_ban_nao_ma_tai_lieu_lech_dan_chieu_thi_nap_kem_canh_bao_moi_luot(goc):
+    """Phiên mở đúng lúc đường ống chạy giữa chừng: chưa có bản nào để giữ → nạp bản trên đĩa, nhắc ở MỌI lượt gọi."""
+    ghi_dau_tai_lieu(goc)
+    tep = goc / "data" / "documents" / f"{A}.json"
+    tep.write_text(tep.read_text(encoding="utf-8") + " ", encoding="utf-8")
+    ks = mc.KhoSong(lambda: mc.nap_that(goc), lambda: mc.dau_vet_tep(goc), cho=0, ngu=lambda s: None)
+    for _ in range(2):
+        kho, cb, thong_tin = ks.lay()
+        assert kho.cay.co(f"{A}::D1") and len(cb) == 1 and "còn dở" in cb[0] and f"{A}.json" in cb[0]
+        assert f"{A}.json" in thong_tin["do_dang"]
+    assert ks.so_lan_nap == 1
+    ghi_dau_tai_lieu(goc)  # công đoạn dẫn chiếu chạy xong
+    assert ks.lay()[1] == [] and ks.so_lan_nap == 2 and "do_dang" not in ks.lay()[2]
+
+
+def test_dot_bien_may_chu_that_goc_tam_nap_lai_khi_tep_doi_va_giu_ban_cu_khi_duong_ong_dung_do(tmp_path):
+    """P2, P8: máy chủ thật qua ống với bộ nạp thật và dấu vết thật trên một gốc dữ liệu tạm (--goc). Tài liệu đã ghi
+    lại mà dẫn chiếu chưa dựng lại (giữa hai công đoạn của đường ống) → giữ bản cũ kèm cảnh báo; dẫn chiếu dựng xong
+    → nạp lại, kết quả đổi; tệp ghi dở → giữ bản cũ."""
+    goc = ghi_goc_gia(tmp_path / "goc")
+    ghi_dau_tai_lieu(goc)
+    k = Khach(tmp_path / "chay", lenh=[sys.executable, "-B", str(SCRIPTS / "may_chu_mcp.py"), "--goc", str(goc)])
+    try:
+        k.bat_tay()
+
+        def doc() -> tuple[str, list[str]]:
+            kq = k.goi("tra_cuu", ma_nut=[f"{A}::D2::K1"], tai_ngay=NGAY)
+            return json.loads(chinh(kq))["ket_qua"][0]["ban_ghep"]["nguyen_van"].splitlines()[0], dong_canh_bao(kq)
+
+        assert doc() == ("1. Ủy ban hòa giải cấp giấy chứng nhận khai thác.", [])
+        tep = goc / "data" / "documents" / f"{A}.json"
+        goc_chu = tep.read_text(encoding="utf-8")
+        tep.write_text(goc_chu.replace("Ủy ban hòa giải", "Sở lâm nghiệp"), encoding="utf-8")  # công đoạn nạp tài liệu
+        chu, cb = doc()
+        assert chu == "1. Ủy ban hòa giải cấp giấy chứng nhận khai thác.", "chưa dựng lại dẫn chiếu thì chưa đổi bản"
+        assert len(cb) == 1 and "chưa nạp lại được" in cb[0] and f"{A}.json" in cb[0] and "citations.json" in cb[0]
+        ghi_dau_tai_lieu(goc)  # công đoạn dẫn chiếu xong
+        assert doc() == ("1. Sở lâm nghiệp cấp giấy chứng nhận khai thác.", [])
+        tep.write_text(goc_chu[: len(goc_chu) // 2], encoding="utf-8")  # tệp đang ghi dở
+        chu, cb = doc()
+        assert chu == "1. Sở lâm nghiệp cấp giấy chứng nhận khai thác." and len(cb) == 1 and "nạp hỏng" in cb[0]
+        tep.write_text(goc_chu, encoding="utf-8")
+        ghi_dau_tai_lieu(goc)
+        assert doc() == ("1. Ủy ban hòa giải cấp giấy chứng nhận khai thác.", [])
+        assert k.nhat_ky().count("nạp dữ liệu lần ") == 3
+        assert k.dong_lai() == 0
+    finally:
+        k.dong_lai()
+
+
+def test_dan_chieu_cua_kho_that_ghi_dung_ma_bam_bo_tai_lieu_dang_co():
+    """Đường ống thật: citations.json ghi mã băm của đúng bộ tài liệu trên đĩa — thiếu bảng này thì phép kiểm P2 của máy
+    chủ lặng lẽ không chạy; lệch thì máy chủ coi dữ liệu là dở."""
+    md = json.loads((ROOT / "data" / "citations" / "citations.json").read_text(encoding="utf-8"))["metadata"]
+    tren_dia = tra_cuu.bam_tai_lieu(ROOT / "data" / "documents")
+    assert md["tai_lieu_nguon"] == tren_dia and len(tren_dia) >= 18
+    assert mc.lech_tai_lieu(ROOT / "data" / "documents", md) == ""
+    assert "do_dang" not in mc.nap_that(ROOT)[1]
