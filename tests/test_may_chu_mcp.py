@@ -840,7 +840,7 @@ def test_tra_cuu_nhieu_nut_that_qua_may_chu_bang_goi_ham(khach, kho_that):
 
 def test_phu_luc_dai_nhat_doc_du_tung_trang_qua_may_chu(khach, kho_that):
     ma = "TT55-2026-BTC::PL-I"
-    day_du = kho_that.cay.chu(ma)
+    day_du = kho_that.cay.chu(ma, True)
     assert len(day_du) > 5 * mc.TRAN_CHU
     r = json.loads(chinh(khach.goi("tra_cuu", ma_nut=[ma], tai_ngay="2026-11-14")))["ket_qua"][0]
     bo = r["ban_ghep"]["nguyen_van_bi_luoc"]
@@ -864,7 +864,7 @@ def test_khong_nut_nao_cua_kho_that_bi_cat_ngam_hay_vuot_tran(kho_that):
         chu = mc.cong_cu_tra_cuu(kho_that, {"ma_nut": [m], "tai_ngay": "2026-11-14"}, HOM_NAY)
         assert len(chu) <= mc.TRAN_TONG, m
         bg = json.loads(chu)["ket_qua"][0]["ban_ghep"]
-        day_du = kho_that.cay.chu(m)
+        day_du = kho_that.cay.chu(m, True)
         if "nguyen_van" in bg:
             assert bg["nguyen_van"] == day_du and "nguyen_van_bi_luoc" not in bg, m
             du += 1
@@ -896,10 +896,10 @@ def test_luot_tra_nhieu_dieu_that_khong_vuot_tran_va_ghi_ro_phan_luoc(kho_that):
         for r in kq:
             bg = r["ban_ghep"]
             if "nguyen_van" in bg:
-                assert bg["nguyen_van"] == kho_that.cay.chu(r["nut"])
+                assert bg["nguyen_van"] == kho_that.cay.chu(r["nut"], True)
                 tong += len(bg["nguyen_van"])
             else:
-                assert bg["nguyen_van_bi_luoc"]["so_ky_tu"] == len(kho_that.cay.chu(r["nut"]))
+                assert bg["nguyen_van_bi_luoc"]["so_ky_tu"] == len(kho_that.cay.chu(r["nut"], True))
                 co_luoc += 1
         assert tong <= mc.TRAN_CHU
     assert co_luoc > 0, "bộ thử phải có lượt chạm trần"
@@ -1118,3 +1118,62 @@ def test_dan_chieu_cua_kho_that_ghi_dung_ma_bam_bo_tai_lieu_dang_co():
     assert md["tai_lieu_nguon"] == tren_dia and len(tren_dia) >= 18
     assert mc.lech_tai_lieu(ROOT / "data" / "documents", md) == ""
     assert "do_dang" not in mc.nap_that(ROOT)[1]
+
+
+# ------------------------------------------------------------------ K5: các điểm nhỏ của rà soát mã K4 (P3–P7, P9, G2)
+
+def test_k5_p3_dong_long_qua_sau_va_ma_so_khong_huu_han_khong_lam_hong_may_chu(may):
+    ra = json.loads(may.xu_ly_dong(b"[" * 200000))
+    assert ra["error"]["code"] == -32700
+    for dong in (b'{"jsonrpc":"2.0","id":NaN,"method":"ping"}', b'{"jsonrpc":"2.0","id":Infinity,"method":"ping"}'):
+        assert json.loads(may.xu_ly_dong(dong))["error"]["code"] == -32700  # trả đúng JSON chuẩn, không chứa NaN
+    ra = may.xu_ly_dong(b'{"jsonrpc":"2.0","id":1e999,"method":"ping"}')
+    assert json.loads(ra)["error"]["code"] == -32600 and b"Infinity" not in ra
+    assert json.loads(may.xu_ly_dong(b'{"jsonrpc":"2.0","id":7,"method":"ping"}'))["id"] == 7, "máy chủ vẫn sống"
+
+
+def test_k5_p4_tham_so_tuy_chon_ghi_null_coi_nhu_khong_ghi(may):
+    mac_dinh = chinh(goi(may, "tim_dieu", cau_hoi=["giấy chứng nhận khai thác"], tai_ngay=NGAY))
+    assert chinh(goi(may, "tim_dieu", cau_hoi=["giấy chứng nhận khai thác"], tai_ngay=NGAY, so=None,
+                     toi_da_moi_van_ban=None)) == mac_dinh
+
+
+def test_k5_p5_ma_nut_thua_khoang_trang_van_tra_duoc_va_ma_lech_noi_ro_ly_do(may):
+    sach = json.loads(chinh(goi(may, "tra_cuu", ma_nut=[f"{A}::D2"], tai_ngay=NGAY)))["ket_qua"][0]
+    thua = json.loads(chinh(goi(may, "tra_cuu", ma_nut=[f"{A}::D2 \t"], tai_ngay=NGAY)))["ket_qua"][0]
+    assert sach["co_nut"] and thua == sach and thua["nut"] == f"{A}::D2"
+    lech = json.loads(chinh(goi(may, "tra_cuu", ma_nut=[f"{A}::D2999"], tai_ngay=NGAY)))["ket_qua"][0]
+    assert not lech["co_nut"] and "kiểm lại mã" in lech["ly_do"] and lech["ly_do"].startswith("nút không có trong kho ngữ liệu")
+
+
+def test_k5_p6_loi_bao_vuot_tran_goi_y_dung_dang_dang_dung(may, monkeypatch):
+    monkeypatch.setattr(mc, "TRAN_TONG", 50)
+    chu = loi(goi(may, "tim_dieu", cau_hoi=["giấy chứng nhận khai thác"], tai_ngay=NGAY))
+    assert "quá trần 50" in chu and 'dang="chu"' not in chu
+    js = loi(goi(may, "tim_dieu", cau_hoi=["giấy chứng nhận khai thác"], tai_ngay=NGAY, dang="json"))
+    assert 'dang="chu"' in js
+
+
+def test_k5_p9_danh_sach_tep_ma_chi_gom_tep_may_chu_that_su_nap():
+    assert "sinh_registry.py" not in {p.name for p in mc.tep_ma()}
+
+
+def test_k5_p7_ky_tu_khong_ghi_duoc_utf8_trong_cau_hoi_van_ra_dong_hop_le(may):
+    """Đường lùi `_dong` (ghi \\uXXXX) chạm thật: nửa cặp thay thế nằm trong CÂU HỎI, nên lặp lại ở kết quả."""
+    yeu_cau = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "tim_dieu", "arguments": {
+        "cau_hoi": ["giấy chứng nhận \ud800 khai thác"], "tai_ngay": NGAY}}}
+    ra = may.xu_ly_dong(json.dumps(yeu_cau).encode("ascii"))  # json.dumps mặc định ghi \ud800 dạng ASCII
+    assert ra.isascii() and b"\n" not in ra
+    tl = json.loads(ra)
+    assert tl["result"]["isError"] is False and "\ud800" in tl["result"]["content"][1]["text"]
+
+
+def test_k5_g2_ghi_chu_cuoi_tim_dieu_nhac_ca_cong_cu_lan_lenh(kho):
+    kq = kho.tim_nhieu(["giấy chứng nhận khai thác"], date.fromisoformat(NGAY), HOM_NAY)
+    assert "công cụ tra_cuu (hoặc lệnh tra_cuu.py --tai-ngay" in kq["ghi_chu"]
+
+
+def test_k5_tim_dieu_dong_lenh_thieu_tai_ngay_thi_bao_cach_dung_khong_tu_lay_hom_nay(tmp_path):
+    p = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / "tim_dieu.py"), "Điều 79 Luật Đất đai"],
+                       capture_output=True, text=True, encoding="utf-8", cwd=tmp_path, timeout=60)
+    assert p.returncode == 2 and "--tai-ngay" in p.stderr and p.stdout == ""

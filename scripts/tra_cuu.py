@@ -97,8 +97,10 @@ class CayNut:
             hang.extend(self.con.get(m, []))
         return ra
 
-    def chu(self, ma: str) -> str:
-        """Chữ của nút và mọi nút con, theo thứ tự văn bản (đoạn và ô bảng)."""
+    def chu(self, ma: str, bo_lap_tieu_de: bool = False) -> str:
+        """Chữ của nút và mọi nút con, theo thứ tự văn bản (đoạn và ô bảng). `bo_lap_tieu_de`: khi đoạn đầu của một nút
+        đúng là dòng tiêu đề thì bỏ một dòng (K5, G1) — chỉ bật ở chỗ TRẢ nguyên văn; bộ tìm giữ cách ghép cũ để điểm
+        xếp hạng không đổi."""
         dong: list[str] = []
 
         def khoi(bs):
@@ -110,9 +112,12 @@ class CayNut:
                         khoi(o.get("blocks"))
 
         def di(n):
+            dau = len(dong)
             if n.get("title"):
                 dong.append(str(n["title"]))
             khoi(n.get("blocks"))
+            if bo_lap_tieu_de and n.get("title") and len(dong) > dau + 1 and dong[dau + 1] == dong[dau]:
+                del dong[dau]
             for c in n.get("children") or []:
                 if isinstance(c, dict) and "type" in c:
                     di(c)
@@ -201,6 +206,8 @@ def tai_ngay(ma: str, ngay: str | date, cay: CayNut, hang: list[dict[str, Any]],
 
     if not co_nut:
         kq, ly_do = CHUA_DU, "nút không có trong kho ngữ liệu"
+        if any(k.startswith(did + "::") for k in cay.nut):  # K5, P5: phân biệt mã gõ lệch với văn bản chưa nạp
+            ly_do += " (văn bản này có trong kho ngữ liệu nhưng không có nút mã này — kiểm lại mã)"
     elif vb["tinh_trang"] == CHUA_DU:
         kq, ly_do = CHUA_DU, f"tình trạng văn bản chưa đủ cơ sở ({vb.get('ly_do', '')})"
     elif vb["tinh_trang"] == "chưa hiệu lực":
@@ -230,10 +237,10 @@ def tai_ngay(ma: str, ngay: str | date, cay: CayNut, hang: list[dict[str, Any]],
     if kem_chu and co_nut:
         ra["ban_ghep"] = {
             "ghi_chu": "ghép khi tra, không lưu; nội dung sửa nằm ở chữ của nút sửa (câu dẫn và đoạn trong ngoặc kép)",
-            "nguyen_van": cay.chu(ma),
+            "nguyen_van": cay.chu(ma, True),
             "sua_doi_da_ap_dung": [{"nut": h["nut"], "hanh_dong": h["hanh_dong"], "nut_moi": h["nut_moi"],
                                     "ngay_hieu_luc": h["ngay_hieu_luc"].isoformat(), "ghi_chu": h["ghi_chu"],
-                                    "chu_nut_moi": cay.chu(h["nut_moi"]) if h["nut_moi"] else ""}
+                                    "chu_nut_moi": cay.chu(h["nut_moi"], True) if h["nut_moi"] else ""}
                                    for h, _ in sorted(ap_dung, key=lambda p: (p[0]["ngay_hieu_luc"], p[0]["nut"]))]}
     return ra
 

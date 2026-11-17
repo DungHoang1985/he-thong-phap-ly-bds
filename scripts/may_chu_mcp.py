@@ -72,6 +72,11 @@ KHONG_PHAI_KHONG_TIM_THAY = ("Đây là lỗi của máy chủ tra cứu hoặc 
                              "kết luận «Chưa đủ cơ sở» từ lỗi này.")
 
 
+def _tu_choi_hang(ten: str) -> Any:
+    """NaN, Infinity, -Infinity không phải JSON chuẩn: coi là lỗi phân tích (K5, P3)."""
+    raise ValueError(f"hằng số không phải JSON: {ten}")
+
+
 class LoiCongCu(Exception):
     """Lỗi của một lượt gọi công cụ (đầu vào sai, chưa nạp được dữ liệu) — trả cho mô hình dạng isError, không làm
     hỏng kết nối."""
@@ -92,8 +97,7 @@ def nhat_ky(*phan: Any) -> None:
 def tep_ma() -> list[Path]:
     """Các tệp mã mà kết quả phụ thuộc — đổi sau khi máy chủ khởi động thì máy chủ vẫn chạy mã cũ (phải khởi động lại)."""
     thu_muc = Path(__file__).resolve().parent
-    return [thu_muc / t for t in ("may_chu_mcp.py", "tim_dieu.py", "tra_cuu.py", "hieu_luc.py", "thu_vien.py", "ids.py",
-                                  "sinh_registry.py")]
+    return [thu_muc / t for t in ("may_chu_mcp.py", "tim_dieu.py", "tra_cuu.py", "hieu_luc.py", "thu_vien.py", "ids.py")]
 
 
 def _dau_vet(cac_tep: list[Path]) -> list[tuple[str, int | None, int | None]]:
@@ -284,7 +288,8 @@ def _danh_sach(doi_so: dict[str, Any], khoa: str, toi_da: int, vi_du: str) -> li
 
 
 def _so_nguyen(doi_so: dict[str, Any], khoa: str, mac_dinh: int | None, toi_da: int) -> int | None:
-    v = doi_so.get(khoa, mac_dinh)
+    v = doi_so.get(khoa)
+    v = mac_dinh if v is None else v  # ghi rõ là rỗng (null) thì coi như không ghi (K5, P4)
     if v is None:
         return None
     if isinstance(v, bool) or not isinstance(v, int) or not 1 <= v <= toi_da:
@@ -330,8 +335,9 @@ def cong_cu_tim_dieu(kho: Any, doi_so: dict[str, Any], hom_nay: date | None = No
         raise LoiCongCu(f"Không tìm được: {exc}.") from None
     chu = tim_dieu.in_chu(kq) if dang == "chu" else json.dumps(kq, ensure_ascii=False, separators=(",", ":"))
     if len(chu) > TRAN_TONG:
+        goi_y = "ít cách hỏi hơn, `so` nhỏ hơn" + (', hoặc dang="chu" (gọn hơn json)' if dang == "json" else "")
         raise LoiCongCu(f"Kết quả dài {len(chu)} ký tự, quá trần {TRAN_TONG} của một lượt (không cắt bớt để khỏi mất "
-                        'Điều). Gọi lại với ít cách hỏi hơn, `so` nhỏ hơn, hoặc dang="chu".')
+                        f"Điều). Gọi lại với {goi_y}.")
     return chu
 
 
@@ -352,7 +358,7 @@ def _ap_tran(ket_qua: list[dict[str, Any]], cay: tra_cuu.CayNut, tran: int) -> N
                 "so_ky_tu": len(nv), "so_trang": so_trang,
                 "cach_doc": f"gọi lại tra_cuu với ma_nut=[\"{ma}\"] và trang=1…{so_trang} (mỗi trang chỉ có chữ)"
                             + ("" if len(nv) > TRAN_CHU else ", hoặc gọi lại với ít mã nút hơn") + "; hoặc tra từng nút con",
-                "nut_con": [{"nut": c, "so_ky_tu": len(cay.chu(c))} for c in cay.con.get(ma, [])] if len(nv) > TRAN_CHU else []}
+                "nut_con": [{"nut": c, "so_ky_tu": len(cay.chu(c, True))} for c in cay.con.get(ma, [])] if len(nv) > TRAN_CHU else []}
         else:
             con -= len(nv)
         for s in bg["sua_doi_da_ap_dung"]:
@@ -383,7 +389,9 @@ def _json(ngay: date, ket_qua: list[dict[str, Any]]) -> str:
 def cong_cu_tra_cuu(kho: Any, doi_so: dict[str, Any], hom_nay: date | None = None) -> str:
     """Kết quả chính của công cụ tra_cuu: JSON {"ngay", "ket_qua": [kết quả `tra_cuu.tai_ngay` của từng mã]}."""
     _chi_khoa(doi_so, ("ma_nut", "tai_ngay", "kem_chu", "trang"))
-    ma = list(dict.fromkeys(_danh_sach(doi_so, "ma_nut", TRAN_MA_NUT, '["L31-2024-QH15::D252", "L31-2024-QH15::D79::K1"]')))
+    # cắt khoảng trắng hai đầu mã (K5, P5): «…::D252 » không được trông như một Điều không có trong kho
+    ma = list(dict.fromkeys(m.strip() for m in _danh_sach(
+        doi_so, "ma_nut", TRAN_MA_NUT, '["L31-2024-QH15::D252", "L31-2024-QH15::D79::K1"]')))
     ngay = _ngay(doi_so)
     kem_chu = doi_so.get("kem_chu", True)
     if not isinstance(kem_chu, bool):
@@ -518,8 +526,8 @@ class MayChu:
         if not dong:
             return None
         try:
-            td = json.loads(dong.decode("utf-8"))
-        except (UnicodeDecodeError, ValueError):
+            td = json.loads(dong.decode("utf-8"), parse_constant=_tu_choi_hang)
+        except (UnicodeDecodeError, ValueError, RecursionError):  # K5, P3: lồng quá sâu, NaN/Infinity
             return self._dong(self._loi(None, PARSE_ERROR, "Parse error: mỗi dòng phải là một thông điệp JSON UTF-8"))
         tl = self.xu_ly(td)
         return None if tl is None else self._dong(tl)
@@ -548,7 +556,8 @@ class MayChu:
                 self._bat_nap_truoc()
             return None
         ma_yc = td["id"]
-        if isinstance(ma_yc, bool) or not isinstance(ma_yc, (str, int, float)):
+        if isinstance(ma_yc, bool) or not isinstance(ma_yc, (str, int, float)) or (
+                isinstance(ma_yc, float) and (ma_yc != ma_yc or abs(ma_yc) == float("inf"))):
             return self._loi(None, INVALID_REQUEST, "Invalid Request: id phải là chuỗi hoặc số")
         tham_so = td.get("params")
         tham_so = {} if tham_so is None else tham_so

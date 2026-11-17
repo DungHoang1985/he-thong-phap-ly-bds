@@ -379,8 +379,8 @@ class KhoTim:
         return {"cau_hoi": cau, "ngay_tra": ngay.isoformat(),
                 "van_ban_nhan_ra": [{k: x[k] for k in ("doc_id", "nhan", "trong_kho")} for x in nhan],
                 "tu_tim": cau_tim, "tu_thong_dung_them": them, "canh_bao": canh_bao, "ket_qua": ket_qua,
-                "ghi_chu": "Công cụ chỉ tìm và xếp hạng theo chữ; đọc nguyên văn và tình trạng tại ngày "
-                           "(tra_cuu.py --tai-ngay <ngày> <mã> --chu) trước khi kết luận."}
+                "ghi_chu": "Công cụ chỉ tìm và xếp hạng theo chữ; đọc nguyên văn và tình trạng tại ngày bằng công cụ "
+                           "tra_cuu (hoặc lệnh tra_cuu.py --tai-ngay <ngày> <mã> --chu) trước khi kết luận."}
 
     def tim_nhieu(self, cac_cau: list[str], ngay: date, hom_nay: date | None = None, so: int = SO_KET_QUA,
                   toi_da_moi_van_ban: int | None = None) -> dict[str, Any]:
@@ -756,7 +756,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Tìm Điều theo câu hỏi, kèm tình trạng tại ngày, sửa đổi, dẫn chiếu")
     ap.add_argument("cau_hoi", nargs="+", help=f"câu hỏi; viết thêm các cách hỏi khác của cùng câu hỏi (tối đa "
                     f"{TOI_DA_CACH_HOI}, mỗi cách một cặp ngoặc kép) để tìm một lượt và gộp kết quả")
-    ap.add_argument("--tai-ngay", help="ngày tra, dạng YYYY-MM-DD (mặc định hôm nay)")
+    ap.add_argument("--tai-ngay", required=True, help="ngày tra, dạng YYYY-MM-DD (BẮT BUỘC: không tự lấy hôm nay)")
     ap.add_argument("--hom-nay", help="ngày dùng để nhắc ngay_kiem_tra (mặc định hôm nay)")
     ap.add_argument("--so", type=int, default=SO_KET_QUA, help=f"số Điều tối đa (mặc định {SO_KET_QUA})")
     ap.add_argument("--toi-da-moi-van-ban", type=int, default=None,
@@ -765,7 +765,7 @@ def main() -> int:
     a = ap.parse_args()
     tra_cuu.dat_dau_ra_utf8()
     try:
-        ngay = date.fromisoformat(a.tai_ngay) if a.tai_ngay else date.today()
+        ngay = date.fromisoformat(a.tai_ngay)
         hom_nay = date.fromisoformat(a.hom_nay) if a.hom_nay else None
         kho = nap(kho_vbpl=Path(os.environ["THU_VIEN_VBPL"]) if os.environ.get("THU_VIEN_VBPL") else None)
         kq = kho.tim_nhieu(a.cau_hoi, ngay, hom_nay, a.so, a.toi_da_moi_van_ban)

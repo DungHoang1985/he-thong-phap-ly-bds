@@ -151,6 +151,10 @@
     return counts;
   }
 
+  function tenTepTrang(p) {
+    return String(p || '').split('#')[0].split('?')[0].split('/').pop();
+  }
+
   function initIndex() {
     if (isIndexed) return;
     const raw = (window.__SEARCH_INDEX__ && window.__SEARCH_INDEX__.docs) || [];
@@ -158,10 +162,9 @@
       const loc = doc.location || '';
       let docId = doc.doc_id;
       if (!docId) {
-        if (loc.includes('L143')) docId = 'L143-2025-QH15';
-        else if (loc.includes('ND96')) docId = 'ND96-2026-CP';
-        else if (loc.includes('TT55')) docId = 'TT55-2026-BTC';
-        else docId = 'PORTAL';
+        // K5: mã văn bản lấy từ tên tệp trang (<mã>.html), không ghi cứng 3 văn bản của Project 7
+        const m = /(?:^|\/)([A-Za-z]+\d+-\d{4}-[A-Za-z0-9]+)\.html/.exec(loc);
+        docId = m ? m[1] : 'PORTAL';
       }
       const title = doc.title || '';
       const text = doc.text || '';
@@ -792,9 +795,7 @@
     const currentPath = (window.location && window.location.pathname) ? window.location.pathname.replace(/\\/g, '/') : '';
     const isCurrentDoc = (
       (currentPath.endsWith('/index.html') && resolvedUrl.startsWith('index.html')) ||
-      (currentPath.includes('L143-2025-QH15.html') && resolvedUrl.includes('L143-2025-QH15.html')) ||
-      (currentPath.includes('ND96-2026-CP.html') && resolvedUrl.includes('ND96-2026-CP.html')) ||
-      (currentPath.includes('TT55-2026-BTC.html') && resolvedUrl.includes('TT55-2026-BTC.html'))
+      (/\.html$/.test(tenTepTrang(currentPath)) && tenTepTrang(currentPath) === tenTepTrang(resolvedUrl))
     );
 
     if (isCurrentDoc && hashIdx !== -1) {
