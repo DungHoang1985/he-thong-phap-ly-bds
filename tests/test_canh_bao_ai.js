@@ -121,6 +121,9 @@ function makeEnv(withKey, them) {
   };
   const window = { localStorage, sessionStorage, location: { href: 'file:///x/index.html', pathname: '/x/index.html' } };
   if (them.chiMuc) window.__SEARCH_INDEX__ = them.chiMuc;
+  // K5b (E-K5-01): bộ tìm chung giả trả mọi Điều của chỉ mục giả — trợ lý không còn bộ tìm cũ để lùi
+  if (them.chiMuc) Object.assign(window, { __CHI_MUC_TIM__: {}, __TINH_TRANG__: {},
+    LoiTim: { tim: () => ({ ket_qua: them.chiMuc.docs.map((d, i) => ({ neo: d.location.split('#')[1], diem_tho: 10 - i })) }) } });
   const sandbox = { window, document, console, setTimeout, clearTimeout, globalThis: {} };
   if (them.fetch) { sandbox.fetch = them.fetch; sandbox.AbortController = AbortController; }
   sandbox.globalThis = sandbox;

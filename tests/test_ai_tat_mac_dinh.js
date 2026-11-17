@@ -130,6 +130,15 @@ const CHI_MUC = {
   ]
 };
 
+/** K5b (E-K5-01): bộ tìm chung giả (LoiTim, chỉ mục, bảng tình trạng) trả mọi Điều của CHI_MUC — trợ lý không còn
+ *  bộ tìm cũ để lùi, chưa nạp được bộ tìm thì không gọi AI. */
+function boTimGia() {
+  return {
+    __CHI_MUC_TIM__: {}, __TINH_TRANG__: {},
+    LoiTim: { tim: () => ({ ket_qua: CHI_MUC.docs.map((d, i) => ({ neo: d.location.split('#')[1], diem_tho: 10 - i })) }) }
+  };
+}
+
 /** Dựng legal_ai.js trong môi trường giả. Trả về {body, panel, window, goi, nut(), o(), cho()} */
 function bootAi(src, them) {
   them = them || {};
@@ -151,6 +160,7 @@ function bootAi(src, them) {
   };
   const window = {
     localStorage, sessionStorage, __SEARCH_INDEX__: CHI_MUC,
+    ...(them.khongBoTim ? {} : boTimGia()),
     location: { href: 'file:///D:/may-nguoi-dung/site/luat-dau-tu/X.html?highlight=cau-da-go#X-D1', pathname: '/D:/may-nguoi-dung/site/luat-dau-tu/X.html' }
   };
   const sandbox = { window, document, console, setTimeout, clearTimeout, fetch, AbortController, globalThis: {} };
@@ -268,7 +278,20 @@ async function kiemBatChuDong(src, nhaCungCap) {
   return loi;
 }
 
-/** 3. Liên kết: danh sách cho phép. */
+/** K5b (E-K5-01): chưa nạp được bộ tìm chung → đã bật AI, có khóa mà gửi vẫn 0 lần gọi mạng, hiện lời báo. */
+async function kiemThieuBoTim(src) {
+  const loi = [];
+  let r;
+  try { r = bootAi(src, { khongBoTim: true }); } catch (e) { return ['không chạy được mã: ' + e.message]; }
+  if (!batQuaGiaoDien(r, 'gemini', KHOA_MOI)) return ['không bật được AI qua giao diện'];
+  await guiCau(r, 'Điều kiện chuyển nhượng dự án đầu tư là gì?', 'nut');
+  if (r.goi.length) loi.push('chưa nạp được bộ tìm mà vẫn gọi AI ' + r.goi.length + ' lần');
+  const coBao = tatCaNut(r.panel, n => /Chưa nạp được bộ tìm/.test((n.textContent || '') + (n.innerHTML || ''))).length > 0;
+  if (!coBao) loi.push('chưa nạp được bộ tìm mà không hiện lời báo');
+  return loi;
+}
+
+/** 3.Liên kết: danh sách cho phép. */
 function kiemLienKet(src) {
   const loi = [];
   let r;
@@ -361,6 +384,12 @@ const DOT_BIEN_AI = [
   ['nguồn không qua bộ lọc', () => dotBien(AI_SRC, 'nguồn', '          src.appendChild(isSafeUrl(s && s.url)', '          src.appendChild(true')],
   ['tắt AI không xoá khóa', () => dotBien(AI_SRC, 'tắt giữ khóa', '    store.session.del(OR_KEY_STORAGE);\n    if (els.batTick)', '    if (els.batTick)')]
 ];
+// K5b (E-K5-01): trả lại đường lùi lặng lẽ (gửi AI ngữ cảnh lấy thẳng từ chỉ mục ô tìm khi chưa có bộ tìm chung)
+const DOT_BIEN_BO_TIM = [
+  ['lùi lặng lẽ khi chưa nạp bộ tìm', () => dotBien(AI_SRC, 'lùi lặng lẽ',
+    '    const hits = retrieveLoiTim(retrievalQuery, ngayHomNay(), TOP_K);',
+    '    const hits = retrieveLoiTim(retrievalQuery, ngayHomNay(), TOP_K) || getIndex().slice(0, TOP_K).map(d => ({ doc_id: d.doc_id, location: d.location, title: d.title, text: d.text }));')]
+];
 const DOT_BIEN_NAV = [
   ['lịch sử ghép HTML', () => dotBien(NAV_SRC, 'innerHTML', "      const docSpan = chu('span', entry.docId || '?', { class: 'lnh-doc' });",
     "      const docSpan = document.createElement('span'); docSpan.innerHTML = entry.docId || '?';")],
@@ -376,6 +405,12 @@ async function main() {
     const l2 = await kiemBatChuDong(AI_SRC, ncc);
     runTest('bật chủ động rồi gửi 1 lần, không Referer, khóa chỉ trong phiên, tắt thì hết gửi (' + ncc + ')',
       () => assert.deepStrictEqual(l2, [], l2.join('; ')));
+  }
+  const l5 = await kiemThieuBoTim(AI_SRC);
+  runTest('K5b: chưa nạp được bộ tìm chung thì không gọi AI, hiện lời báo', () => assert.deepStrictEqual(l5, [], l5.join('; ')));
+  for (const [ten, tao] of DOT_BIEN_BO_TIM) {
+    const loi = await kiemThieuBoTim(tao());
+    runTest('đột biến bị bắt: ' + ten, () => assert.ok(loi.length > 0, 'bộ kiểm không bắt được đột biến "' + ten + '"'));
   }
   const l3 = kiemLienKet(AI_SRC);
   runTest('liên kết trong câu trả lời và ô nguồn theo danh sách cho phép', () => assert.deepStrictEqual(l3, [], l3.join('; ')));

@@ -7,7 +7,7 @@
  *   - nhận văn bản được gọi tên trong câu hỏi (tên, tên kèm năm, số hiệu, "<loại> <số/năm>"); không nhận nhầm
  *     "Luật Đầu tư" trong "Luật Đầu tư công", không nhận luật cùng tên của năm khác, không nhận văn bản ngoài chỉ mục,
  *     không nhận cách gọi trùng ở hai văn bản; chữ "nghị định", "thông tư" trơ trọi không gợi ý văn bản nào;
- *   - "Điều N" của văn bản được gọi tên đứng trên "Điều N" của văn bản khác; văn bản được gọi tên được ưu tiên;
+ *   - (K5b, E-K5-01: thứ tự "Điều N" của văn bản được gọi tên chuyển sang tests/test_tro_ly_loi_tim.js, dữ liệu thật);
  *   - lời dặn hệ thống và lời chào liệt kê đúng các văn bản của chỉ mục; mã nguồn không còn số hiệu ghi tay.
  * Kiểm thử đột biến: mỗi bản sửa hỏng mã dưới đây phải bị bộ kiểm này bắt.
  */
@@ -86,11 +86,16 @@ function chiMucGia(vanBan) {
 function nap(src, chiMuc) {
   const module = { exports: {} };
   const sandbox = { module, console, setTimeout, clearTimeout, __SEARCH_INDEX__: chiMuc };
+  // K5b (E-K5-01): bộ tìm chung giả trả mọi mục của chỉ mục giả theo thứ tự — nhãn nguồn do buildContext, nhanVanBan
+  // sinh, không phụ thuộc bộ tìm. Thứ tự kết quả của bộ tìm thật kiểm ở tests/test_tro_ly_loi_tim.js (dữ liệu thật).
+  Object.assign(sandbox, { __CHI_MUC_TIM__: {}, __TINH_TRANG__: {},
+    LoiTim: { tim: () => ({ ket_qua: chiMuc.docs.map((d, i) => ({ neo: d.location.split('#')[1], diem_tho: 10 - i })) }) } });
   sandbox.globalThis = sandbox;
   vm.runInNewContext(src, sandbox, { filename: 'legal_ai.js' });
   return module.exports;
 }
 
+const NGAY = '2026-11-17';
 const dau = hits => hits.length ? hits[0].location.split('#')[1] : '(không có)';
 const goiY = (ai, cau) => Array.from(ai.extractQuery(cau).docHints).sort().join(',');
 
@@ -102,7 +107,7 @@ function kiem(src) {
   try { ai = nap(src, chiMucGia()); } catch (e) { return ['không nạp được mã: ' + (e && e.message)]; }
   try {
     // 1. Nhãn nguồn
-    const nc = ai.buildContext(ai.retrieve('ký quỹ bảo đảm thực hiện dự án', 8), '.');
+    const nc = ai.buildContext(ai.retrieveLoiTim('ký quỹ bảo đảm thực hiện dự án', NGAY, 8), '.');
     ghi(nc.indexOf(': Luật Đầu tư (143/2025/QH15) — Điều 7.') !== -1, 'nhãn nguồn của A không phải "tên (số hiệu)"');
     ghi(nc.indexOf(': Luật Đầu tư công (58/2024/QH15) — Điều 7.') !== -1, 'nhãn nguồn của B không phải "tên (số hiệu)"');
     ghi(nc.indexOf(': NGOAI-BANG — Điều 9.') !== -1, 'văn bản ngoài bảng tên không hiện bằng mã');
@@ -135,15 +140,10 @@ function kiem(src) {
       ghi(co === mong, 'nhận tên sai ở câu "' + cau + '": ra [' + co + '], mong [' + mong + ']');
     }
 
-    // 3. Thứ tự kết quả
-    ghi(dau(ai.retrieve('Khoản 3 Điều 34 Luật Đầu tư giao Chính phủ quy định gì?', 8)) === A + '-D34',
-      'hỏi Điều 34 Luật Đầu tư mà Điều 34 của văn bản khác đứng đầu');
-    ghi(dau(ai.retrieve('Khoản 3 Điều 34 Luật Đầu tư công giao Chính phủ quy định gì?', 8)) === B + '-D34',
-      'hỏi Điều 34 Luật Đầu tư công mà Điều 34 của văn bản khác đứng đầu');
-    ghi(dau(ai.retrieve('Theo Luật Đầu tư thì ký quỹ bảo đảm thực hiện dự án thế nào', 8)) === A + '-D7',
-      'gọi tên Luật Đầu tư mà mục giống hệt của văn bản khác đứng đầu');
-    ghi(dau(ai.retrieve('Theo Luật Đầu tư công thì ký quỹ bảo đảm thực hiện dự án thế nào', 8)) === B + '-D7',
-      'gọi tên Luật Đầu tư công mà mục giống hệt của văn bản khác đứng đầu');
+    // 3. Thứ tự kết quả: K5b (E-K5-01) — bộ tìm cũ đã gỡ; 4 câu thứ tự chạy trên bộ tìm chung với dữ liệu thật ở
+    //    tests/test_tro_ly_loi_tim.js. Ở đây chỉ kiểm trợ lý giữ đúng thứ tự bộ tìm trả về.
+    ghi(dau(ai.retrieveLoiTim('Khoản 3 Điều 34 Luật Đầu tư giao Chính phủ quy định gì?', NGAY, 8)) === C + '-D34',
+      'trợ lý không giữ thứ tự kết quả của bộ tìm chung');
 
     // 4. Lời dặn hệ thống, lời chào
     const dan = ai.systemPrompt();
@@ -159,7 +159,7 @@ function kiem(src) {
 
     // 5. Chỉ mục cũ không có bảng tên: không hỏng, hiện mã
     const cu = nap(src, chiMucGia(null));
-    ghi(cu.buildContext(cu.retrieve('ký quỹ bảo đảm thực hiện dự án', 8), '.').indexOf(': ' + A + ' — Điều 7.') !== -1,
+    ghi(cu.buildContext(cu.retrieveLoiTim('ký quỹ bảo đảm thực hiện dự án', NGAY, 8), '.').indexOf(': ' + A + ' — Điều 7.') !== -1,
       'chỉ mục không có bảng tên: nguồn không hiện bằng mã');
     ghi(goiY(cu, 'Điều 34 Luật Đầu tư công') === '', 'chỉ mục không có bảng tên mà vẫn nhận tên văn bản');
     ghi(/văn bản/.test(cu.loiChao()) && cu.systemPrompt().indexOf('Hệ thống hiện có') === -1, 'chỉ mục không có bảng tên: lời chào, lời dặn sai');
@@ -184,8 +184,6 @@ const DOT_BIEN = [
   ['nhận cả văn bản ngoài chỉ mục', () => dotBien('if (!biTrum && !k.ngoai) ra.add(k.doc_id);', 'if (!biTrum) ra.add(k.doc_id);')],
   ['bỏ chốt năm, số hiệu đứng sau tên', () => dotBien('if (!/^ (nam )?(so )?\\d/.test(s.slice(cuoi))) khop.push(', 'khop.push(')],
   ['giữ cách gọi trùng ở hai văn bản', () => dotBien('v.goi.filter(x => dem[x] === 1)', 'v.goi.filter(x => dem[x] >= 1)')],
-  ['Điều N của văn bản được gọi tên không được ưu tiên', () => dotBien('score += dungVanBan ? 500 : 200;', 'score += 200;')],
-  ['văn bản được gọi tên không được ưu tiên', () => dotBien('if (dungVanBan) score += 60;', '')],
   ['không nhận tên văn bản', () => dotBien('const docHints = nhanRaVanBan(question);', 'const docHints = new Set();')],
   ['so tên theo chuỗi con, không theo cả chữ', () => dotBien("let i = s.indexOf(' ' + g + ' ');", "let i = s.indexOf(' ' + g);")],
   ['lời dặn liệt kê cả văn bản ngoài chỉ mục', () => dotBien('function systemPrompt() {\n    const vb = getVanBan().trong;', 'function systemPrompt() {\n    const vb = getVanBan().ds;')],

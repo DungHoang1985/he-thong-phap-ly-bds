@@ -5,7 +5,7 @@ Với mỗi câu hỏi kiểm đã khóa băm (tests/cau_hoi_kiem/), đếm số
 trong phần mà mô hình AI được đọc, trên hai đường trả lời:
   - tim_dieu: kết quả scripts/tim_dieu.py tại ngày hỏi giả định của bộ câu — danh sách Điều tìm được và phần mở rộng
     (Điều sửa, Điều hiệu lực của văn bản sửa, dẫn chiếu đi, dẫn chiếu đến riêng);
-  - tro_ly: ngữ cảnh trợ lý chat của cổng ghép từ 8 mục đầu (docs/js/legal_ai.js: retrieve + buildContext), chạy bằng
+  - tro_ly: ngữ cảnh trợ lý chat của cổng ghép từ 8 mục đầu (docs/js/legal_ai.js: retrieveLoiTim + buildContext), chạy bằng
     node trên docs/js/search_index.js.
 Không gọi mô hình AI, không gọi mạng, không ghi vào cây mã nguồn. Bốn bộ câu:
   - cu: 16 câu duyệt 08/11/2026, đã được nhìn khi làm tim_dieu.py → số đo lạc quan, chỉ dùng chống tụt;
@@ -65,21 +65,20 @@ NGUONG: dict[str, dict[str, tuple[str, float]]] = {
 SO_NGUON_TRO_LY = 8  # TOP_K của docs/js/legal_ai.js
 
 # Chạy đúng các hàm của trợ lý trong node; in JSON [{ma, top, trong_ngu_canh}]. Từ K3b (N2): ngữ cảnh của AI tùy
-# chọn lấy từ lõi chung (retrieveLoiTim — loi_tim.js, chỉ mục chi_muc_tim.js, bảng tinh_trang.js) tại ngày hỏi; thiếu
-# tệp lõi chung thì như trợ lý trên trang: bộ tìm cũ (retrieve).
+# chọn lấy từ lõi chung (retrieveLoiTim — loi_tim.js, chỉ mục chi_muc_tim.js, bảng tinh_trang.js) tại ngày hỏi. K5b
+# (E-K5-01): bộ tìm cũ (retrieve) đã gỡ; thiếu tệp lõi chung thì báo lỗi.
 MA_NODE_TRO_LY = r"""
 const fs = require('fs');
 const [tepChiMuc, tepTroLy, soNguon, tepLoi, tepChiMucTim, tepBang, ngay] = process.argv.slice(1);
 const doc = (t, ten) => JSON.parse(fs.readFileSync(t, 'utf8').replace(new RegExp('^window\\.' + ten + ' = '), '').replace(/;\s*$/, ''));
 globalThis.__SEARCH_INDEX__ = doc(tepChiMuc, '__SEARCH_INDEX__');
-if (tepLoi && fs.existsSync(tepLoi) && fs.existsSync(tepChiMucTim) && fs.existsSync(tepBang)) {
-  require(tepLoi);
-  globalThis.__CHI_MUC_TIM__ = doc(tepChiMucTim, '__CHI_MUC_TIM__');
-  globalThis.__TINH_TRANG__ = doc(tepBang, '__TINH_TRANG__');
-}
+require(tepLoi);
+globalThis.__CHI_MUC_TIM__ = doc(tepChiMucTim, '__CHI_MUC_TIM__');
+globalThis.__TINH_TRANG__ = doc(tepBang, '__TINH_TRANG__');
 const AI = require(tepTroLy);
 const ra = JSON.parse(fs.readFileSync(0, 'utf8')).map(q => {
-  const hits = AI.retrieveLoiTim(q.hoi, ngay, Number(soNguon)) || AI.retrieve(q.hoi, Number(soNguon));
+  const hits = AI.retrieveLoiTim(q.hoi, ngay, Number(soNguon));
+  if (hits === null) throw new Error('trợ lý không nạp được lõi chung (loi_tim.js, chi_muc_tim.js, tinh_trang.js)');
   const top = hits.map(h => h.location.split('#')[1]);
   const nguCanh = AI.buildContext(hits, '.') + '\n';
   return { ma: q.ma, top: top, trong_ngu_canh: top.filter(id => nguCanh.indexOf('#' + id + '\n') !== -1),
@@ -141,13 +140,15 @@ def do_tim_dieu(cau: list[dict[str, Any]], ngay: date, kho: Any) -> dict[str, li
 def do_tro_ly_chat(cau: list[dict[str, Any]], goc: Path = ROOT, ngay: date | None = None) -> dict[str, list[str]]:
     """Mã câu → mã các mục nằm trong ngữ cảnh trợ lý chat gửi cho AI (8 mục đầu, sau giới hạn độ dài), tại ngày hỏi
     `ngay` (mặc định hôm nay) — từ K3b ngữ cảnh lấy từ lõi chung khi đã dựng chỉ mục của ô «Tìm Điều»."""
-    chi_muc, tro_ly = goc / "docs" / "js" / "search_index.js", goc / "docs" / "js" / "legal_ai.js"
-    thieu = [str(p) for p in (chi_muc, tro_ly) if not p.is_file()]
+    js = goc / "docs" / "js"
+    chi_muc, tro_ly = js / "search_index.js", js / "legal_ai.js"
+    # K5b (E-K5-01): trợ lý không còn bộ tìm cũ — thiếu tệp lõi chung là lỗi, không đo nhầm đường khác
+    thieu = [str(p) for p in (chi_muc, tro_ly, js / "loi_tim.js", js / "chi_muc_tim.js", js / "tinh_trang.js")
+             if not p.is_file()]
     if thieu:
         raise LoiDo("thiếu tệp của trợ lý chat (chưa dựng?): " + ", ".join(thieu))
     tep_cau = json.dumps(cau, ensure_ascii=False)
     try:
-        js = goc / "docs" / "js"
         r = subprocess.run(["node", "-e", MA_NODE_TRO_LY, str(chi_muc), str(tro_ly), str(SO_NGUON_TRO_LY),
                             str(js / "loi_tim.js"), str(js / "chi_muc_tim.js"), str(js / "tinh_trang.js"),
                             (ngay or date.today()).isoformat()],

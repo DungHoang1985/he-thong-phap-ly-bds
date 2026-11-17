@@ -54,6 +54,7 @@
     'Cần kiểm tra hiệu lực tại ngày áp dụng (hỏi Claude theo Sổ tay) trước khi dùng.';
 
   const TOP_K = 8;
+  const BAO_CHUA_NAP_BO_TIM = 'Chưa nạp được bộ tìm của trang nên chưa gửi câu hỏi cho AI. Hãy tải lại trang rồi hỏi lại.';
   const MAX_ENTRY_CHARS = 7000;
   const MAX_CONTEXT_CHARS = 48000;
   const MAX_HISTORY_TURNS = 4;
@@ -281,40 +282,6 @@
     return { tokens, bigrams, dieuRefs, docHints };
   }
 
-  function scoreEntry(d, q) {
-    let titleScore = 0;
-    let textScore = 0;
-    let matched = 0;
-
-    for (const t of q.tokens) {
-      const re = wordRegex(t);
-      let hit = false;
-      if (re.test(d.nt)) { titleScore += 30; hit = true; }
-      const c = (d.nx.match(wordRegex(t)) || []).length;
-      if (c) { textScore += Math.min(c, 5) * 3 + 5; hit = true; }
-      if (hit) matched++;
-    }
-    if (!matched) return 0;
-    if (matched < Math.ceil(q.tokens.length / 3)) return 0;
-
-    for (const b of q.bigrams) {
-      if (d.nt.indexOf(b) !== -1) titleScore += 40;
-      if (d.nx.indexOf(b) !== -1) textScore += 15;
-    }
-
-    let score = titleScore + textScore / Math.log2(2 + d.nx.length / 1500);
-    score += (matched / q.tokens.length) * 60;
-
-    // Đ2: văn bản được gọi tên trong câu hỏi được ưu tiên; "Điều N" của đúng văn bản đó đứng trên "Điều N" của
-    // các văn bản khác.
-    const dungVanBan = q.docHints.has(d.doc_id);
-    for (const ref of q.dieuRefs) {
-      if (new RegExp('^dieu\\s+' + ref + '(?![a-z0-9])').test(d.nt)) score += dungVanBan ? 500 : 200;
-    }
-    if (dungVanBan) score += 60;
-    return score;
-  }
-
   /** Window of the entry text around the first strong match, capped at MAX_ENTRY_CHARS. */
   function excerpt(d, q) {
     if (d.text.length <= MAX_ENTRY_CHARS) return d.text;
@@ -334,27 +301,9 @@
     return (start > 0 ? '… ' : '') + d.text.slice(start, end) + (end < d.text.length ? ' …' : '');
   }
 
-  function retrieve(question, limit) {
-    const q = extractQuery(question);
-    if (!q.tokens.length) return [];
-    const scored = [];
-    for (const d of getIndex()) {
-      const s = scoreEntry(d, q);
-      if (s > 0) scored.push({ d, s });
-    }
-    scored.sort((a, b) => b.s - a.s);
-    return scored.slice(0, limit || TOP_K).map(x => ({
-      doc_id: x.d.doc_id,
-      location: x.d.location,
-      title: x.d.title,
-      score: x.s,
-      text: excerpt(x.d, q)
-    }));
-  }
-
   /** N2 (K3b): ngữ cảnh cho AI tùy chọn lấy từ LÕI CHUNG (docs/js/loi_tim.js — cùng kết quả với scripts/tim_dieu.py):
    *  `limit` Điều đầu của danh sách chính tại ngày `ngay`, chữ lấy từ chỉ mục ô tìm. Lõi hoặc chỉ mục chưa nạp → null
-   *  (gọi nơi khác dùng bộ tìm cũ `retrieve`). */
+   *  (K5b, E-K5-01: không còn bộ tìm cũ để lùi — trợ lý báo chưa nạp được bộ tìm, không gọi AI). */
   function retrieveLoiTim(question, ngay, limit) {
     const g = typeof window !== 'undefined' ? window : globalThis;
     if (!g.LoiTim || !g.__CHI_MUC_TIM__ || !g.__TINH_TRANG__) return null;
@@ -730,11 +679,13 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
     const base = getBase();
     // B5: chỉ mục ô tìm nạp khi cần (không nạp sẵn trên trang)
     try { if (typeof window !== 'undefined' && window.__napChiMucTimKiem) await window.__napChiMucTimKiem(); } catch (e) { /* báo khi không tìm thấy */ }
-    // N2: lõi chung khi nạp được (ô «Tìm Điều» nạp chỉ mục khi cần); không thì bộ tìm cũ
-    try { if (typeof window !== 'undefined' && window.TimDieuWeb) await window.TimDieuWeb.napChiMuc(document); } catch (e) { /* bộ cũ */ }
-    const hits = retrieveLoiTim(retrievalQuery, ngayHomNay(), TOP_K) || retrieve(retrievalQuery, TOP_K);
+    // N2: lõi chung (ô «Tìm Điều» nạp chỉ mục khi cần). K5b (E-K5-01): chưa nạp được thì báo rõ, không gọi AI
+    try { if (typeof window !== 'undefined' && window.TimDieuWeb) await window.TimDieuWeb.napChiMuc(document); } catch (e) { /* báo bên dưới */ }
+    const hits = retrieveLoiTim(retrievalQuery, ngayHomNay(), TOP_K);
     try {
-      if (!hits.length) {
+      if (hits === null) {
+        messages.push({ role: 'ai', text: BAO_CHUA_NAP_BO_TIM });
+      } else if (!hits.length) {
         messages.push({
           role: 'ai',
           text: 'Tôi chưa tìm thấy quy định liên quan trong các văn bản hiện có. Hãy thử đặt câu hỏi cụ thể hơn (ví dụ nêu tên thủ tục, đối tượng hoặc số Điều).'
@@ -928,7 +879,7 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
   }
 
   // ── Exports & bootstrap ──────────────────────────────────────────────────
-  const api = { stripVN, extractQuery, retrieve, retrieveLoiTim, buildContext, buildUrl, renderMarkdown, isSafeUrl, classifyHttpError, systemPrompt, loiChao, nhanVanBan, nhanRaVanBan, CANH_BAO_DU_AN,
+  const api = { stripVN, extractQuery, retrieveLoiTim, BAO_CHUA_NAP_BO_TIM, buildContext, buildUrl, renderMarkdown, isSafeUrl, classifyHttpError, systemPrompt, loiChao, nhanVanBan, nhanRaVanBan, CANH_BAO_DU_AN,
     OR_MODELS, chonMoHinhOpenRouter, GIOI_HAN_HIEU_LUC };
   if (typeof window !== 'undefined') window.LegalAI = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
