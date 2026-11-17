@@ -1,0 +1,8 @@
+{
+  "_ghi_chu": "K5b: điểm cộng thứ tự ưu tiên của ô tìm Ctrl+K (docs/js/legal_search.js), trước đây ghi cứng trong mã. Văn bản không có ở đây = 0 điểm. Lúc dựng, scripts/render_md.py ghi vào bảng van_ban của chỉ mục (trường diem_cong). Giá trị giữ đúng như cũ để thứ tự kết quả không đổi.",
+  "diem_cong": {
+    "L143-2025-QH15": 500,
+    "ND96-2026-CP": 300,
+    "TT55-2026-BTC": 100
+  }
+}

@@ -6,7 +6,7 @@
  * 2. 1:1 NFC Vietnamese diacritic normalization ('uu dai dau tu' <-> 'ưu đãi đầu tư').
  * 3. Multi-tier legal ranking formula:
  *    - Specific Article pattern (/^dieu\s+(\d+)/): +10,000 points.
- *    - Document precedence bonus: Law L143 (+500) > Decree ND96 (+300) > Circular TT55 (+100).
+ *    - Document precedence bonus: from index table `van_ban[].diem_cong` (data/config/uu_tien_tim.json).
  *    - Exact title phrase match: +3,000 points.
  *    - Title all tokens match: +1,500 points.
  *    - Exact text phrase match: +200 points.
@@ -73,6 +73,7 @@
   // ── 2. Search Index Initialization ─────────────────────────────────────────
   let INDEX_DOCS = [];
   let isIndexed = false;
+  let DIEM_CONG = {};   // doc_id -> điểm cộng thứ tự ưu tiên (xem initIndex)
 
   // Word index over the normalised texts, built once by initIndex():
   //   VOCAB_WORDS[id]    — each distinct whitespace-separated word of all texts;
@@ -177,6 +178,11 @@
         norm_text: stripVN(text)
       };
     });
+    // K5b: điểm cộng thứ tự ưu tiên lấy từ bảng `van_ban` của chỉ mục (trường diem_cong, sinh từ
+    // data/config/uu_tien_tim.json lúc dựng) — không ghi cứng văn bản nào trong mã.
+    DIEM_CONG = {};
+    const bang = (window.__SEARCH_INDEX__ && window.__SEARCH_INDEX__.van_ban) || [];
+    bang.forEach(v => { if (v && v.doc_id && v.diem_cong > 0) DIEM_CONG[v.doc_id] = v.diem_cong; });
     buildWordIndex();
     if (INDEX_DOCS.length > 0) {
       isIndexed = true;
@@ -227,8 +233,8 @@
       let score = 0;
 
       // Legal Document Hierarchy Precedence Boost:
-      // Law (L143-2025-QH15: +500) > Decree (ND96-2026-CP: +300) > Circular (TT55-2026-BTC: +100)
-      const docBoost = doc.doc_id === 'L143-2025-QH15' ? 500 : (doc.doc_id === 'ND96-2026-CP' ? 300 : (doc.doc_id === 'TT55-2026-BTC' ? 100 : 0));
+      // Điểm cộng của văn bản lấy từ dữ liệu chỉ mục (data/config/uu_tien_tim.json).
+      const docBoost = DIEM_CONG[doc.doc_id] || 0;
 
       // Tier 1: Target Article regex boost (+10,000 / +5,000)
       let isTargetMatch = false;
@@ -296,11 +302,10 @@
     }
 
     // Sort by score DESC, tie-break by document priority
-    const docRank = { 'L143-2025-QH15': 3, 'ND96-2026-CP': 2, 'TT55-2026-BTC': 1, 'PORTAL': 0 };
     scored.sort((a, b) => {
       if (b.score !== a.score) return b.score - a.score;
-      const rA = docRank[a.doc.doc_id] || 0;
-      const rB = docRank[b.doc.doc_id] || 0;
+      const rA = DIEM_CONG[a.doc.doc_id] || 0;
+      const rB = DIEM_CONG[b.doc.doc_id] || 0;
       if (rB !== rA) return rB - rA;
       return a.doc.location.localeCompare(b.doc.location);
     });
@@ -662,17 +667,27 @@
       return;
     }
 
-    // Group results by document (L143-2025-QH15, ND96-2026-CP, TT55-2026-BTC)
+    // Group results by document; groups with a priority bonus come first (highest first), the
+    // others follow in order of their best-scored hit.
     const docGroups = {};
-    const groupOrder = ['L143-2025-QH15', 'ND96-2026-CP', 'TT55-2026-BTC'];
+    const groupOrder = [];
     rawResults.forEach(item => {
       const docId = item.doc.doc_id || 'PORTAL';
       if (!docGroups[docId]) {
         docGroups[docId] = [];
-        if (!groupOrder.includes(docId)) groupOrder.push(docId);
+        groupOrder.push(docId);
       }
       docGroups[docId].push(item);
     });
+    // Thứ bậc theo loại văn bản (suy từ tiền tố mã: Luật/Nghị quyết > Nghị định > Thông tư > khác), rồi điểm cộng
+    // của chỉ mục; cùng khóa thì giữ thứ tự xuất hiện (sort ổn định).
+    const bacLoai = id => {
+      const m = /^([A-Za-z]+)\d/.exec(id);
+      const t = m ? m[1].toUpperCase() : '';
+      return (t === 'L' || t === 'NQ') ? 3 : (t === 'ND' ? 2 : (t === 'TT' ? 1 : 0));
+    };
+    const khoaNhom = id => bacLoai(id) * 10000 + (DIEM_CONG[id] || 0);
+    groupOrder.sort((x, y) => khoaNhom(y) - khoaNhom(x));
 
     // Re-order currentResults to match visual group sequence for seamless keyboard navigation
     currentResults = [];

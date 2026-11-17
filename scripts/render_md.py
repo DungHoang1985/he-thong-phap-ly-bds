@@ -570,6 +570,9 @@ def bang_van_ban(registry: dict, doc_ids: list[str]) -> list[dict]:
     Sau các văn bản của chỉ mục là các văn bản khác của registry (chưa nạp vào chỉ mục), mang "ngoai": true —
     trợ lý chỉ dùng để khỏi nhận nhầm một văn bản ngoài chỉ mục thành văn bản có tên gần giống trong chỉ mục."""
     theo_ma = {d["doc_id"]: d for d in registry.get("documents", [])}
+    # K5b: điểm cộng thứ tự ưu tiên của ô tìm Ctrl+K lấy từ data/config/uu_tien_tim.json (không ghi cứng trong JS)
+    tep_uu_tien = BASE_DIR / "data" / "config" / "uu_tien_tim.json"
+    diem_cong = load_json(tep_uu_tien).get("diem_cong", {}) if tep_uu_tien.exists() else {}
     ra = []
     for doc_id in [*doc_ids, *sorted(m for m in theo_ma if m not in set(doc_ids))]:
         ngoai = doc_id not in doc_ids
@@ -600,7 +603,8 @@ def bang_van_ban(registry: dict, doc_ids: list[str]) -> list[dict]:
         nhan_ngan = (f"{TAT_LOAI_VAN_BAN.get(d.get('type', ''), loai or '')} {int(m.group(1))}/{m.group(2)}".strip()
                      if m else so)
         ra.append({"doc_id": doc_id, "nhan": f"{ten} ({so})", "nhan_ngan": nhan_ngan, "ten": ten, "ten_goi": ten_goi,
-                   **({"ngoai": True} if ngoai else {})})
+                   **({"ngoai": True} if ngoai else {}),
+                   **({"diem_cong": diem_cong[doc_id]} if diem_cong.get(doc_id) else {})})
     return ra
 
 
