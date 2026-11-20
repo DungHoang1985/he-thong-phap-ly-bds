@@ -1,0 +1,16 @@
+{
+  "tep": "tests/ca_tai_ngay_hlr.json",
+  "sha256": "81d83ed554ad62b78c4a3f970b1ef94064a8cd74bc031cea091beaeb6c170a8e",
+  "dac_ta": "tests/ca_tai_ngay_hlr_dac_ta.md",
+  "dac_ta_sha256": "7fd3f747edb51a71bb43445137666317c85545762f94317a294ba154e7dca141",
+  "ban_chup": "tests/the_gd2b_b3",
+  "ban_chup_manifest_sha256": "a3eb560b4755475e08a0d1e7eb70a54a671c87b851201d2539434eac54681e14",
+  "ban_chup_hieu_luc_rieng": "tests/the_l7_hlr",
+  "ban_chup_hieu_luc_rieng_manifest_sha256": "33b5f75d95c9cdfd7dd7fb305581afb11c0a280923be46bdcef76b5a42bbee20",
+  "nguoi_chon_ca": "Claude (đặc tả L7, anh Dũng duyệt kế hoạch 20/11/2026)",
+  "nguoi_viet": "tác tử viết mù L7 (chỉ đọc đặc tả, thẻ, bảng sửa đổi, bảng hiệu lực riêng và toàn văn trong thư mục giao, không xem mã, không chạy máy)",
+  "nguoi_duyet": "Dũng",
+  "ngay_duyet": "2026-11-20",
+  "khoa_luc": "2026-11-20T22:25:00+07:00",
+  "ghi_chu": "Khóa trước lần chạy đầu của máy (tra_cuu.py --hieu-luc-rieng) trên bộ ca này (L7). Toàn văn đưa cho người viết mù xuất từ data/documents L31-2024-QH15, L58-2024-QH15 (CayNut.chu). Sửa tệp ca hoặc bản chụp phải lập ngoại lệ trong QUY-TAC mục 4."
+}
