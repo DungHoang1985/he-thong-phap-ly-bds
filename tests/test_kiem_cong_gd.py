@@ -73,12 +73,13 @@ def test_tham_so_gd_2b_va_ten_bao_cao():
     assert kc.duong_ra_mac_dinh("2b").name == "cong_gd2b.json"
 
 
-def test_khung_gd2b_du_ma_va_tieu_chi_chua_co_may_kiem_con_chua_kiem(monkeypatch):
+def test_khung_gd2b_du_ma_va_tieu_chi_chua_co_may_kiem_con_chua_kiem(monkeypatch, tmp_path):
     monkeypatch.setattr(kc, "b1_van_ban_moi", lambda g=None: _tc("B1"))
     monkeypatch.setattr(kc, "b5_chi_muc_mo_trang", lambda g=None: _tc("B5"))
     monkeypatch.setattr(kc, "b2_ma_nut_sua_doi", lambda k, g=None: _tc("B2"))
     monkeypatch.setattr(kc, "b3_tai_ngay_dieu_khoan", lambda k, g=None: _tc("B3"))
-    tc = kc.tieu_chi_gd2b()
+    # E-B4-01: thư mục trống, không đọc cây thật — từ 20/11/2026 cây có kiem-tay/gd2b-60-lien-ket.json (B4 ĐẠT).
+    tc = kc.tieu_chi_gd2b(goc=tmp_path)
     assert [x["ma"] for x in tc] == MA_KHUNG
     co_may = ("B1", "B2", "B3", "B5")
     assert all(x["ket_qua"] == CHUA_KIEM and x["bang_chung"]["ly_do"] for x in tc if x["ma"] not in co_may)
