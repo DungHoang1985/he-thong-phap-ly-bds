@@ -650,6 +650,8 @@ CONG_CU_MOI = {
     "scripts/nhom_trinh_duyet.py": "tests/test_nhom_trinh_duyet.py",
     # K4: máy chủ MCP tra cứu (tim_dieu, tra_cuu) — kiểm thử ngang hàng với công cụ dòng lệnh, có đột biến
     "scripts/may_chu_mcp.py": "tests/test_may_chu_mcp.py",
+    # L7: đọc, kiểm dạng hieu-luc-rieng.yaml (KHO-02 1.11.0 mục 14, QD-HT-66)
+    "scripts/hieu_luc_rieng.py": "tests/test_hieu_luc_rieng.py",
 }
 TEP_CA_A4 = "tests/ca_tai_ngay_a4.json"
 TEP_KHOA_A4 = "tests/ca_tai_ngay_a4_khoa.json"
@@ -658,6 +660,10 @@ TEP_KHOA_A4 = "tests/ca_tai_ngay_a4_khoa.json"
 THU_MUC_THE_A4 = "tests/the_gd2a"
 # Ca B3 (GĐ2b) viết mù trên bản chụp thẻ và bảng sửa đổi ngày 03/11/2026; mã băm từng tệp khóa ở MANIFEST-SHA256.txt.
 TEP_CA_B3 = "tests/ca_tai_ngay_b3.json"
+# Ca hiệu lực riêng (L7, 20/11/2026): viết mù trên bản chụp B3 + bảng hiệu lực riêng kiểm thử; B3 chạy cả bộ này.
+TEP_CA_HLR = "tests/ca_tai_ngay_hlr.json"
+TEP_KHOA_HLR = "tests/ca_tai_ngay_hlr_khoa.json"
+THU_MUC_BAN_CHUP_HLR = "tests/the_l7_hlr"
 TEP_KHOA_B3 = "tests/ca_tai_ngay_b3_khoa.json"
 THU_MUC_BAN_CHUP_B3 = "tests/the_gd2b_b3"
 RE_TEN_DOT_BIEN = re.compile(r"dot_bien|đột biến", re.I)
@@ -1163,8 +1169,48 @@ def ma_nut_cua_van_ban(goc: Path) -> dict[str, set[str]]:
     return ra
 
 
+def b2_hieu_luc_rieng(kho: Path, co: dict[str, set[str]]) -> dict:
+    """Phần hiệu lực riêng của B2 (L7): mọi hieu-luc-rieng.yaml của thư viện đúng dạng (hieu_luc_rieng.kiem_noi_dung:
+    đủ trường, ngày, điều kiện, người duyệt, số phiếu), mọi mã nút (cột nut, can_cu) có thật trong kho ngữ liệu.
+    Không có tệp nào là hợp lệ (mọi điều, khoản theo ngày chung)."""
+    import yaml
+
+    hlr = nap_cong_cu("hieu_luc_rieng")
+    tep = hlr.cac_tep(kho / "van-ban-phap-luat")
+    so_nut, nut_sai, ngoai_kho, loi_dang = 0, [], {}, []
+    for f in tep:
+        ten_bang = f.parent.name
+        try:
+            d = yaml.safe_load(f.read_text(encoding="utf-8"))
+        except Exception as exc:
+            loi_dang.append(f"{ten_bang}: không đọc được YAML ({exc})")
+            continue
+        loi_dang += hlr.kiem_noi_dung(d, ten_bang)
+        for r in (d.get(hlr.KHOA_DS) if isinstance(d, dict) else None) or []:
+            for k in ("nut", "can_cu"):
+                ma = str((r or {}).get(k) or "").strip() if isinstance(r, dict) else ""
+                if not ma:
+                    continue
+                so_nut += 1
+                van_ban = ma.split("::")[0]
+                if van_ban not in co:
+                    ngoai_kho.setdefault(van_ban, []).append(ma)
+                elif ma not in co[van_ban]:
+                    nut_sai.append(f"{ten_bang}: {ma}")
+    loi = []
+    if loi_dang:
+        loi.append(f"hieu-luc-rieng.yaml sai dạng: {loi_dang}")
+    if nut_sai:
+        loi.append(f"hieu-luc-rieng.yaml có mã nút không có thật: {nut_sai}")
+    if ngoai_kho:
+        loi.append(f"hieu-luc-rieng.yaml của văn bản chưa vào kho ngữ liệu: {sorted(ngoai_kho)}")
+    return {"so_tep": len(tep), "so_ma_nut": so_nut, "nut_khong_co_that": nut_sai,
+            "van_ban_ngoai_kho_ngu_lieu": ngoai_kho, "loi_dang": loi_dang, "loi": loi}
+
+
 def b2_ma_nut_sua_doi(kho: Path | None, goc: Path = ROOT) -> dict:
-    """Mọi mã nút trong sua-doi.yaml (cột nut, nut_moi) có thật trong kho ngữ liệu; bảng có người duyệt và số phiếu."""
+    """Mọi mã nút trong sua-doi.yaml (cột nut, nut_moi) có thật trong kho ngữ liệu; bảng có người duyệt và số phiếu.
+    Từ L7 (20/11/2026) kiểm thêm mọi hieu-luc-rieng.yaml (b2_hieu_luc_rieng); tên, ngưỡng tiêu chí giữ nguyên."""
     ten, nguong = "Mã nút trong mọi sua-doi.yaml có thật; anh duyệt bảng", "100%"
     if kho is None or not (kho / "van-ban-phap-luat").is_dir():
         return tieu_chi("B2", ten, nguong, CHUA_KIEM, {"ly_do": "không có kho (--kho)"})
@@ -1192,13 +1238,21 @@ def b2_ma_nut_sua_doi(kho: Path | None, goc: Path = ROOT) -> dict:
         loi.append(f"văn bản chưa vào kho ngữ liệu: {sorted(ngoai_kho)}")
     if chua_duyet:
         loi.append(f"bảng thiếu người duyệt hoặc số phiếu: {chua_duyet}")
+    try:
+        hlr = b2_hieu_luc_rieng(kho, co)
+    except Exception as exc:  # công cụ hỏng thì tiêu chí không đạt, không làm sập máy kiểm
+        hlr = {"loi": [f"hieu_luc_rieng lỗi: {exc}"]}
+    loi += hlr["loi"]
     return tieu_chi("B2", ten, nguong, KHONG_DAT if loi else DAT,
                     {"so_bang": len(bang), "so_ma_nut": so_nut, "nut_khong_co_that": nut_sai,
-                     "van_ban_ngoai_kho_ngu_lieu": ngoai_kho, "bang_chua_duyet": chua_duyet, "loi": loi})
+                     "van_ban_ngoai_kho_ngu_lieu": ngoai_kho, "bang_chua_duyet": chua_duyet,
+                     "hieu_luc_rieng": hlr, "loi": loi})
 
 
-def kiem_ban_chup_b3(thu_muc: Path) -> list[str]:
-    """So mọi tệp the/*.md, sua-doi/*.yaml của bản chụp B3 với MANIFEST-SHA256.txt: thiếu, thừa, lệch → lỗi."""
+def kiem_ban_chup_b3(thu_muc: Path, mau: tuple[tuple[str, str], ...] = (("the", "*.md"), ("sua-doi", "*.yaml"))
+                     ) -> list[str]:
+    """So mọi tệp the/*.md, sua-doi/*.yaml của bản chụp B3 (hoặc các thư mục `mau` của bản chụp khác, như
+    hieu-luc-rieng/*.yaml của bản chụp L7) với MANIFEST-SHA256.txt: thiếu, thừa, lệch → lỗi."""
     manifest = thu_muc / "MANIFEST-SHA256.txt"
     if not manifest.is_file():
         return [f"không có {manifest}"]
@@ -1208,7 +1262,7 @@ def kiem_ban_chup_b3(thu_muc: Path) -> list[str]:
             bam, ten = dong.split(maxsplit=1)
             ky_vong[ten.strip().lstrip("*")] = bam.lower()
     thuc = {p.relative_to(thu_muc).as_posix(): sha256_tep(p)
-            for p in [*sorted((thu_muc / "the").glob("*.md")), *sorted((thu_muc / "sua-doi").glob("*.yaml"))]}
+            for tm, duoi in mau for p in sorted((thu_muc / tm).glob(duoi))}
     loi = [f"thiếu {t}" for t in sorted(set(ky_vong) - set(thuc))]
     loi += [f"thừa {t}" for t in sorted(set(thuc) - set(ky_vong))]
     loi += [f"lệch mã băm {t}" for t in sorted(set(ky_vong) & set(thuc)) if ky_vong[t] != thuc[t]]
@@ -1236,15 +1290,42 @@ def b3_tai_ngay_dieu_khoan(ket_qua_py: list[dict] | None = None, goc: Path = ROO
         bc = tc_mod.kiem_ca(ca, khoa, cay, hang, cac_the)
     except Exception as exc:  # công cụ hỏng thì tiêu chí không đạt, không làm sập máy kiểm
         return tieu_chi("B3", ten, nguong, KHONG_DAT, {"ly_do": f"tra_cuu.kiem_ca lỗi: {exc}"})
+    hlr = b3_hieu_luc_rieng(tc_mod, cay, hang, cac_the, goc)
     db = kiem_thu_dot_bien_dat(ket_qua_py, "tests/test_tra_cuu.py") if ket_qua_py is not None else None
-    ok = bc["dat"] and (db is None or db["ok"])
+    ok = bc["dat"] and hlr["dat"] and (db is None or db["ok"])
     gon = {k: bc[k] for k in ("tep_ca", "sha256", "khoa_khop", "so_ca", "so_dat", "loi")}
     gon["so_ngay_x"] = len({c["ngay"] for c in bc["ca"] if "ngay" in c})
     gon["ca_sai"] = [c for c in bc["ca"] if not c["dung"]]
     gon["dot_bien"] = db
+    gon["hieu_luc_rieng"] = hlr
     if not ok:
-        gon["ly_do"] = "; ".join(bc["loi"]) or f"{bc['so_dat']}/{bc['so_ca']} ca đúng"
+        gon["ly_do"] = "; ".join([*bc["loi"], *hlr["loi"]]) or (
+            f"{bc['so_dat']}/{bc['so_ca']} ca B3 đúng, {hlr.get('so_dat', 0)}/{hlr.get('so_ca', 0)} ca hiệu lực riêng đúng")
     return tieu_chi("B3", ten, nguong, DAT if ok else KHONG_DAT, gon)
+
+
+def b3_hieu_luc_rieng(tc_mod, cay, hang: list[dict], cac_the: dict, goc: Path = ROOT) -> dict:
+    """Phần hiệu lực riêng của B3 (L7): 19 ca viết mù (tests/ca_tai_ngay_hlr_dac_ta.md) trên bản chụp B3 + bảng hiệu
+    lực riêng kiểm thử; tệp ca, hai bản chụp khớp mã băm đã khóa (có người duyệt); máy trả đúng 7 trường mỗi ca.
+    Thiếu bộ ca → không đạt (bộ ca đã khóa ở b5c54a0, không được mất)."""
+    ca, khoa, chup = goc / TEP_CA_HLR, goc / TEP_KHOA_HLR, goc / THU_MUC_BAN_CHUP_HLR
+    if not ca.exists() or not khoa.exists() or not chup.is_dir():
+        return {"dat": False, "loi": [f"thiếu bộ ca hiệu lực riêng ({TEP_CA_HLR}, {TEP_KHOA_HLR}, {THU_MUC_BAN_CHUP_HLR})"]}
+    try:
+        loi = kiem_ban_chup_b3(chup, (("hieu-luc-rieng", "*.yaml"),))
+        k = json.loads(khoa.read_text(encoding="utf-8"))
+        if sha256_tep(chup / "MANIFEST-SHA256.txt") != k.get("ban_chup_hieu_luc_rieng_manifest_sha256"):
+            loi.append("MANIFEST-SHA256.txt của bản chụp hiệu lực riêng khác mã băm đã khóa")
+        if sha256_tep(goc / THU_MUC_BAN_CHUP_B3 / "MANIFEST-SHA256.txt") != k.get("ban_chup_manifest_sha256"):
+            loi.append("MANIFEST-SHA256.txt của bản chụp B3 khác mã băm khóa của bộ ca hiệu lực riêng")
+        if loi:
+            return {"dat": False, "loi": ["bản chụp hiệu lực riêng lệch: " + "; ".join(loi)]}
+        rieng = tc_mod.doc_rieng_ban_chup(chup, cac_the)
+        bc = tc_mod.kiem_ca(ca, khoa, cay, hang, cac_the, tc_mod.SO_CA_HLR, rieng, tc_mod.TRUONG_SO_HLR)
+    except Exception as exc:  # công cụ hỏng thì không đạt, không làm sập máy kiểm
+        return {"dat": False, "loi": [f"tra_cuu.kiem_ca (hiệu lực riêng) lỗi: {exc}"]}
+    return {**{k: bc[k] for k in ("tep_ca", "sha256", "khoa_khop", "so_ca", "so_dat", "loi", "dat")},
+            "ca_sai": [c for c in bc["ca"] if not c["dung"]]}
 
 
 TEP_KIEM_TAY_B4 = "kiem-tay/gd2b-60-lien-ket.json"

@@ -117,7 +117,8 @@ def dau_vet_ma() -> tuple[Any, ...]:
 
 def dau_vet_tep(goc: Path = ROOT) -> tuple[Any, ...]:
     """Dấu vết (đường dẫn, giờ sửa, cỡ) của mọi tệp mà một lượt nạp đọc: data/documents/*.json, citations.json,
-    registry.json, metadata.json, tu_thong_dung.json, ingest_rules.json, thẻ và sua-doi.yaml của thư viện. Thêm, bớt,
+    registry.json, metadata.json, tu_thong_dung.json, ingest_rules.json, thẻ, sua-doi.yaml và hieu-luc-rieng.yaml (L7)
+    của thư viện. Thêm, bớt,
     sửa tệp nào thì dấu vết đổi. Không mở tệp (chỉ hỏi hệ điều hành) nên không cản lượt dựng đang xóa, ghi tệp."""
     goc = Path(goc)
     cfg = goc / "data" / "config"
@@ -129,6 +130,7 @@ def dau_vet_tep(goc: Path = ROOT) -> tuple[Any, ...]:
         for g in [goc_tv, *thu_vien.goc_bo_sung()]:
             tep += thu_vien.tim_tep_the(g)
         tep += tra_cuu.cac_tep_bang(goc_tv)
+        tep += tra_cuu.cac_tep_hieu_luc_rieng(goc_tv)
         tv = str(goc_tv)
     except Exception as exc:  # thiếu thư viện: ghi vào dấu vết để khi thư viện có lại thì nạp lại
         tv = f"lỗi: {type(exc).__name__}: {exc}"
@@ -402,7 +404,7 @@ def cong_cu_tra_cuu(kho: Any, doi_so: dict[str, Any], hom_nay: date | None = Non
     if kho.hang is None or kho.cac_the is None:
         raise LoiCongCu(f"Không tra được tình trạng hiệu lực vì thư viện (thẻ văn bản, bảng sửa đổi) không nạp được: "
                         f"{kho.loi_hieu_luc}. {KHONG_PHAI_KHONG_TIM_THAY}")
-    ket_qua = tra_cuu.tra_nhieu(ma, ngay, kho.cay, kho.hang, kho.cac_the, hom_nay, kem_chu)
+    ket_qua = tra_cuu.tra_nhieu(ma, ngay, kho.cay, kho.hang, kho.cac_the, hom_nay, kem_chu, kho.rieng)
     if trang is not None:
         if "loi" in ket_qua[0]:
             raise LoiCongCu(f"{ma[0]}: {ket_qua[0]['loi']}")
@@ -447,7 +449,8 @@ MO_TA_TRA_CUU = (
     "- `tai_ngay` bắt buộc (YYYY-MM-DD).\n"
     "- `kem_chu` (mặc định true): kèm nguyên văn và chữ của các nút sửa đổi đã có hiệu lực (bản ghép khi tra).\n"
     "Mỗi mã trả: co_nut, tinh_trang_van_ban, tinh_trang_nut (nguyên văn · đã sửa đổi · sửa một phần · đã bãi bỏ · có "
-    "sửa đổi liên quan · văn bản chưa/hết hiệu lực · CHƯA ĐỦ CƠ SỞ), các hàng sửa đổi đã và chưa có hiệu lực, nhắc kiểm "
+    "sửa đổi liên quan · văn bản chưa/hết hiệu lực · điều khoản chưa/hết hiệu lực theo ngày riêng · CHƯA ĐỦ CƠ SỞ), "
+    "các hàng sửa đổi đã và chưa có hiệu lực, hiệu lực riêng của điều, khoản (`hieu_luc_rieng`), nhắc kiểm "
     "tra thẻ, ban_ghep. Chữ không bao giờ bị cắt ngầm: phần không vừa một lượt hiện thành mục `nguyen_van_bi_luoc` "
     "hoặc `chu_nut_moi_bi_luoc` (số ký tự, cách đọc) — phải đọc đủ bằng tham số `trang` (một mã, trang 1…n; mỗi "
     "trang chỉ có chữ) hoặc tra từng nút con trước khi kết luận. Mã sai chỉ làm hỏng mục của mã đó (trường `loi`). co_nut=false hoặc CHƯA ĐỦ CƠ SỞ "

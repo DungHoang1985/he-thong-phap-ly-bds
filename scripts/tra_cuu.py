@@ -14,6 +14,11 @@ không lưu bản hợp nhất. Quy tắc theo đặc tả tests/ca_tai_ngay_b3_
     7. thay cụm từ, bổ sung (chính nút) → sửa một phần
     8. hàng khác trong phạm vi (tổ tiên, con cháu) → có sửa đổi liên quan
     9. còn lại → nguyên văn
+  Hiệu lực riêng từng điều, khoản (L7, `rieng` = hieu_luc_rieng.doc_bang; đặc tả tests/ca_tai_ngay_hlr_dac_ta.md, quy
+  tắc NR): dòng áp = dòng của chính nút hoặc tổ tiên gần nhất. Sau quy tắc 1, 2, 4: ngày trống → CHƯA ĐỦ CƠ SỞ (nêu
+  điều kiện); ngày riêng > X → điều khoản chưa hiệu lực; ngày hết riêng ≤ X → điều khoản hết hiệu lực; còn lại bỏ quy
+  tắc 3 (văn bản chưa hiệu lực theo ngày chung) và xét tiếp 5–9. Dòng ở con cháu chỉ báo (hieu_luc_rieng_lien_quan).
+  Không có bảng → như trước.
 Nhắc khi ngay_kiem_tra của thẻ (văn bản của nút và văn bản sửa) quá 30 ngày so với hôm nay (câu mở 22).
 
 Dùng:
@@ -21,6 +26,8 @@ Dùng:
   python scripts/tra_cuu.py --tai-ngay 2026-11-03 L31-2024-QH15::D251::K2 --chu      (kèm chữ đã ghép)
   python scripts/tra_cuu.py --tai-ngay 2026-11-03 L31-2024-QH15::D251 L31-2024-QH15::D252 --chu   (nhiều mã một lượt)
   python scripts/tra_cuu.py --kiem-ca tests/ca_tai_ngay_b3.json --khoa tests/ca_tai_ngay_b3_khoa.json
+  python scripts/tra_cuu.py --ban-chup tests/the_gd2b_b3 --hieu-luc-rieng tests/the_l7_hlr \
+      --kiem-ca tests/ca_tai_ngay_hlr.json --khoa tests/ca_tai_ngay_hlr_khoa.json      (bộ ca hiệu lực riêng L7)
 """
 
 from __future__ import annotations
@@ -37,16 +44,21 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hieu_luc
+import hieu_luc_rieng
 import thu_vien
 
 ROOT = Path(__file__).resolve().parent.parent
 CHUA_DU = hieu_luc.CHUA_DU
 HANH_DONG = ("sửa đổi", "bổ sung", "bãi bỏ", "thay cụm từ")
-TINH_TRANG_NUT = (CHUA_DU, "văn bản chưa hiệu lực", "văn bản hết hiệu lực", "đã bãi bỏ", "đã sửa đổi",
-                  "sửa một phần", "có sửa đổi liên quan", "nguyên văn")
+TINH_TRANG_NUT = (CHUA_DU, "văn bản chưa hiệu lực", "văn bản hết hiệu lực", "điều khoản chưa hiệu lực",
+                  "điều khoản hết hiệu lực", "đã bãi bỏ", "đã sửa đổi", "sửa một phần", "có sửa đổi liên quan",
+                  "nguyên văn")
 TRUONG_SO = ("co_nut", "tinh_trang_van_ban", "tinh_trang_nut", "sua_doi_ap_dung", "sua_doi_chua_hieu_luc")
-TRUONG_TAP = ("sua_doi_ap_dung", "sua_doi_chua_hieu_luc")
+# Bộ ca hiệu lực riêng (L7, tests/ca_tai_ngay_hlr_dac_ta.md) so thêm hai trường.
+TRUONG_SO_HLR = (*TRUONG_SO, "hieu_luc_rieng_ap", "hieu_luc_rieng_lien_quan")
+TRUONG_TAP = ("sua_doi_ap_dung", "sua_doi_chua_hieu_luc", "hieu_luc_rieng_lien_quan")
 SO_NGAY_NHAC_KIEM_TRA = 30
+SO_CA_HLR = 19  # bộ ca hiệu lực riêng L7 (tests/ca_tai_ngay_hlr_dac_ta.md)
 
 
 class LoiTraCuu(Exception):
@@ -138,6 +150,11 @@ def cac_tep_bang(kho_vbpl: Path) -> list[Path]:
     return sorted(Path(kho_vbpl).glob("*/1-qppl/*/sua-doi.yaml"))
 
 
+def cac_tep_hieu_luc_rieng(kho_vbpl: Path) -> list[Path]:
+    """Các tệp hieu-luc-rieng.yaml của thư viện (L7) — cho người chỉ nạp tra_cuu (máy chủ MCP theo dõi tệp)."""
+    return hieu_luc_rieng.cac_tep(kho_vbpl)
+
+
 def doc_bang(cac_tep: list[Path]) -> list[dict[str, Any]]:
     """Mọi hàng tac_dong của các bảng sửa đổi; hàng thiếu trường hoặc sai giá trị → LoiTraCuu (không bỏ qua im lặng)."""
     hang = []
@@ -184,8 +201,30 @@ def nhac_kiem_tra(doc_ids: list[str], cac_the: dict[str, dict[str, Any]], hom_na
     return ra
 
 
+def dong_rieng_ap(ma: str, cay: CayNut, rieng: dict[str, dict[str, Any]] | None) -> dict[str, Any] | None:
+    """Dòng hiệu lực riêng áp cho nút: dòng của chính nút, không có thì của tổ tiên gần nhất (đặc tả HLR)."""
+    if not rieng:
+        return None
+    for m in [ma, *cay.to_tien(ma)]:
+        if m in rieng:
+            return rieng[m]
+    return None
+
+
+def dong_rieng_ra(r: dict[str, Any], quan_he: str) -> dict[str, Any]:
+    """Một dòng hiệu lực riêng dạng in được (ngày ISO, trống là \"\")."""
+    return {"nut": r["nut"], "quan_he": quan_he, "bang": r["bang"],
+            "ngay_hieu_luc": r["ngay_hieu_luc"].isoformat() if r["ngay_hieu_luc"] else "",
+            "dieu_kien": r["dieu_kien"],
+            "ngay_het_hieu_luc": r["ngay_het_hieu_luc"].isoformat() if r["ngay_het_hieu_luc"] else "",
+            "can_cu": r["can_cu"], "ghi_chu": r["ghi_chu"]}
+
+
 def tai_ngay(ma: str, ngay: str | date, cay: CayNut, hang: list[dict[str, Any]],
-             cac_the: dict[str, dict[str, Any]], hom_nay: date | None = None, kem_chu: bool = False) -> dict[str, Any]:
+             cac_the: dict[str, dict[str, Any]], hom_nay: date | None = None, kem_chu: bool = False,
+             rieng: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
+    """`rieng`: bảng hiệu lực riêng {mã nút: dòng} (hieu_luc_rieng.doc_bang); None hoặc rỗng = mọi nút theo ngày
+    chung của thẻ (kết quả như trước L7)."""
     if "::" not in ma:
         raise LoiTraCuu(f"mã nút phải có dạng <doc_id>::<đường dẫn>: {ma!r}")
     x = ngay if isinstance(ngay, date) else date.fromisoformat(str(ngay))
@@ -203,6 +242,10 @@ def tai_ngay(ma: str, ngay: str | date, cay: CayNut, hang: list[dict[str, Any]],
                 pham_vi.append((h, qh))
     ap_dung = [(h, qh) for h, qh in pham_vi if h["ngay_hieu_luc"] <= x]
     chua = [(h, qh) for h, qh in pham_vi if h["ngay_hieu_luc"] > x]
+    # Hiệu lực riêng (L7, đặc tả HLR): dòng áp (chính nút hoặc tổ tiên gần nhất) và dòng liên quan (con cháu).
+    r_ap = dong_rieng_ap(ma, cay, rieng) if co_nut else None
+    r_lq = sorted(m for m in cay.con_chau(ma) if m in rieng) if co_nut and rieng else []
+    r_qua = False  # dòng áp đã có hiệu lực tại X: bỏ quy tắc «văn bản chưa hiệu lực» (NR 4d)
 
     if not co_nut:
         kq, ly_do = CHUA_DU, "nút không có trong kho ngữ liệu"
@@ -210,10 +253,24 @@ def tai_ngay(ma: str, ngay: str | date, cay: CayNut, hang: list[dict[str, Any]],
             ly_do += " (văn bản này có trong kho ngữ liệu nhưng không có nút mã này — kiểm lại mã)"
     elif vb["tinh_trang"] == CHUA_DU:
         kq, ly_do = CHUA_DU, f"tình trạng văn bản chưa đủ cơ sở ({vb.get('ly_do', '')})"
-    elif vb["tinh_trang"] == "chưa hiệu lực":
-        kq, ly_do = "văn bản chưa hiệu lực", vb.get("ly_do", "")
     elif vb["tinh_trang"] == "hết hiệu lực":
         kq, ly_do = "văn bản hết hiệu lực", vb.get("ly_do", "")
+    elif r_ap is not None and r_ap["ngay_hieu_luc"] is None:
+        kq, ly_do = CHUA_DU, (f"hiệu lực riêng ({r_ap['nut']}, {r_ap['can_cu']}) gắn với sự kiện chưa ghi ngày: "
+                              f"{r_ap['dieu_kien']}")
+    elif r_ap is not None and r_ap["ngay_hieu_luc"] > x:
+        kq, ly_do = "điều khoản chưa hiệu lực", (f"hiệu lực riêng từ {r_ap['ngay_hieu_luc'].isoformat()} "
+                                                 f"({r_ap['nut']}, {r_ap['can_cu']})")
+    elif r_ap is not None and r_ap["ngay_het_hieu_luc"] is not None and r_ap["ngay_het_hieu_luc"] <= x:
+        kq, ly_do = "điều khoản hết hiệu lực", (f"hết hiệu lực riêng từ {r_ap['ngay_het_hieu_luc'].isoformat()} "
+                                                f"({r_ap['nut']}, {r_ap['can_cu']})")
+    else:
+        r_qua = r_ap is not None
+        kq = None
+    if kq is not None:
+        pass
+    elif vb["tinh_trang"] == "chưa hiệu lực" and not r_qua:
+        kq, ly_do = "văn bản chưa hiệu lực", vb.get("ly_do", "")
     elif any(h["hanh_dong"] == "bãi bỏ" and qh in ("chinh", "to_tien") for h, qh in ap_dung):
         kq, ly_do = "đã bãi bỏ", "hàng bãi bỏ trên nút hoặc nút chứa nó"
     elif any(h["hanh_dong"] == "sửa đổi" and qh == "chinh" for h, qh in ap_dung):
@@ -225,9 +282,16 @@ def tai_ngay(ma: str, ngay: str | date, cay: CayNut, hang: list[dict[str, Any]],
     else:
         kq, ly_do = "nguyên văn", "không có hàng sửa đổi nào có hiệu lực trong phạm vi nút"
 
+    if r_qua and vb["tinh_trang"] == "chưa hiệu lực":
+        ly_do += (f" (văn bản chưa hiệu lực theo ngày chung, nhưng nút có hiệu lực riêng từ "
+                  f"{r_ap['ngay_hieu_luc'].isoformat()} — {r_ap['nut']}, {r_ap['can_cu']})")
     ra.update(tinh_trang_nut=kq, ly_do=ly_do,
               sua_doi_ap_dung=sorted({khoa_hang(h) for h, _ in ap_dung}),
-              sua_doi_chua_hieu_luc=sorted({khoa_hang(h) for h, _ in chua}))
+              sua_doi_chua_hieu_luc=sorted({khoa_hang(h) for h, _ in chua}),
+              hieu_luc_rieng_ap=r_ap["nut"] if r_ap else "",
+              hieu_luc_rieng_lien_quan=r_lq,
+              hieu_luc_rieng=([dong_rieng_ra(r_ap, "chinh" if r_ap["nut"] == ma else "to_tien")] if r_ap else [])
+              + [dong_rieng_ra(rieng[m], "con_chau") for m in r_lq])
     ra["chi_tiet_hang"] = [{"bang": h["bang"], "nut": h["nut"], "quan_he": qh, "hanh_dong": h["hanh_dong"],
                             "nut_moi": h["nut_moi"], "ngay_hieu_luc": h["ngay_hieu_luc"].isoformat(),
                             "co_hieu_luc": h["ngay_hieu_luc"] <= x, "ghi_chu": h["ghi_chu"]}
@@ -242,12 +306,16 @@ def tai_ngay(ma: str, ngay: str | date, cay: CayNut, hang: list[dict[str, Any]],
                                     "ngay_hieu_luc": h["ngay_hieu_luc"].isoformat(), "ghi_chu": h["ghi_chu"],
                                     "chu_nut_moi": cay.chu(h["nut_moi"], True) if h["nut_moi"] else ""}
                                    for h, _ in sorted(ap_dung, key=lambda p: (p[0]["ngay_hieu_luc"], p[0]["nut"]))]}
+        if ra["hieu_luc_rieng"]:  # chữ điều khoản thi hành đặt ngày riêng (L7)
+            ra["ban_ghep"]["hieu_luc_rieng_can_cu"] = [{"nut": d["nut"], "can_cu": d["can_cu"],
+                                                        "chu_can_cu": cay.chu(d["can_cu"], True)}
+                                                       for d in ra["hieu_luc_rieng"]]
     return ra
 
 
 def tra_nhieu(cac_ma: list[str], ngay: str | date, cay: CayNut, hang: list[dict[str, Any]],
               cac_the: dict[str, dict[str, Any]], hom_nay: date | None = None,
-              kem_chu: bool = False) -> list[dict[str, Any]]:
+              kem_chu: bool = False, rieng: dict[str, dict[str, Any]] | None = None) -> list[dict[str, Any]]:
     """Tra nhiều nút một lượt tại cùng ngày X (K4, rà soát kiến trúc 12/11/2026 mục 3.3): mỗi mã một kết quả của
     `tai_ngay`, đúng thứ tự đưa vào. Mã sai dạng hoặc doc_id sai quy tắc → mục {"nut", "loi"} của riêng mã đó, các mã
     khác vẫn tra (một mã gõ nhầm không làm mất cả lượt). Ngày sai thì ném ValueError cho cả lượt."""
@@ -255,7 +323,7 @@ def tra_nhieu(cac_ma: list[str], ngay: str | date, cay: CayNut, hang: list[dict[
     ra: list[dict[str, Any]] = []
     for ma in cac_ma:
         try:
-            ra.append(tai_ngay(ma, x, cay, hang, cac_the, hom_nay, kem_chu))
+            ra.append(tai_ngay(ma, x, cay, hang, cac_the, hom_nay, kem_chu, rieng))
         except (LoiTraCuu, ValueError) as exc:
             ra.append({"nut": ma, "loi": str(exc)})
     return ra
@@ -263,10 +331,11 @@ def tra_nhieu(cac_ma: list[str], ngay: str | date, cay: CayNut, hang: list[dict[
 
 # ------------------------------------------------------------------ ca "tại ngày X" khóa băm (B3)
 
-def so_dap_an(dap_an: dict[str, Any], may: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
-    """Trường lệch và trường thiếu; hai danh sách so như tập hợp."""
-    lech, thieu = {}, [k for k in TRUONG_SO if k not in dap_an]
-    for k in TRUONG_SO:
+def so_dap_an(dap_an: dict[str, Any], may: dict[str, Any],
+              truong: tuple[str, ...] = TRUONG_SO) -> tuple[dict[str, Any], list[str]]:
+    """Trường lệch và trường thiếu; các danh sách (TRUONG_TAP) so như tập hợp."""
+    lech, thieu = {}, [k for k in truong if k not in dap_an]
+    for k in truong:
         if k not in dap_an:
             continue
         a, m = dap_an[k], may.get(k)
@@ -277,8 +346,10 @@ def so_dap_an(dap_an: dict[str, Any], may: dict[str, Any]) -> tuple[dict[str, An
 
 
 def kiem_ca(tep_ca: Path, tep_khoa: Path, cay: CayNut, hang: list[dict[str, Any]],
-            cac_the: dict[str, dict[str, Any]], so_ca_toi_thieu: int = 20) -> dict[str, Any]:
-    """So kết quả máy với đáp án đã khóa. Khóa sai, thiếu duyệt hoặc thiếu ca → lỗi trong báo cáo (không đạt)."""
+            cac_the: dict[str, dict[str, Any]], so_ca_toi_thieu: int = 20,
+            rieng: dict[str, dict[str, Any]] | None = None, truong: tuple[str, ...] = TRUONG_SO) -> dict[str, Any]:
+    """So kết quả máy với đáp án đã khóa. Khóa sai, thiếu duyệt hoặc thiếu ca → lỗi trong báo cáo (không đạt).
+    Bộ ca hiệu lực riêng (L7): `rieng` là bảng của bản chụp, `truong` = TRUONG_SO_HLR."""
     loi: list[str] = []
     khoa = json.loads(Path(tep_khoa).read_text(encoding="utf-8"))
     bam = hieu_luc.sha256_tep(tep_ca)
@@ -298,15 +369,15 @@ def kiem_ca(tep_ca: Path, tep_khoa: Path, cay: CayNut, hang: list[dict[str, Any]
     chi_tiet, dat = [], 0
     for c in ca:
         try:
-            may = tai_ngay(c["nut"], c["ngay"], cay, hang, cac_the)
+            may = tai_ngay(c["nut"], c["ngay"], cay, hang, cac_the, rieng=rieng)
         except Exception as exc:  # một ca hỏng không làm sập cả bộ
             chi_tiet.append({"ma": c.get("ma"), "dung": False, "loi": str(exc)})
             continue
-        lech, thieu = so_dap_an(c.get("dap_an") or {}, may)
+        lech, thieu = so_dap_an(c.get("dap_an") or {}, may, truong)
         ok = not lech and not thieu
         dat += ok
         chi_tiet.append({"ma": c.get("ma"), "nut": c["nut"], "ngay": c["ngay"], "dung": ok, "lech": lech,
-                         "thieu_truong": thieu, "may": {k: may[k] for k in TRUONG_SO}})
+                         "thieu_truong": thieu, "may": {k: may[k] for k in truong}})
     return {"tep_ca": str(tep_ca), "sha256": bam, "khoa_khop": bam == khoa.get("sha256"), "so_ca": len(ca),
             "so_dat": dat, "loi": loi, "ca": chi_tiet,
             "dat": not loi and len(ca) >= so_ca_toi_thieu and dat == len(ca)}
@@ -341,6 +412,11 @@ def nap_mac_dinh(kho_vbpl: Path | None = None) -> tuple[CayNut, list[dict[str, A
     return CayNut(), doc_bang(cac_tep_bang(goc)), thu_vien.doc_tat_ca_the()
 
 
+def doc_rieng_ban_chup(thu_muc: Path, cac_the: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Bảng hiệu lực riêng của bản chụp bộ ca L7: <thu_muc>/hieu-luc-rieng/<thư mục văn bản>.yaml."""
+    return hieu_luc_rieng.doc_bang(sorted((Path(thu_muc) / "hieu-luc-rieng").glob("*.yaml")), cac_the)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Tra nút tại ngày X theo bảng sửa đổi cấp điều khoản (in JSON)")
     ap.add_argument("ma_nut", nargs="*", help="một hoặc nhiều mã nút; nhiều mã thì in một danh sách JSON")
@@ -350,15 +426,20 @@ def main() -> int:
     ap.add_argument("--kiem-ca")
     ap.add_argument("--khoa")
     ap.add_argument("--ban-chup", help="thư mục bản chụp có the/ và sua-doi/ (bộ ca B3)")
+    ap.add_argument("--hieu-luc-rieng", help="thư mục bản chụp có hieu-luc-rieng/ (bộ ca L7; dùng cùng --ban-chup)")
     a = ap.parse_args()
     dat_dau_ra_utf8()
     try:
         if a.ban_chup:
             cay, hang, cac_the = doc_ban_chup(Path(a.ban_chup))
+            rieng = doc_rieng_ban_chup(Path(a.hieu_luc_rieng), cac_the) if a.hieu_luc_rieng else {}
         else:
-            cay, hang, cac_the = nap_mac_dinh(Path(os.environ["THU_VIEN_VBPL"]) if os.environ.get("THU_VIEN_VBPL") else None)
+            goc = Path(os.environ["THU_VIEN_VBPL"]) if os.environ.get("THU_VIEN_VBPL") else None
+            cay, hang, cac_the = nap_mac_dinh(goc)
+            rieng = hieu_luc_rieng.nap_mac_dinh(goc, cac_the)
         if a.kiem_ca:
-            bc = kiem_ca(Path(a.kiem_ca), Path(a.khoa), cay, hang, cac_the)
+            bc = (kiem_ca(Path(a.kiem_ca), Path(a.khoa), cay, hang, cac_the, SO_CA_HLR, rieng, TRUONG_SO_HLR)
+                  if a.hieu_luc_rieng else kiem_ca(Path(a.kiem_ca), Path(a.khoa), cay, hang, cac_the))
             print(json.dumps({k: v for k, v in bc.items() if k != "ca"}, ensure_ascii=False, indent=2))
             for c in bc["ca"]:
                 if not c["dung"]:
@@ -368,13 +449,13 @@ def main() -> int:
             ap.error("cần mã nút và --tai-ngay, hoặc --kiem-ca và --khoa")
         hom_nay = date.fromisoformat(a.hom_nay) if a.hom_nay else None
         if len(a.ma_nut) == 1:  # một mã: đầu ra như trước nay (một đối tượng; lỗi ra đầu ra lỗi, mã thoát 2)
-            print(json.dumps(tai_ngay(a.ma_nut[0], a.tai_ngay, cay, hang, cac_the, hom_nay, a.chu),
+            print(json.dumps(tai_ngay(a.ma_nut[0], a.tai_ngay, cay, hang, cac_the, hom_nay, a.chu, rieng),
                              ensure_ascii=False, indent=2))
             return 0
-        kq = tra_nhieu(a.ma_nut, a.tai_ngay, cay, hang, cac_the, hom_nay, a.chu)
+        kq = tra_nhieu(a.ma_nut, a.tai_ngay, cay, hang, cac_the, hom_nay, a.chu, rieng)
         print(json.dumps(kq, ensure_ascii=False, indent=2))
         return 2 if any("loi" in r for r in kq) else 0
-    except (LoiTraCuu, ValueError) as exc:
+    except (LoiTraCuu, hieu_luc_rieng.LoiHieuLucRieng, ValueError) as exc:
         print(json.dumps({"loi": str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 2
 

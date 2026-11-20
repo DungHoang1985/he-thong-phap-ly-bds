@@ -54,6 +54,7 @@ from typing import Any
 import unicodedata
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import hieu_luc_rieng
 import tra_cuu
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -184,9 +185,10 @@ class KhoTim:
     def __init__(self, cay: tra_cuu.CayNut, registry: dict[str, Any], dan_chieu: list[dict[str, Any]],
                  metadata: dict[str, Any], tu_thong_dung: list[dict[str, Any]],
                  hang: list[dict[str, Any]] | None, cac_the: dict[str, dict[str, Any]] | None,
-                 loi_hieu_luc: str = ""):
+                 loi_hieu_luc: str = "", rieng: dict[str, dict[str, Any]] | None = None):
         self.cay, self.metadata = cay, metadata
         self.hang, self.cac_the, self.loi_hieu_luc = hang, cac_the, loi_hieu_luc
+        self.rieng = rieng or {}  # bảng hiệu lực riêng từng điều, khoản (L7, hieu_luc_rieng.doc_bang)
         self.van_ban = {d["doc_id"]: d for d in registry.get("documents") or []}
         self.don_vi = {m: n for m, n in cay.nut.items() if n.get("type") in LOAI_DON_VI}
         self.tieu_de = {m: str(n.get("title") or re.sub(r"^PL-", "Phụ lục ", m.split("::")[-1]))
@@ -475,7 +477,7 @@ class KhoTim:
         if self.hang is None or self.cac_the is None:
             return {"tinh_trang_van_ban": CHUA_DU, "tinh_trang_nut": CHUA_DU, "ly_do": self.loi_hieu_luc,
                     "chi_tiet_hang": [], "nhac_kiem_tra": []}
-        return tra_cuu.tai_ngay(ma, ngay, self.cay, self.hang, self.cac_the, hom_nay)
+        return tra_cuu.tai_ngay(ma, ngay, self.cay, self.hang, self.cac_the, hom_nay, rieng=self.rieng)
 
     def _dieu_hieu_luc(self, did: str) -> str | None:
         n = (((self.metadata.get(did) or {}).get("dates") or {}).get("effective") or {}).get("evidence_node")
@@ -697,14 +699,15 @@ def nap(goc: Path = ROOT, kho_vbpl: Path | None = None) -> KhoTim:
     cay = tra_cuu.CayNut(goc / "data" / "documents")
     dc = doc(goc / "data" / "citations" / "citations.json")
     dan_chieu = dc.get("citations") if isinstance(dc, dict) else dc
-    hang = cac_the = None
+    hang = cac_the = rieng = None
     loi = ""
     try:
         _, hang, cac_the = tra_cuu.nap_mac_dinh(kho_vbpl)
+        rieng = hieu_luc_rieng.nap_mac_dinh(kho_vbpl, cac_the)
     except Exception as exc:  # thiếu thư viện: vẫn tìm, tình trạng ghi CHƯA ĐỦ CƠ SỞ (cảnh báo trong kết quả)
         loi = f"{type(exc).__name__}: {exc}"
     return KhoTim(cay, doc(cfg / "registry.json"), dan_chieu or [], doc(cfg / "metadata.json"),
-                  doc(cfg / "tu_thong_dung.json").get("tu") or [], hang, cac_the, loi)
+                  doc(cfg / "tu_thong_dung.json").get("tu") or [], hang, cac_the, loi, rieng)
 
 
 def in_chu(kq: dict[str, Any]) -> str:

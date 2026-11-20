@@ -33,12 +33,14 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hieu_luc
+import hieu_luc_rieng
 import tra_cuu
 
 TRANG_THAI_XAC_NHAN = ("Đã xác nhận", "Chưa xác nhận", "Thiếu dữ liệu", "Có mâu thuẫn", "Cần kiểm tra nguồn")
 MUC_TIN_CAY = ("Cao", "Trung bình", "Thấp")
 MUC_CO_SO = ("Đủ cơ sở", "Chưa đủ cơ sở", "Có tranh luận")
-NUT_LOI = (tra_cuu.CHUA_DU, "văn bản chưa hiệu lực", "văn bản hết hiệu lực", "đã bãi bỏ")
+NUT_LOI = (tra_cuu.CHUA_DU, "văn bản chưa hiệu lực", "văn bản hết hiệu lực", "điều khoản chưa hiệu lực",
+           "điều khoản hết hiệu lực", "đã bãi bỏ")
 NUT_CANH_BAO = ("đã sửa đổi", "sửa một phần", "có sửa đổi liên quan")
 TRUONG_PHIEU = ("ma", "ngay_hoi", "cau_hoi", "du_kien", "gia_dinh", "suy_luan", "ket_luan", "du_lieu_con_thieu",
                 "nguoi_quyet_dinh")
@@ -78,7 +80,8 @@ def _ds(v: Any) -> list:
 
 
 def kiem(phieu: dict[str, Any], cay: tra_cuu.CayNut, hang: list[dict[str, Any]],
-         cac_the: dict[str, dict[str, Any]], hom_nay: date | None = None) -> dict[str, Any]:
+         cac_the: dict[str, dict[str, Any]], hom_nay: date | None = None,
+         rieng: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
     loi: list[dict[str, str]] = []
     canh_bao: list[dict[str, str]] = []
 
@@ -132,7 +135,8 @@ def kiem(phieu: dict[str, Any], cay: tra_cuu.CayNut, hang: list[dict[str, Any]],
             L("P2", vt, f"căn cứ không phải mã nút: {ma_nut!r}")
             return
         if ma_nut not in tra:
-            tra[ma_nut] = tra_cuu.tai_ngay(ma_nut, ngay_hoi, cay, hang, cac_the, hom_nay) if ngay_hoi else {}
+            tra[ma_nut] = (tra_cuu.tai_ngay(ma_nut, ngay_hoi, cay, hang, cac_the, hom_nay, rieng=rieng)
+                           if ngay_hoi else {})
         r = tra[ma_nut]
         if not cay.co(ma_nut):
             L("P2", vt, f"mã nút không có thật: {ma_nut}")
@@ -213,9 +217,11 @@ def main() -> int:
     a = ap.parse_args()
     try:
         phieu = doc_phieu(Path(a.phieu))
-        cay, hang, cac_the = tra_cuu.nap_mac_dinh(Path(os.environ["THU_VIEN_VBPL"]) if os.environ.get("THU_VIEN_VBPL") else None)
-        kq = kiem(phieu, cay, hang, cac_the, date.fromisoformat(a.hom_nay) if a.hom_nay else None)
-    except (LoiPhieu, tra_cuu.LoiTraCuu, ValueError) as exc:
+        goc = Path(os.environ["THU_VIEN_VBPL"]) if os.environ.get("THU_VIEN_VBPL") else None
+        cay, hang, cac_the = tra_cuu.nap_mac_dinh(goc)
+        kq = kiem(phieu, cay, hang, cac_the, date.fromisoformat(a.hom_nay) if a.hom_nay else None,
+                  hieu_luc_rieng.nap_mac_dinh(goc, cac_the))
+    except (LoiPhieu, tra_cuu.LoiTraCuu, hieu_luc_rieng.LoiHieuLucRieng, ValueError) as exc:
         print(json.dumps({"loi": str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 2
     print(json.dumps(kq, ensure_ascii=False, indent=2))

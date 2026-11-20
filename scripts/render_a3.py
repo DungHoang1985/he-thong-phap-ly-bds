@@ -38,8 +38,10 @@ NHAN_TINH_TRANG = {k: (lop, bang_tinh_trang.NHAN_VAN_BAN[k][1]) for k, lop in (
     ("hết hiệu lực", "het"))}
 LOAI_MOC = {  # mã → (thứ tự trong cùng ngày, ký hiệu, lời)
     "het_hieu_luc": (0, "■", "Hết hiệu lực"),
-    "hieu_luc": (1, "▶", "Có hiệu lực"),
-    "sua_doi": (2, "✎", "Sửa đổi có hiệu lực"),
+    "het_hieu_luc_rieng": (1, "□", "Điều khoản hết hiệu lực riêng"),
+    "hieu_luc": (2, "▶", "Có hiệu lực"),
+    "hieu_luc_rieng": (3, "▷", "Điều khoản có hiệu lực riêng"),
+    "sua_doi": (4, "✎", "Sửa đổi có hiệu lực"),
 }
 LOAI_CANH = {  # mã → lời (chiều: văn bản đầu → văn bản cuối)
     "sua_doi": "sửa đổi, bổ sung",
@@ -164,9 +166,11 @@ def doc_id_cua_bang(hang: dict[str, Any], cac_the: dict[str, dict[str, Any]]) ->
 
 
 def cac_moc(vb_map: dict[str, dict[str, Any]], hang: list[dict[str, Any]],
-            cac_the: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+            cac_the: dict[str, dict[str, Any]], rieng: dict[str, dict[str, Any]] | None = None) -> list[dict[str, Any]]:
     """Mốc của lịch: văn bản có hiệu lực, hết hiệu lực (kèm văn bản thay thế), hàng sửa đổi có hiệu lực
-    (gộp theo ngày × văn bản bị sửa × văn bản sửa). Sắp theo ngày, loại mốc, văn bản."""
+    (gộp theo ngày × văn bản bị sửa × văn bản sửa), điều khoản có hoặc hết hiệu lực riêng (L7; `rieng` là khóa
+    `hieu_luc_rieng` của bảng tình trạng chung, gộp theo ngày × văn bản; dòng gắn sự kiện chưa ghi ngày không có mốc,
+    ghi ở "Phần còn thiếu"). Sắp theo ngày, loại mốc, văn bản."""
     moc: list[dict[str, Any]] = []
     for did, vb in vb_map.items():
         if vb["ngay_hieu_luc"]:
@@ -181,6 +185,14 @@ def cac_moc(vb_map: dict[str, dict[str, Any]], hang: list[dict[str, Any]],
     for (ngay, bi_sua, sua), cac in nhom.items():
         moc.append({"ngay": ngay, "loai": "sua_doi", "doc_id": bi_sua, "boi": sua,
                     "chi_tiet": sorted(cac, key=lambda h: (h["nut"], h["hanh_dong"], h.get("nut_moi", "")))})
+    nhom_r: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
+    for r in (rieng or {}).values():
+        for loai, k in (("hieu_luc_rieng", "ngay_hieu_luc"), ("het_hieu_luc_rieng", "ngay_het_hieu_luc")):
+            if r.get(k):
+                nhom_r[(r[k], r["nut"].split("::")[0], loai)].append(r)
+    for (ngay, did, loai), cac in nhom_r.items():
+        moc.append({"ngay": ngay, "loai": loai, "doc_id": did, "boi": "",
+                    "chi_tiet": sorted(cac, key=lambda r: r["nut"])})
     moc.sort(key=lambda m: (m["ngay"], LOAI_MOC[m["loai"]][0], m["doc_id"], m["boi"]))
     for i, m in enumerate(moc, 1):
         m["ma"] = f"moc-{m['ngay']}-{i}"
@@ -245,6 +257,14 @@ def _o_moc(m: dict[str, Any], vb_map, nut_co_that, tien_to: str) -> str:
         thay = [a_van_ban(x, vb_map, tien_to) for x in m["boi"].split(", ") if x]
         return (f"{a_van_ban(m['doc_id'], vb_map, tien_to)} hết hiệu lực"
                 + (f"; thay thế bởi {', '.join(thay)}" if thay else ""))
+    if m["loai"] in ("hieu_luc_rieng", "het_hieu_luc_rieng"):
+        dong = [f"<li>{a_nut(r['nut'], vb_map, nut_co_that, tien_to)} — theo "
+                f"{a_nut(r['can_cu'], vb_map, nut_co_that, tien_to)}"
+                + (f' <span class="ghi-chu">({e(r["ghi_chu"])})</span>' if r.get("ghi_chu") else "") + "</li>"
+                for r in m["chi_tiet"]]
+        loi = "có hiệu lực riêng" if m["loai"] == "hieu_luc_rieng" else "hết hiệu lực riêng"
+        return (f"{a_van_ban(m['doc_id'], vb_map, tien_to)}: {len(m['chi_tiet'])} điều, khoản {loi} "
+                f"(khác ngày chung của văn bản):<ul>{''.join(dong)}</ul>")
     dong = []
     for h in m["chi_tiet"]:
         moi = f" — theo {a_nut(h['nut_moi'], vb_map, nut_co_that, tien_to)}" if h.get("nut_moi") else ""
@@ -295,7 +315,32 @@ def bang_ma_tran(moc: list[dict[str, Any]], vb_map) -> str:
     return "".join(dong)
 
 
-def phan_thieu(vb_map: dict[str, dict[str, Any]], hang: list[dict[str, Any]], cac_the) -> list[str]:
+def phan_thieu_rieng(vb_map: dict[str, dict[str, Any]], rieng: dict[str, dict[str, Any]]) -> list[str]:
+    """Dòng "Hiệu lực riêng từng điều, khoản" của "Phần còn thiếu" (L7): tính từ các tệp hieu-luc-rieng.yaml."""
+    if not rieng:
+        return ["- **Hiệu lực riêng từng điều, khoản:** chưa văn bản nào có tệp `hieu-luc-rieng.yaml` (00-QUY-CHE "
+                "mục 14, QD-HT-66; tệp quy định ở phiếu đóng L6d, PĐX-2026-062). Điều, khoản có ngày hiệu lực khác ngày chung (nếu có) hiện theo ngày chung của văn "
+                "bản trên lịch và khi tra tại ngày; ngày riêng chỉ ghi ở phần ghi chú của thẻ."]
+
+    def ten_vb(did: str) -> str:
+        return md(nhan_day_du(vb_map[did])) if did in vb_map else did
+
+    vb = sorted({m.split("::")[0] for m in rieng})
+    su_kien = sorted(m for m, r in rieng.items() if not r.get("ngay_hieu_luc"))
+    return [
+        f"- **Hiệu lực riêng từng điều, khoản:** {len(vb)} văn bản có tệp `hieu-luc-rieng.yaml` "
+        f"({', '.join(ten_vb(d) for d in vb)}), {len(rieng)} dòng (tệp quy định ở phiếu đóng L6d, PĐX-2026-062). "
+        "Văn bản khác: mọi điều, khoản theo ngày hiệu lực chung.",
+        f"- **Hiệu lực gắn sự kiện chưa ghi được ngày** ({len(su_kien)}): "
+        + ("; ".join(f"{md(ids.nhan_nut(m))} của {ten_vb(m.split('::')[0])} — {md(rieng[m]['dieu_kien'])}"
+                     for m in su_kien) or "không có")
+        + (" — không có mốc trên lịch; tra tại ngày trả «chưa đủ cơ sở» cho tới khi tệp ghi ngày." if su_kien
+           else "."),
+    ]
+
+
+def phan_thieu(vb_map: dict[str, dict[str, Any]], hang: list[dict[str, Any]], cac_the,
+               rieng: dict[str, dict[str, Any]] | None = None) -> list[str]:
     """Các dòng Markdown của mục "Phần còn thiếu" — tính từ dữ liệu, không ghi tay."""
     dong: list[str] = []
 
@@ -311,9 +356,7 @@ def phan_thieu(vb_map: dict[str, dict[str, Any]], hang: list[dict[str, Any]], ca
     dong += [
         '<div class="phan-thieu" markdown="1">',
         "",
-        "- **Hiệu lực riêng từng điều, khoản:** thẻ văn bản chưa có trường ghi ngày hiệu lực riêng của từng điều, khoản "
-        "(khác ngày hiệu lực chung của văn bản). Lịch chỉ hiện ngày hiệu lực chung và ngày của các hàng bảng sửa đổi; "
-        "ngày riêng (nếu có) hiện chỉ ghi ở phần ghi chú của thẻ. Đề xuất thêm trường ở phiếu đóng L6d.",
+        *phan_thieu_rieng(vb_map, rieng or {}),
         f"- **Văn bản chưa ghi ngày hiệu lực** ({len(thieu_hl)}): {ds(thieu_hl)}.",
         f"- **Văn bản chưa ghi tình trạng** ({len(thieu_tt)}): {ds(thieu_tt)}.",
         f"- **Thẻ chưa ghi ngày kiểm tra tình trạng** ({len(thieu_kt)}): {ds(thieu_kt)}.",
@@ -328,7 +371,7 @@ def phan_thieu(vb_map: dict[str, dict[str, Any]], hang: list[dict[str, Any]], ca
     return dong
 
 
-def trang_lich(vb_map, moc, cac_the, hang, nut_co_that) -> str:
+def trang_lich(vb_map, moc, cac_the, hang, nut_co_that, rieng: dict[str, dict[str, Any]] | None = None) -> str:
     kiem_tra = max((v["ngay_kiem_tra"] for v in vb_map.values() if v["ngay_kiem_tra"]), default="")
     du_kien = sorted((d for d, v in vb_map.items() if v["du_kien"]), key=lambda d: vb_map[d]["so_hieu"])
     dong = [
@@ -346,7 +389,9 @@ def trang_lich(vb_map, moc, cac_the, hang, nut_co_that) -> str:
         "",
         "## Ma trận lĩnh vực × năm {: #ma-tran }",
         "",
-        "■ hết hiệu lực · ▶ có hiệu lực · ✎ sửa đổi có hiệu lực. Bấm một mốc để tới dòng của nó ở dải mốc; bấm tên lĩnh vực để mở trang chủ đề.",
+        "■ hết hiệu lực · ▶ có hiệu lực · ✎ sửa đổi có hiệu lực"
+        + (" · ▷ điều khoản có hiệu lực riêng · □ điều khoản hết hiệu lực riêng" if rieng else "")
+        + ". Bấm một mốc để tới dòng của nó ở dải mốc; bấm tên lĩnh vực để mở trang chủ đề.",
         "",
         bang_ma_tran(moc, vb_map),
         "",
@@ -364,7 +409,7 @@ def trang_lich(vb_map, moc, cac_the, hang, nut_co_that) -> str:
                         f"ghi {e(ngay_vn(v['du_kien_ngay_ghi']))}): {e(v['du_kien'])}")
     else:
         dong.append("Không thẻ nào có nội dung dự kiến.")
-    dong += ["", "## Phần còn thiếu {: #phan-thieu }", "", *phan_thieu(vb_map, hang, cac_the), ""]
+    dong += ["", "## Phần còn thiếu {: #phan-thieu }", "", *phan_thieu(vb_map, hang, cac_the, rieng), ""]
     return "\n".join(dong)
 
 
@@ -562,10 +607,11 @@ def ghi_trang(docs_dir: Path, registry: dict[str, Any], citations: dict[str, Any
         bang = bang_tinh_trang.lap_bang(cac_the, hang, tra_cuu.CayNut(Path(thu_muc_documents)))
     vb_map = gop_van_ban(registry, cac_the, bang)
     nut_co_that = cac_nut_co_that(thu_muc_documents)
-    moc = cac_moc(vb_map, hang, cac_the)
+    rieng = bang.get("hieu_luc_rieng") or {}
+    moc = cac_moc(vb_map, hang, cac_the, rieng)
     dc = dem_dan_chieu(citations)
     ra = [Path(docs_dir) / "lich-hieu-luc.md"]
-    ra[0].write_text(trang_lich(vb_map, moc, cac_the, hang, nut_co_that), encoding="utf-8")
+    ra[0].write_text(trang_lich(vb_map, moc, cac_the, hang, nut_co_that, rieng), encoding="utf-8")
     thu_muc = Path(docs_dir) / "chu-de"
     thu_muc.mkdir(parents=True, exist_ok=True)
     cd = danh_sach_chu_de(vb_map)

@@ -56,6 +56,8 @@ NHAN_NUT = {
     "văn bản hết hiệu lực": "Văn bản hết hiệu lực",
     "đã bãi bỏ": "Đã bãi bỏ",
     "đã sửa đổi": "Đã sửa đổi",
+    "điều khoản chưa hiệu lực": "Điều khoản chưa có hiệu lực",
+    "điều khoản hết hiệu lực": "Điều khoản hết hiệu lực",
     "sửa một phần": "Sửa một phần",
     "có sửa đổi liên quan": "Có sửa đổi liên quan",
     "nguyên văn": "Nguyên văn",
@@ -168,8 +170,10 @@ def van_ban_sua(h: dict[str, Any], cac_the: dict[str, dict[str, Any]]) -> str:
 # ------------------------------------------------------------------ lập bảng
 
 def lap_bang(cac_the: dict[str, dict[str, Any]], hang: list[dict[str, Any]], cay: tra_cuu.CayNut,
-             them_doc_id: list[str] | None = None) -> dict[str, Any]:
-    """Bảng đầy đủ. Đầu vào qua tham số (chạy được trên bản chụp A4, B3)."""
+             them_doc_id: list[str] | None = None, rieng: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
+    """Bảng đầy đủ. Đầu vào qua tham số (chạy được trên bản chụp A4, B3, L7). `rieng`: bảng hiệu lực riêng
+    (hieu_luc_rieng.doc_bang); rỗng thì bảng giống hệt trước L7 trừ từ vựng nhan_nut."""
+    rieng = rieng or {}
     hg = gop_hang(hang)
     so_thu_tu = {khoa_hien_thi(h): i for i, h in enumerate(hg)}
 
@@ -196,17 +200,25 @@ def lap_bang(cac_the: dict[str, dict[str, Any]], hang: list[dict[str, Any]], cay
         i = so_thu_tu[khoa_hien_thi(h)]
         for m in [h["nut"], *cay.to_tien(h["nut"]), *cay.con_chau(h["nut"])]:
             pham_vi.setdefault(m, set()).add(i)
+    # Nút chịu hiệu lực riêng (L7): nút có dòng và mọi con cháu (kế thừa dòng) → cũng có đoạn riêng; mốc thêm
+    # ngày hiệu lực, ngày hết hiệu lực của dòng áp.
+    nut_rieng = {m for m_r in rieng if cay.co(m_r) for m in [m_r, *cay.con_chau(m_r)]}
     nut: dict[str, Any] = {}
-    for ma in sorted(pham_vi):
+    for ma in sorted(set(pham_vi) | nut_rieng):
         did = tra_cuu.doc_id_cua(ma)
-        moc = sorted(set(_moc_van_ban(cac_the.get(did))) | {hg[i]["ngay_hieu_luc"] for i in pham_vi[ma]})
+        pv = pham_vi.get(ma, set())
+        r = tra_cuu.dong_rieng_ap(ma, cay, rieng)
+        moc_r = {d for d in (r["ngay_hieu_luc"], r["ngay_het_hieu_luc"]) if d} if r else set()
+        moc = sorted(set(_moc_van_ban(cac_the.get(did))) | {hg[i]["ngay_hieu_luc"] for i in pv} | moc_r)
         doan = []
         for tu in [None, *moc]:
-            x = tu or moc[0] - timedelta(days=1)
-            kq = tra_cuu.tai_ngay(ma, x, cay, hang, cac_the, hom_nay=x)
-            ap = sorted(i for i in pham_vi[ma] if tra_cuu.khoa_hang(hg[i]) in set(kq["sua_doi_ap_dung"]))
+            x = tu or (moc[0] - timedelta(days=1) if moc else date(2000, 1, 1))
+            kq = tra_cuu.tai_ngay(ma, x, cay, hang, cac_the, hom_nay=x, rieng=rieng)
+            ap = sorted(i for i in pv if tra_cuu.khoa_hang(hg[i]) in set(kq["sua_doi_ap_dung"]))
             doan.append([_iso(tu), kq["tinh_trang_nut"], ap])
-        nut[ma] = {"pham_vi": sorted(pham_vi[ma]), "doan": _gop_doan(doan)}
+        nut[ma] = {"pham_vi": sorted(pv), "doan": _gop_doan(doan)}
+        if r:
+            nut[ma]["rieng"] = r["nut"]
 
     # Nút nằm trong nút bị bãi bỏ (hàng bãi bỏ ở tổ tiên): dòng báo tại chính nút trên trang.
     bai_bo_nut_chua: dict[str, list[int]] = {}
@@ -217,7 +229,7 @@ def lap_bang(cac_the: dict[str, dict[str, Any]], hang: list[dict[str, Any]], cay
 
     anh_xa = {CHUA_DU: CHUA_DU, "chưa hiệu lực": "văn bản chưa hiệu lực", "hết hiệu lực": "văn bản hết hiệu lực",
               "còn hiệu lực": "nguyên văn", "hết hiệu lực một phần": "nguyên văn"}
-    return {
+    ra = {
         "phien_ban": PHIEN_BAN,
         "ghi_chu": "Sinh bởi scripts/bang_tinh_trang.py từ thẻ + sua-doi.yaml + data/documents; tra tại ngày X = đoạn "
                    "cuối có từ ngày ≤ X. Quy tắc ở hieu_luc.py (văn bản) và tra_cuu.py (nút); không sửa tay.",
@@ -233,6 +245,13 @@ def lap_bang(cac_the: dict[str, dict[str, Any]], hang: list[dict[str, Any]], cay
                  for i, h in enumerate(hg)],
         "bai_bo_nut_chua": {m: sorted(v) for m, v in sorted(bai_bo_nut_chua.items())},
     }
+    if rieng:  # chỉ có khóa khi thư viện có tệp hieu-luc-rieng.yaml (không có thì bảng giữ nguyên từng byte)
+        ra["nguon"]["hieu_luc_rieng"] = hashlib.sha256(json.dumps(
+            {m: tra_cuu.dong_rieng_ra(r, "") for m, r in sorted(rieng.items())}, ensure_ascii=False,
+            sort_keys=True).encode()).hexdigest()
+        ra["hieu_luc_rieng"] = {m: tra_cuu.dong_rieng_ra(r, "chinh") for m, r in sorted(rieng.items())}
+        ra["ghi_chu"] += " Hiệu lực riêng từng điều, khoản: hieu-luc-rieng.yaml (khóa hieu_luc_rieng, nut[…].rieng)."
+    return ra
 
 
 def nguon(cac_the: dict[str, dict[str, Any]], hang: list[dict[str, Any]], cay: tra_cuu.CayNut) -> dict[str, str]:
@@ -275,14 +294,15 @@ def tra_nut(bang: dict[str, Any], ma: str, ngay: str | date, cac_nut: set[str] |
     co = ma in bang["nut"] or (cac_nut is not None and ma in cac_nut)
     ra = {"co_nut": co, "tinh_trang_van_ban": vb}
     if not co:
-        return {**ra, "tinh_trang_nut": CHUA_DU, "sua_doi_ap_dung": [], "sua_doi_chua_hieu_luc": []}
+        return {**ra, "tinh_trang_nut": CHUA_DU, "sua_doi_ap_dung": [], "sua_doi_chua_hieu_luc": [],
+                "hieu_luc_rieng_ap": ""}
     n = bang["nut"].get(ma)
     if n is None:
         return {**ra, "tinh_trang_nut": bang["anh_xa_van_ban_sang_nut"][vb], "sua_doi_ap_dung": [],
-                "sua_doi_chua_hieu_luc": []}
+                "sua_doi_chua_hieu_luc": [], "hieu_luc_rieng_ap": ""}
     d = _doan_tai(n["doan"], x)
     ap = set(d[2])
-    return {**ra, "tinh_trang_nut": d[1],
+    return {**ra, "tinh_trang_nut": d[1], "hieu_luc_rieng_ap": n.get("rieng", ""),
             "sua_doi_ap_dung": sorted({bang["hang"][i]["khoa"] for i in ap}),
             "sua_doi_chua_hieu_luc": sorted({bang["hang"][i]["khoa"] for i in n["pham_vi"] if i not in ap})}
 
@@ -314,12 +334,23 @@ def kiem(bang: dict[str, Any], tep_bang: Path = TEP_BANG, tep_js: Path = TEP_JS)
 
 
 def nap(kho_vbpl: Path | None = None, thu_muc_documents: Path | None = None):
-    """(cac_the, hang, cay) của thư viện thật; cùng cách nạp với tra_cuu.py."""
+    """(cac_the, hang, cay) của thư viện thật; cùng cách nạp với tra_cuu.py. Bảng hiệu lực riêng: nap_rieng."""
     import thu_vien
-    goc = Path(kho_vbpl) if kho_vbpl else (Path(os.environ["THU_VIEN_VBPL"]) if os.environ.get("THU_VIEN_VBPL")
-                                         else thu_vien.goc_thu_vien())
+    goc = _goc(kho_vbpl)
     cay = tra_cuu.CayNut(thu_muc_documents) if thu_muc_documents else tra_cuu.CayNut()
     return thu_vien.doc_tat_ca_the(), tra_cuu.doc_bang(tra_cuu.cac_tep_bang(goc)), cay
+
+
+def _goc(kho_vbpl: Path | None = None) -> Path:
+    import thu_vien
+    return Path(kho_vbpl) if kho_vbpl else (Path(os.environ["THU_VIEN_VBPL"]) if os.environ.get("THU_VIEN_VBPL")
+                                          else thu_vien.goc_thu_vien())
+
+
+def nap_rieng(cac_the: dict[str, dict[str, Any]], kho_vbpl: Path | None = None) -> dict[str, dict[str, Any]]:
+    """Bảng hiệu lực riêng của thư viện thật (L7)."""
+    import hieu_luc_rieng
+    return hieu_luc_rieng.nap_mac_dinh(_goc(kho_vbpl), cac_the)
 
 
 def main() -> int:
@@ -330,7 +361,7 @@ def main() -> int:
     a = ap.parse_args()
     tra_cuu.dat_dau_ra_utf8()
     cac_the, hang, cay = nap()
-    bang = lap_bang(cac_the, hang, cay)
+    bang = lap_bang(cac_the, hang, cay, rieng=nap_rieng(cac_the))
     if a.ghi:
         ghi(bang)
         print(f"Đã ghi {TEP_BANG.relative_to(ROOT).as_posix()}, {TEP_JS.relative_to(ROOT).as_posix()}: "

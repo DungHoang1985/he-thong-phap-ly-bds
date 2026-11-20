@@ -1110,6 +1110,8 @@ ul.chu-giai li { margin: 0; display: flex; align-items: center; gap: 6px; }
 .tinh-trang-tai-ngay--chua-du, .tinh-trang-tai-ngay--het-hieu-luc { color: #b71c1c; }
 .tinh-trang-tai-ngay--chua-hieu-luc { color: #e65100; }
 .bai-bo-nut-chua { border-left: 3px solid #c62828; padding-left: 0.6em; font-size: 0.9em; }
+/* L7: dòng ghi hiệu lực riêng của điều, khoản (render_md.render_hieu_luc_rieng) */
+.hieu-luc-rieng { border-left: 3px solid #1565c0; padding-left: 0.6em; font-size: 0.9em; }
 
 /* N2 (K3b): ô «Tìm Điều theo câu hỏi» (docs/js/tim_dieu_web.js) — không gọi AI */
 #tim-dieu-btn {

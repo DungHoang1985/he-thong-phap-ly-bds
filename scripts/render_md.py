@@ -327,9 +327,30 @@ def render_bai_bo_nut_chua(node_id: str, doc_id: str, hang_bai_bo: list, registr
                 f'⚠ Phần này {"; ".join(phan)}.</p>', ""]
 
 
+def render_hieu_luc_rieng(node_id: str, doc_id: str, dong: dict | None, nut_co_that) -> list:
+    """L7: nút có dòng trong hieu-luc-rieng.yaml của văn bản (bảng tình trạng, khóa `hieu_luc_rieng`) — một dòng ngay
+    tại nút: ngày hiệu lực riêng (hoặc sự kiện), ngày hết riêng, điều khoản thi hành đặt ngày. Nút con kế thừa dòng nên
+    chỉ ghi ở nút có dòng; tình trạng tại ngày của từng nút con vẫn tra từ bảng chung."""
+    if not dong:
+        return []
+    if dong["ngay_hieu_luc"]:
+        phan = f'có hiệu lực riêng từ ngày {ngay_vn(dong["ngay_hieu_luc"])}'
+    else:
+        phan = f'có hiệu lực riêng {_md_text(dong["dieu_kien"])} (chưa ghi được ngày — chưa đủ cơ sở xác định)'
+    if dong["ngay_het_hieu_luc"]:
+        phan += f', hết hiệu lực riêng từ ngày {ngay_vn(dong["ngay_het_hieu_luc"])}'
+    cc = dong["can_cu"]
+    theo = (f'[{_md_text(ids.nhan_nut(cc))}]({_href(cc, doc_id)} "{cc}")' if cc in (nut_co_that or ())
+            else _md_text(ids.nhan_nut(cc)))
+    return ["", f'<p class="hieu-luc-rieng" data-nut="{html.escape(node_id, quote=True)}" '
+                f'data-ngay-hieu-luc="{dong["ngay_hieu_luc"]}" data-ngay-het-hieu-luc="{dong["ngay_het_hieu_luc"]}" '
+                f'markdown="1">ⓘ Phần này {phan} (theo {theo}), khác ngày hiệu lực chung của văn bản.</p>', ""]
+
+
 def render_node_recursive(node: dict, doc_id: str, citation_map, backlink_map, registry_map,
                            depth: int = 0, sua_doi_map: dict | None = None, nut_co_that=None,
-                           bai_bo_map: dict | None = None, cac_the: dict | None = None) -> list:
+                           bai_bo_map: dict | None = None, cac_the: dict | None = None,
+                           rieng_map: dict | None = None) -> list:
     """
     Recursively render a node and all its children to a list of Markdown lines.
     depth=0: CHAPTER/PREAMBLE/APPENDIX/TRAILER
@@ -441,6 +462,8 @@ def render_node_recursive(node: dict, doc_id: str, citation_map, backlink_map, r
     if bai_bo_map:
         lines.extend(render_bai_bo_nut_chua(node_id, doc_id, bai_bo_map.get(node_id, []), registry_map,
                                             nut_co_that or ()))
+    if rieng_map:
+        lines.extend(render_hieu_luc_rieng(node_id, doc_id, rieng_map.get(node_id), nut_co_that))
 
     # ── Backlinks ────────────────────────────────────────────────────────────
     lines.extend(render_backlinks(doc_id, backlink_map.get(node_id, []), registry_map))
@@ -449,7 +472,7 @@ def render_node_recursive(node: dict, doc_id: str, citation_map, backlink_map, r
     for child in children:
         child_lines = render_node_recursive(child, doc_id, citation_map,
                                             backlink_map, registry_map, depth + 1, sua_doi_map, nut_co_that,
-                                            bai_bo_map, cac_the)
+                                            bai_bo_map, cac_the, rieng_map)
         lines.extend(child_lines)
 
     return lines
@@ -496,7 +519,8 @@ def render_hieu_luc(doc_id: str, registry_map: dict) -> list:
 
 
 def render_doc(doc_data: dict, citation_map, backlink_map, registry_map, sua_doi_map: dict | None = None,
-               nut_co_that=None, bai_bo_map: dict | None = None, cac_the: dict | None = None) -> str:
+               nut_co_that=None, bai_bo_map: dict | None = None, cac_the: dict | None = None,
+               rieng_map: dict | None = None) -> str:
     doc_id = doc_data["doc_id"]
     title = doc_data.get("title", doc_id)
     doc_type = doc_data.get("type", "")
@@ -520,7 +544,7 @@ def render_doc(doc_data: dict, citation_map, backlink_map, registry_map, sua_doi
     for node in doc_data.get("nodes", []):
         node_lines = render_node_recursive(node, doc_id, citation_map, backlink_map, registry_map,
                                            sua_doi_map=sua_doi_map, nut_co_that=nut_co_that,
-                                           bai_bo_map=bai_bo_map, cac_the=cac_the)
+                                           bai_bo_map=bai_bo_map, cac_the=cac_the, rieng_map=rieng_map)
         lines.extend(node_lines)
         lines.append("")
 
@@ -740,9 +764,12 @@ def main():
     sua_doi_map = lap_ban_do_sua_doi(hang_sua_doi)
     nut_co_that = render_a3.cac_nut_co_that(DATA_DOCS_DIR)
     # N1 (K3b): bảng tình trạng dùng chung — data/hieu_luc/bang_tinh_trang.json + docs/js/tinh_trang.js
-    bang = bang_tinh_trang.lap_bang(cac_the, hang_sua_doi, tra_cuu.CayNut(DATA_DOCS_DIR))
+    # L7: hiệu lực riêng từng điều, khoản (hieu-luc-rieng.yaml) vào bảng chung và dòng ghi tại nút trên trang
+    bang = bang_tinh_trang.lap_bang(cac_the, hang_sua_doi, tra_cuu.CayNut(DATA_DOCS_DIR),
+                                    rieng=bang_tinh_trang.nap_rieng(cac_the))
     bang_tinh_trang.ghi(bang)
     bai_bo_map = {m: [bang["hang"][i] for i in ds] for m, ds in bang["bai_bo_nut_chua"].items()}
+    rieng_map = bang.get("hieu_luc_rieng") or {}
     # N2 (K3b): chỉ mục của ô «Tìm Điều» xuất thẳng từ KhoTim của tim_dieu.py (một lõi tìm) — docs/js/chi_muc_tim.js
     import tim_dieu
     kho_tim = tim_dieu.nap(BASE_DIR)
@@ -781,7 +808,7 @@ def main():
         print(f"  Rendering {doc_id} ({stats.get('nodes_count', '?')} logical nodes)...")
 
         content = render_doc(doc_data, citation_map, backlink_map, registry_map, sua_doi_map, nut_co_that,
-                             bai_bo_map, cac_the)
+                             bai_bo_map, cac_the, rieng_map)
         out_file.write_text(content, encoding="utf-8")
 
         hl = (registry_map.get(doc_id) or {}).get("hieu_luc") or {}
