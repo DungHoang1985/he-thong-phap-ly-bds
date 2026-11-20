@@ -47,6 +47,31 @@ RE_DIEU_SUA_DOI = re.compile(r"^Điều\s+\d+[a-z]?\.\s*(?:Sửa đổi|Bổ sun
 LY_DO_DIEU_SUA_DOI = "trong_dieu_sua_doi"
 LY_DO_BAN_CU_NGOAI_DANH_MUC = "ban_cu_ngoai_danh_muc"
 
+# Dẫn chiếu tĩnh (kiểm B4 20/11/2026, anh Dũng chọn «Ghi Sai, sửa máy»; QUY-TAC mục 1): tên luật không số hiệu là
+# đối tượng bị sửa («Sửa đổi, bổ sung một số điều của Luật Đầu tư» trong Luật 90/2025 sửa Luật 61/2020) hoặc nằm trong
+# cụm từ cũ bị thay, bị bỏ («thay thế cụm từ “… quy định tại Luật Xây dựng …” bằng cụm từ “…”») chỉ văn bản có tại lúc
+# ban hành văn bản nguồn, không theo bản đang có hiệu lực tại ngày tra. Cụm từ mới («bằng cụm từ “…”») và đoạn chữ mới
+# trong ngoặc kép là chữ của văn bản bị sửa, vẫn là dẫn chiếu động.
+RE_DOI_TUONG_SUA = re.compile(
+    r"(?:sửa\s+đổi|bổ\s+sung|bãi\s+bỏ)(?:\s*,\s*(?:sửa\s+đổi|bổ\s+sung|bãi\s+bỏ))*\s+một\s+số\s+"
+    r"(?:điều|khoản|điểm|nội\s+dung)(?:\s*,\s*(?:điều|khoản|điểm))*\s+của\s*$",
+    re.IGNORECASE,
+)
+RE_CUM_TU_CU = re.compile(r"cụm\s+từ\s*$", re.IGNORECASE)
+RE_CUM_TU_MOI = re.compile(r"(?:bằng|thành)\s+cụm\s+từ\s*$", re.IGNORECASE)
+
+
+def la_dan_chieu_tinh(text: str, vi_tri: int) -> bool:
+    """Tên văn bản ở `vi_tri` của `text` là dẫn chiếu tĩnh: đối tượng bị sửa đổi, bãi bỏ, hoặc trong cụm từ cũ bị thay."""
+    truoc = text[:vi_tri]
+    if RE_DOI_TUONG_SUA.search(truoc):
+        return True
+    mo, dong = truoc.rfind("“"), truoc.rfind("”")
+    if mo > dong:  # đang trong ngoặc kép
+        dau = text[:mo].rstrip()
+        return bool(RE_CUM_TU_CU.search(dau)) and not RE_CUM_TU_MOI.search(dau)
+    return False
+
 
 def norm_str(s: str) -> str:
     """NFC normalize and collapse whitespace."""
@@ -542,6 +567,8 @@ class CitationEngine:
 
             docref_part = (m.group("docref") or m.group("standalone_doc") or m.group("formal_doc")
                            or m.group("ten_luat"))
+            nhom_docref = next((g for g in ("docref", "standalone_doc", "formal_doc", "ten_luat") if m.group(g)), None)
+            tinh = bool(nhom_docref) and la_dan_chieu_tinh(text, m.start(nhom_docref))
 
             # Fix Finding O4: Only ignore self-heading when article number matches current node
             # and NO document reference is present (e.g. 'Điều 5 Luật Đầu tư...' in D1 is kept).
@@ -595,6 +622,7 @@ class CitationEngine:
                 "items_part": items_part,
                 "docref_part": docref_part,
                 "next_token": next_token,
+                "dan_chieu_tinh": tinh,
                 "source_node": source_node,
                 "block_idx": block_idx,
             })
@@ -714,12 +742,14 @@ class CitationEngine:
         return (self.doc_map.get(doc_id, {}).get("hieu_luc") or {}).get("ngay_ban_hanh") or ""
 
     def chon_ban_theo_nguon(
-        self, docref_text: str, source_doc: str, target_doc: str, res_type: str, ca_luat: bool = True
+        self, docref_text: str, source_doc: str, target_doc: str, res_type: str, ca_luat: bool = True,
+        tinh: bool = False,
     ) -> Tuple[Optional[str], str, Optional[str]]:
         """Tên văn bản không số hiệu (QUY-TAC mục 1): trước hết theo dòng "Căn cứ" đầu văn bản nguồn
         (anh Dũng, 02/11/2026); không có thì: nhắc cả văn bản (ca_luat) lấy bản đang có hiệu lực tại ngày
         tra, ngày tra kẹp vào thời gian văn bản nguồn còn hiệu lực (anh Dũng, 03/11/2026); nhắc kèm điều,
-        khoản lấy bản đã ban hành tại thời điểm ban hành văn bản nguồn (số điều bản mới không tương ứng)."""
+        khoản lấy bản đã ban hành tại thời điểm ban hành văn bản nguồn (số điều bản mới không tương ứng); dẫn chiếu
+        tĩnh (`tinh`: văn bản bị sửa đổi, bãi bỏ, cụm từ cũ bị thay — B4 20/11/2026) cũng vậy."""
         giu = (target_doc, res_type, None)
         ten = norm_str(docref_text)
         if target_doc == source_doc or re.search(r"\d", ten):
@@ -735,6 +765,8 @@ class CitationEngine:
             return None, "UNRESOLVED", "not_in_registry"
 
         # Tên riêng viết hoa ("Luật Xây dựng"); cụm chung ("pháp luật xây dựng") giữ cách cũ.
+        if tinh:
+            return self._ban_moi_nhat_tai_ngay_ban_hanh(source_doc, target_doc, res_type)
         if not ca_luat or not docref_text.lstrip()[:1].isupper():
             return self._ban_tai_ngay_ban_hanh(source_doc, target_doc, giu)
         ngay = self.ngay_ap_dung(source_doc)
@@ -759,6 +791,31 @@ class CitationEngine:
             cho_xet.extend(thay_boi.get(ma, []))
             cho_xet.extend(self.doc_map.get(ma, {}).get("supersedes") or [])
         return None, "UNRESOLVED", LY_DO_BAN_CU_NGOAI_DANH_MUC
+
+    def _ban_moi_nhat_tai_ngay_ban_hanh(
+        self, source_doc: str, target_doc: str, res_type: str
+    ) -> Tuple[Optional[str], str, Optional[str]]:
+        """Dẫn chiếu tĩnh: bản mới nhất trong chuỗi thay thế (lần cả hai chiều, vì bí danh có thể trỏ bản cũ như
+        «Luật Đầu tư công» → 39/2019) đã ban hành tới ngày ban hành văn bản nguồn. Không rõ ngày: giữ đích máy tra."""
+        ngay_nguon = self._ngay_ban_hanh(source_doc)
+        if not ngay_nguon or not self._ngay_ban_hanh(target_doc):
+            return target_doc, res_type, None
+        thay_boi: dict[str, list[str]] = {}
+        for ma_moi, info in self.doc_map.items():
+            for ma_cu in info.get("supersedes") or []:
+                thay_boi.setdefault(ma_cu, []).append(ma_moi)
+        chuoi, cho_xet = set(), [target_doc]
+        while cho_xet:
+            ma = cho_xet.pop()
+            if ma in chuoi or ma not in self.doc_map:
+                continue
+            chuoi.add(ma)
+            cho_xet.extend(thay_boi.get(ma, []))
+            cho_xet.extend(self.doc_map[ma].get("supersedes") or [])
+        hop_le = [(self._ngay_ban_hanh(ma), ma) for ma in chuoi if "" < self._ngay_ban_hanh(ma) <= ngay_nguon]
+        if not hop_le:
+            return None, "UNRESOLVED", LY_DO_BAN_CU_NGOAI_DANH_MUC
+        return self._ket_qua_doc(max(hop_le)[1])
 
     def _ban_tai_ngay_ban_hanh(
         self, source_doc: str, target_doc: str, giu: Tuple[Optional[str], str, Optional[str]]
@@ -1069,7 +1126,8 @@ class CitationEngine:
         # next_token "số": máy chỉ cắt tới tên, câu vẫn ghi số hiệu rõ ràng
         if res_type in ("CORPUS", "EXTERNAL") and docref_text and mention.get("next_token") != "số":
             target_doc, res_type, reason = self.chon_ban_theo_nguon(
-                docref_text, source_doc, target_doc, res_type, ca_luat=not items
+                docref_text, source_doc, target_doc, res_type, ca_luat=not items,
+                tinh=bool(mention.get("dan_chieu_tinh")),
             )
 
         if res_type == "AMBIGUOUS":

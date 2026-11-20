@@ -15,7 +15,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from scripts.citation_engine import CitationEngine, LY_DO_BAN_CU_NGOAI_DANH_MUC
+from scripts.citation_engine import CitationEngine, LY_DO_BAN_CU_NGOAI_DANH_MUC, la_dan_chieu_tinh
 
 DOCS_DIR = PROJECT_ROOT / "data" / "documents"
 CONFIG_DIR = PROJECT_ROOT / "data" / "config"
@@ -120,3 +120,52 @@ class TestGiuCachCu:
         ket_qua = [hom_nay.resolve_and_validate(m, doc)
                    for m in hom_nay.detect_and_normalize(cau, "L47-2024-QH15::D59::K8", 0)]
         assert all("L135-2025-QH15::PRE" not in c["targets"] for c in ket_qua)
+
+
+class TestDanChieuTinh:
+    """Văn bản bị sửa đổi, bãi bỏ, cụm từ cũ bị thay: bản mới nhất đã ban hành tới ngày ban hành văn bản nguồn
+    (kiểm B4 20/11/2026, dòng 24 và 40; anh Dũng chọn «Ghi Sai, sửa máy»)."""
+
+    CAU_47_K8 = ("8. Sửa đổi, thay thế cụm từ “Quy hoạch xây dựng khu đô thị, khu dân cư, khu chức năng, cụm công "
+                 "nghiệp quy định tại Luật Xây dựng và pháp luật có liên quan” bằng cụm từ “Quy hoạch theo pháp luật "
+                 "về quy hoạch đô thị và nông thôn đối với khu đô thị, khu dân cư, khu chức năng, cụm công nghiệp” "
+                 "tại khoản 2 Điều 63 của Luật Viễn thông số 24/2023/QH15.")
+
+    def test_dieu_sua_doi_luat_dau_tu_tro_ban_bi_sua(self, hom_nay):
+        # Luật 90/2025 (25/6/2025) sửa Điều 16, 19, 20, 36a… của Luật Đầu tư 61/2020 — không phải Luật 143/2025
+        # (ban hành 11/12/2025). Bản 61/2020 ngoài kho ngữ liệu nên không liên kết.
+        c = _mot(hom_nay, "Điều 6. Sửa đổi, bổ sung một số điều của Luật Đầu tư", "L90-2025-QH15::D6", "Luật Đầu tư")
+        assert c["targets"] == []
+        assert c["status"] == "UNRESOLVED"
+        assert c["doc_ref"] == "L61-2020-QH14"
+
+    def test_dieu_sua_doi_ten_ngan_tro_ban_cu_lan_xuoi(self, hom_nay):
+        # «Luật Đầu tư công» là tên ngắn của 39/2019; bản đã ban hành tới 25/6/2025 mới nhất là 58/2024 (Luật 90 sửa).
+        c = _mot(hom_nay, "Điều 7. Sửa đổi, bổ sung một số điều của Luật Đầu tư công", "L90-2025-QH15::D7",
+                 "Luật Đầu tư công")
+        assert c["targets"] == ["L58-2024-QH15::PRE"]
+
+    def test_cum_tu_cu_bi_thay_khong_tro_luat_ban_hanh_sau(self, hom_nay):
+        # Cụm từ cũ của Luật Viễn thông 2023 nói Luật Xây dựng 50/2014; Luật 47/2024 không thể chỉ Luật 135/2025.
+        c = _mot(hom_nay, self.CAU_47_K8, "L47-2024-QH15::D57::K8", "Luật Xây dựng")
+        assert c["targets"] == []
+        assert c["reason"] == LY_DO_BAN_CU_NGOAI_DANH_MUC
+
+    @pytest.mark.parametrize("cau, tim, mong_doi", [
+        ("Sửa đổi, bổ sung, bãi bỏ một số điều, khoản của Luật Đầu tư công", "Luật Đầu tư công", True),
+        ("thay thế cụm từ “theo quy định của Luật Xây dựng” bằng cụm từ “theo Luật Nhà ở”", "Luật Xây dựng", True),
+        ("bỏ cụm từ “và Luật Xây dựng” tại khoản 2", "Luật Xây dựng", True),
+        # Cụm từ mới, đoạn chữ mới trong ngoặc kép là chữ của văn bản bị sửa: vẫn là dẫn chiếu động.
+        ("thay thế cụm từ “theo Luật Nhà ở” bằng cụm từ “theo quy định của Luật Xây dựng”", "Luật Xây dựng", False),
+        ("Sửa đổi, bổ sung khoản 1 Điều 19 như sau: “1. … còn phải thực hiện theo quy định của Luật Nhà ở.”",
+         "Luật Nhà ở", False),
+        ("nhà đầu tư bổ sung hồ sơ theo quy định của Luật Đầu tư", "Luật Đầu tư", False),
+        ("thực hiện theo quy định của Luật Xây dựng", "Luật Xây dựng", False),
+    ])
+    def test_nhan_dien_dan_chieu_tinh(self, cau, tim, mong_doi):
+        assert la_dan_chieu_tinh(cau, cau.index(tim)) is mong_doi
+
+    def test_dan_chieu_dong_khong_doi(self, hom_nay):
+        # Đột biến ngược: câu dẫn chiếu động của Luật 143 vẫn theo bản đang có hiệu lực.
+        c = _mot(hom_nay, CAU_143, NUT_143, "Luật Xây dựng")
+        assert c["targets"] == ["L135-2025-QH15::PRE"]
