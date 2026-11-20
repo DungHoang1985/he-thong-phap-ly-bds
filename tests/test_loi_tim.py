@@ -165,7 +165,7 @@ def hoi_sinh(kho, so_moi_loai: int = 80) -> list[list[str]]:
 
 def test_tep_chi_muc_da_dung_khop_ban_vua_xuat(kho):
     cac_the, hang, cay = bt.nap()
-    bang = bt.lap_bang(cac_the, hang, cay)
+    bang = bt.lap_bang(cac_the, hang, cay, rieng=bt.nap_rieng(cac_the))  # như RENDER (PĐX-2026-064)
     moi = tim_dieu.noi_dung_chi_muc(tim_dieu.xuat_chi_muc(kho, bang, tim_dieu.trang_van_ban()))
     assert (JS / "chi_muc_tim.js").read_bytes() == moi.encode("utf-8"), "chạy lại đường ống (RENDER xuất chỉ mục)"
     assert json.loads(moi[len("window.__CHI_MUC_TIM__ = "):-2])["bam_bang_tinh_trang"] == \

@@ -53,7 +53,7 @@ def nguon():
 @pytest.fixture(scope="module")
 def bang(nguon):
     cac_the, hang, cay = nguon
-    return bt.lap_bang(cac_the, hang, cay)
+    return bt.lap_bang(cac_the, hang, cay, rieng=bt.nap_rieng(cac_the))  # như --ghi, RENDER (PĐX-2026-064)
 
 
 def cac_moc(bang: dict, did: str, ma: str | None = None) -> list[date]:
@@ -83,9 +83,10 @@ def _chuan(v):
 def lech_nut(bang: dict, nguon, cac_ma) -> list[str]:
     cac_the, hang, cay = nguon
     loi, cac_nut = [], set(cay.nut)
+    rieng = bt.nap_rieng(cac_the)  # cùng hieu-luc-rieng.yaml bảng đã dùng (PĐX-2026-064)
     for ma in cac_ma:
         for x in cac_moc(bang, tra_cuu.doc_id_cua(ma), ma):
-            a = tra_cuu.tai_ngay(ma, x, cay, hang, cac_the, hom_nay=x)
+            a = tra_cuu.tai_ngay(ma, x, cay, hang, cac_the, hom_nay=x, rieng=rieng)
             m = bt.tra_nut(bang, ma, x, cac_nut)
             k = [t for t in tra_cuu.TRUONG_SO if _chuan(a[t]) != _chuan(m[t])]
             if k:

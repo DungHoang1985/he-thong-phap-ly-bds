@@ -604,7 +604,8 @@ def ghi_trang(docs_dir: Path, registry: dict[str, Any], citations: dict[str, Any
         cac_the, hang = nap_tu_thu_vien()
     if bang is None:
         import tra_cuu
-        bang = bang_tinh_trang.lap_bang(cac_the, hang, tra_cuu.CayNut(Path(thu_muc_documents)))
+        bang = bang_tinh_trang.lap_bang(cac_the, hang, tra_cuu.CayNut(Path(thu_muc_documents)),
+                                        rieng=bang_tinh_trang.nap_rieng(cac_the))
     vb_map = gop_van_ban(registry, cac_the, bang)
     nut_co_that = cac_nut_co_that(thu_muc_documents)
     rieng = bang.get("hieu_luc_rieng") or {}

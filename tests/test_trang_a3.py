@@ -9,6 +9,7 @@ Mỗi nhóm có ca đột biến cho thấy câu kiểm biết bắt sai.
 from __future__ import annotations
 
 import copy
+import functools
 import json
 from pathlib import Path
 import re
@@ -45,7 +46,17 @@ def du_lieu() -> dict:
     citations = json.loads((ROOT / "data" / "citations" / "citations.json").read_text(encoding="utf-8"))
     vb_map = render_a3.gop_van_ban(registry, cac_the)
     return {"registry": registry, "cac_the": cac_the, "hang": hang, "citations": citations, "vb_map": vb_map,
-            "docs": {d["doc_id"]: d for d in registry["documents"]}}
+            "docs": {d["doc_id"]: d for d in registry["documents"]}, "rieng": _rieng_thu_vien()}
+
+
+@functools.cache
+def _rieng_thu_vien() -> dict:
+    """hieu-luc-rieng.yaml của thư viện (trang lịch dựng từ đó), dạng khóa hieu_luc_rieng của bảng tình trạng
+    (PĐX-2026-064)."""
+    import tra_cuu
+    cac_the, _ = render_a3.nap_tu_thu_vien()
+    return {m: tra_cuu.dong_rieng_ra(r, "chinh")
+            for m, r in sorted(render_a3.bang_tinh_trang.nap_rieng(cac_the).items())}
 
 
 @pytest.fixture(scope="module")
@@ -80,9 +91,12 @@ def _ngay(h) -> str:
 
 # ── A3 ý 1: Lịch hiệu lực ──────────────────────────────────────────────────────
 
-def _loi_dai_moc(soup: bs4.BeautifulSoup, vb_map: dict, hang: list) -> list[str]:
-    """Đối chiếu dải mốc với dữ liệu gốc: mọi ngày hiệu lực, hết hiệu lực (kèm văn bản thay thế) của thẻ và mọi hàng
-    bảng sửa đổi có đúng một chỗ; không có mốc thừa; xếp theo ngày."""
+def _loi_dai_moc(soup: bs4.BeautifulSoup, vb_map: dict, hang: list, rieng: dict | None = None) -> list[str]:
+    """Đối chiếu dải mốc với dữ liệu gốc: mọi ngày hiệu lực, hết hiệu lực (kèm văn bản thay thế) của thẻ, mọi hàng
+    bảng sửa đổi và mọi ngày hiệu lực, hết hiệu lực riêng (`rieng`: hieu-luc-rieng.yaml, mặc định của thư viện; dòng
+    gắn sự kiện chưa ghi ngày không có mốc) có đúng một chỗ; không có mốc thừa; xếp theo ngày."""
+    if rieng is None:
+        rieng = _rieng_thu_vien()
     loi = []
     dong = soup.select("tr.moc")
     theo = {}
@@ -97,6 +111,10 @@ def _loi_dai_moc(soup: bs4.BeautifulSoup, vb_map: dict, hang: list) -> list[str]
             tr = theo.get(("het_hieu_luc", did, v["ngay_het_hieu_luc"]))
             if tr and tr[0]["data-boi"] != ", ".join(v["superseded_by"]):
                 loi.append(f"{did}: văn bản thay thế {tr[0]['data-boi']!r} ≠ thẻ {v['superseded_by']}")
+    for r in (rieng or {}).values():
+        for loai, khoa in (("hieu_luc_rieng", "ngay_hieu_luc"), ("het_hieu_luc_rieng", "ngay_het_hieu_luc")):
+            if r.get(khoa):
+                can.add((loai, r["nut"].split("::")[0], str(r[khoa])))
     for k in can:
         if k not in theo:
             loi.append(f"thiếu mốc {k}")
@@ -187,7 +205,8 @@ class TestLichHieuLuc:
         nut = render_a3.cac_nut_co_that(ROOT / "data" / "documents")
 
         def loi(moc):
-            return _loi_dai_moc(bs4.BeautifulSoup(render_a3.bang_dai_moc(moc, vb_map, nut, ""), "html.parser"), vb_map, hang)
+            return _loi_dai_moc(bs4.BeautifulSoup(render_a3.bang_dai_moc(moc, vb_map, nut, ""), "html.parser"), vb_map, hang,
+                                {})  # mốc dựng không kèm hiệu lực riêng
 
         assert loi(render_a3.cac_moc(vb_map, hang, the)) == []
         assert loi(render_a3.cac_moc(vb_map, hang[1:], the))  # bỏ một hàng bảng sửa đổi
@@ -198,6 +217,19 @@ class TestLichHieuLuc:
         dao = render_a3.cac_moc(vb_map, hang, the)
         dao[0], dao[-1] = dao[-1], dao[0]
         assert loi(dao)  # đảo thứ tự
+
+    def test_dot_bien_bo_moc_hieu_luc_rieng_thi_lo(self, du_lieu):
+        """PĐX-2026-064: thư viện có hieu-luc-rieng.yaml thật; lịch thiếu mốc hiệu lực riêng phải bị bắt."""
+        vb_map, hang, the, rieng = du_lieu["vb_map"], du_lieu["hang"], du_lieu["cac_the"], du_lieu["rieng"]
+        nut = render_a3.cac_nut_co_that(ROOT / "data" / "documents")
+
+        def loi(moc):
+            return _loi_dai_moc(bs4.BeautifulSoup(render_a3.bang_dai_moc(moc, vb_map, nut, ""), "html.parser"),
+                                vb_map, hang, rieng)
+
+        assert any(r.get("ngay_hieu_luc") for r in rieng.values()), "thư viện phải có dòng hiệu lực riêng có ngày"
+        assert loi(render_a3.cac_moc(vb_map, hang, the, rieng)) == []
+        assert loi(render_a3.cac_moc(vb_map, hang, the))  # bỏ mốc hiệu lực riêng
 
 
 # ── A3 ý 3: trang chủ đề có sơ đồ ─────────────────────────────────────────────
