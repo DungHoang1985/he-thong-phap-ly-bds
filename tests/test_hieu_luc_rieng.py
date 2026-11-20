@@ -381,3 +381,70 @@ def test_dot_bien_may_chu_mcp_nap_lai_khi_tep_hieu_luc_rieng_doi(tmp_path, monke
     p = hr.cac_tep(goc_tv)[0]
     p.write_text(p.read_text(encoding="utf-8") + "# sửa\n", encoding="utf-8")
     assert mc.dau_vet_tep(goc) != dv
+
+
+# ------------------------------------------------------------------ 6. cổng: B2, B3 mở rộng (kiem_cong.py)
+
+def _cong_gia(tmp_path, cac_dong=None, cuoi=DUYET):
+    """Gốc mã nguồn giả (kho ngữ liệu có A::D1, A::D1::K1, A::D2) và kho giả có sua-doi.yaml đúng; thêm
+    hieu-luc-rieng.yaml khi `cac_dong` khác None."""
+    goc, kho = tmp_path / "goc", tmp_path / "kho"
+    (goc / "data" / "documents").mkdir(parents=True)
+    (goc / "data" / "documents" / f"{A}.json").write_text(json.dumps(
+        {"nodes": [{"id": f"{A}::D1", "children": [{"id": f"{A}::D1::K1"}]}, {"id": f"{A}::D2"}]}), encoding="utf-8")
+    tm = kho / "van-ban-phap-luat" / "lv" / "1-qppl" / "1-2024-QH15"
+    tm.mkdir(parents=True)
+    (tm / "sua-doi.yaml").write_text(f'tac_dong:\n  - nut: "{A}::D1"\n    nut_moi: "{A}::D2"\n' + DUYET, encoding="utf-8")
+    if cac_dong is not None:
+        ghi_tep(tm / hr.TEN_TEP, cac_dong, cuoi)
+    return goc, kho
+
+
+def test_b2_khong_co_tep_hieu_luc_rieng_van_dat(tmp_path):
+    import kiem_cong as kc
+    r = kc.b2_ma_nut_sua_doi(*reversed(_cong_gia(tmp_path)))
+    assert r["ket_qua"] == kc.DAT and r["bang_chung"]["hieu_luc_rieng"]["so_tep"] == 0
+
+
+def test_b2_tep_hieu_luc_rieng_dung_thi_dat(tmp_path):
+    import kiem_cong as kc
+    goc, kho = _cong_gia(tmp_path, [dong(f"{A}::D1::K1", can_cu=f"{A}::D2")])
+    r = kc.b2_ma_nut_sua_doi(kho, goc)
+    assert r["ket_qua"] == kc.DAT and r["bang_chung"]["hieu_luc_rieng"]["so_ma_nut"] == 2, r["bang_chung"]
+
+
+@pytest.mark.parametrize("ten,cac_dong,cuoi,loi", [
+    ("nut_khong_co_that", [dong(f"{A}::D9", can_cu=f"{A}::D2")], DUYET, "mã nút không có thật"),
+    ("can_cu_khong_co_that", [dong(f"{A}::D1", can_cu=f"{A}::D2::K7")], DUYET, "mã nút không có thật"),
+    ("van_ban_ngoai_kho_ngu_lieu", [dong(f"{A}::D1", can_cu="L9-2020-QH14::D1")], DUYET, "chưa vào kho ngữ liệu"),
+    ("thieu_nguoi_duyet", [dong(f"{A}::D1", can_cu=f"{A}::D2")], 'so_phieu: "PĐX-TEST"\n', "sai dạng"),
+    ("ngay_trong_khong_dieu_kien", [dong(f"{A}::D1", "", can_cu=f"{A}::D2")], DUYET, "sai dạng"),
+])
+def test_dot_bien_b2_tep_hieu_luc_rieng_sai_khong_dat(tmp_path, ten, cac_dong, cuoi, loi):
+    import kiem_cong as kc
+    goc, kho = _cong_gia(tmp_path, cac_dong, cuoi)
+    r = kc.b2_ma_nut_sua_doi(kho, goc)
+    assert r["ket_qua"] == kc.KHONG_DAT and any(loi in x for x in r["bang_chung"]["loi"]), (ten, r["bang_chung"]["loi"])
+
+
+def test_dot_bien_b3_thieu_bo_ca_hieu_luc_rieng_khong_dat(tmp_path):
+    import shutil
+    import kiem_cong as kc
+    goc = tmp_path / "goc"
+    (goc / "tests").mkdir(parents=True)
+    shutil.copytree(ROOT / "data" / "documents", goc / "data" / "documents")
+    shutil.copytree(ROOT / kc.THU_MUC_BAN_CHUP_B3, goc / kc.THU_MUC_BAN_CHUP_B3)
+    for t in (kc.TEP_CA_B3, kc.TEP_KHOA_B3):
+        shutil.copyfile(ROOT / t, goc / t)
+    r = kc.b3_tai_ngay_dieu_khoan(None, goc)
+    assert r["ket_qua"] == kc.KHONG_DAT and r["bang_chung"]["so_dat"] == 26
+    assert "thiếu bộ ca hiệu lực riêng" in r["bang_chung"]["ly_do"]
+    # đủ bộ ca nhưng bảng hiệu lực riêng kiểm thử bị sửa sau khi khóa → không đạt
+    shutil.copytree(ROOT / kc.THU_MUC_BAN_CHUP_HLR, goc / kc.THU_MUC_BAN_CHUP_HLR)
+    for t in (kc.TEP_CA_HLR, kc.TEP_KHOA_HLR):
+        shutil.copyfile(ROOT / t, goc / t)
+    assert kc.b3_tai_ngay_dieu_khoan(None, goc)["ket_qua"] == kc.DAT
+    f = goc / kc.THU_MUC_BAN_CHUP_HLR / "hieu-luc-rieng" / "31-2024-QH15.yaml"
+    f.write_bytes(f.read_bytes() + b"\n")
+    r = kc.b3_tai_ngay_dieu_khoan(None, goc)
+    assert r["ket_qua"] == kc.KHONG_DAT and "lệch mã băm" in r["bang_chung"]["ly_do"]
