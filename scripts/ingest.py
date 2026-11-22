@@ -45,6 +45,13 @@ def chi_tach_doan(doc_type: str, nhom: str | None) -> bool:
     return doc_type == "CONG_VAN" or nhom in NHOM_CHI_TACH_DOAN
 
 
+def la_khoan_dinh_lien(text: str) -> re.Match | None:
+    """Đầu khoản gõ thiếu dấu cách sau dấu chấm ("32.Sửa đổi…", Luật 144/2025 Điều 1): số, dấu chấm, rồi chữ in
+    hoa. Số thập phân, ngày ("2.5", "1.1.2026") hay chữ thường không phải đầu khoản."""
+    m = re.match(r"^(\d+)\.(?=\S)", text)
+    return m if m and text[m.end()].isupper() else None
+
+
 def so_la_ma(s: str) -> int:
     """'XIV' → 14 (số Chương)."""
     gt = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100}
@@ -238,14 +245,24 @@ class QuotationTracker:
     Prevents quoted clauses/points/articles from triggering top-level structural node creation.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, ngoac_thieu_dong: list[dict[str, str]] | None = None) -> None:
         self.in_quotation: bool = False
+        # Đoạn cuối của đoạn trích mà văn bản gốc quên dấu đóng ngoặc (cau_truc_van_ban.json, khóa ngoac_thieu_dong):
+        # coi như có dấu đóng ở cuối đoạn đó; chữ giữ nguyên. Mỗi mục phải khớp đúng một đoạn (ingest kiểm).
+        self.doan_dong = {docx_text.norm_text(x["doan"]): x for x in (ngoac_thieu_dong or [])}
+        self.da_dung: set[str] = set()
 
     def feed(self, text: str) -> bool:
         """Processes paragraph text.
         Returns True if paragraph is part of a quotation continuation block.
         """
+        khai = docx_text.norm_text(text)
         has_close_quote = any(q in text for q in ["”", "»"])
+        if khai in self.doan_dong and (self.in_quotation or text.startswith(("“", '"', "«"))):
+            if has_close_quote or khai in self.da_dung:
+                raise ValueError(f"ngoac_thieu_dong khai sai hoặc trùng: {text[:60]!r}")
+            self.da_dung.add(khai)
+            has_close_quote = True
 
         if self.in_quotation:
             if has_close_quote:
@@ -269,7 +286,8 @@ class DocumentStateMachine:
     """State machine processing paragraphs and tables sequentially according to legal hierarchy."""
 
     def __init__(self, doc_id: str, doc_type: str, rules: dict[str, Any], tach_doan: bool = False,
-                 khoan_lech_so: dict[str, dict[str, str]] | None = None):
+                 khoan_lech_so: dict[str, dict[str, str]] | None = None,
+                 ngoac_thieu_dong: list[dict[str, str]] | None = None, phu_luc_chu_thuong: bool = False):
         self.doc_id = doc_id
         self.doc_type = doc_type
         self.rules = rules
@@ -303,7 +321,8 @@ class DocumentStateMachine:
         self.in_appendix: bool = False
         self.in_trailer: bool = False
         self.pending_chapter_title: bool = False
-        self.quote_tracker = QuotationTracker()
+        self.quote_tracker = QuotationTracker(ngoac_thieu_dong)
+        self.phu_luc_chu_thuong = phu_luc_chu_thuong
 
         self.table_counters: dict[str, int] = {}
         self.unclassified_nodes: list[dict[str, Any]] = []
@@ -423,6 +442,15 @@ class DocumentStateMachine:
         tbl_block = XmlHelper.parse_table_xml(tbl_elem, t_id, self.table_counters)
         parent["blocks"].append(tbl_block)
 
+    def so_phu_luc(self, text: str) -> str | None:
+        """Số Phụ lục của đoạn tiêu đề, hoặc None. "PHỤ LỤC I", "PHỤ LỤC A", "PHỤ LỤC B:"; "Phụ lục I" (chữ thường,
+        đứng một mình) chỉ khi văn bản khai phu_luc_chu_thuong trong cau_truc_van_ban.json — TT 55/2026, NĐ 19/2026
+        có dòng như vậy không phải tiêu đề phụ lục."""
+        m = re.match(r"^PHỤ LỤC\s+([IVXLC]+)\b", text) or re.match(r"^PHỤ LỤC\s+([A-Z])(?=\s*(?::|$))", text)
+        if m is None and self.phu_luc_chu_thuong:
+            m = re.match(r"^Phụ lục\s+([IVXLC]+)\s*$", text)
+        return m.group(1).upper() if m else None
+
     def feed_paragraph(self, p_elem: etree._Element) -> None:
         """Processes a paragraph element in the document body."""
         text = XmlHelper.extract_p_text(p_elem)
@@ -443,18 +471,27 @@ class DocumentStateMachine:
                 self.start_trailer([{"kind": "para", "text": text, "bullet": False}])
                 return
 
-        if self.in_trailer and not re.match(r"^PHỤ LỤC\s+([IVXLC]+)\b", text):
+        so_pl = self.so_phu_luc(text)
+        if self.in_trailer and so_pl is None:
             self.current_trailer["blocks"].append({"kind": "para", "text": text, "bullet": False})
             return
 
         # 2. Appendix detection (e.g. PHỤ LỤC I)
-        if re.match(r"^PHỤ LỤC\s+([IVXLC]+)\b", text) and text.startswith("PHỤ LỤC"):
-            m_app = re.match(r"^PHỤ LỤC\s+([IVXLC]+)\b", text)
-            rom = m_app.group(1).upper()
+        if so_pl is not None:
+            rom = so_pl
             self.in_appendix = True
             self.in_trailer = False
             self.current_trailer = None
             app_id = ids.make_id(self.doc_id, f"PL-{rom}")
+            cu = next((n for n in self.nodes if n.get("id") == app_id), None)
+            if cu is not None:
+                # Tiêu đề phụ lục in lại ở đầu số Công báo sau (TT 03/2021, 25/2023): nối tiếp phụ lục đã có.
+                # Chữ giữ đúng thứ tự: vào cuối mẫu cuối cùng của phụ lục (nếu có), các đoạn sau tiếp tục ở đó
+                # cho tới tiêu đề mẫu kế tiếp.
+                self.current_appendix = cu
+                self.current_form = cu["children"][-1] if cu["children"] else None
+                (self.current_form or cu)["blocks"].append({"kind": "para", "text": text, "bullet": False})
+                return
             self.current_appendix = {
                 "id": app_id,
                 "canonical_id": app_id,
@@ -597,8 +634,8 @@ class DocumentStateMachine:
             return
 
         # 8. Clause header (1., 2., ...)
-        if self.current_article is not None and re.match(r"^(\d+)\.\s+", text):
-            m_cl = re.match(r"^(\d+)\.\s+", text)
+        m_cl = re.match(r"^(\d+)\.\s+", text) or la_khoan_dinh_lien(text)
+        if self.current_article is not None and m_cl:
             cl_num = m_cl.group(1)
             so_in = cl_num
             if self.current_clause is not None:
@@ -714,7 +751,9 @@ class IngestEngine:
         doc_type = meta.get("type") or meta.get("document_type") or "LUAT"
         sm = DocumentStateMachine(doc_id=doc_id, doc_type=doc_type, rules=rules,
                                   tach_doan=chi_tach_doan(doc_type, meta.get("nhom")),
-                                  khoan_lech_so=meta.get("khoan_lech_so"))
+                                  khoan_lech_so=meta.get("khoan_lech_so"),
+                                  ngoac_thieu_dong=meta.get("ngoac_thieu_dong"),
+                                  phu_luc_chu_thuong=bool(meta.get("phu_luc_chu_thuong")))
 
         for phan, (tep, _) in enumerate(cac_tep):
             with zipfile.ZipFile(tep) as z:
@@ -734,6 +773,10 @@ class IngestEngine:
                 else:
                     sm.feed_paragraph(child)
         sm.dang_noi = False
+        thua = set(sm.quote_tracker.doan_dong) - sm.quote_tracker.da_dung
+        if thua:
+            raise ValueError(f"ngoac_thieu_dong của {doc_id} có {len(thua)} đoạn không gặp trong đoạn trích: "
+                             + "; ".join(x[:60] for x in thua))
 
         # 4. Self-verification: 1:1 text diff vs docx_text
         json_texts = self.flatten_canonical_text(sm.nodes)

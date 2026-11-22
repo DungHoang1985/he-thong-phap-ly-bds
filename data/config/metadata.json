@@ -1005,5 +1005,516 @@
       "du_kien_tin_cay": "",
       "du_kien_ngay_ghi": ""
     }
+  },
+  "ND31-2021-CP": {
+    "document_id": "ND31-2021-CP",
+    "field": "luat-dau-tu",
+    "document_type": "NGHI_DINH",
+    "type": "NGHI_DINH",
+    "title": "Nghị định quy định chi tiết và hướng dẫn thi hành một số điều của Luật Đầu tư",
+    "official_number": "31/2021/NĐ-CP",
+    "number": "31/2021/NĐ-CP",
+    "issuing_body": "Chính phủ",
+    "nhom": "1-qppl",
+    "source_file": "dau-tu/1-qppl/31-2021-ND-CP/ban-chuyen-doi.1.docx",
+    "sha256": "7d4ca44c48adfcec5b8e4415ed9c4cf8dac57375bcbab546b215bd446922512f",
+    "issue_date": "2021-03-26",
+    "effective_date": "2021-03-26",
+    "dates": {
+      "promulgated": {
+        "value": "2021-03-26",
+        "evidence_node": "ND31-2021-CP::PRE"
+      },
+      "effective": {
+        "value": "2021-03-26",
+        "evidence_node": "ND31-2021-CP::D131::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 9,
+      "sections": 17,
+      "articles": 132,
+      "clauses": 535,
+      "points": 638,
+      "appendices": 3,
+      "tables_total": 5,
+      "tables": 5
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "hết hiệu lực",
+      "ngay_ban_hanh": "2021-03-26",
+      "ngay_hieu_luc": "2021-03-26",
+      "ngay_het_hieu_luc": "2026-03-01",
+      "ngay_kiem_tra": "2026-10-27",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.1.docx",
+        "sha256": "9a2bfaea12f63a5282c530231a32639714a673d738829a7510f841c5f47f6343"
+      },
+      {
+        "tep": "ban-chuyen-doi.2.docx",
+        "sha256": "0feb9c5b3f826eab188986380f6d47285e4b182bbdfb16bf3216a646684d983e"
+      }
+    ],
+    "phu_luc_chu_thuong": true
+  },
+  "ND239-2025-CP": {
+    "document_id": "ND239-2025-CP",
+    "field": "luat-dau-tu",
+    "document_type": "NGHI_DINH",
+    "type": "NGHI_DINH",
+    "title": "Nghị định sửa đổi, bổ sung một số điều của Nghị định số 31/2021/NĐ-CP ngày 26 tháng 3 năm 2021 của Chính phủ quy định chi tiết và hướng dẫn thi hành một số điều của Luật Đầu tư",
+    "official_number": "239/2025/NĐ-CP",
+    "number": "239/2025/NĐ-CP",
+    "issuing_body": "Chính phủ",
+    "nhom": "1-qppl",
+    "source_file": "dau-tu/1-qppl/239-2025-ND-CP/ban-chuyen-doi.docx",
+    "sha256": "af7f67d8e87f56a8304ab20b1062b5f9eb381f231482ac2293832ec69fc4732c",
+    "issue_date": "2025-09-03",
+    "effective_date": "2025-09-03",
+    "dates": {
+      "promulgated": {
+        "value": "2025-09-03",
+        "evidence_node": "ND239-2025-CP::PRE"
+      },
+      "effective": {
+        "value": "2025-09-03",
+        "evidence_node": "ND239-2025-CP::D3::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 0,
+      "sections": 0,
+      "articles": 3,
+      "clauses": 42,
+      "points": 43,
+      "appendices": 0,
+      "tables_total": 3,
+      "tables": 3
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "hết hiệu lực",
+      "ngay_ban_hanh": "2025-09-03",
+      "ngay_hieu_luc": "2025-09-03",
+      "ngay_het_hieu_luc": "2026-03-01",
+      "ngay_kiem_tra": "2026-10-30",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.docx",
+        "sha256": "20bbba15979299e2b285a5e2206096309bd460e0d2955890c1b4b91d6fbf2f55"
+      }
+    ],
+    "ngoac_thieu_dong": [
+      {
+        "doan": "“Trong thời hạn 03 ngày kể từ ngày nhận được hồ sơ hợp lệ theo quy định tại khoản 2 Điều này, Bộ Tài chính gửi hồ sơ lấy ý kiến thẩm định của các bộ, cơ quan có liên quan, Ủy ban nhân dân cấp tỉnh nơi dự kiến thực hiện dự án về nội dung dự án đầu tư thuộc phạm vi quản lý nhà nước của cơ quan đó theo quy định tại khoản 6 hoặc khoản 8 Điều 31 của Nghị định này.",
+        "nut": "ND239-2025-CP::D1::K9::P-c",
+        "ghi_chu": "Đoạn trích sửa đoạn đầu khoản 3 Điều 32 Nghị định 31/2021: bản Công báo số 1329 + 1330 mở “ mà không có ” (đoạn sau là điểm d)."
+      },
+      {
+        "doan": "đ) Các hoạt động khác theo quy định của Luật Đầu tư, Nghị định này, quy định của Chính phủ về khu công nghiệp, khu chế xuất, khu công nghệ cao, khu công nghệ số tập trung, khu kinh tế và pháp luật có liên quan.",
+        "nut": "ND239-2025-CP::D1::K23",
+        "ghi_chu": "Đoạn trích Điều 61 Nghị định 31/2021 được sửa: điểm đ khoản 3 là đoạn cuối nhưng bản Công báo không có ” (đoạn sau là khoản 24 Điều 1)."
+      }
+    ]
+  },
+  "ND168-2025-CP": {
+    "document_id": "ND168-2025-CP",
+    "field": "luat-dau-tu",
+    "document_type": "NGHI_DINH",
+    "type": "NGHI_DINH",
+    "title": "Nghị định về đăng ký doanh nghiệp",
+    "official_number": "168/2025/NĐ-CP",
+    "number": "168/2025/NĐ-CP",
+    "issuing_body": "Chính phủ",
+    "nhom": "1-qppl",
+    "source_file": "lien-linh-vuc/1-qppl/168-2025-ND-CP/ban-chuyen-doi.1.docx",
+    "sha256": "de12a0474b040d0d013ddf3d3c3dbd99daa46463677adcb78520dd358a7cf7d2",
+    "issue_date": "2025-06-30",
+    "effective_date": "2025-07-01",
+    "dates": {
+      "promulgated": {
+        "value": "2025-06-30",
+        "evidence_node": "ND168-2025-CP::PRE"
+      },
+      "effective": {
+        "value": "2025-07-01",
+        "evidence_node": "ND168-2025-CP::D124::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 9,
+      "sections": 0,
+      "articles": 124,
+      "clauses": 516,
+      "points": 334,
+      "appendices": 0,
+      "tables_total": 2,
+      "tables": 2
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2025-06-30",
+      "ngay_hieu_luc": "2025-07-01",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-11-01",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.1.docx",
+        "sha256": "6f94306333281e7d817c7d5337b1df0a4142114e055d23f0874dd7e7729deb37"
+      },
+      {
+        "tep": "ban-chuyen-doi.2.docx",
+        "sha256": "07b33ca7f319be1951a73723d738b8594fecb69a6a2cb1dbadf840541e60c05c"
+      }
+    ]
+  },
+  "TT03-2021-BKHDT": {
+    "document_id": "TT03-2021-BKHDT",
+    "field": "luat-dau-tu",
+    "document_type": "THONG_TU",
+    "type": "THONG_TU",
+    "title": "Thông tư quy định mẫu văn bản, báo cáo liên quan đến hoạt động đầu tư tại Việt Nam, đầu tư từ Việt Nam ra nước ngoài và xúc tiến đầu tư",
+    "official_number": "03/2021/TT-BKHĐT",
+    "number": "03/2021/TT-BKHĐT",
+    "issuing_body": "Bộ Kế hoạch và Đầu tư",
+    "nhom": "1-qppl",
+    "source_file": "dau-tu/1-qppl/03-2021-TT-BKHDT/ban-chuyen-doi.1.docx",
+    "sha256": "b50871dbc214ed39d4fc842cb7e86c2a1cedc6a3d74511937450831649497fea",
+    "issue_date": "2021-04-09",
+    "effective_date": "2021-04-09",
+    "dates": {
+      "promulgated": {
+        "value": "2021-04-09",
+        "evidence_node": "TT03-2021-BKHDT::PRE"
+      },
+      "effective": {
+        "value": "2021-04-09",
+        "evidence_node": "TT03-2021-BKHDT::D6::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 0,
+      "sections": 0,
+      "articles": 6,
+      "clauses": 12,
+      "points": 0,
+      "appendices": 1,
+      "forms": 54,
+      "tables_total": 136,
+      "tables": 136
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "hết hiệu lực",
+      "ngay_ban_hanh": "2021-04-09",
+      "ngay_hieu_luc": "2021-04-09",
+      "ngay_het_hieu_luc": "2026-05-15",
+      "ngay_kiem_tra": "2026-10-27",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.1.docx",
+        "sha256": "c7f83a65ffa399ea6720bef352c5c7ff72c59531f1c0e2b48eebe43eb13b9a66"
+      },
+      {
+        "tep": "ban-chuyen-doi.2.docx",
+        "sha256": "307af0fb7d8c7cf9ee744069eabab5cd04f1d113f516e682365c256b04453341"
+      }
+    ]
+  },
+  "TT25-2023-BKHDT": {
+    "document_id": "TT25-2023-BKHDT",
+    "field": "luat-dau-tu",
+    "document_type": "THONG_TU",
+    "type": "THONG_TU",
+    "title": "Thông tư sửa đổi, bổ sung một số Điều của Thông tư số 03/2021/TT-BKHĐT ngày 09 tháng 4 năm 2021 của Bộ trưởng Bộ Kế hoạch và Đầu tư quy định mẫu văn bản, báo cáo liên quan đến hoạt động đầu tư tại Việt Nam, đầu tư từ Việt Nam ra nước ngoài và xúc tiến đầu tư",
+    "official_number": "25/2023/TT-BKHĐT",
+    "number": "25/2023/TT-BKHĐT",
+    "issuing_body": "Bộ Kế hoạch và Đầu tư",
+    "nhom": "1-qppl",
+    "source_file": "dau-tu/1-qppl/25-2023-TT-BKHDT/ban-chuyen-doi.1.docx",
+    "sha256": "9fbb48d83eeb3cbb37656d81e40490c9b9995f2008668bc9732ad06ef3dd6479",
+    "issue_date": "2023-12-31",
+    "effective_date": "2024-02-15",
+    "dates": {
+      "promulgated": {
+        "value": "2023-12-31",
+        "evidence_node": "TT25-2023-BKHDT::PRE"
+      },
+      "effective": {
+        "value": "2024-02-15",
+        "evidence_node": "TT25-2023-BKHDT::D2::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 0,
+      "sections": 0,
+      "articles": 2,
+      "clauses": 7,
+      "points": 0,
+      "appendices": 3,
+      "forms": 26,
+      "tables_total": 66,
+      "tables": 66
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "hết hiệu lực",
+      "ngay_ban_hanh": "2023-12-31",
+      "ngay_hieu_luc": "2024-02-15",
+      "ngay_het_hieu_luc": "2026-05-15",
+      "ngay_kiem_tra": "2026-10-30",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.1.docx",
+        "sha256": "907dcd834d1c0039b06dde2d3e07149da5cf50a7c3affab268c37ed34bf54000"
+      },
+      {
+        "tep": "ban-chuyen-doi.2.docx",
+        "sha256": "3160fcab52e6ea5aaa8308a60c938d897d61f0951e4157be616a1905e3c1c76b"
+      }
+    ]
+  },
+  "ND29-2025-CP": {
+    "document_id": "ND29-2025-CP",
+    "field": "luat-dau-tu",
+    "document_type": "NGHI_DINH",
+    "type": "NGHI_DINH",
+    "title": "Nghị định quy định chức năng, nhiệm vụ, quyền hạn và cơ cấu tổ chức của Bộ Tài chính",
+    "official_number": "29/2025/NĐ-CP",
+    "number": "29/2025/NĐ-CP",
+    "issuing_body": "Chính phủ",
+    "nhom": "1-qppl",
+    "source_file": "lien-linh-vuc/1-qppl/29-2025-ND-CP/ban-chuyen-doi.docx",
+    "sha256": "902eb4c18f81319784969388a3b4e953be77d635253decba82515d3575a2cab0",
+    "issue_date": "2025-02-24",
+    "effective_date": "2025-03-01",
+    "dates": {
+      "promulgated": {
+        "value": "2025-02-24",
+        "evidence_node": "ND29-2025-CP::PRE"
+      },
+      "effective": {
+        "value": "2025-03-01",
+        "evidence_node": "ND29-2025-CP::D5::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 0,
+      "sections": 0,
+      "articles": 6,
+      "clauses": 71,
+      "points": 139,
+      "appendices": 0,
+      "tables_total": 2,
+      "tables": 2
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2025-02-24",
+      "ngay_hieu_luc": "2025-03-01",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-10-30",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.docx",
+        "sha256": "bf4df886af46eb211e87687755b374877e6d37a7161203a851707cee7d31b7a8"
+      }
+    ]
+  },
+  "ND166-2025-CP": {
+    "document_id": "ND166-2025-CP",
+    "field": "luat-dau-tu",
+    "document_type": "NGHI_DINH",
+    "type": "NGHI_DINH",
+    "title": "Nghị định sửa đổi, bổ sung một số điều của Nghị định số 29/2025/NĐ-CP ngày 24 tháng 02 năm 2025 của Chính phủ quy định chức năng, nhiệm vụ, quyền hạn và cơ cấu tổ chức của Bộ Tài chính",
+    "official_number": "166/2025/NĐ-CP",
+    "number": "166/2025/NĐ-CP",
+    "issuing_body": "Chính phủ",
+    "nhom": "1-qppl",
+    "source_file": "lien-linh-vuc/1-qppl/166-2025-ND-CP/ban-chuyen-doi.docx",
+    "sha256": "26340859d5ac40b7451005730f8493d82976e9a2cd41022075bafe3747dee9c1",
+    "issue_date": "2025-06-30",
+    "effective_date": "2025-07-01",
+    "dates": {
+      "promulgated": {
+        "value": "2025-06-30",
+        "evidence_node": "ND166-2025-CP::PRE"
+      },
+      "effective": {
+        "value": "2025-07-01",
+        "evidence_node": "ND166-2025-CP::D3::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 0,
+      "sections": 0,
+      "articles": 3,
+      "clauses": 9,
+      "points": 2,
+      "appendices": 0,
+      "tables_total": 2,
+      "tables": 2
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2025-06-30",
+      "ngay_hieu_luc": "2025-07-01",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-10-30",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.docx",
+        "sha256": "717ac687b99b9e90269ff222d5356bab5cda0d6eb011471b370f305ed3a5ec3a"
+      }
+    ]
+  },
+  "L03-2022-QH15": {
+    "document_id": "L03-2022-QH15",
+    "field": "luat-dau-tu",
+    "document_type": "LUAT",
+    "type": "LUAT",
+    "title": "Luật sửa đổi, bổ sung một số điều của Luật Đầu tư công, Luật Đầu tư theo phương thức đối tác công tư, Luật Đầu tư, Luật Nhà ở, Luật Đấu thầu, Luật Điện lực, Luật Doanh nghiệp, Luật Thuế tiêu thụ đặc biệt và Luật Thi hành án dân sự",
+    "official_number": "03/2022/QH15",
+    "number": "03/2022/QH15",
+    "issuing_body": "Quốc hội",
+    "nhom": "1-qppl",
+    "source_file": "lien-linh-vuc/1-qppl/03-2022-QH15/ban-chuyen-doi.docx",
+    "sha256": "1457671cf352dc304a5b6818aa904f88eec0c65843ab3449b5469b370fecc671",
+    "issue_date": "2022-01-11",
+    "effective_date": "2022-03-01",
+    "dates": {
+      "promulgated": {
+        "value": "2022-01-11",
+        "evidence_node": "L03-2022-QH15::TRL"
+      },
+      "effective": {
+        "value": "2022-03-01",
+        "evidence_node": "L03-2022-QH15::D10"
+      }
+    },
+    "expected_counts": {
+      "chapters": 0,
+      "sections": 0,
+      "articles": 11,
+      "clauses": 28,
+      "points": 7,
+      "appendices": 0,
+      "tables_total": 4,
+      "tables": 4
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2022-01-11",
+      "ngay_hieu_luc": "2022-03-01",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-10-31",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.docx",
+        "sha256": "526c1998c34e3851f993b8b8a7669a358d985148d1f116a8697fd6c2929f7e01"
+      }
+    ]
+  },
+  "L144-2025-QH15": {
+    "document_id": "L144-2025-QH15",
+    "field": "luat-dau-tu",
+    "document_type": "LUAT",
+    "type": "LUAT",
+    "title": "Luật sửa đổi, bổ sung một số điều của Luật Quy hoạch đô thị và nông thôn",
+    "official_number": "144/2025/QH15",
+    "number": "144/2025/QH15",
+    "issuing_body": "Quốc hội",
+    "nhom": "1-qppl",
+    "source_file": "quy-hoach/1-qppl/144-2025-QH15/original.docx",
+    "sha256": "861c752b1406d1cb4365d354093732c1fd9f95cbe2501caac8920b1cdd8fb63e",
+    "issue_date": "2025-12-11",
+    "effective_date": "2026-01-01",
+    "dates": {
+      "promulgated": {
+        "value": "2025-12-11",
+        "evidence_node": "L144-2025-QH15::TRL"
+      },
+      "effective": {
+        "value": "2026-01-01",
+        "evidence_node": "L144-2025-QH15::D3::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 0,
+      "sections": 0,
+      "articles": 4,
+      "clauses": 52,
+      "points": 46,
+      "appendices": 0,
+      "tables_total": 3,
+      "tables": 3
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2025-12-11",
+      "ngay_hieu_luc": "2026-01-01",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-10-31",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    }
   }
 }

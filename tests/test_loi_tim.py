@@ -214,6 +214,10 @@ DOT_BIEN = {
     "bo_dau_cu": ("return s.replace(cm.reDauCu, function (m, g) { return cm.dau_cu[g]; });", "return s;"),
     "bot_tu_dung": ("cm.tuDung = new Set(cm.tu_dung);", "cm.tuDung = new Set(cm.tu_dung.filter(function (t) { return t !== 'nào'; }));"),
     "doan_ngat": ("if (doan[i][0] <= x) chon = doan[i]; else break;", "if (doan[i][0] < x) chon = doan[i]; else break;"),
+    # B8 sau N1 (anh Dũng chọn 22/11/2026): ưu tiên văn bản còn hiệu lực, thống kê bỏ văn bản có ngày hết hiệu lực
+    "bo_ha_het_hieu_luc": ("d3.set(m, het ? d * hs.HE_SO_HET_HIEU_LUC : d);", "d3.set(m, d);"),
+    "ha_ca_van_ban_neu_ten": ("var het = !vbNhan.has(m.split('::')[0]) && ", "var het = "),
+    "df_tinh_ca_van_ban_cu": ("if (!cm.ngoaiTk[dang[k][z][0]]) df++;", "df++;"),
 }
 
 
@@ -235,6 +239,8 @@ def test_dot_bien_loi_tim_bi_ngang_hang_bat(ten, kho, tmp_path):
         them = [["hoà giải tranh chấp đất đai", "2026-11-13"], ["Uỷ ban nhân dân cấp tỉnh quyết định", "2026-11-13"]]
     if ten == "pha_hoa":
         them = hoi_sinh(kho, 40)
+    if ten == "ha_ca_van_ban_neu_ten":
+        them = [["Thủ tục chấp thuận chủ trương đầu tư theo Nghị định 31/2021", "2026-11-13"]]
     if ten == "doan_ngat":
         # ngày đúng bằng ngày hiệu lực của một lần sửa (mốc của bảng)
         them = [["Điều 251 Luật Đất đai", "2024-08-01"], ["khoản 2 Điều 251 Luật Đất đai 2024", "2024-08-01"]]

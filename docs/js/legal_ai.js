@@ -312,9 +312,22 @@
     const theoNeo = new Map();
     getIndex().forEach(d => theoNeo.set(d.location.split('#')[1], d));
     const q = extractQuery(question);
-    return kq.ket_qua.map(r => {
-      const d = theoNeo.get(r.neo);
-      return d ? { doc_id: d.doc_id, location: d.location, title: d.title, score: r.diem_tho, text: excerpt(d, q) } : null;
+    // Thứ tự ngữ cảnh (B8 sau đợt nạp N1, anh Dũng chọn 22/11/2026): Điều chỉ định trong câu hỏi trước, rồi theo điểm
+    // (kể cả Điều thêm ngoài trần mỗi văn bản), Điều không có điểm (hiệu lực thi hành) sau cùng; ngay sau mỗi Điều là
+    // Điều sửa đổi nó đang có hiệu lực tại ngày hỏi — AI đọc đúng chữ đã sửa.
+    const ly = g.__CHI_MUC_TIM__.ly_do || {};
+    const chiDinh = kq.ket_qua.filter(r => r.ly_do_chon === ly.CHI_DINH);
+    const coDiem = kq.ket_qua.filter(r => r.ly_do_chon !== ly.CHI_DINH && r.diem_tho !== null && r.diem_tho !== undefined)
+      .map((r, i) => [r, i]).sort((a, b) => (b[0].diem_tho - a[0].diem_tho) || (a[1] - b[1])).map(x => x[0]);
+    const conLai = kq.ket_qua.filter(r => chiDinh.indexOf(r) === -1 && coDiem.indexOf(r) === -1);
+    const neo = [];
+    chiDinh.concat(coDiem, conLai).forEach(r => {
+      neo.push(r.neo);
+      (r.sua_doi || []).forEach(s => { if (s.co_hieu_luc && s.dieu_sua) neo.push(s.dieu_sua.replace(/::/g, '-')); });
+    });
+    return Array.from(new Set(neo)).map(n => {
+      const d = theoNeo.get(n);
+      return d ? { doc_id: d.doc_id, location: d.location, title: d.title, text: excerpt(d, q) } : null;
     }).filter(Boolean).slice(0, limit || TOP_K);
   }
 

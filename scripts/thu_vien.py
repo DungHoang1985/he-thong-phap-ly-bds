@@ -24,6 +24,9 @@ RULES_PATH = PROJECT_ROOT / "data" / "config" / "ingest_rules.json"
 BIEN_MOI_TRUONG = "THU_VIEN_VBPL"
 TEP_GOC = "original.docx"
 NHOM = ("1-qppl", "2-van-ban-ap-dung", "3-huong-dan-giai-dap")
+# Ngoại lệ số phần bản chuyển đổi (KHO-02 mục 14, PĐX-2026-068): thư mục văn bản → tệp gốc không có bản chuyển
+# đổi, không tính vào phép so số phần. Chỉ thêm qua phiếu quy chế.
+NGOAI_LE_SO_PHAN = {"03-2021-TT-BKHDT": frozenset({"original.3.pdf"})}
 # Trường bắt buộc của thẻ văn bản theo KHO-02 mục 14 (du_kien* không bắt buộc).
 TRUONG_BAT_BUOC = (
     "so_hieu", "ten", "loai", "co_quan", "doc_id", "ngay_ban_hanh", "ngay_hieu_luc", "ngay_het_hieu_luc",
@@ -183,7 +186,8 @@ def tep_may_doc(the: dict[str, Any]) -> list[Path]:
     Không đủ phần so với tệp gốc → LoiThuVien: văn bản thiếu phần không được nạp."""
     thu_muc = Path(the["_tep"]).parent
     tep = _cac_phan(thu_muc, "ban-chuyen-doi", ".docx") or _cac_phan(thu_muc, "original", ".docx")
-    so_goc = len(list(thu_muc.glob("original.*")))
+    bo_qua = NGOAI_LE_SO_PHAN.get(thu_muc.name, frozenset())
+    so_goc = len([p for p in thu_muc.glob("original.*") if p.name not in bo_qua])
     if tep and len(tep) != so_goc:
         raise LoiThuVien(f"{thu_muc.name}: {len(tep)} tệp máy đọc được nhưng {so_goc} tệp gốc")
     return tep

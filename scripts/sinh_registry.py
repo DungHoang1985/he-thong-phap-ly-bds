@@ -165,6 +165,10 @@ def sinh(cac_the: dict[str, dict[str, Any]], cau_truc: dict[str, Any], bi_danh: 
                 m["dem_theo_so_lan_nhac"] = ct["dem_theo_so_lan_nhac"]
             if ct.get("khoan_lech_so"):
                 m["khoan_lech_so"] = ct["khoan_lech_so"]
+            if ct.get("ngoac_thieu_dong"):
+                m["ngoac_thieu_dong"] = ct["ngoac_thieu_dong"]
+            if ct.get("phu_luc_chu_thuong"):
+                m["phu_luc_chu_thuong"] = ct["phu_luc_chu_thuong"]
             if ct.get("ghi_chu_tep_goc"):
                 m["ghi_chu_tep_goc"] = ct["ghi_chu_tep_goc"]
             meta[did] = m

@@ -463,6 +463,229 @@
         }
       },
       "ghi_chu_kiem_dem": "Anh Dũng giao Claude tự kiểm (01/11/2026, câu trả lời L6b; nạp 03/11/2026 theo anh chọn ở PĐX-2026-039). Đếm hai cách: máy dựng nút và đếm độc lập trên chữ thô (bỏ khoản, điểm trong phần trích Điều 93), khớp đủ chương, mục, điều, khoản, điểm; số Điều khớp thẻ (95). Chưa có mẫu người kiểm tay."
+    },
+    "ND31-2021-CP": {
+      "field": "luat-dau-tu",
+      "expected_counts": {
+        "chapters": 9,
+        "sections": 17,
+        "articles": 132,
+        "clauses": 535,
+        "points": 638,
+        "appendices": 3,
+        "tables_total": 5,
+        "tables": 5
+      },
+      "counts_verified_by_human": true,
+      "bang_chung_ngay": {
+        "ban_hanh": {
+          "nut": "ND31-2021-CP::PRE"
+        },
+        "hieu_luc": {
+          "nut": "ND31-2021-CP::D131::K1"
+        }
+      },
+      "phu_luc_chu_thuong": true,
+      "ghi_chu_phu_luc_chu_thuong": "Bản Công báo số 537 + 538 in tiêu đề ba phụ lục là \"Phụ lục I\", \"Phụ lục II\", \"Phụ lục III\" (chữ thường, đứng một dòng).",
+      "ghi_chu_kiem_dem": "Claude tự kiểm theo cách L6b (anh Dũng giao nạp đợt N1 22/11/2026). Đếm hai cách: máy dựng nút và đếm độc lập trên đoạn cấp thân của bản chuyển đổi (bỏ đoạn trích trong ngoặc kép), khớp đủ chương, mục, điều, khoản, điểm, phụ lục, mẫu, bảng; số Điều khớp thẻ và đếm trên chữ antiword của .doc (PĐX-2026-068). Chưa có mẫu người kiểm tay."
+    },
+    "ND239-2025-CP": {
+      "field": "luat-dau-tu",
+      "expected_counts": {
+        "chapters": 0,
+        "sections": 0,
+        "articles": 3,
+        "clauses": 42,
+        "points": 43,
+        "appendices": 0,
+        "tables_total": 3,
+        "tables": 3
+      },
+      "counts_verified_by_human": true,
+      "bang_chung_ngay": {
+        "ban_hanh": {
+          "nut": "ND239-2025-CP::PRE"
+        },
+        "hieu_luc": {
+          "nut": "ND239-2025-CP::D3::K1"
+        }
+      },
+      "ngoac_thieu_dong": [
+        {
+          "doan": "“Trong thời hạn 03 ngày kể từ ngày nhận được hồ sơ hợp lệ theo quy định tại khoản 2 Điều này, Bộ Tài chính gửi hồ sơ lấy ý kiến thẩm định của các bộ, cơ quan có liên quan, Ủy ban nhân dân cấp tỉnh nơi dự kiến thực hiện dự án về nội dung dự án đầu tư thuộc phạm vi quản lý nhà nước của cơ quan đó theo quy định tại khoản 6 hoặc khoản 8 Điều 31 của Nghị định này.",
+          "nut": "ND239-2025-CP::D1::K9::P-c",
+          "ghi_chu": "Đoạn trích sửa đoạn đầu khoản 3 Điều 32 Nghị định 31/2021: bản Công báo số 1329 + 1330 mở “ mà không có ” (đoạn sau là điểm d)."
+        },
+        {
+          "doan": "đ) Các hoạt động khác theo quy định của Luật Đầu tư, Nghị định này, quy định của Chính phủ về khu công nghiệp, khu chế xuất, khu công nghệ cao, khu công nghệ số tập trung, khu kinh tế và pháp luật có liên quan.",
+          "nut": "ND239-2025-CP::D1::K23",
+          "ghi_chu": "Đoạn trích Điều 61 Nghị định 31/2021 được sửa: điểm đ khoản 3 là đoạn cuối nhưng bản Công báo không có ” (đoạn sau là khoản 24 Điều 1)."
+        }
+      ],
+      "ghi_chu_kiem_dem": "Claude tự kiểm theo cách L6b (anh Dũng giao nạp đợt N1 22/11/2026). Đếm hai cách: máy dựng nút và đếm độc lập trên đoạn cấp thân của bản chuyển đổi (bỏ đoạn trích trong ngoặc kép), khớp đủ chương, mục, điều, khoản, điểm, phụ lục, mẫu, bảng; số Điều khớp thẻ và đếm trên chữ antiword của .doc (PĐX-2026-068). Chưa có mẫu người kiểm tay. Hai đoạn trích thiếu dấu đóng ngoặc khai ở ngoac_thieu_dong."
+    },
+    "ND168-2025-CP": {
+      "field": "luat-dau-tu",
+      "expected_counts": {
+        "chapters": 9,
+        "sections": 0,
+        "articles": 124,
+        "clauses": 516,
+        "points": 334,
+        "appendices": 0,
+        "tables_total": 2,
+        "tables": 2
+      },
+      "counts_verified_by_human": true,
+      "bang_chung_ngay": {
+        "ban_hanh": {
+          "nut": "ND168-2025-CP::PRE"
+        },
+        "hieu_luc": {
+          "nut": "ND168-2025-CP::D124::K1"
+        }
+      },
+      "ghi_chu_kiem_dem": "Claude tự kiểm theo cách L6b (anh Dũng giao nạp đợt N1 22/11/2026). Đếm hai cách: máy dựng nút và đếm độc lập trên đoạn cấp thân của bản chuyển đổi (bỏ đoạn trích trong ngoặc kép), khớp đủ chương, mục, điều, khoản, điểm, phụ lục, mẫu, bảng; số Điều khớp thẻ và đếm trên chữ antiword của .doc (PĐX-2026-068). Chưa có mẫu người kiểm tay."
+    },
+    "TT03-2021-BKHDT": {
+      "field": "luat-dau-tu",
+      "expected_counts": {
+        "chapters": 0,
+        "sections": 0,
+        "articles": 6,
+        "clauses": 12,
+        "points": 0,
+        "appendices": 1,
+        "forms": 54,
+        "tables_total": 136,
+        "tables": 136
+      },
+      "counts_verified_by_human": true,
+      "bang_chung_ngay": {
+        "ban_hanh": {
+          "nut": "TT03-2021-BKHDT::PRE"
+        },
+        "hieu_luc": {
+          "nut": "TT03-2021-BKHDT::D6::K1"
+        }
+      },
+      "ghi_chu_kiem_dem": "Claude tự kiểm theo cách L6b (anh Dũng giao nạp đợt N1 22/11/2026). Đếm hai cách: máy dựng nút và đếm độc lập trên đoạn cấp thân của bản chuyển đổi (bỏ đoạn trích trong ngoặc kép), khớp đủ chương, mục, điều, khoản, điểm, phụ lục, mẫu, bảng; số Điều khớp thẻ và đếm trên chữ antiword của .doc (PĐX-2026-068). Chưa có mẫu người kiểm tay. Chỉ phần 1–2: phụ lục B, C ở phần 3 (PDF) không có bản chuyển đổi (KHO-02 mục 14, PĐX-2026-068)."
+    },
+    "TT25-2023-BKHDT": {
+      "field": "luat-dau-tu",
+      "expected_counts": {
+        "chapters": 0,
+        "sections": 0,
+        "articles": 2,
+        "clauses": 7,
+        "points": 0,
+        "appendices": 3,
+        "forms": 26,
+        "tables_total": 66,
+        "tables": 66
+      },
+      "counts_verified_by_human": true,
+      "bang_chung_ngay": {
+        "ban_hanh": {
+          "nut": "TT25-2023-BKHDT::PRE"
+        },
+        "hieu_luc": {
+          "nut": "TT25-2023-BKHDT::D2::K1"
+        }
+      },
+      "ghi_chu_kiem_dem": "Claude tự kiểm theo cách L6b (anh Dũng giao nạp đợt N1 22/11/2026). Đếm hai cách: máy dựng nút và đếm độc lập trên đoạn cấp thân của bản chuyển đổi (bỏ đoạn trích trong ngoặc kép), khớp đủ chương, mục, điều, khoản, điểm, phụ lục, mẫu, bảng; số Điều khớp thẻ và đếm trên chữ antiword của .doc (PĐX-2026-068). Chưa có mẫu người kiểm tay."
+    },
+    "ND29-2025-CP": {
+      "field": "luat-dau-tu",
+      "expected_counts": {
+        "chapters": 0,
+        "sections": 0,
+        "articles": 6,
+        "clauses": 71,
+        "points": 139,
+        "appendices": 0,
+        "tables_total": 2,
+        "tables": 2
+      },
+      "counts_verified_by_human": true,
+      "bang_chung_ngay": {
+        "ban_hanh": {
+          "nut": "ND29-2025-CP::PRE"
+        },
+        "hieu_luc": {
+          "nut": "ND29-2025-CP::D5::K1"
+        }
+      },
+      "ghi_chu_kiem_dem": "Claude tự kiểm theo cách L6b (anh Dũng giao nạp đợt N1 22/11/2026). Đếm hai cách: máy dựng nút và đếm độc lập trên đoạn cấp thân của bản chuyển đổi (bỏ đoạn trích trong ngoặc kép), khớp đủ chương, mục, điều, khoản, điểm, phụ lục, mẫu, bảng; số Điều khớp thẻ và đếm trên chữ antiword của .doc (PĐX-2026-068). Chưa có mẫu người kiểm tay."
+    },
+    "ND166-2025-CP": {
+      "field": "luat-dau-tu",
+      "expected_counts": {
+        "chapters": 0,
+        "sections": 0,
+        "articles": 3,
+        "clauses": 9,
+        "points": 2,
+        "appendices": 0,
+        "tables_total": 2,
+        "tables": 2
+      },
+      "counts_verified_by_human": true,
+      "bang_chung_ngay": {
+        "ban_hanh": {
+          "nut": "ND166-2025-CP::PRE"
+        },
+        "hieu_luc": {
+          "nut": "ND166-2025-CP::D3::K1"
+        }
+      },
+      "ghi_chu_kiem_dem": "Claude tự kiểm theo cách L6b (anh Dũng giao nạp đợt N1 22/11/2026). Đếm hai cách: máy dựng nút và đếm độc lập trên đoạn cấp thân của bản chuyển đổi (bỏ đoạn trích trong ngoặc kép), khớp đủ chương, mục, điều, khoản, điểm, phụ lục, mẫu, bảng; số Điều khớp thẻ và đếm trên chữ antiword của .doc (PĐX-2026-068). Chưa có mẫu người kiểm tay."
+    },
+    "L03-2022-QH15": {
+      "field": "luat-dau-tu",
+      "expected_counts": {
+        "chapters": 0,
+        "sections": 0,
+        "articles": 11,
+        "clauses": 28,
+        "points": 7,
+        "appendices": 0,
+        "tables_total": 4,
+        "tables": 4
+      },
+      "counts_verified_by_human": true,
+      "bang_chung_ngay": {
+        "ban_hanh": {
+          "nut": "L03-2022-QH15::TRL"
+        },
+        "hieu_luc": {
+          "nut": "L03-2022-QH15::D10"
+        }
+      },
+      "ghi_chu_kiem_dem": "Claude tự kiểm theo cách L6b (anh Dũng giao nạp đợt N1 22/11/2026). Đếm hai cách: máy dựng nút và đếm độc lập trên đoạn cấp thân của bản chuyển đổi (bỏ đoạn trích trong ngoặc kép), khớp đủ chương, mục, điều, khoản, điểm, phụ lục, mẫu, bảng; số Điều khớp thẻ và đếm trên chữ antiword của .doc (PĐX-2026-068). Chưa có mẫu người kiểm tay."
+    },
+    "L144-2025-QH15": {
+      "field": "luat-dau-tu",
+      "expected_counts": {
+        "chapters": 0,
+        "sections": 0,
+        "articles": 4,
+        "clauses": 52,
+        "points": 46,
+        "appendices": 0,
+        "tables_total": 3,
+        "tables": 3
+      },
+      "counts_verified_by_human": true,
+      "bang_chung_ngay": {
+        "ban_hanh": {
+          "nut": "L144-2025-QH15::TRL"
+        },
+        "hieu_luc": {
+          "nut": "L144-2025-QH15::D3::K1"
+        }
+      },
+      "ghi_chu_kiem_dem": "Claude tự kiểm theo cách L6b (anh Dũng giao nạp đợt N1 22/11/2026). Đếm hai cách: máy dựng nút và đếm độc lập trên đoạn cấp thân của bản chuyển đổi (bỏ đoạn trích trong ngoặc kép), khớp đủ chương, mục, điều, khoản, điểm, phụ lục, mẫu, bảng; số Điều khớp thẻ và đếm trên chữ antiword của .doc (PĐX-2026-068). Chưa có mẫu người kiểm tay. Khoản 32 Điều 1 tệp gốc in «32.Sửa đổi» thiếu dấu cách, máy vẫn nhận là khoản."
     }
   }
 }

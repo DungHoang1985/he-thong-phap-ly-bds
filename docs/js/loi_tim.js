@@ -58,6 +58,10 @@
     cm.dv.forEach(function (d, i) { cm.chiSo.set(d.ma, i); });
     cm.vb = new Map();
     cm.van_ban.forEach(function (v) { cm.vb.set(v.doc_id, v); });
+    // đơn vị của văn bản có ngày hết hiệu lực trong thẻ: chấm điểm nhưng không tính vào số đơn vị chứa từ (IDF)
+    var boTk = new Set(cm.bo_thong_ke || []);
+    cm.ngoaiTk = new Uint8Array(cm.dv.length);
+    cm.dv.forEach(function (d, i) { if (boTk.has(d.ma.split('::')[0])) cm.ngoaiTk[i] = 1; });
     cm.nutDieu = new Set(cm.nut_dieu);
     cm.coTuDon = new Uint8Array(cm.tu_dien.length);  // từ có trong chữ của ít nhất một đơn vị (KhoTim.chi_muc.co_tu)
     cm.dv.forEach(function (d) { for (var j = 0; j < d.tu.length; j++) cm.coTuDon[d.tu[j]] = 1; });
@@ -110,7 +114,9 @@
     }
     var diem = new Map();
     for (var k = 0; k < tuTim.length; k++) {
-      var w = cm.idf[dang[k].length];
+      var df = 0;
+      for (var z = 0; z < dang[k].length; z++) if (!cm.ngoaiTk[dang[k][z][0]]) df++;
+      var w = cm.idf[df];
       for (var x = 0; x < dang[k].length; x++) {
         var ii = dang[k][x][0], n = dang[k][x][1];
         var dai = cm.dv[ii].tu.length;
@@ -295,6 +301,13 @@
       diem.forEach(function (d, m) { d2.set(m, d * (vbNhan.has(m.split('::')[0]) ? hs.HE_SO_VAN_BAN_NHAN_RA : 1.0)); });
       diem = d2;
     }
+    // ưu tiên văn bản còn hiệu lực tại ngày tra (KhoTim.tim, HE_SO_HET_HIEU_LUC): văn bản không nêu tên → nửa điểm
+    var d3 = new Map();
+    diem.forEach(function (d, m) {
+      var het = !vbNhan.has(m.split('::')[0]) && tinhTrangNut(bang, m, ngay).tinh_trang_van_ban === cm.tinh_trang_het;
+      d3.set(m, het ? d * hs.HE_SO_HET_HIEU_LUC : d);
+    });
+    diem = d3;
     var chon = [];
     Array.from(new Set(chiDinh.map(function (n) { return donViCua(cm, n); }))).forEach(function (m) {
       chon.push([m, null, ly.CHI_DINH]);

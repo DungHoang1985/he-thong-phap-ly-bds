@@ -1852,6 +1852,24 @@
       "sha256_moi": "7ffd2d860d1a83a29dfe8c3beae13332aace449fc3089421d3bc05bef3f6e348",
       "thay_doi": "category UNRESOLVED → NEGATIVE; expected_status UNRESOLVED → NOT_A_CITATION; reason not_in_registry → non_citation_term; thêm can_cu (câu ngữ cảnh, nút nguồn, span giữ nguyên)",
       "ly_do": "Đáp án cũ ghi lại lỗi S2 (rà soát kiến trúc 12/11/2026): «luật khác đó» viết thường không phải tên một văn bản; anh Dũng chọn «Sửa ca cũ, lập ngoại lệ» ngày 12/11/2026"
+    },
+    {
+      "id": "GOLD-GD1-030",
+      "ngoai_le": "E-N1-01",
+      "sha256_cu": "c7c8ff60a1da8e6763188495c53f23bf5695a1bc58dbe73205fe47a25f382cd5",
+      "sha256_moi": "482171af0d25246c9816195bdc75b31e801780c5b5f372793fd58054159aadd7"
+    },
+    {
+      "id": "GOLD-GD1-031",
+      "ngoai_le": "E-N1-01",
+      "sha256_cu": "3ed66eb5d2ede710c60de3bc6c4fd88901c0c4f84a139f545e48cde38f4a74c2",
+      "sha256_moi": "e6fce9d257a6757ec052c0d58c5094b4afb758282da442e07e2584927460339d"
+    },
+    {
+      "id": "GOLD-GD1-040",
+      "ngoai_le": "E-N1-01",
+      "sha256_cu": "7ae00a825968ee4d5d02fbf7eec11384b61b1974b993ce836f61c1effea0bd4b",
+      "sha256_moi": "6e0f76ded50f32ade969a458aead8abcaa9cd37b47f69a290100abe3a508255c"
     }
   ]
 }

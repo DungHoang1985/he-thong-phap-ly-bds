@@ -430,6 +430,13 @@ def test_that_luat_dat_dai_dieu_250_sua_luat_dau_tu_cu(kho_that):
 X, Z, Y = "L21-2024-QH15", "L22-2024-QH15", "L23-2024-QH15"
 
 
+@pytest.fixture
+def tam_cho(monkeypatch):
+    """Kho «đá quý» dựng cho danh sách chính 8 chỗ (trước B8 sau N1, SO_KET_QUA nâng 8 → 10, anh Dũng chọn 22/11/2026):
+    các ca dùng kho này giữ đúng hình học 8 chỗ."""
+    monkeypatch.setattr(td, "SO_KET_QUA", 8)
+
+
 def kho_da_quy(tmp_path: Path) -> td.KhoTim:
     """X: 6 Điều giống nhau, điểm cao nhất; Z: 3 Điều điểm vừa; Y: 1 Điều điểm thấp hơn Z. Hỏi "đá quý" với 8 chỗ, trần
     5: danh sách chính = 5 Điều X + 3 Điều Z; Điều thứ 6 của X (hạng 6 chung) và Điều duy nhất của Y bị đẩy ra."""
@@ -449,6 +456,7 @@ def ly_do(kq):
     return {r["ma"]: r["ly_do_chon"] for r in kq["ket_qua"]}
 
 
+@pytest.mark.usefixtures("tam_cho")
 def test_dieu_diem_cao_khong_bi_tran_moi_van_ban_chan(tmp_path):
     """N05: Điều hạng 6 chung nhưng thứ 6 trong văn bản — trần 5 không được chặn; Điều của danh sách chính giữ nguyên."""
     kq = kho_da_quy(tmp_path).tim("đá quý", NGAY)
@@ -457,16 +465,19 @@ def test_dieu_diem_cao_khong_bi_tran_moi_van_ban_chan(tmp_path):
     assert ly_do(kq)[f"{X}::D1"] == ly_do(kq)[f"{Z}::D3"] == td.LY_DO_TRUNG_CHU
 
 
+@pytest.mark.usefixtures("tam_cho")
 def test_dot_bien_nguoi_goi_dat_tran_thi_la_tran_cung(tmp_path):
     kq = kho_da_quy(tmp_path).tim("đá quý", NGAY, toi_da_moi_van_ban=5)
     assert f"{X}::D6" not in ma(kq) and len([m for m in ma(kq) if m.startswith(X)]) == 5
 
 
+@pytest.mark.usefixtures("tam_cho")
 def test_dot_bien_so_ket_qua_nho_thi_dieu_hang_6_khong_duoc_them(tmp_path):
     """Chỉ thêm Điều thuộc `so` hạng đầu chung: 5 chỗ thì hạng 6 không thuộc nhóm đầu."""
     assert f"{X}::D6" not in ma(kho_da_quy(tmp_path).tim("đá quý", NGAY, so=5))
 
 
+@pytest.mark.usefixtures("tam_cho")
 def test_dieu_dung_dau_van_ban_khac_co_cho(tmp_path):
     """N01: câu hỏi thuộc hai luật, luật thứ hai đứng đầu bằng một Điều nhưng hết chỗ — vẫn phải có."""
     kq = kho_da_quy(tmp_path).tim("đá quý", NGAY)
@@ -475,11 +486,13 @@ def test_dieu_dung_dau_van_ban_khac_co_cho(tmp_path):
     assert f"{Y}::D1" in td.in_chu(kq) and td.LY_DO_DAU_VAN_BAN in td.in_chu(kq)
 
 
+@pytest.mark.usefixtures("tam_cho")
 def test_dot_bien_chi_bao_dam_hai_van_ban_thi_van_ban_thu_ba_mat_cho(tmp_path, monkeypatch):
     monkeypatch.setattr(td, "SO_VAN_BAN_BAO_DAM", 2)
     assert f"{Y}::D1" not in ma(kho_da_quy(tmp_path).tim("đá quý", NGAY))
 
 
+@pytest.mark.usefixtures("tam_cho")
 def test_dot_bien_diem_thap_hon_ty_le_thi_khong_bao_dam(tmp_path, monkeypatch):
     monkeypatch.setattr(td, "TY_LE_BAO_DAM", 0.99)
     kq = kho_da_quy(tmp_path).tim("đá quý", NGAY)
@@ -562,6 +575,7 @@ def test_mot_cach_hoi_thi_ket_qua_nhu_cu(kho):
     assert "cac_cach_hoi" not in mot and "tim_boi" not in mot["ket_qua"][0]
 
 
+@pytest.mark.usefixtures("tam_cho")
 def test_gop_chi_them_khong_bo(tmp_path):
     """Kết quả gộp chứa mọi Điều của từng cách hỏi, mỗi Điều một lần; phần mở rộng (cac_ma) cũng không mất."""
     k = kho_da_quy(tmp_path)
@@ -577,6 +591,7 @@ def test_gop_chi_them_khong_bo(tmp_path):
     assert [x["cach_hoi"] for x in kq["theo_cach_hoi"]] == [1, 2, 3]
 
 
+@pytest.mark.usefixtures("tam_cho")
 def test_dot_bien_bo_cach_hoi_thu_hai_thi_mat_dieu_dich(tmp_path):
     """Lời thường không trùng chữ ("giấy tờ nộp kèm") không ra Điều 5 nghị định; thêm cách hỏi bằng thuật ngữ thì ra."""
     k = kho_da_quy(tmp_path)
@@ -585,6 +600,7 @@ def test_dot_bien_bo_cach_hoi_thu_hai_thi_mat_dieu_dich(tmp_path):
     assert boi(kq)[f"{C}::D5"] == [(2, 1)]
 
 
+@pytest.mark.usefixtures("tam_cho")
 def test_gop_ghi_cach_hoi_tim_ra_va_hang(tmp_path):
     kq = kho_da_quy(tmp_path).tim_nhieu(["đá quý", "thuế kho bạc"], NGAY)
     b = boi(kq)
@@ -595,6 +611,7 @@ def test_gop_ghi_cach_hoi_tim_ra_va_hang(tmp_path):
     assert r["ly_do_chon"] == td.LY_DO_TRUNG_CHU and r["diem"] == r["tim_boi"][1]["diem"]  # bản ghi ở hạng tốt nhất
 
 
+@pytest.mark.usefixtures("tam_cho")
 def test_thu_tu_gop_dieu_nhieu_cach_hoi_tim_ra_dung_tren(tmp_path):
     """Điều 1 luật Y: hạng 10 ở cách hỏi 1, hạng 1 ở cách hỏi 2 → tổng 1/hạng = 1,1, đứng trên Điều hạng 1 của một
     cách hỏi (1,0); các Điều còn lại giữ thứ tự theo hạng."""
@@ -604,6 +621,7 @@ def test_thu_tu_gop_dieu_nhieu_cach_hoi_tim_ra_dung_tren(tmp_path):
     assert [m for m in ma(kq) if m in DA_QUY[:9]] == DA_QUY[:9]
 
 
+@pytest.mark.usefixtures("tam_cho")
 def test_thu_tu_gop_theo_tong_1_tren_hang_khong_chi_dem_cach_hoi(tmp_path):
     """Ba Điều luật Z: hạng 6, 7, 8 ở cách hỏi 1 và hạng 1, 2, 3 ở cách hỏi 2 → tổng 1,17 · 0,64 · 0,46, xen với Điều
     luật X chỉ một cách hỏi tìm ra (1 · 0,5 · 0,33). Chỉ đếm số cách hỏi thì cả ba Điều Z đứng trên Điều 1 luật X."""
@@ -612,10 +630,12 @@ def test_thu_tu_gop_theo_tong_1_tren_hang_khong_chi_dem_cach_hoi(tmp_path):
     assert ma(kq)[:6] == [f"{Z}::D1", f"{X}::D1", f"{Z}::D2", f"{X}::D2", f"{Z}::D3", f"{X}::D3"]
 
 
+@pytest.mark.usefixtures("tam_cho")
 def test_dot_bien_bo_cach_hoi_thi_dieu_do_ve_cuoi(tmp_path):
     assert ma(kho_da_quy(tmp_path).tim_nhieu(["đá quý"], NGAY))[-1] == f"{Y}::D1"
 
 
+@pytest.mark.usefixtures("tam_cho")
 def test_thu_tu_gop_bang_tong_thi_theo_so_cach_hoi_roi_ma(tmp_path):
     """Hai cách hỏi cho cùng danh sách: thứ tự giữ nguyên, mỗi Điều do cả hai tìm ra."""
     k = kho_da_quy(tmp_path)
@@ -623,6 +643,7 @@ def test_thu_tu_gop_bang_tong_thi_theo_so_cach_hoi_roi_ma(tmp_path):
     assert ma(kq) == DA_QUY and all(len(v) == 2 for v in boi(kq).values())
 
 
+@pytest.mark.usefixtures("tam_cho")
 def test_gop_dieu_chi_dinh_o_cach_hoi_sau_van_len_dau(tmp_path):
     k = kho_da_quy(tmp_path)
     kq = k.tim_nhieu(["đá quý", "khoản 1 Điều 2 Luật Rừng thiêng"], NGAY)
@@ -685,6 +706,7 @@ def test_nhieu_cach_hoi_tu_choi_rong_va_qua_nhieu(kho):
         kho.tim_nhieu(cau, NGAY)
 
 
+@pytest.mark.usefixtures("tam_cho")
 def test_nhieu_cach_hoi_giu_ngay_tra_va_tran(tmp_path):
     """Mỗi cách hỏi tìm với đúng ngày tra, số Điều và trần người gọi đặt."""
     k = kho_da_quy(tmp_path)
@@ -694,6 +716,7 @@ def test_nhieu_cach_hoi_giu_ngay_tra_va_tran(tmp_path):
     assert f"{X}::D6" not in ma(k.tim_nhieu(["đá quý", "cấp giấy"], NGAY, so=5))
 
 
+@pytest.mark.usefixtures("tam_cho")
 def test_in_chu_nhieu_cach_hoi(tmp_path):
     k = kho_da_quy(tmp_path)
     s = td.in_chu(k.tim_nhieu(["đá quý", "thuế kho bạc"], NGAY))
@@ -720,3 +743,79 @@ def test_that_nhieu_cach_hoi_khong_kem_hon_tung_cach(kho_that):
     kq = kho_that.tim_nhieu(cau, NGAY)
     for c in cau:
         assert set(kho_that.cac_ma(kho_that.tim(c, NGAY))) <= set(kho_that.cac_ma(kq))
+
+
+# ------------------------------------------------------------------ ưu tiên văn bản còn hiệu lực (B8 sau N1, 22/11/2026)
+# Anh Dũng chọn 22/11/2026: Điều của văn bản hết hiệu lực tại ngày tra được nửa điểm (trừ văn bản nêu tên trong câu
+# hỏi); IDF, độ dài trung bình chỉ tính trên văn bản không có ngày hết hiệu lực trong thẻ.
+CU, MOI = "ND7-2021-CP", "ND8-2026-CP"
+
+
+def kho_cu_moi(tmp_path: Path, co_ban_cu: bool = True) -> td.KhoTim:
+    """CU (hết hiệu lực 01/3/2026) và MOI (thay CU) có Điều 5 cùng chữ; CU thêm 30 Điều chứa «đá ong» (làm IDF đổi nếu
+    tính CU vào thống kê)."""
+    chu = "Điều kiện ngừng khai thác đá ong tại mỏ nhỏ."
+    them_vb = {MOI: [nut(f"{MOI}::D5", "ARTICLE", chu, tieu_de="Điều 5. Ngừng khai thác")]}
+    them_dm = [{"doc_id": MOI, "status": "IN_CORPUS", "title": "Nghị định khai thác mới", "number": "8/2026/NĐ-CP"}]
+    cac_the = {d: the(d, s) for d, s in ((A, "1/2024/QH15"), (B, "2/2025/QH15"), (C, "3/2025/NĐ-CP"),
+                                         (CONG, "4/2024/QH15"))}
+    cac_the[MOI] = the(MOI, "8/2026/NĐ-CP", loai="Nghị định", ngay_hieu_luc="2026-03-01")
+    if co_ban_cu:
+        them_vb[CU] = [nut(f"{CU}::D5", "ARTICLE", chu, tieu_de="Điều 5. Ngừng khai thác")] + [
+            nut(f"{CU}::D{i}", "ARTICLE", f"Đá ong loại {i} khai thác theo giấy phép.", tieu_de=f"Điều {i}. Loại {i}")
+            for i in range(10, 40)]
+        them_dm.append({"doc_id": CU, "status": "IN_CORPUS", "title": "Nghị định khai thác cũ", "number": "7/2021/NĐ-CP",
+                        "short_names": ["Nghị định 7/2021"]})
+        cac_the[CU] = the(CU, "7/2021/NĐ-CP", loai="Nghị định", ngay_hieu_luc="2021-03-01",
+                          ngay_het_hieu_luc="2026-03-01", tinh_trang="hết hiệu lực", bi_thay_the_boi=["8/2026/NĐ-CP"])
+    return kho_gia(tmp_path, them_vb=them_vb, them_dm=them_dm, cac_the=cac_the)
+
+
+def diem(kq):
+    return {r["ma"]: r["diem_tho"] for r in kq["ket_qua"]}
+
+
+def test_van_ban_het_hieu_luc_tai_ngay_tra_duoc_nua_diem(tmp_path):
+    kq = kho_cu_moi(tmp_path).tim("ngừng khai thác đá ong mỏ nhỏ", NGAY)
+    r = {x["ma"]: x for x in kq["ket_qua"]}
+    assert r[f"{CU}::D5"]["tinh_trang_van_ban"] == td.TINH_TRANG_HET
+    assert diem(kq)[f"{CU}::D5"] == pytest.approx(td.HE_SO_HET_HIEU_LUC * diem(kq)[f"{MOI}::D5"], rel=1e-12)
+    assert ma(kq).index(f"{MOI}::D5") < ma(kq).index(f"{CU}::D5")
+
+
+def test_truoc_ngay_het_hieu_luc_khong_ha_diem(tmp_path):
+    kq = kho_cu_moi(tmp_path).tim("ngừng khai thác đá ong mỏ nhỏ", date(2025, 6, 1))
+    assert diem(kq)[f"{CU}::D5"] == diem(kq)[f"{MOI}::D5"]
+
+
+def test_van_ban_het_hieu_luc_neu_ten_trong_cau_hoi_khong_ha_diem(tmp_path):
+    kq = kho_cu_moi(tmp_path).tim("ngừng khai thác đá ong mỏ nhỏ theo Nghị định 7/2021", NGAY)
+    assert CU in [x["doc_id"] for x in kq["van_ban_nhan_ra"]]
+    assert ma(kq)[0] == f"{CU}::D5"
+
+
+def test_dot_bien_he_so_1_thi_van_ban_het_hieu_luc_khong_bi_ha(tmp_path, monkeypatch):
+    monkeypatch.setattr(td, "HE_SO_HET_HIEU_LUC", 1.0)
+    kq = kho_cu_moi(tmp_path).tim("ngừng khai thác đá ong mỏ nhỏ", NGAY)
+    assert diem(kq)[f"{CU}::D5"] == diem(kq)[f"{MOI}::D5"]
+
+
+def test_nap_van_ban_co_ngay_het_hieu_luc_khong_doi_diem_van_ban_dang_ap_dung(tmp_path):
+    """Thêm văn bản cũ (có ngày hết hiệu lực trong thẻ) vào kho không làm đổi điểm Điều của văn bản đang áp dụng."""
+    co = kho_cu_moi(tmp_path / "co").tim("ngừng khai thác đá ong mỏ nhỏ", NGAY)
+    khong = kho_cu_moi(tmp_path / "khong", co_ban_cu=False).tim("ngừng khai thác đá ong mỏ nhỏ", NGAY)
+    assert CU not in {tc.doc_id_cua(m) for m in ma(khong)}
+    assert diem(co)[f"{MOI}::D5"] == diem(khong)[f"{MOI}::D5"]
+
+
+def test_dot_bien_tinh_ca_van_ban_het_hieu_luc_vao_thong_ke_thi_diem_doi(tmp_path):
+    k = kho_cu_moi(tmp_path / "co")
+    goc = diem(k.tim("ngừng khai thác đá ong mỏ nhỏ", NGAY))[f"{MOI}::D5"]
+    k.chi_muc = td.ChiMuc({m: k.cay.chu(m) for m in k.don_vi}, k.tieu_de)  # đột biến: không bỏ văn bản cũ khỏi thống kê
+    assert diem(k.tim("ngừng khai thác đá ong mỏ nhỏ", NGAY))[f"{MOI}::D5"] != goc
+
+
+def test_bo_thong_ke_lay_tu_the_ngay_het_hieu_luc(tmp_path):
+    k = kho_cu_moi(tmp_path)
+    assert k.bo_thong_ke == {CU}
+    assert k.chi_muc.n == len(k.don_vi) - 31

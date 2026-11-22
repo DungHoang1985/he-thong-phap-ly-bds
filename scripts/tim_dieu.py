@@ -20,6 +20,9 @@ Cách tìm:
   3. Phần còn lại của câu: thêm thuật ngữ cho từ thông dụng (data/config/tu_thong_dung.json), chấm BM25 trên từ đơn
      và cặp từ liền nhau, cộng điểm khi trùng tiêu đề Điều; mỗi văn bản tối đa 5 Điều (--toi-da-moi-van-ban để đặt
      trần cứng khác).
+     Ưu tiên văn bản còn hiệu lực (B8 sau đợt nạp N1, anh Dũng chọn 22/11/2026): Điều của văn bản hết hiệu lực tại ngày
+     tra được nửa điểm (trừ văn bản nêu tên trong câu hỏi); IDF và độ dài trung bình của BM25 tính trên các văn bản
+     không có ngày hết hiệu lực trong thẻ — nạp thêm văn bản cũ không làm đổi trọng số của văn bản đang áp dụng.
   4. Thêm ngoài danh sách chính (sửa 11/11/2026 theo chẩn đoán bộ câu viết mù thứ ba — N01, N05, N09):
      - Điều có điểm thuộc --so hạng đầu chung nhưng bị trần mỗi văn bản chặn (một văn bản áp đảo); không thêm khi
        người gọi tự đặt trần;
@@ -65,11 +68,13 @@ K1, B = 1.2, 0.75
 HE_SO_TIEU_DE = 1.0
 HE_SO_VAN_BAN_NHAN_RA = 1.5
 TRAN_DAN_CHIEU_RIENG = 3  # câu dẫn chiếu tới quá 3 Điều là câu liệt kê, không tính là hướng dẫn riêng
-SO_KET_QUA = 8
+SO_KET_QUA = 10  # 8 → 10: B8 sau đợt nạp N1 (anh Dũng chọn 22/11/2026)
+HE_SO_HET_HIEU_LUC = 0.5  # Điều của văn bản hết hiệu lực tại ngày tra (không nêu tên trong câu hỏi): nửa điểm
+TINH_TRANG_HET = "hết hiệu lực"
 TOI_DA_MOI_VAN_BAN = 5
 SO_VAN_BAN_BAO_DAM = 4  # Điều đứng đầu của mỗi văn bản trong 4 văn bản điểm cao nhất luôn có chỗ
 TY_LE_BAO_DAM = 0.5     # … khi điểm của Điều đó từ một nửa điểm cao nhất trở lên
-TOI_DA_CACH_HOI = 6     # số cách hỏi tối đa một lượt (mỗi cách hỏi ra 8–12 Điều)
+TOI_DA_CACH_HOI = 6     # số cách hỏi tối đa một lượt (mỗi cách hỏi ra 10–14 Điều)
 LY_DO_CHI_DINH = "chỉ định trong câu hỏi"
 LY_DO_TRUNG_CHU = "trùng chữ"
 LY_DO_VUOT_TRAN = "trùng chữ — điểm thuộc nhóm đầu, thêm ngoài trần mỗi văn bản"
@@ -141,9 +146,10 @@ def tu_cau_hoi(tu: list[str]) -> list[str]:
 # ------------------------------------------------------------------ chỉ mục BM25
 
 class ChiMuc:
-    """BM25 trên từ đơn và cặp từ của mỗi đơn vị (Điều, Phụ lục); tiêu đề chấm riêng."""
+    """BM25 trên từ đơn và cặp từ của mỗi đơn vị (Điều, Phụ lục); tiêu đề chấm riêng. Đơn vị của văn bản trong
+    `bo_thong_ke` vẫn được chấm điểm nhưng không tính vào số đơn vị, số đơn vị chứa từ (IDF) và độ dài trung bình."""
 
-    def __init__(self, chu: dict[str, str], tieu_de: dict[str, str]):
+    def __init__(self, chu: dict[str, str], tieu_de: dict[str, str], bo_thong_ke: frozenset[str] = frozenset()):
         self.ma = sorted(chu)
         self.dai: list[int] = []
         self.dang: dict[str, list[tuple[int, int]]] = defaultdict(list)
@@ -156,11 +162,16 @@ class ChiMuc:
             td = tach_tu(tieu_de.get(m, ""))
             for t in set(td) | set(cap_tu(td)):
                 self.dang_tieu_de[t].append(i)
-        self.n = len(self.ma)
-        self.dai_tb = (sum(self.dai) / self.n) if self.n else 1.0
+        self.ngoai_tk = [tra_cuu.doc_id_cua(m) in bo_thong_ke for m in self.ma]
+        self.n = sum(1 for x in self.ngoai_tk if not x)
+        self.dai_tb = (sum(d for d, x in zip(self.dai, self.ngoai_tk) if not x) / self.n) if self.n else 1.0
+
+    def so_chua(self, t: str) -> int:
+        """Số đơn vị (trong phần thống kê) chứa từ `t`."""
+        return sum(1 for i, _ in self.dang.get(t, ()) if not self.ngoai_tk[i])
 
     def idf(self, t: str) -> float:
-        df = len(self.dang.get(t, ()))
+        df = self.so_chua(t)
         return math.log(1 + (self.n - df + 0.5) / (df + 0.5))
 
     def co_tu(self, t: str) -> bool:
@@ -193,7 +204,10 @@ class KhoTim:
         self.don_vi = {m: n for m, n in cay.nut.items() if n.get("type") in LOAI_DON_VI}
         self.tieu_de = {m: str(n.get("title") or re.sub(r"^PL-", "Phụ lục ", m.split("::")[-1]))
                         for m, n in self.don_vi.items()}
-        self.chi_muc = ChiMuc({m: cay.chu(m) for m in self.don_vi}, self.tieu_de)
+        # văn bản có ngày hết hiệu lực trong thẻ: không tính vào trọng số BM25 (không phụ thuộc ngày tra)
+        self.bo_thong_ke = frozenset(d for d, t in (cac_the or {}).items() if (t or {}).get("ngay_het_hieu_luc"))
+        self._het: dict[tuple[str, date, date | None], bool] = {}
+        self.chi_muc = ChiMuc({m: cay.chu(m) for m in self.don_vi}, self.tieu_de, self.bo_thong_ke)
         self.tu_thong_dung = [(chuan(r["thong_dung"]), [chuan(t) for t in r["thuat_ngu"]]) for r in tu_thong_dung]
         self._bang_ten()
         self._do_thi(dan_chieu)
@@ -322,10 +336,11 @@ class KhoTim:
                     self.den[d].setdefault(nguon, c.get("text") or "")
 
     # -- tìm
-    def tim(self, cau: str, ngay: date, hom_nay: date | None = None, so: int = SO_KET_QUA,
+    def tim(self, cau: str, ngay: date, hom_nay: date | None = None, so: int | None = None,
             toi_da_moi_van_ban: int | None = None) -> dict[str, Any]:
-        """`toi_da_moi_van_ban` để trống: trần 5 Điều mỗi văn bản, có nới cho Điều điểm thuộc `so` hạng đầu chung;
-        người gọi đặt số thì đó là trần cứng."""
+        """`so` để trống: SO_KET_QUA (đọc lúc gọi). `toi_da_moi_van_ban` để trống: trần 5 Điều mỗi văn bản, có nới cho
+        Điều điểm thuộc `so` hạng đầu chung; người gọi đặt số thì đó là trần cứng."""
+        so = SO_KET_QUA if so is None else so
         tran_cung = toi_da_moi_van_ban is not None
         tran = toi_da_moi_van_ban if toi_da_moi_van_ban is not None else TOI_DA_MOI_VAN_BAN
         if not cau.strip():
@@ -352,6 +367,8 @@ class KhoTim:
         vb_nhan = {x["doc_id"] for x in nhan if x["trong_kho"]}
         if vb_nhan:
             diem = {m: d * (HE_SO_VAN_BAN_NHAN_RA if tra_cuu.doc_id_cua(m) in vb_nhan else 1.0) for m, d in diem.items()}
+        diem = {m: d * HE_SO_HET_HIEU_LUC if tra_cuu.doc_id_cua(m) not in vb_nhan and self._het_hieu_luc(m, ngay, hom_nay)
+                else d for m, d in diem.items()}
 
         chon: list[tuple[str, float | None, str]] = [(m, None, LY_DO_CHI_DINH) for m in
                                                      dict.fromkeys(self.don_vi_cua(n) for n in chi_dinh)]
@@ -384,7 +401,7 @@ class KhoTim:
                 "ghi_chu": "Công cụ chỉ tìm và xếp hạng theo chữ; đọc nguyên văn và tình trạng tại ngày bằng công cụ "
                            "tra_cuu (hoặc lệnh tra_cuu.py --tai-ngay <ngày> <mã> --chu) trước khi kết luận."}
 
-    def tim_nhieu(self, cac_cau: list[str], ngay: date, hom_nay: date | None = None, so: int = SO_KET_QUA,
+    def tim_nhieu(self, cac_cau: list[str], ngay: date, hom_nay: date | None = None, so: int | None = None,
                   toi_da_moi_van_ban: int | None = None) -> dict[str, Any]:
         """Tìm theo nhiều cách hỏi của cùng một câu hỏi rồi gộp (xem `gop`). Cách hỏi trùng nhau (chỉ khác chữ hoa,
         dấu câu) tính một; còn một cách hỏi thì trả đúng kết quả của `tim`."""
@@ -478,6 +495,13 @@ class KhoTim:
             return {"tinh_trang_van_ban": CHUA_DU, "tinh_trang_nut": CHUA_DU, "ly_do": self.loi_hieu_luc,
                     "chi_tiet_hang": [], "nhac_kiem_tra": []}
         return tra_cuu.tai_ngay(ma, ngay, self.cay, self.hang, self.cac_the, hom_nay, rieng=self.rieng)
+
+    def _het_hieu_luc(self, m: str, ngay: date, hom_nay: date | None) -> bool:
+        """Văn bản của đơn vị `m` hết hiệu lực tại ngày tra (tình trạng văn bản như ở kết quả; nhớ theo văn bản)."""
+        k = (tra_cuu.doc_id_cua(m), ngay, hom_nay)
+        if k not in self._het:
+            self._het[k] = self._tinh_trang(m, ngay, hom_nay)["tinh_trang_van_ban"] == TINH_TRANG_HET
+        return self._het[k]
 
     def _dieu_hieu_luc(self, did: str) -> str | None:
         n = (((self.metadata.get(did) or {}).get("dates") or {}).get("effective") or {}).get("evidence_node")
@@ -653,7 +677,10 @@ def xuat_chi_muc(kho: KhoTim, bang: dict[str, Any], trang: dict[str, str]) -> di
         "phien_ban": PHIEN_BAN_CHI_MUC,
         "hang_so": {"K1": K1, "B": B, "HE_SO_TIEU_DE": HE_SO_TIEU_DE, "HE_SO_VAN_BAN_NHAN_RA": HE_SO_VAN_BAN_NHAN_RA,
                     "SO_KET_QUA": SO_KET_QUA, "TOI_DA_MOI_VAN_BAN": TOI_DA_MOI_VAN_BAN,
-                    "SO_VAN_BAN_BAO_DAM": SO_VAN_BAN_BAO_DAM, "TY_LE_BAO_DAM": TY_LE_BAO_DAM},
+                    "SO_VAN_BAN_BAO_DAM": SO_VAN_BAN_BAO_DAM, "TY_LE_BAO_DAM": TY_LE_BAO_DAM,
+                    "HE_SO_HET_HIEU_LUC": HE_SO_HET_HIEU_LUC},
+        "tinh_trang_het": TINH_TRANG_HET,
+        "bo_thong_ke": sorted(kho.bo_thong_ke),
         "ly_do": {"CHI_DINH": LY_DO_CHI_DINH, "TRUNG_CHU": LY_DO_TRUNG_CHU, "VUOT_TRAN": LY_DO_VUOT_TRAN,
                   "DAU_VAN_BAN": LY_DO_DAU_VAN_BAN, "HIEU_LUC": LY_DO_HIEU_LUC},
         "chua_du": CHUA_DU,

@@ -54,6 +54,9 @@ TEN_DAI_DA_RA: set[str] = {
     "Luật Đấu thầu",
     "Luật sửa đổi, bổ sung một số điều của Luật Đầu tư công, Luật Đầu tư theo phương thức đối tác công tư, Luật Đầu tư, "
     "Luật Nhà ở, Luật Đấu thầu, Luật Điện lực, Luật Doanh nghiệp, Luật Thuế tiêu thụ đặc biệt và Luật Thi hành án dân sự",
+    # N1 (22/11/2026, ngoại lệ E-N1-02, anh Dũng duyệt): tên luật thật ở NĐ 31/2021 điểm a khoản 8 Điều 99 (đọc nguyên
+    # văn); khai ở citation_rules.json ten_luat_co_tu_noi vì «ngoài» là từ máy dừng tên luật.
+    "Luật Cơ quan đại diện nước Cộng hòa xã hội chủ nghĩa Việt Nam ở nước ngoài",
 }
 
 

@@ -92,6 +92,26 @@ def test_dot_bien_thieu_mot_phan_bi_bat(tmp_path):
         thu_vien.tep_may_doc(_the(tmp_path / "a"))
 
 
+def test_ngoai_le_so_phan_tt03_2021(tmp_path):
+    """KHO-02 mục 14, PĐX-2026-068: TT 03/2021 có 2 bản chuyển đổi cho 3 tệp gốc (phần 3 là PDF)."""
+    ten = ["ban-chuyen-doi.1.docx", "ban-chuyen-doi.2.docx", "original.1.doc", "original.2.doc", "original.3.pdf"]
+    _cham(tmp_path / "03-2021-TT-BKHDT", *ten)
+    assert [p.name for p in thu_vien.tep_may_doc(_the(tmp_path / "03-2021-TT-BKHDT"))] == ten[:2]
+
+
+def test_dot_bien_ngoai_le_so_phan_chi_cho_thu_muc_da_ghi(tmp_path):
+    ten = ["ban-chuyen-doi.1.docx", "ban-chuyen-doi.2.docx", "original.1.doc", "original.2.doc", "original.3.pdf"]
+    _cham(tmp_path / "25-2023-TT-BKHDT", *ten)
+    with pytest.raises(thu_vien.LoiThuVien, match="tệp gốc"):
+        thu_vien.tep_may_doc(_the(tmp_path / "25-2023-TT-BKHDT"))
+
+
+def test_dot_bien_ngoai_le_van_bat_thieu_phan_doc(tmp_path):
+    _cham(tmp_path / "03-2021-TT-BKHDT", "ban-chuyen-doi.1.docx", "original.1.doc", "original.2.doc", "original.3.pdf")
+    with pytest.raises(thu_vien.LoiThuVien, match="tệp gốc"):
+        thu_vien.tep_may_doc(_the(tmp_path / "03-2021-TT-BKHDT"))
+
+
 def test_dot_bien_the_thieu_ma_bam_phan_bi_bat(tmp_path):
     _cham(tmp_path / "a", "ban-chuyen-doi.docx", "original.doc")
     with pytest.raises(thu_vien.LoiThuVien, match="thiếu mã băm"):
@@ -214,6 +234,51 @@ def test_dot_bien_khong_khai_khoan_lech_so_bi_bat_trung_ma():
     ma = [x["id"] for x in sm.current_article["children"]]
     with pytest.raises(ValueError, match="Duplicate"):
         ids.assert_unique(ma)
+
+
+def test_khoan_go_thieu_dau_cach_van_thanh_khoan():
+    """Luật 144/2025 Điều 1: tệp gốc in "32.Sửa đổi, bổ sung khoản 1 Điều 49 như sau:" (thiếu dấu cách)."""
+    sm = _sm_tu(_p("Điều 1. A", True), _p("31. Ba mốt."), _p("32.Sửa đổi khoản 1."), _p("33. Ba ba."))
+    k = sm.current_article["children"]
+    assert [x["number"] for x in k] == ["31", "32", "33"]
+    assert k[1]["blocks"][0]["text"] == "32.Sửa đổi khoản 1."
+
+
+@pytest.mark.parametrize("chu", ["2.5 triệu đồng.", "1.1.2026 là ngày.", "3.trường hợp chữ thường."])
+def test_dot_bien_so_thap_phan_ngay_chu_thuong_khong_thanh_khoan(chu):
+    sm = _sm_tu(_p("Điều 1. A", True), _p("1. Một."), _p(chu))
+    assert [x["number"] for x in sm.current_article["children"]] == ["1"]
+
+
+def _sm_ngoac(khai, *than):
+    body = etree.fromstring(f'<w:body xmlns:w="{W_NS}">' + "".join(than) + "</w:body>")
+    sm = DocumentStateMachine("ND1-2026-CP", "NGHI_DINH", {}, ngoac_thieu_dong=khai)
+    for c in con_than_van_ban(body):
+        sm.feed_paragraph(c)
+    return sm
+
+
+_THAN_NGOAC = (_p("Điều 1. A", True), _p("1. Sửa khoản 3 như sau:"), _p("a) Sửa đoạn đầu như sau:"),
+               _p("“Đoạn trích quên đóng ngoặc."), _p("b) Sửa khoản 4 như sau:"), _p("“4. Nội dung mới.”."),
+               _p("2. Sửa Điều 5."))
+
+
+def test_ngoac_thieu_dong_khai_dich_danh():
+    """NĐ 239/2025: đoạn trích mở “ mà bản Công báo không có ”; khai đoạn cuối để máy đóng đoạn trích ở đó."""
+    sm = _sm_ngoac([{"doan": "“Đoạn trích quên đóng ngoặc."}], *_THAN_NGOAC)
+    k = sm.current_article["children"]
+    assert [x["number"] for x in k] == ["1", "2"]
+    assert [x["number"] for x in k[0]["children"]] == ["a", "b"]
+
+
+def test_dot_bien_khong_khai_ngoac_thieu_thi_nuot_diem_sau():
+    sm = _sm_ngoac(None, *_THAN_NGOAC)
+    assert [x["number"] for x in sm.current_article["children"][0]["children"]] == ["a"]
+
+
+def test_dot_bien_khai_doan_co_ngoac_dong_bi_bat():
+    with pytest.raises(ValueError, match="ngoac_thieu_dong"):
+        _sm_ngoac([{"doan": "“4. Nội dung mới.”."}], *_THAN_NGOAC)
 
 
 def test_so_la_ma():

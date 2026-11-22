@@ -60,7 +60,9 @@ NGUONG: dict[str, dict[str, tuple[str, float]]] = {
     "tim_dieu": {"cu": ("so", 25), "moi": ("ty_le", 0.8), "ba": ("so", 16), "bon": ("so", 13), "nam": ("so", 13)},
     # E-K3-06 (K3b, anh Dũng duyệt 13/11/2026): ngữ cảnh AI tùy chọn lấy từ lõi chung — sàn nâng lên số đo lần đầu
     # sau khi đổi (13/11/2026): 20/25 · 13/13 · 11/16 · 10/16 · 9/14 (trước: 17/6/8/6/7 của bộ tìm cũ).
-    "tro_ly": {"cu": ("so", 20), "moi": ("so", 13), "ba": ("so", 11), "bon": ("so", 10), "nam": ("so", 9)},
+    # B8 sau đợt nạp N1 (anh Dũng chọn 22/11/2026 «Nâng sàn AI lên số đo mới»): ngữ cảnh AI lấy theo điểm, kèm Điều sửa
+    # đổi đang hiệu lực; xếp hạng ưu tiên văn bản còn hiệu lực — sàn nâng lên số đo sau sửa 21/13/14/10/12.
+    "tro_ly": {"cu": ("so", 21), "moi": ("so", 13), "ba": ("so", 14), "bon": ("so", 10), "nam": ("so", 12)},
 }
 SO_NGUON_TRO_LY = 8  # TOP_K của docs/js/legal_ai.js
 

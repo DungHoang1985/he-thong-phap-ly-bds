@@ -2527,31 +2527,35 @@
   },
   {
     "id": "GOLD-GD1-030",
-    "category": "UNRESOLVED",
+    "category": "POSITIVE",
     "split": "dev",
     "source_doc": "TT55-2026-BTC",
     "source_node": "TT55-2026-BTC::PRE",
     "context_sentence": "Căn cứ Nghị định số 166/2025/NĐ-CP ngày 30 tháng 6 năm 2025 của Chính phủ sửa đổi, bổ sung một số điều của Nghị định số 29/2025/NĐ-CP ngày 24 tháng 02 năm 2025 của Chính phủ quy định chức năng, nhiệm vụ, quyền hạn và cơ cấu tổ chức của Bộ Tài chính;",
     "span": "Nghị định số 166/2025/NĐ-CP",
     "mention_text": "Nghị định số 166/2025/NĐ-CP",
-    "expected_status": "UNRESOLVED",
-    "expected_targets": [],
-    "reason": "not_in_registry",
-    "can_cu": "Nêu tên văn bản có số hiệu Nghị định số 166/2025/NĐ-CP (sửa Nghị định 29/2025 về tổ chức Bộ Tài chính); không có trong registry, ngoài corpus nên UNRESOLVED."
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND166-2025-CP::PRE"
+    ],
+    "reason": null,
+    "can_cu": "Nêu tên văn bản có số hiệu Nghị định số 166/2025/NĐ-CP, không kèm điều khoản → trỏ cả văn bản. Văn bản đích vào kho ngữ liệu ở đợt N1 (22/11/2026) nên tra được; ngoại lệ E-N1-01."
   },
   {
     "id": "GOLD-GD1-031",
-    "category": "UNRESOLVED",
+    "category": "POSITIVE",
     "split": "holdout",
     "source_doc": "TT55-2026-BTC",
     "source_node": "TT55-2026-BTC::D5::K1",
     "context_sentence": "1. Thông tư này có hiệu lực thi hành kể từ ngày ký và thay thế Thông tư số 03/2021/TT-BKHĐT ngày 09 tháng 4 năm 2021 của Bộ trưởng Bộ Kế hoạch và Đầu tư quy định mẫu văn bản, báo cáo liên quan đến hoạt động đầu tư tại Việt Nam, đầu tư từ Việt Nam ra nước ngoài và xúc tiến đầu tư, Thông tư số 25/2023/TT-BKHĐT ngày 31 tháng 12 năm 2023 của Bộ trưởng Bộ Kế hoạch và Đầu tư sửa đổi, bổ sung một số Điều của Thông tư số 03/2021/TT-BKHĐT ngày 09 tháng 4 năm 2021 của Bộ trưởng Bộ Kế hoạch và Đầu tư quy định mẫu văn bản, báo cáo liên quan đến hoạt động đầu tư tại Việt Nam, đầu tư từ Việt Nam ra nước ngoài và xúc tiến đầu tư và Thông tư số 06/2025/TT-BKHĐT ngày 12 tháng 02 năm 2025 của Bộ trưởng Bộ Kế hoạch và Đầu tư quy định mẫu văn bản liên quan đến thủ tục đầu tư đặc biệt.",
     "span": "Thông tư số 25/2023/TT-BKHĐT",
     "mention_text": "Thông tư số 25/2023/TT-BKHĐT",
-    "expected_status": "UNRESOLVED",
-    "expected_targets": [],
-    "reason": "not_in_registry",
-    "can_cu": "Thông tư số 25/2023/TT-BKHĐT là văn bản bị TT55 thay thế, không có mục trong registry (ngoài corpus) nên UNRESOLVED."
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "TT25-2023-BKHDT::PRE"
+    ],
+    "reason": null,
+    "can_cu": "Nêu tên văn bản có số hiệu Thông tư số 25/2023/TT-BKHĐT, không kèm điều khoản → trỏ cả văn bản. Văn bản đích vào kho ngữ liệu ở đợt N1 (22/11/2026) nên tra được; ngoại lệ E-N1-01."
   },
   {
     "id": "GOLD-GD1-032",
@@ -2659,17 +2663,19 @@
   },
   {
     "id": "GOLD-GD1-040",
-    "category": "UNRESOLVED",
+    "category": "POSITIVE",
     "split": "dev",
     "source_doc": "ND96-2026-CP",
     "source_node": "ND96-2026-CP::D100::K1::P-c",
     "context_sentence": "c) Đối với hồ sơ đang được giải quyết theo quy định tại khoản 7 Điều 29 Nghị định số 31/2021/NĐ-CP thì được tiếp tục thực hiện theo quy định tại Nghị định số 31/2021/NĐ-CP.",
     "span": "khoản 7 Điều 29 Nghị định số 31/2021/NĐ-CP",
     "mention_text": "khoản 7 Điều 29 Nghị định số 31/2021/NĐ-CP",
-    "expected_status": "UNRESOLVED",
-    "expected_targets": [],
-    "reason": "KNOWN_EXTERNAL",
-    "can_cu": "Nghị định số 31/2021/NĐ-CP là mục KNOWN_EXTERNAL trong registry (ND31-2021-CP, đã bị Nghị định 96 thay thế); khoản 7 Điều 29 thuộc Nghị định 31 chứ không phải Nghị định 96 nên UNRESOLVED."
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND31-2021-CP::D29::K7"
+    ],
+    "reason": null,
+    "can_cu": "Dẫn chiếu có số hiệu khoản 7 Điều 29 Nghị định số 31/2021/NĐ-CP; nguyên văn bản Công báo số 535 + 536: Điều 29 có khoản 7 («7. Trường hợp dự án đầu tư quy định tại các điểm c, d và đ khoản 5 Điều này…»). Văn bản đích vào kho ngữ liệu ở đợt N1 (22/11/2026) nên tra được; ngoại lệ E-N1-01."
   },
   {
     "id": "GOLD-GD1-041",
