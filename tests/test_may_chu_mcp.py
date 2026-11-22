@@ -882,6 +882,65 @@ def test_khong_nut_nao_cua_kho_that_bi_cat_ngam_hay_vuot_tran(kho_that):
     assert du > 1300 and luoc >= 5 and nhieu_hang, "kho thật có nút nhiều hàng sửa đổi (Luật 58/2024): nhánh này phải chạy"
 
 
+NUT_NHIEU_HANG_CON = "ND31-2021-CP::CH-IV"  # Chương IV NĐ 31/2021: hàng trăm hàng của NĐ 239/2025 ở nút con (PĐX-2026-071)
+
+
+def _loi_luoc_hang_nut_con(kho, ma: str) -> list[str]:
+    """So kết quả máy chủ (đã lược) với kết quả đủ của tra_cuu: mọi hàng nút con bị bỏ phải được đếm đúng ở
+    `hang_nut_con_bi_luoc`, hàng của chính nút và tình trạng giữ nguyên, nút con tra riêng thì đủ hàng."""
+    ngay = date(2026, 11, 14)
+    du = tra_cuu.tra_nhieu([ma], ngay, kho.cay, kho.hang, kho.cac_the, HOM_NAY, True, kho.rieng)[0]
+    chu = mc.cong_cu_tra_cuu(kho, {"ma_nut": [ma], "tai_ngay": "2026-11-14"}, HOM_NAY)
+    r = json.loads(chu)["ket_qua"][0]
+    loi = []
+    if len(chu) > mc.TRAN_TONG:
+        loi.append("quá trần")
+    hang_con = [h for h in du["chi_tiet_hang"] if h["nut"] != ma]
+    hang_chinh = [h for h in du["chi_tiet_hang"] if h["nut"] == ma]
+    if r["tinh_trang_nut"] != du["tinh_trang_nut"]:
+        loi.append("tình trạng nút đổi")
+    if [h for h in r["chi_tiet_hang"] if h["nut"] == ma] != hang_chinh:
+        loi.append("hàng của chính nút đổi")
+    con_lai = [h for h in r["chi_tiet_hang"] if h["nut"] != ma]
+    m = r.get("hang_nut_con_bi_luoc")
+    if m is None:
+        if len(con_lai) != len(hang_con):
+            loi.append("bỏ hàng nút con mà không ghi mục hang_nut_con_bi_luoc")
+        return loi
+    if m["so_hang"] + len(con_lai) != len(hang_con) or sum(x["so_hang"] for x in m["theo_nut_con"]) != m["so_hang"]:
+        loi.append("số hàng ghi ở hang_nut_con_bi_luoc không khớp số hàng bị bỏ")
+    for x in m["theo_nut_con"]:
+        rc = json.loads(mc.cong_cu_tra_cuu(kho, {"ma_nut": [x["nut"]], "tai_ngay": "2026-11-14"}, HOM_NAY))["ket_qua"][0]
+        if "hang_nut_con_bi_luoc" in rc or len(rc["chi_tiet_hang"]) != x["so_hang"]:
+            loi.append(f"nút con {x['nut']} tra riêng không đủ {x['so_hang']} hàng")
+    return loi
+
+
+def test_nut_lon_nhieu_hang_nut_con_vua_tran_va_ghi_ro_hang_bi_luoc(kho_that):
+    """Nút lớn có hàng trăm hàng sửa đổi ở nút con: lượt tra vừa trần, hàng nút con được thay bằng mục ghi rõ số hàng
+    theo từng nút con, và tra từng nút con thì đọc đủ — không cắt ngầm."""
+    r = json.loads(mc.cong_cu_tra_cuu(kho_that, {"ma_nut": [NUT_NHIEU_HANG_CON], "tai_ngay": "2026-11-14"}, HOM_NAY))
+    assert "hang_nut_con_bi_luoc" in r["ket_qua"][0], "nhánh lược hàng nút con phải chạy trên kho thật"
+    assert _loi_luoc_hang_nut_con(kho_that, NUT_NHIEU_HANG_CON) == []
+
+
+def test_dot_bien_bo_buoc_luoc_hang_nut_con_thi_qua_tran_va_bao_loi(kho_that, monkeypatch):
+    monkeypatch.setattr(mc, "_luoc_hang_nut_con", lambda ket_qua, cay: None)
+    with pytest.raises(mc.LoiCongCu, match="quá trần"):
+        mc.cong_cu_tra_cuu(kho_that, {"ma_nut": [NUT_NHIEU_HANG_CON], "tai_ngay": "2026-11-14"}, HOM_NAY)
+
+
+def test_dot_bien_luoc_hang_nut_con_ma_khong_ghi_muc_thi_bi_bat(kho_that, monkeypatch):
+    goc_ham = mc._luoc_hang_nut_con
+
+    def cat_ngam(ket_qua, cay):
+        goc_ham(ket_qua, cay)
+        for r in ket_qua:
+            r.pop("hang_nut_con_bi_luoc", None)
+    monkeypatch.setattr(mc, "_luoc_hang_nut_con", cat_ngam)
+    assert "bỏ hàng nút con mà không ghi mục hang_nut_con_bi_luoc" in _loi_luoc_hang_nut_con(kho_that, NUT_NHIEU_HANG_CON)
+
+
 def test_luot_tra_nhieu_dieu_that_khong_vuot_tran_va_ghi_ro_phan_luoc(kho_that):
     rd = random.Random(20261114)
     dieu = sorted(m for m, n in kho_that.cay.nut.items() if n.get("type") == "ARTICLE")

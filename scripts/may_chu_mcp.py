@@ -25,7 +25,9 @@ từ đó (so SHA-256 từng tệp với metadata.tai_lieu_nguon do citation_eng
 nhưng chưa dựng lại dẫn chiếu. Chưa có bản nào thì vẫn nạp bản đó và nhắc bằng cảnh báo ở mọi lượt gọi.
 
 Trần đầu ra: chữ của nút không bao giờ bị cắt ngầm. Phần chữ không vừa một lượt được thay bằng mục `…_bi_luoc` nói rõ
-số ký tự và cách đọc tiếp (tham số `trang`, hoặc tra từng nút con).
+số ký tự và cách đọc tiếp (tham số `trang`, hoặc tra từng nút con). Đã lược hết chữ mà vẫn quá trần (nút lớn gom
+hàng trăm hàng sửa đổi của nút con — PĐX-2026-071): hàng của nút con được thay bằng mục `hang_nut_con_bi_luoc` (số hàng
+theo từng nút con trực tiếp, cách đọc); hàng của chính nút và tình trạng nút giữ nguyên.
 
 Dùng (Claude Code khởi động theo tệp .mcp.json của dự án):
   python scripts/may_chu_mcp.py
@@ -372,6 +374,54 @@ def _ap_tran(ket_qua: list[dict[str, Any]], cay: tra_cuu.CayNut, tran: int) -> N
                 con -= len(c)
 
 
+def _luoc_hang_nut_con(ket_qua: list[dict[str, Any]], cay: tra_cuu.CayNut) -> None:
+    """Bậc lược thứ hai, chỉ dùng khi đã lược hết chữ mà lượt vẫn quá trần (nút lớn — Chương, Mục — gom hàng trăm hàng
+    sửa đổi của nút con, như Chương IV Nghị định 31/2021 sau PĐX-2026-071): bỏ các hàng của NÚT CON khỏi `chi_tiet_hang`,
+    `sua_doi_ap_dung`, `sua_doi_chua_hieu_luc`, `ban_ghep.sua_doi_da_ap_dung` và thay bằng mục `hang_nut_con_bi_luoc`
+    nêu số hàng đã bỏ theo từng nút con trực tiếp và cách đọc đủ (tra từng nút con). Hàng của chính nút giữ nguyên;
+    tình trạng nút đã tính trên đủ hàng nên không đổi."""
+    for r in ket_qua:
+        ma = r.get("nut")
+        if not ma or not r.get("co_nut"):
+            continue
+        con = cay.con.get(ma, [])
+        # mã Điều không mang tiền tố Chương, Mục (ND31-2021-CP::D27 nằm trong CH-IV::SEC-2): dò theo cây, không theo chữ
+        thuoc: dict[str, str] = {}
+        for c in con:
+            ngan = [c]
+            while ngan:
+                n = ngan.pop()
+                thuoc[n] = c
+                ngan.extend(cay.con.get(n, []))
+
+        def cua_con(nut: str) -> str | None:
+            return thuoc.get(nut)
+
+        dem: dict[str, int] = {}
+        giu = []
+        for h in r.get("chi_tiet_hang", []):
+            c = cua_con(h["nut"]) if h["nut"] != ma else None
+            if c is None:
+                giu.append(h)
+            else:
+                dem[c] = dem.get(c, 0) + 1
+        if not dem:
+            continue
+        r["chi_tiet_hang"] = giu
+        for k in ("sua_doi_ap_dung", "sua_doi_chua_hieu_luc"):
+            if isinstance(r.get(k), list):
+                r[k] = [s for s in r[k] if cua_con(s.split("|", 1)[0]) is None or s.split("|", 1)[0] == ma]
+        bg = r.get("ban_ghep")
+        if bg and isinstance(bg.get("sua_doi_da_ap_dung"), list):
+            bg["sua_doi_da_ap_dung"] = [s for s in bg["sua_doi_da_ap_dung"] if s.get("nut") == ma or cua_con(s.get("nut", "")) is None]
+        r["hang_nut_con_bi_luoc"] = {
+            "ly_do": "nút có quá nhiều hàng sửa đổi ở nút con, không vừa một lượt dù đã lược hết chữ",
+            "so_hang": sum(dem.values()),
+            "theo_nut_con": [{"nut": c, "so_hang": dem[c]} for c in con if c in dem],
+            "cach_doc": "gọi lại tra_cuu với từng nút con trong theo_nut_con (mỗi nút con kèm đủ hàng sửa đổi của nó); "
+                        "hàng của chính nút và tinh_trang_nut ở trên đã tính trên đủ mọi hàng"}
+
+
 def _trang_chu(r: dict[str, Any], trang: int) -> dict[str, Any]:
     """Một trang nguyên văn của một nút dài: chỉ chữ và tình trạng; hàng sửa đổi, chữ nút sửa ở lượt gọi không có `trang`."""
     nv = r["ban_ghep"]["nguyen_van"]
@@ -423,6 +473,10 @@ def cong_cu_tra_cuu(kho: Any, doi_so: dict[str, Any], hom_nay: date | None = Non
         if len(chu) <= TRAN_TONG:
             return chu
         if tran <= 0:
+            _luoc_hang_nut_con(thu, kho.cay)
+            chu = _json(ngay, thu)
+            if len(chu) <= TRAN_TONG:
+                return chu
             raise LoiCongCu(f"Kết quả dài {len(chu)} ký tự, quá trần {TRAN_TONG} của một lượt dù đã lược hết chữ — chia "
                             "danh sách mã nút thành nhiều lượt gọi, hoặc tra từng nút con.")
         tran -= len(chu) - TRAN_TONG + 200
@@ -453,7 +507,8 @@ MO_TA_TRA_CUU = (
     "các hàng sửa đổi đã và chưa có hiệu lực, hiệu lực riêng của điều, khoản (`hieu_luc_rieng`), nhắc kiểm "
     "tra thẻ, ban_ghep. Chữ không bao giờ bị cắt ngầm: phần không vừa một lượt hiện thành mục `nguyen_van_bi_luoc` "
     "hoặc `chu_nut_moi_bi_luoc` (số ký tự, cách đọc) — phải đọc đủ bằng tham số `trang` (một mã, trang 1…n; mỗi "
-    "trang chỉ có chữ) hoặc tra từng nút con trước khi kết luận. Mã sai chỉ làm hỏng mục của mã đó (trường `loi`). co_nut=false hoặc CHƯA ĐỦ CƠ SỞ "
+    "trang chỉ có chữ) hoặc tra từng nút con trước khi kết luận. Nút lớn có quá nhiều hàng sửa đổi ở nút con thì "
+    "các hàng đó hiện thành mục `hang_nut_con_bi_luoc` (số hàng theo từng nút con) — tra từng nút con để đọc đủ. Mã sai chỉ làm hỏng mục của mã đó (trường `loi`). co_nut=false hoặc CHƯA ĐỦ CƠ SỞ "
     "→ «Chưa đủ cơ sở» cho phần đó."
 )
 HUONG_DAN = (
