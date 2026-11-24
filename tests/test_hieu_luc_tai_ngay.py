@@ -73,6 +73,23 @@ def test_het_hieu_luc_mot_phan_theo_the():
     assert r["tinh_trang"] == "hết hiệu lực một phần" and r["tu_ngay"] == "2026-03-01"
 
 
+def test_the_het_hieu_luc_tra_ngay_truoc_khi_het_cau_48():
+    """Câu mở 48 (24/11/2026): thẻ ghi «hết hiệu lực» kèm ngày hết sau X, ngày hiệu lực ≤ X → còn hiệu lực tại X."""
+    t = the(tinh_trang="hết hiệu lực", ngay_hieu_luc="2021-03-26", ngay_het_hieu_luc="2026-03-01")
+    r = hl.tai_ngay("ND1-2026-CP", "2025-10-01", bo(t))
+    assert (r["tinh_trang"], r["tu_ngay"]) == ("còn hiệu lực", "2021-03-26")
+    assert hl.tai_ngay("ND1-2026-CP", "2026-03-01", bo(t))["tinh_trang"] == "hết hiệu lực"
+    assert hl.tai_ngay("ND1-2026-CP", "2021-03-25", bo(t))["tinh_trang"] == "chưa hiệu lực"
+
+
+@pytest.mark.parametrize("sua", [{"ngay_het_hieu_luc": ""}, {"ngay_kiem_tra": ""}, {"ngay_hieu_luc": ""}])
+def test_dot_bien_the_het_hieu_luc_thieu_du_lieu_cau_48(sua):
+    """Thiếu ngày hết, ngày kiểm tra hoặc ngày hiệu lực → vẫn CHƯA ĐỦ CƠ SỞ (không đoán)."""
+    t = the(tinh_trang="hết hiệu lực", ngay_hieu_luc="2021-03-26", ngay_het_hieu_luc="2026-03-01")
+    t.update(sua)
+    assert hl.tai_ngay("ND1-2026-CP", "2025-10-01", bo(t))["tinh_trang"] == hl.CHUA_DU
+
+
 def test_dot_bien_the_rut_gon_khong_trich_dan():
     assert hl.tai_ngay("ND1-2026-CP", X, bo(the(loai_the="rút gọn")))["co_the_trich_dan"] is False
     assert hl.tai_ngay("ND1-2026-CP", X, bo(the(bac_nguon="")))["co_the_trich_dan"] is False

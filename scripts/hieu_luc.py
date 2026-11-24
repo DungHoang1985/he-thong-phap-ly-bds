@@ -6,6 +6,8 @@ Quy tắc (đặc tả A4, L4b 25/10/2026; nguyên tắc dự án "không dẫn 
   2. ngay_het_hieu_luc có và ≤ X → hết hiệu lực (từ ngày đó).
   3. ngay_hieu_luc có và > X → chưa hiệu lực.
   4. tinh_trang "còn hiệu lực" / "hết hiệu lực một phần", có ngay_kiem_tra, ngay_hieu_luc ≤ X → đúng tình trạng thẻ.
+  4b. tinh_trang "hết hiệu lực", có ngay_het_hieu_luc (> X, vì quy tắc 2 chưa khớp), ngay_kiem_tra và
+      ngay_hieu_luc ≤ X → còn hiệu lực (câu mở 48, 24/11/2026: tra tại ngày văn bản còn hiệu lực).
   5. Còn lại → CHƯA ĐỦ CƠ SỞ.
 Trường trả về: co_the, tinh_trang, tu_ngay, thay_the_boi (doc_id có thẻ thay thế văn bản này — thẻ của nó ghi
 bi_thay_the_boi hoặc thẻ khác ghi nó ở thay_the), co_the_trich_dan (thẻ đầy đủ, bac_nguon 1–7), co_du_kien.
@@ -89,6 +91,9 @@ def tai_ngay(doc_id: str, ngay: str | date, cac_the: dict[str, dict[str, Any]]) 
         kq, tu, ly_do = "chưa hiệu lực", "", "ngay_hieu_luc > X"
     elif tt in ("còn hiệu lực", "hết hiệu lực một phần") and kt and hl and hl <= x:
         kq, tu, ly_do = tt, hl.isoformat(), f"thẻ ghi {tt!r}, kiểm tra {kt.isoformat()}"
+    elif tt == "hết hiệu lực" and het and kt and hl and hl <= x:
+        kq, tu, ly_do = "còn hiệu lực", hl.isoformat(), (f"thẻ ghi 'hết hiệu lực' từ {het.isoformat()} > X; "
+                                                          f"ngay_hieu_luc ≤ X, kiểm tra {kt.isoformat()}")
     else:
         thieu = [k for k, v in (("ngay_hieu_luc", hl), ("tinh_trang", tt), ("ngay_kiem_tra", kt)) if not v]
         kq, tu, ly_do = CHUA_DU, "", "thẻ chưa đủ để kết luận" + (f" (thiếu {', '.join(thieu)})" if thieu else "")
