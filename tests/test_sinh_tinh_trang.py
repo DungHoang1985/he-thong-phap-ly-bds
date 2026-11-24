@@ -222,6 +222,34 @@ def test_cong_hai_noi_lay_ban_moi_nhat(nguon):
     assert "commit 9999999" in t and "commit abcdef1" not in t
 
 
+def _ghi_cong(thu_muc: Path, ten: str, **them):
+    thu_muc.mkdir(parents=True, exist_ok=True)
+    (thu_muc / ten).write_text(json.dumps({
+        "thoi_diem": "2026-11-22T21:10:33+00:00", "moi_truong": {"commit": "c6b6e92abc"},
+        "ket_luan_may": "ĐẠT", "tieu_chi": [{"ma": "B2", "ket_qua": "ĐẠT"}], **them}, ensure_ascii=False),
+        encoding="utf-8")
+
+
+def test_doc_bao_cao_may_anh_cua_chay_cong(nguon):
+    """chay-cong.bat từ K2 ghi báo cáo vào ket-qua-<đợt>/bao-cao-may-anh: trang phải đọc mặc định, kèm kết luận
+    người kiểm (lỗi 24/11/2026: trang còn ghi cổng GĐ2a sau khi GĐ2b đóng)."""
+    _ghi_cong(nguon["tmp"] / "ket-qua-p071b" / "bao-cao-may-anh", "cong_gd2b.json",
+              cong="GĐ2b", che_do="day_du", ket_luan_nguoi_kiem="ĐẠT")
+    t = _sinh(nguon)
+    assert "| Cổng GĐ2b | ĐẠT · người kiểm ĐẠT (1/1 tiêu chí đạt; commit c6b6e92;" in t
+    assert "| Mã nguồn cổng tra cứu | `ma-nguon\\` |" in t and "cổng GĐ2b ĐẠT | 2026-11-22 |" in t
+
+
+def test_bo_bao_cao_cong_nhanh(nguon):
+    """Cổng nhanh không có kết luận (QUY-TAC 3c): không đưa lên trang, theo tên tệp hay theo che_do."""
+    bc = nguon["tmp"] / "ket-qua-gd1" / "bao-cao"
+    _ghi_cong(bc, "cong_gd2b_nhanh.json", cong="GĐ2b (cổng nhanh)", che_do="nhanh",
+              ket_luan_may="KHÔNG ÁP DỤNG (cổng nhanh)")
+    _ghi_cong(bc, "cong_gd2c.json", cong="GĐ2c thử", che_do="nhanh")
+    t = _sinh(nguon)
+    assert "cổng nhanh" not in t and "GĐ2c" not in t and "| Cổng GĐ1 | ĐẠT" in t
+
+
 def test_dot_bien_dong_cau_hoi_mo(nguon):
     nguon["so"].write_text(SO.replace("5. Câu hỏi giả định năm.", "5. ~~Câu hỏi giả định năm~~ — đóng."),
                            encoding="utf-8")
