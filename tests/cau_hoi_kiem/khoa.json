@@ -55,6 +55,15 @@
    "ngay_duyet": "2026-11-12",
    "ngay_hoi_gia_dinh": "2026-11-12",
    "ghi_chu": "Viết mù 12/11/2026 để đo trợ lý chat trước và sau Đ2, Đ5, Đ6 (kế hoạch anh Dũng duyệt 12/11/2026). Tác tử mới chỉ đọc danh sách tiêu đề Điều và nguyên văn bằng tra_cuu.py --chu (đặc tả ở _ra-soat/bo-5/dac-ta.md), không xem mã công cụ tìm, mã trợ lý, kiểm thử, các bộ câu trước. Một tác tử khác rà độc lập với nguyên văn hai lượt; người viết sửa theo (thay một câu, chỉnh ghi chú sáu câu). Người sửa trợ lý không đọc câu hỏi, đáp án; chỉ chạy kiểm máy (_ra-soat/bo-5/kiem_may.py) và nhận báo cáo rà theo mã câu — báo cáo rà có nhắc mã một số Điều đích nên không mù hoàn toàn; bản sửa Đ2 đã viết xong trên bản sao trước khi nhận báo cáo đó. Khóa băm và lưu Git trước lần chạy đầu của tim_dieu.py và trợ lý chat trên các câu này, và trước khi sửa docs/js/legal_ai.js."
+  },
+  "sau": {
+   "tep": "bo-sau.json",
+   "dap_an": "dap-an-bo-sau.md",
+   "so_cau": 12,
+   "nguoi_duyet": "Dũng",
+   "ngay_duyet": "2026-11-25",
+   "ngay_hoi_gia_dinh": "2026-11-24",
+   "ghi_chu": "Viết mù 25/11/2026 cho N1 (d) (ke-hoach-nap-kho-ngu-lieu.md mục 6, anh Dũng chọn 24/11/2026): phủ 9 văn bản nạp đợt N1. Tác tử mới chỉ đọc đặc tả _ra-soat/bo-6/dac-ta-cau-hoi.md, danh sách tiêu đề Điều và nguyên văn bằng tra_cuu.py --chu; không xem mã công cụ tìm, kiểm thử, kết quả, các bộ câu trước. Ngày hỏi từng câu ở trường «ngay» (hỗn hợp; mặc định 2026-11-24). Khóa băm và lưu Git trước lần chạy đầu của tim_dieu.py, ô Tìm Điều và ngữ cảnh AI trên các câu này."
   }
  },
  "sha256": {
@@ -67,6 +76,8 @@
   "bo-bon.json": "edaa2bbaed08ef4b4abe564e671b4f19b53b90883736e1bc4154c3c95bfa3fd4",
   "dap-an-bo-bon.md": "2524afc5c692c9dcd11d8560164728a32f848616d2f8006b6d45aa2262e31b42",
   "bo-nam.json": "928fac9c3e57dacea9de203b6abe8d5b498f7fee9b22d4418da52956225d07f7",
-  "dap-an-bo-nam.md": "634c26a2eb8c1c4887c1220d539afdc6ac6dc47ef589066075c7d7b6ae0cfaa9"
+  "dap-an-bo-nam.md": "634c26a2eb8c1c4887c1220d539afdc6ac6dc47ef589066075c7d7b6ae0cfaa9",
+  "bo-sau.json": "a8da19cebda934a19c0c76f416a00ef92d8d24b27d790ed4365aeeffbcd882bf",
+  "dap-an-bo-sau.md": "09e827079f08f90c47268cb1786ebf415df555a14dbc262b076895877603445c"
  }
 }

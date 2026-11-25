@@ -1,0 +1,30 @@
+{
+  "tep": "tests/ca_tai_ngay_b6.json",
+  "sha256": "beda5a164037314f0d99e82dbe05da7b687a340a72fd7c7439fa6e847288b450",
+  "dac_ta": "tests/ca_tai_ngay_b6_dac_ta.md",
+  "dac_ta_sha256": "62958b93a17aec82dd96698dcbc6e3a7bcb7730f049be029338eba9f3a7c01a6",
+  "ban_chup": "tests/the_b6",
+  "ban_chup_manifest_sha256": "18cac8338382b30b99370a21a11906b68729ea6496fb74039de3d8cd6bdb280b",
+  "ngay_x": [
+    "2020-12-31",
+    "2022-02-28",
+    "2024-02-14",
+    "2024-02-15",
+    "2024-06-01",
+    "2025-06-30",
+    "2025-07-01",
+    "2025-07-15",
+    "2025-08-01",
+    "2025-09-02",
+    "2025-10-01",
+    "2025-12-31",
+    "2026-01-01",
+    "2026-03-01"
+  ],
+  "nguoi_chon_ngay": "Dũng (ngày quá khứ quanh mốc hiệu lực các bảng sửa đổi N1, chọn 24/11/2026)",
+  "nguoi_viet": "tác tử viết mù bộ sáu (chỉ đọc đặc tả, thẻ, bảng sửa đổi và toàn văn trong thư mục giao, không xem mã, không chạy máy)",
+  "nguoi_duyet": "Dũng",
+  "ngay_duyet": "2026-11-25",
+  "khoa_luc": "2026-11-25",
+  "ghi_chu": "Khóa trước lần chạy đầu của máy (tra_cuu.py) trên bộ ca này (N1 (d)). Toàn văn đưa cho người viết mù (_ra-soat/bo-6/dau-vao/van-ban) xuất từ data/documents, không chép vào tests. Sửa tệp ca hoặc bản chụp phải lập ngoại lệ trong QUY-TAC mục 4."
+}
