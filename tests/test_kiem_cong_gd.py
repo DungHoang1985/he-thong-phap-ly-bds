@@ -582,6 +582,63 @@ def test_dot_bien_b3_thieu_tep_la_chua_kiem(tmp_path):
     assert kc.b3_tai_ngay_dieu_khoan(None, tmp_path)["ket_qua"] == CHUA_KIEM
 
 
+# ------------------------------------------------------------ B3 bộ sáu (N1 (d), 25/11/2026)
+
+def test_b3_bo_sau_tren_cay_that_dat_19_ca():
+    """Cây thật phải có bộ sáu (khóa 9c78fcc) và B3 chạy đủ 19 ca — bỏ bộ ca thì kiểm thử này hỏng."""
+    k = json.loads((ROOT / kc.TEP_KHOA_B6).read_text(encoding="utf-8"))
+    assert k["nguoi_duyet"] == "Dũng" and k["ngay_duyet"] == "2026-11-25" and k["ban_chup"] == kc.THU_MUC_BAN_CHUP_B6
+    r = kc.b3_tai_ngay_dieu_khoan(None)
+    b6 = r["bang_chung"]["bo_sau"]
+    assert r["ket_qua"] == DAT and b6 is not None and b6["dat"] is True, r["bang_chung"]
+    assert b6["so_ca"] == kc.SO_CA_B6 == 19 and b6["so_dat"] == 19 and b6["khoa_khop"] is True
+
+
+def _goc_b6(tmp_path):
+    goc = _goc_b3(tmp_path)
+    shutil.copytree(ROOT / kc.THU_MUC_BAN_CHUP_HLR, goc / kc.THU_MUC_BAN_CHUP_HLR)
+    for t in (kc.TEP_CA_HLR, kc.TEP_KHOA_HLR, kc.TEP_CA_B6, kc.TEP_KHOA_B6):
+        shutil.copyfile(ROOT / t, goc / t)
+    shutil.copytree(ROOT / kc.THU_MUC_BAN_CHUP_B6, goc / kc.THU_MUC_BAN_CHUP_B6)
+    assert kc.b3_tai_ngay_dieu_khoan(None, goc)["ket_qua"] == DAT
+    return goc
+
+
+def test_dot_bien_b3_bo_sau_sua_bang_sua_doi_sau_khi_khoa(tmp_path):
+    goc = _goc_b6(tmp_path)
+    f = goc / kc.THU_MUC_BAN_CHUP_B6 / "sua-doi" / "239-2025-ND-CP.yaml"
+    f.write_bytes(f.read_bytes() + b"\n")
+    r = kc.b3_tai_ngay_dieu_khoan(None, goc)
+    assert r["ket_qua"] == KHONG_DAT and "lệch mã băm" in r["bang_chung"]["ly_do"]
+
+
+def test_dot_bien_b3_bo_sau_dap_an_sai_du_khoa_lai(tmp_path):
+    goc = _goc_b6(tmp_path)
+    p = goc / kc.TEP_CA_B6
+    d = json.loads(p.read_text(encoding="utf-8"))
+    c = d["ca"][5]
+    c["dap_an"]["tinh_trang_nut"] = "nguyên văn" if c["dap_an"]["tinh_trang_nut"] != "nguyên văn" else "đã sửa đổi"
+    p.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    k = json.loads((goc / kc.TEP_KHOA_B6).read_text(encoding="utf-8"))
+    k["sha256"] = kc.sha256_tep(p)
+    (goc / kc.TEP_KHOA_B6).write_text(json.dumps(k, ensure_ascii=False), encoding="utf-8")
+    r = kc.b3_tai_ngay_dieu_khoan(None, goc)
+    assert r["ket_qua"] == KHONG_DAT and [x["ma"] for x in r["bang_chung"]["bo_sau"]["ca_sai"]] == [c["ma"]]
+
+
+def test_dot_bien_b3_bo_sau_sua_tep_ca_khong_khoa_lai_hoac_thieu_mot_tep(tmp_path):
+    goc = _goc_b6(tmp_path)
+    p = goc / kc.TEP_CA_B6
+    goc_bytes = p.read_bytes()
+    p.write_bytes(goc_bytes + b" ")
+    r = kc.b3_tai_ngay_dieu_khoan(None, goc)
+    assert r["ket_qua"] == KHONG_DAT and "mã băm tệp ca" in r["bang_chung"]["ly_do"]
+    p.write_bytes(goc_bytes)
+    (goc / kc.TEP_KHOA_B6).rename(goc / "tests" / "khoa-b6-cat.json")
+    r = kc.b3_tai_ngay_dieu_khoan(None, goc)
+    assert r["ket_qua"] == KHONG_DAT and "bộ ca bộ sáu thiếu tệp" in r["bang_chung"]["ly_do"]
+
+
 # ------------------------------------------------------------ B4, B7 (L6d)
 
 def _ban_do_gia(tmp_path):

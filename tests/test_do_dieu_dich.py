@@ -328,3 +328,113 @@ def test_quy_tac_ghi_b8_do_o_tim_dieu_e_k3_03():
     s = (ROOT / "QUY-TAC.md").read_text(encoding="utf-8")
     dong = next(d for d in s.splitlines() if d.startswith("| B8 |"))
     assert "ô Tìm Điều" in dong and "ngang hàng" in dong and "E-K3-03" in s
+
+
+# ------------------------------------------------------------------ bộ sáu (N1 (d), 25/11/2026)
+# 12 câu viết mù phủ 9 văn bản N1, khóa ở 9c78fcc; mỗi câu có ngày hỏi riêng; sàn = số đo lần đầu sau khi khóa.
+
+def test_that_bo_sau_khop_khoa_ngay_rieng_du_dich():
+    b = dd.doc_bo_sau(ROOT)
+    assert len(b["cau"]) == 12 and sum(len(q["dich"]) for q in b["cau"]) == 22 and b["nguoi_duyet"] == "Dũng"
+    assert b["ngay_duyet"] == "2026-11-25" and b["ngay"].isoformat() == "2026-11-24"
+    van_ban = {d.split("-D")[0] for q in b["cau"] for d in q["dich"]}
+    assert len(van_ban) >= 7, van_ban
+    assert len(dd.nhom_theo_ngay(b["cau"], b["ngay"])) >= 4
+
+
+def test_that_bo_sau_ba_duong_dat_san_va_kiem_do_that_co_bo_sau(kho_that):
+    sau = dd.kiem_bo_sau(ROOT, kho_tim=kho_that)
+    assert sau["dat"] is True and sau["loi"] == [], sau["loi"]
+    assert (sau["tim_dieu"]["lot"], sau["o_tim_dieu"]["lot"], sau["tim_dieu"]["tong"]) == (22, 22, 22)
+    assert sau["tro_ly"]["lot"] >= 20
+    bc = dd.kiem(ROOT)
+    assert bc["dat"] is True and bc["bo_sau"]["dat"] is True and set(bc["bo"]) == set(dd.NGUONG["tim_dieu"])
+
+
+def test_san_bo_sau_la_so_do_lan_dau_va_khop_quy_tac():
+    assert dd.NGUONG_BO_SAU == {"tim_dieu": ("so", 22), "tro_ly": ("so", 20), "o_tim_dieu": ("so", 22)}
+    s = (ROOT / "QUY-TAC.md").read_text(encoding="utf-8")
+    dong = next(d for d in s.splitlines() if d.startswith("| B8 |"))
+    assert "bộ sáu 22/22" in dong and "bộ sáu ≥ 20/22" in dong
+
+
+class KhoGhiNgay(KhoRong):
+    """Công cụ tìm giả: trả đủ Điều đích chỉ khi được gọi đúng ngày hỏi của câu; ghi lại ngày đã gọi."""
+
+    def __init__(self, cau):
+        self.theo_cau = {q["hoi"]: q for q in cau}
+        self.goi: list[tuple[str, str]] = []
+
+    def tim(self, cau, ngay, hom_nay=None):
+        q = self.theo_cau[cau]
+        self.goi.append((q["ma"], ngay.isoformat()))
+        return {"ket_qua": list(q["dich"]) if ngay.isoformat() == q.get("ngay", "2026-11-24") else []}
+
+    def cac_ma(self, kq):
+        return [d.replace("-D", "::D", 1) for d in kq["ket_qua"]]
+
+
+def _du_theo_ngay(cau, ngay):
+    return {q["ma"]: list(q["dich"]) if ngay.isoformat() == q.get("ngay", "2026-11-24") else [] for q in cau}
+
+
+def test_dot_bien_bo_sau_do_sai_ngay_hoi_la_khong_dat(monkeypatch):
+    """Ba đường phải được gọi tại ngày hỏi của TỪNG câu; đo cả bộ tại ngày của bộ (cách năm bộ cũ) → không đạt."""
+    b = dd.doc_bo_sau(ROOT)
+    kho = KhoGhiNgay(b["cau"])
+    o_tim = lambda cau, ngay: {m: {"cac_ma": v, "chinh": v} for m, v in _du_theo_ngay(cau, ngay).items()}
+    du = dd.kiem_bo_sau(ROOT, kho_tim=kho, tro_ly=_du_theo_ngay, o_tim=o_tim)
+    assert du["dat"] is True, du["loi"]
+    assert sorted(kho.goi) == sorted((q["ma"], q.get("ngay", "2026-11-24")) for q in b["cau"])
+    monkeypatch.setattr(dd, "nhom_theo_ngay", lambda cau, ngay_bo: {ngay_bo: list(cau)})
+    sai = dd.kiem_bo_sau(ROOT, kho_tim=KhoGhiNgay(b["cau"]), tro_ly=_du_theo_ngay, o_tim=o_tim)
+    assert sai["dat"] is False and all(any(f"bộ sau, {d}" in x for x in sai["loi"]) for d in dd.DUONG_BO_SAU)
+
+
+def test_dot_bien_bo_sau_mat_mot_dieu_dich_tung_duong_la_khong_dat():
+    b = dd.doc_bo_sau(ROOT)
+    o_du = lambda cau, ngay: {m: {"cac_ma": v, "chinh": v} for m, v in _du_theo_ngay(cau, ngay).items()}
+
+    def mat(f, n):
+        """Bỏ n Điều đích đầu tiên (theo thứ tự câu) khỏi kết quả của đường f — tụt ngay dưới sàn của đường."""
+        con = {"n": n}
+
+        def g(cau, ngay):
+            ra = f(cau, ngay)
+            for q in sorted(cau, key=lambda q: q["ma"]):
+                v = ra.get(q["ma"])
+                ds = v["cac_ma"] if isinstance(v, dict) else v
+                while ds and con["n"] > 0:
+                    ds.pop(0)
+                    con["n"] -= 1
+            return ra
+        return g
+    # sàn tro_ly 20/22 → bỏ 3 còn 19; sàn ô Tìm Điều 22/22 → bỏ 1 còn 21
+    for duong, n, kw in (("tro_ly", 3, {"tro_ly": mat(_du_theo_ngay, 3), "o_tim": o_du}),
+                         ("o_tim_dieu", 1, {"tro_ly": _du_theo_ngay, "o_tim": mat(o_du, 1)})):
+        r = dd.kiem_bo_sau(ROOT, kho_tim=KhoGhiNgay(b["cau"]), **kw)
+        assert r["dat"] is False and r[duong]["lot"] == 22 - n and any(f"bộ sau, {duong}" in x for x in r["loi"]), duong
+    r = dd.kiem_bo_sau(ROOT, kho_tim=KhoRong(), tro_ly=_du_theo_ngay, o_tim=o_du)
+    assert r["dat"] is False and r["tim_dieu"]["lot"] == 0
+
+
+def test_dot_bien_bo_sau_sua_tep_sau_khi_khoa_hoac_bo_khoi_khoa_la_khong_dat(tmp_path):
+    goc = goc_tam(tmp_path)
+    p = goc / dd.THU_MUC_CAU / "bo-sau.json"
+    p.write_bytes(p.read_bytes().replace("Thủ tướng".encode("utf-8"), "Quốc hội".encode("utf-8"), 1))
+    r = dd.kiem_bo_sau(goc, kho_tim=KhoRong(), tro_ly=du_dich_ngay, o_tim=o_tim_du)
+    assert r["dat"] is False and r["khoa_khop"] is False and "lệch mã băm bo-sau.json" in r["loi"][0]
+    tk = goc / dd.THU_MUC_CAU / dd.TEP_KHOA
+    k = json.loads(tk.read_text(encoding="utf-8"))
+    del k["bo"]["sau"]
+    tk.write_text(json.dumps(k, ensure_ascii=False), encoding="utf-8")
+    r = dd.kiem_bo_sau(goc, kho_tim=KhoRong(), tro_ly=du_dich_ngay, o_tim=o_tim_du)
+    assert r["dat"] is False and "khóa thiếu bộ sau" in r["loi"][0]
+
+
+def du_dich_ngay(cau, ngay):
+    return {q["ma"]: list(q["dich"]) for q in cau}
+
+
+def o_tim_du(cau, ngay):
+    return {q["ma"]: {"cac_ma": list(q["dich"]), "chinh": []} for q in cau}

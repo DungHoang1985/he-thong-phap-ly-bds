@@ -111,14 +111,27 @@ def so_sanh(hoi, py: list[dict], js: list[dict]) -> list[str]:
     return loi
 
 
+BO_NGAY_CHUNG = ("ba", "bon", "cu", "moi", "nam")  # 5 bộ hỏi tại một ngày chung của bộ (62 câu)
+
+
 def hoi_bo_kiem() -> list[list[str]]:
     thu_muc = ROOT / "tests" / "cau_hoi_kiem"
     khoa = json.loads((thu_muc / "khoa.json").read_text(encoding="utf-8"))
     hoi = []
     for ten, k in sorted(khoa["bo"].items()):
+        if ten not in BO_NGAY_CHUNG:
+            continue
         for q in json.loads((thu_muc / k["tep"]).read_text(encoding="utf-8")):
             hoi.append([q["hoi"], k["ngay_hoi_gia_dinh"]])
     return hoi
+
+
+def hoi_bo_sau() -> list[list[str]]:
+    """Bộ sáu (N1 (d), khóa 9c78fcc): 12 câu, mỗi câu tại ngày hỏi riêng (trường «ngay»)."""
+    thu_muc = ROOT / "tests" / "cau_hoi_kiem"
+    k = json.loads((thu_muc / "khoa.json").read_text(encoding="utf-8"))["bo"]["sau"]
+    return [[q["hoi"], q.get("ngay") or k["ngay_hoi_gia_dinh"]]
+            for q in json.loads((thu_muc / k["tep"]).read_text(encoding="utf-8"))]
 
 
 def hoi_sinh(kho, so_moi_loai: int = 80) -> list[list[str]]:
@@ -187,6 +200,16 @@ def test_ngang_hang_62_cau_cua_5_bo(bo_kiem, tmp_path):
     loi = so_sanh(hoi, py, js)
     assert not loi, f"{len(loi)} lệch:\n" + "\n".join(loi[:10])
     assert sum(len(x["ket_qua"]) for x in py) > 500
+
+
+def test_ngang_hang_12_cau_bo_sau_ngay_rieng(kho, tmp_path):
+    """Bộ sáu: ô Tìm Điều (loi_tim.js) và tim_dieu.py cùng kết quả ở 12 câu, tại ngày hỏi riêng từng câu."""
+    hoi = hoi_bo_sau()
+    assert len(hoi) == 12 and len({n for _, n in hoi}) >= 4
+    py = [rut_gon_py(kho, c, n) for c, n in hoi]
+    loi = so_sanh(hoi, py, chay_js(hoi, tmp_path))
+    assert not loi, f"{len(loi)} lệch:\n" + "\n".join(loi[:10])
+    assert sum(len(x["ket_qua"]) for x in py) > 60
 
 
 def test_ngang_hang_dau_vao_sinh_tu_dong(kho, tmp_path):

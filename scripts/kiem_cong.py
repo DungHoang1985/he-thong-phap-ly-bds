@@ -666,6 +666,11 @@ TEP_KHOA_HLR = "tests/ca_tai_ngay_hlr_khoa.json"
 THU_MUC_BAN_CHUP_HLR = "tests/the_l7_hlr"
 TEP_KHOA_B3 = "tests/ca_tai_ngay_b3_khoa.json"
 THU_MUC_BAN_CHUP_B3 = "tests/the_gd2b_b3"
+# Ca bộ sáu (N1 (d), anh Dũng duyệt 25/11/2026): 19 ca viết mù trên bản chụp N1 (thẻ + 7 bảng sửa đổi), khóa ở 9c78fcc.
+TEP_CA_B6 = "tests/ca_tai_ngay_b6.json"
+TEP_KHOA_B6 = "tests/ca_tai_ngay_b6_khoa.json"
+THU_MUC_BAN_CHUP_B6 = "tests/the_b6"
+SO_CA_B6 = 19
 RE_TEN_DOT_BIEN = re.compile(r"dot_bien|đột biến", re.I)
 
 
@@ -1291,15 +1296,18 @@ def b3_tai_ngay_dieu_khoan(ket_qua_py: list[dict] | None = None, goc: Path = ROO
     except Exception as exc:  # công cụ hỏng thì tiêu chí không đạt, không làm sập máy kiểm
         return tieu_chi("B3", ten, nguong, KHONG_DAT, {"ly_do": f"tra_cuu.kiem_ca lỗi: {exc}"})
     hlr = b3_hieu_luc_rieng(tc_mod, cay, hang, cac_the, goc)
+    b6 = b3_bo_sau(tc_mod, cay, goc)
     db = kiem_thu_dot_bien_dat(ket_qua_py, "tests/test_tra_cuu.py") if ket_qua_py is not None else None
-    ok = bc["dat"] and hlr["dat"] and (db is None or db["ok"])
+    ok = bc["dat"] and hlr["dat"] and (b6 is None or b6["dat"]) and (db is None or db["ok"])
     gon = {k: bc[k] for k in ("tep_ca", "sha256", "khoa_khop", "so_ca", "so_dat", "loi")}
     gon["so_ngay_x"] = len({c["ngay"] for c in bc["ca"] if "ngay" in c})
     gon["ca_sai"] = [c for c in bc["ca"] if not c["dung"]]
     gon["dot_bien"] = db
     gon["hieu_luc_rieng"] = hlr
+    gon["bo_sau"] = b6
     if not ok:
-        gon["ly_do"] = "; ".join([*bc["loi"], *hlr["loi"]]) or (
+        gon["ly_do"] = "; ".join([*bc["loi"], *hlr["loi"], *((b6 or {}).get("loi") or [])]) or (
+            f"{(b6 or {}).get('so_dat', 0)}/{(b6 or {}).get('so_ca', 0)} ca bộ sáu đúng; " if b6 and not b6["dat"] else "") + (
             f"{bc['so_dat']}/{bc['so_ca']} ca B3 đúng, {hlr.get('so_dat', 0)}/{hlr.get('so_ca', 0)} ca hiệu lực riêng đúng")
     return tieu_chi("B3", ten, nguong, DAT if ok else KHONG_DAT, gon)
 
@@ -1324,6 +1332,31 @@ def b3_hieu_luc_rieng(tc_mod, cay, hang: list[dict], cac_the: dict, goc: Path = 
         bc = tc_mod.kiem_ca(ca, khoa, cay, hang, cac_the, tc_mod.SO_CA_HLR, rieng, tc_mod.TRUONG_SO_HLR)
     except Exception as exc:  # công cụ hỏng thì không đạt, không làm sập máy kiểm
         return {"dat": False, "loi": [f"tra_cuu.kiem_ca (hiệu lực riêng) lỗi: {exc}"]}
+    return {**{k: bc[k] for k in ("tep_ca", "sha256", "khoa_khop", "so_ca", "so_dat", "loi", "dat")},
+            "ca_sai": [c for c in bc["ca"] if not c["dung"]]}
+
+
+def b3_bo_sau(tc_mod, cay, goc: Path = ROOT) -> dict | None:
+    """Phần bộ sáu của B3 (N1 (d), 25/11/2026): 19 ca viết mù (tests/ca_tai_ngay_b6_dac_ta.md) trên bản chụp N1
+    tests/the_b6 (thẻ 9 văn bản N1 và văn bản liên quan, 7 bảng sửa đổi); tệp ca và bản chụp khớp mã băm đã khóa (có
+    người duyệt); máy trả đúng mọi trường so sánh ở mọi ca. Cây không có bộ ca (thư mục tạm của kiểm thử cũ) → None;
+    cây thật phải có — tests/test_kiem_cong_gd.py · test_b3_bo_sau_tren_cay_that_dat_19_ca bắt khi bị mất."""
+    ca, khoa, chup = goc / TEP_CA_B6, goc / TEP_KHOA_B6, goc / THU_MUC_BAN_CHUP_B6
+    if not ca.exists() and not khoa.exists() and not chup.exists():
+        return None
+    if not ca.exists() or not khoa.exists() or not chup.is_dir():
+        return {"dat": False, "loi": [f"bộ ca bộ sáu thiếu tệp ({TEP_CA_B6}, {TEP_KHOA_B6}, {THU_MUC_BAN_CHUP_B6})"]}
+    try:
+        loi = kiem_ban_chup_b3(chup)
+        k = json.loads(khoa.read_text(encoding="utf-8"))
+        if sha256_tep(chup / "MANIFEST-SHA256.txt") != k.get("ban_chup_manifest_sha256"):
+            loi.append("MANIFEST-SHA256.txt của bản chụp bộ sáu khác mã băm đã khóa")
+        if loi:
+            return {"dat": False, "loi": ["bản chụp bộ sáu lệch: " + "; ".join(loi)]}
+        _, hang, cac_the = tc_mod.doc_ban_chup(chup)
+        bc = tc_mod.kiem_ca(ca, khoa, cay, hang, cac_the, SO_CA_B6)
+    except Exception as exc:  # công cụ hỏng thì không đạt, không làm sập máy kiểm
+        return {"dat": False, "loi": [f"tra_cuu.kiem_ca (bộ sáu) lỗi: {exc}"]}
     return {**{k: bc[k] for k in ("tep_ca", "sha256", "khoa_khop", "so_ca", "so_dat", "loi", "dat")},
             "ca_sai": [c for c in bc["ca"] if not c["dung"]]}
 

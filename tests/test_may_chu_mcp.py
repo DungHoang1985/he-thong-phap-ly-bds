@@ -39,7 +39,7 @@ import may_chu_mcp as mc
 import tim_dieu
 import tra_cuu
 
-from tests.test_loi_tim import hoi_bo_kiem, hoi_sinh, rut_gon_py, so_sanh
+from tests.test_loi_tim import hoi_bo_kiem, hoi_bo_sau, hoi_sinh, rut_gon_py, so_sanh
 
 SCRIPTS = ROOT / "scripts"
 A, B, C = "L1-2024-QH15", "L2-2025-QH15", "ND3-2025-CP"
@@ -757,6 +757,31 @@ def test_ngang_hang_62_cau_cua_5_bo_qua_may_chu(khach, kho_that):
     lech = so_sanh(cau, py, [rut_gon_mcp(khach, c, n) for c, n in cau])
     assert not lech, f"{len(lech)} lệch:\n" + "\n".join(lech[:10])
     assert sum(len(x["ket_qua"]) for x in py) > 500
+
+
+def test_ngang_hang_12_cau_bo_sau_ngay_rieng_qua_may_chu(khach, kho_that):
+    """Bộ sáu qua máy chủ, tại ngày hỏi riêng từng câu. Đo 25/11/2026: một câu cho kết quả dạng json dài hơn trần một
+    lượt (48.717 > 40.000 ký tự) — máy chủ trả lỗi quá trần (không cắt bớt Điều) như thiết kế K4; câu đó phải chạy
+    được ở dạng chữ (mặc định) và Python cũng cho kết quả dài; 11 câu còn lại so ngang hàng đủ trường."""
+    cau = hoi_bo_sau()
+    assert len(cau) == 12 and len({n for _, n in cau}) >= 4
+    so_tran, so_sanh_duoc = [], []
+    for c, n in cau:
+        kq = khach.goi("tim_dieu", cau_hoi=[c], tai_ngay=n, dang="json")
+        chu = kq["content"][0]["text"] if kq["isError"] else ""
+        if chu.startswith("LỖI: Kết quả dài") and "quá trần" in chu:
+            so_tran.append((c, n))
+            chu_gon = khach.goi("tim_dieu", cau_hoi=[c], tai_ngay=n)
+            assert not chu_gon["isError"], chu_gon["content"][0]["text"][:300]
+            assert len(json.dumps(kho_that.tim(c, date.fromisoformat(n), date.fromisoformat(n)), ensure_ascii=False,
+                                  default=str)) > 20000
+        else:
+            so_sanh_duoc.append((c, n))
+    assert len(so_tran) <= 1 and len(so_sanh_duoc) >= 11, [n for _, n in so_tran]
+    py = [rut_gon_py(kho_that, c, n) for c, n in so_sanh_duoc]
+    lech = so_sanh(so_sanh_duoc, py, [rut_gon_mcp(khach, c, n) for c, n in so_sanh_duoc])
+    assert not lech, f"{len(lech)} lệch:" + chr(10) + chr(10).join(lech[:10])
+    assert sum(len(x["ket_qua"]) for x in py) > 50
 
 
 def test_ngang_hang_dau_vao_sinh_tu_dong_qua_may_chu(khach, kho_that):

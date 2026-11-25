@@ -190,12 +190,6 @@
   {
    "ngoai_le": "E-K2-04",
    "tep": "tests/test_kiem_cong_gd.py",
-   "loai": "giam-cau-kiem-tra",
-   "chi_tiet": "117 → 109"
-  },
-  {
-   "ngoai_le": "E-K2-04",
-   "tep": "tests/test_kiem_cong_gd.py",
    "loai": "doi-cau-kiem-tra",
    "chi_tiet": "assert [x[\"ma\"] for x in tc] == MA_B"
   },
