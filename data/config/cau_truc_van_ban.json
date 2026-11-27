@@ -686,6 +686,29 @@
         }
       },
       "ghi_chu_kiem_dem": "Claude tự kiểm theo cách L6b (anh Dũng giao nạp đợt N1 22/11/2026). Đếm hai cách: máy dựng nút và đếm độc lập trên đoạn cấp thân của bản chuyển đổi (bỏ đoạn trích trong ngoặc kép), khớp đủ chương, mục, điều, khoản, điểm, phụ lục, mẫu, bảng; số Điều khớp thẻ và đếm trên chữ antiword của .doc (PĐX-2026-068). Chưa có mẫu người kiểm tay. Khoản 32 Điều 1 tệp gốc in «32.Sửa đổi» thiếu dấu cách, máy vẫn nhận là khoản."
+    },
+    "ND35-2022-CP": {
+      "field": "luat-dau-tu",
+      "expected_counts": {
+        "chapters": 8,
+        "sections": 6,
+        "articles": 76,
+        "clauses": 307,
+        "points": 284,
+        "appendices": 0,
+        "tables_total": 2,
+        "tables": 2
+      },
+      "counts_verified_by_human": true,
+      "bang_chung_ngay": {
+        "ban_hanh": {
+          "nut": "ND35-2022-CP::PRE"
+        },
+        "hieu_luc": {
+          "nut": "ND35-2022-CP::D75::K1"
+        }
+      },
+      "ghi_chu_kiem_dem": "Claude tự kiểm theo cách L6b (anh Dũng giao nạp NĐ 35/2022 sau PĐX-2026-077, 27/11/2026). Đếm hai cách: máy dựng nút và đếm độc lập trên đoạn cấp thân của bản chuyển đổi (bỏ đoạn trích trong ngoặc kép ở Điều 71–73; 05-phieu-077/dem_cau_truc.py), khớp đủ chương, mục, điều, khoản, điểm, phụ lục, bảng; số Điều khớp thẻ và đếm trên chữ antiword của .doc (PĐX-2026-077). Chưa có mẫu người kiểm tay."
     }
   }
 }

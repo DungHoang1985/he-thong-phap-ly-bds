@@ -788,7 +788,20 @@ def test_ngang_hang_dau_vao_sinh_tu_dong_qua_may_chu(khach, kho_that):
     cau = hoi_sinh(kho_that)
     assert len(cau) >= 300
     py = [rut_gon_py(kho_that, c, n) for c, n in cau]
-    lech = so_sanh(cau, py, [rut_gon_mcp(khach, c, n) for c, n in cau])
+    # E-P080-02: câu có kết quả json quá trần một lượt, máy chủ trả lỗi «quá trần» (đúng thiết kế) — so bằng dạng chữ
+    # với tim_dieu.in_chu của gọi trực tiếp thay cho so json; mọi câu khác so json như cũ.
+    mcp, qua_tran = [], 0
+    for (c, n), x in zip(cau, py):
+        kq = khach.goi("tim_dieu", cau_hoi=[c], tai_ngay=n, dang="json")
+        if kq["isError"] and "quá trần" in kq["content"][0]["text"]:
+            qua_tran += 1
+            assert chinh(khach.goi("tim_dieu", cau_hoi=[c], tai_ngay=n)) == \
+                tim_dieu.in_chu(kho_that.tim_nhieu([c], date.fromisoformat(n))), c
+            mcp.append(x)
+        else:
+            mcp.append(rut_gon_mcp(khach, c, n))
+    assert qua_tran <= 5, qua_tran
+    lech = so_sanh(cau, py, mcp)
     assert not lech, f"{len(lech)} lệch:\n" + "\n".join(lech[:10])
     assert any("loi" in x for x in py) and any(x.get("canh_bao") for x in py)
     assert any(r["ly_do_chon"] == tim_dieu.LY_DO_CHI_DINH for x in py if "ket_qua" in x for r in x["ket_qua"])

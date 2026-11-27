@@ -346,16 +346,16 @@ def test_that_bo_sau_ba_duong_dat_san_va_kiem_do_that_co_bo_sau(kho_that):
     sau = dd.kiem_bo_sau(ROOT, kho_tim=kho_that)
     assert sau["dat"] is True and sau["loi"] == [], sau["loi"]
     assert (sau["tim_dieu"]["lot"], sau["o_tim_dieu"]["lot"], sau["tim_dieu"]["tong"]) == (22, 22, 22)
-    assert sau["tro_ly"]["lot"] >= 20
+    assert sau["tro_ly"]["lot"] >= 18  # E-P080-03
     bc = dd.kiem(ROOT)
     assert bc["dat"] is True and bc["bo_sau"]["dat"] is True and set(bc["bo"]) == set(dd.NGUONG["tim_dieu"])
 
 
 def test_san_bo_sau_la_so_do_lan_dau_va_khop_quy_tac():
-    assert dd.NGUONG_BO_SAU == {"tim_dieu": ("so", 22), "tro_ly": ("so", 20), "o_tim_dieu": ("so", 22)}
+    assert dd.NGUONG_BO_SAU == {"tim_dieu": ("so", 22), "tro_ly": ("so", 18), "o_tim_dieu": ("so", 22)}
     s = (ROOT / "QUY-TAC.md").read_text(encoding="utf-8")
     dong = next(d for d in s.splitlines() if d.startswith("| B8 |"))
-    assert "bộ sáu 22/22" in dong and "bộ sáu ≥ 20/22" in dong
+    assert "bộ sáu 22/22" in dong and "bộ sáu ≥ 18/22" in dong
 
 
 class KhoGhiNgay(KhoRong):
@@ -409,8 +409,8 @@ def test_dot_bien_bo_sau_mat_mot_dieu_dich_tung_duong_la_khong_dat():
                     con["n"] -= 1
             return ra
         return g
-    # sàn tro_ly 20/22 → bỏ 3 còn 19; sàn ô Tìm Điều 22/22 → bỏ 1 còn 21
-    for duong, n, kw in (("tro_ly", 3, {"tro_ly": mat(_du_theo_ngay, 3), "o_tim": o_du}),
+    # sàn tro_ly 18/22 (E-P080-03) → bỏ 5 còn 17; sàn ô Tìm Điều 22/22 → bỏ 1 còn 21
+    for duong, n, kw in (("tro_ly", 5, {"tro_ly": mat(_du_theo_ngay, 5), "o_tim": o_du}),
                          ("o_tim_dieu", 1, {"tro_ly": _du_theo_ngay, "o_tim": mat(o_du, 1)})):
         r = dd.kiem_bo_sau(ROOT, kho_tim=KhoGhiNgay(b["cau"]), **kw)
         assert r["dat"] is False and r[duong]["lot"] == 22 - n and any(f"bộ sau, {duong}" in x for x in r["loi"]), duong

@@ -1267,6 +1267,53 @@
       }
     },
     {
+      "doc_id": "ND35-2022-CP",
+      "status": "IN_CORPUS",
+      "type": "NGHI_DINH",
+      "path": "luat-dau-tu/ND35-2022-CP.html",
+      "number": "35/2022/NĐ-CP",
+      "official_number": "35/2022/NĐ-CP",
+      "title": "Nghị định quy định về quản lý khu công nghiệp và khu kinh tế",
+      "issuing_body": "Chính phủ",
+      "effective_date": "2022-07-15",
+      "short_names": [],
+      "aliases": [
+        "Nghị định số 35/2022/NĐ-CP",
+        "35/2022/NĐ-CP"
+      ],
+      "supersedes": [
+        "ND82-2018-CP"
+      ],
+      "amends": [
+        "ND31-2021-CP",
+        "ND152-2020-CP",
+        "ND145-2020-CP"
+      ],
+      "amended_by": [
+        "ND70-2023-CP"
+      ],
+      "hieu_luc": {
+        "tinh_trang": "còn hiệu lực",
+        "ngay_ban_hanh": "2022-05-28",
+        "ngay_hieu_luc": "2022-07-15",
+        "ngay_het_hieu_luc": "",
+        "ngay_kiem_tra": "2026-11-27",
+        "bac_nguon": "1",
+        "du_kien": "",
+        "du_kien_nguon": "",
+        "du_kien_tin_cay": "",
+        "du_kien_ngay_ghi": ""
+      },
+      "the_van_ban": {
+        "thu_muc": "35-2022-ND-CP",
+        "chu_de_chinh": "dau-tu",
+        "nhom": "1-qppl",
+        "loai_the": "đầy đủ",
+        "so_phieu": "PĐX-2026-077",
+        "nguoi_duyet": "Dũng"
+      }
+    },
+    {
       "doc_id": "CV1153-2026-BNNMT-QLDD",
       "status": "KNOWN_EXTERNAL",
       "type": "CONG_VAN",
@@ -1854,52 +1901,6 @@
         "nhom": "1-qppl",
         "loai_the": "đầy đủ",
         "so_phieu": "PĐX-2026-007",
-        "nguoi_duyet": "Dũng"
-      }
-    },
-    {
-      "doc_id": "ND35-2022-CP",
-      "status": "KNOWN_EXTERNAL",
-      "type": "NGHI_DINH",
-      "number": "35/2022/NĐ-CP",
-      "official_number": "35/2022/NĐ-CP",
-      "title": "Nghị định quy định về quản lý khu công nghiệp và khu kinh tế",
-      "issuing_body": "Chính phủ",
-      "effective_date": "2022-07-15",
-      "short_names": [],
-      "aliases": [
-        "Nghị định số 35/2022/NĐ-CP",
-        "35/2022/NĐ-CP"
-      ],
-      "supersedes": [
-        "ND82-2018-CP"
-      ],
-      "amends": [
-        "ND31-2021-CP",
-        "ND152-2020-CP",
-        "ND145-2020-CP"
-      ],
-      "amended_by": [
-        "ND70-2023-CP"
-      ],
-      "hieu_luc": {
-        "tinh_trang": "còn hiệu lực",
-        "ngay_ban_hanh": "2022-05-28",
-        "ngay_hieu_luc": "2022-07-15",
-        "ngay_het_hieu_luc": "",
-        "ngay_kiem_tra": "2026-11-27",
-        "bac_nguon": "1",
-        "du_kien": "",
-        "du_kien_nguon": "",
-        "du_kien_tin_cay": "",
-        "du_kien_ngay_ghi": ""
-      },
-      "the_van_ban": {
-        "thu_muc": "35-2022-ND-CP",
-        "chu_de_chinh": "dau-tu",
-        "nhom": "1-qppl",
-        "loai_the": "đầy đủ",
-        "so_phieu": "PĐX-2026-077",
         "nguoi_duyet": "Dũng"
       }
     },

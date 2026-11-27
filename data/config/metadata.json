@@ -1516,5 +1516,59 @@
       "du_kien_tin_cay": "",
       "du_kien_ngay_ghi": ""
     }
+  },
+  "ND35-2022-CP": {
+    "document_id": "ND35-2022-CP",
+    "field": "luat-dau-tu",
+    "document_type": "NGHI_DINH",
+    "type": "NGHI_DINH",
+    "title": "Nghị định quy định về quản lý khu công nghiệp và khu kinh tế",
+    "official_number": "35/2022/NĐ-CP",
+    "number": "35/2022/NĐ-CP",
+    "issuing_body": "Chính phủ",
+    "nhom": "1-qppl",
+    "source_file": "dau-tu/1-qppl/35-2022-ND-CP/ban-chuyen-doi.docx",
+    "sha256": "02c199208f03c5a51245303d49474750c3319acd68d2d80382ef3b5b302cd87c",
+    "issue_date": "2022-05-28",
+    "effective_date": "2022-07-15",
+    "dates": {
+      "promulgated": {
+        "value": "2022-05-28",
+        "evidence_node": "ND35-2022-CP::PRE"
+      },
+      "effective": {
+        "value": "2022-07-15",
+        "evidence_node": "ND35-2022-CP::D75::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 8,
+      "sections": 6,
+      "articles": 76,
+      "clauses": 307,
+      "points": 284,
+      "appendices": 0,
+      "tables_total": 2,
+      "tables": 2
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2022-05-28",
+      "ngay_hieu_luc": "2022-07-15",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-11-27",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.docx",
+        "sha256": "ee346b73e3292907d6ef52cbb6952c4314f5b6856896cd050b05620de8283362"
+      }
+    ]
   }
 }

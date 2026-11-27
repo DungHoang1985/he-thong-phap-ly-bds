@@ -46,6 +46,7 @@ DAI_TU_VAN_BAN = ("luật này", "nghị định này", "thông tư này", "ngh�
 RE_DIEU_SUA_DOI = re.compile(r"^Điều\s+\d+[a-z]?\.\s*(?:Sửa đổi|Bổ sung|Bãi bỏ|Thay thế)\b.*?\b(?:Luật|Bộ luật|Nghị định|Thông tư)\s")
 LY_DO_DIEU_SUA_DOI = "trong_dieu_sua_doi"
 LY_DO_BAN_CU_NGOAI_DANH_MUC = "ban_cu_ngoai_danh_muc"
+LY_DO_CAN_CU_NHIEU_BAN = "can_cu_nhieu_ban"  # dòng Căn cứ ghi ngày, nhiều bản cùng tên cùng ngày (PĐX-2026-077)
 
 # Dẫn chiếu tĩnh (kiểm B4 20/11/2026, anh Dũng chọn «Ghi Sai, sửa máy»; QUY-TAC mục 1): tên luật không số hiệu là
 # đối tượng bị sửa («Sửa đổi, bổ sung một số điều của Luật Đầu tư» trong Luật 90/2025 sửa Luật 61/2020) hoặc nằm trong
@@ -763,6 +764,24 @@ class CitationEngine:
             if ma and ma != "COLLISION":
                 return self._ket_qua_doc(ma)
             return None, "UNRESOLVED", "not_in_registry"
+        # Dòng "Căn cứ" kiểu cũ ghi ngày thông qua thay số hiệu ("Căn cứ Luật Đất đai ngày 29 tháng 11 năm 2013";
+        # PĐX-2026-077, NĐ 35/2022): chọn bản trong chuỗi thay thế có ngày ban hành đúng ngày đó; không có trong
+        # danh mục thì không tra được. Chỉ nhận tên đứng đầu một mục Căn cứ (sau "Căn cứ " hoặc "; "): trong
+        # "Luật sửa đổi … của Luật A, Luật B và Luật C ngày …" ngày đó là của luật sửa đổi.
+        m_ngay = re.search(
+            rf"(?:^|(?<=Căn cứ )|(?<=; )){re.escape(ten)}\s+ngày\s+(\d{{1,2}})\s+tháng\s+(\d{{1,2}})\s+năm\s+(\d{{4}})",
+            self.can_cu.get(source_doc, ""), re.IGNORECASE | re.MULTILINE)
+        if m_ngay and target_doc in self.doc_map:
+            ngay_cc = f"{m_ngay.group(3)}-{int(m_ngay.group(2)):02d}-{int(m_ngay.group(1)):02d}"
+            khop = sorted(ma for ma in self._chuoi_thay_the(target_doc)
+                          if self._ngay_ban_hanh(ma) == ngay_cc and self._dung_ten(ma, ten))
+            if target_doc in khop:
+                return giu
+            if len(khop) == 1:
+                return self._ket_qua_doc(khop[0])
+            if khop:  # nhiều bản cùng tên, cùng ngày: không đoán
+                return None, "AMBIGUOUS", LY_DO_CAN_CU_NHIEU_BAN
+            return None, "UNRESOLVED", LY_DO_BAN_CU_NGOAI_DANH_MUC
 
         # Tên riêng viết hoa ("Luật Xây dựng"); cụm chung ("pháp luật xây dựng") giữ cách cũ.
         if tinh:
@@ -792,14 +811,15 @@ class CitationEngine:
             cho_xet.extend(self.doc_map.get(ma, {}).get("supersedes") or [])
         return None, "UNRESOLVED", LY_DO_BAN_CU_NGOAI_DANH_MUC
 
-    def _ban_moi_nhat_tai_ngay_ban_hanh(
-        self, source_doc: str, target_doc: str, res_type: str
-    ) -> Tuple[Optional[str], str, Optional[str]]:
-        """Dẫn chiếu tĩnh: bản mới nhất trong chuỗi thay thế (lần cả hai chiều, vì bí danh có thể trỏ bản cũ như
-        «Luật Đầu tư công» → 39/2019) đã ban hành tới ngày ban hành văn bản nguồn. Không rõ ngày: giữ đích máy tra."""
-        ngay_nguon = self._ngay_ban_hanh(source_doc)
-        if not ngay_nguon or not self._ngay_ban_hanh(target_doc):
-            return target_doc, res_type, None
+    def _dung_ten(self, doc_id: str, ten: str) -> bool:
+        """Tên ở dòng Căn cứ là tên (hoặc tên gọi tắt) của văn bản: chuỗi thay thế lần hai chiều có thể kéo văn bản
+        «anh em» khác tên mà cùng ngày (Luật Doanh nghiệp 59/2020 và Luật Đầu tư 61/2020 cùng 17/6/2020)."""
+        info = self.doc_map.get(doc_id, {})
+        cac_ten = [info.get("title") or ""] + list(info.get("short_names") or [])
+        return any(norm_str(t).casefold() == ten.casefold() for t in cac_ten)
+
+    def _chuoi_thay_the(self, target_doc: str) -> set[str]:
+        """Mọi văn bản cùng chuỗi thay thế với target_doc (lần cả hai chiều supersedes)."""
         thay_boi: dict[str, list[str]] = {}
         for ma_moi, info in self.doc_map.items():
             for ma_cu in info.get("supersedes") or []:
@@ -812,6 +832,17 @@ class CitationEngine:
             chuoi.add(ma)
             cho_xet.extend(thay_boi.get(ma, []))
             cho_xet.extend(self.doc_map[ma].get("supersedes") or [])
+        return chuoi
+
+    def _ban_moi_nhat_tai_ngay_ban_hanh(
+        self, source_doc: str, target_doc: str, res_type: str
+    ) -> Tuple[Optional[str], str, Optional[str]]:
+        """Dẫn chiếu tĩnh: bản mới nhất trong chuỗi thay thế (lần cả hai chiều, vì bí danh có thể trỏ bản cũ như
+        «Luật Đầu tư công» → 39/2019) đã ban hành tới ngày ban hành văn bản nguồn. Không rõ ngày: giữ đích máy tra."""
+        ngay_nguon = self._ngay_ban_hanh(source_doc)
+        if not ngay_nguon or not self._ngay_ban_hanh(target_doc):
+            return target_doc, res_type, None
+        chuoi = self._chuoi_thay_the(target_doc)
         hop_le = [(self._ngay_ban_hanh(ma), ma) for ma in chuoi if "" < self._ngay_ban_hanh(ma) <= ngay_nguon]
         if not hop_le:
             return None, "UNRESOLVED", LY_DO_BAN_CU_NGOAI_DANH_MUC

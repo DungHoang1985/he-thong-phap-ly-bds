@@ -236,7 +236,9 @@ def kiem(goc: Path = ROOT, kho_vbpl: Path | None = None, *, kho_tim: Any = None,
 # Điều 2 TT 25/2023, Q12 Điều 19 NĐ 168/2025). Bảng sàn để riêng (NGUONG, NGUONG_O_TIM_DIEU giữ nguyên năm bộ). Hạ sàn
 # phải lập ngoại lệ QUY-TAC mục 4; nâng sàn làm được ngay.
 BO_SAU = "sau"
-NGUONG_BO_SAU: dict[str, tuple[str, float]] = {"tim_dieu": ("so", 22), "tro_ly": ("so", 20), "o_tim_dieu": ("so", 22)}
+# E-P080-03 (27/11/2026): nạp NĐ 35/2022 (28 văn bản) → ngữ cảnh AI 18/22 (thêm thiếu Q09 Điều 1 Luật 144/2025, Điều 55
+# Luật 47/2024); anh Dũng chọn hạ sàn ngữ cảnh AI về số đo, hai đường chính giữ 22/22.
+NGUONG_BO_SAU: dict[str, tuple[str, float]] = {"tim_dieu": ("so", 22), "tro_ly": ("so", 18), "o_tim_dieu": ("so", 22)}
 DUONG_BO_SAU = ("tim_dieu", "tro_ly", "o_tim_dieu")
 
 
