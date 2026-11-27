@@ -3158,5 +3158,85 @@
     ],
     "reason": null,
     "can_cu": "\"khoản 2, khoản 3 Điều này\" là dẫn chiếu cấu trúc trong cùng văn bản (VALIDATED); \"Luật Đầu tư công\" không nêu số hiệu nên hiểu theo dòng Căn cứ của Nghị định 19/2026/NĐ-CP (\"Căn cứ Luật Đầu tư công số 58/2024/QH15\"), văn bản có trong hệ thống, nên khoản 10 Điều 83 trỏ về L58-2024-QH15 (VALIDATED). (Ca viết mù, chưa xem kết quả máy; 03/11/2026.)"
+  },
+  {
+    "id": "GOLD-GD1-052",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND35-2022-CP",
+    "source_node": "ND35-2022-CP::D71",
+    "context_sentence": "Điều 71. Bổ sung Nghị định số 31/2021/NĐ-CP ngày 26 tháng 3 năm 2021 của Chính phủ quy định chi tiết và hướng dẫn thi hành một số điều của Luật Đầu tư như sau:",
+    "span": "Nghị định số 31/2021/NĐ-CP",
+    "mention_text": "Nghị định số 31/2021/NĐ-CP",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND31-2021-CP::PRE"
+    ],
+    "reason": null,
+    "can_cu": "Tiêu đề Điều 71 nêu tên văn bản có đủ số hiệu Nghị định số 31/2021/NĐ-CP, không kèm điều khoản → trỏ cả văn bản (cùng cách GOLD-GD1-042: tiêu đề Điều sửa đổi nêu văn bản bị sửa). Số hiệu khớp đầy đủ alias của ND31-2021-CP, IN_CORPUS trong registry, nên VALIDATED (v2.1 §11.3: tên đầy đủ có số hiệu khớp IN_CORPUS). Số hiệu nêu rõ nên không cần lần chuỗi thay thế (NĐ 96/2026 thay NĐ 31/2021 sau ngày ban hành NĐ 35/2022). (Ca viết mù đợt nạp NĐ 35/2022, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 27/11/2026.)"
+  },
+  {
+    "id": "GOLD-GD1-053",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "ND35-2022-CP",
+    "source_node": "ND35-2022-CP::D75::K2",
+    "context_sentence": "2. Nghị định số 82/2018/NĐ-CP ngày 22 tháng 5 năm 2018 của Chính phủ quy định về quản lý khu công nghiệp và khu kinh tế hết hiệu lực kể từ ngày Nghị định này có hiệu lực, trừ trường hợp quy định tại điểm a khoản 3 và khoản 4 Điều 74 của Nghị định này.",
+    "span": "điểm a khoản 3 và khoản 4 Điều 74 của Nghị định này",
+    "mention_text": "điểm a khoản 3 và khoản 4 Điều 74 của Nghị định này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND35-2022-CP::D74::K3::P-a",
+      "ND35-2022-CP::D74::K4"
+    ],
+    "reason": null,
+    "can_cu": "\"Nghị định này\" nêu trong một Nghị định → loại văn bản khớp, trỏ chính NĐ 35/2022 (v2.1 §11.1 DOCREF, §11.3: VALIDATED). Theo ngữ pháp EXPR, \"Điều 74\" và DOCREF cuối áp dụng cho cả hai mục (cùng cách GOLD-GD1-012): điểm a khoản 3 Điều 74 (áp dụng NQ 751/2019 và các điều của NĐ 82/2018 khi chưa có quy hoạch vùng, tỉnh) và khoản 4 Điều 74 (hồ sơ đã tiếp nhận trước ngày hiệu lực) — đúng hai trường hợp NĐ 82/2018 còn được áp dụng. Cả hai nút có trong văn bản: Điều 74 khoản 3 có điểm a, b; khoản 4 có điểm a, b, c. (Ca viết mù đợt nạp NĐ 35/2022, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 27/11/2026.)"
+  },
+  {
+    "id": "GOLD-GD1-054",
+    "category": "UNRESOLVED",
+    "split": "holdout",
+    "source_doc": "ND35-2022-CP",
+    "source_node": "ND35-2022-CP::D74::K4::P-a",
+    "context_sentence": "a) Cơ quan nhà nước có thẩm quyền tiếp tục thực hiện theo quy định của Nghị định số 82/2018/NĐ-CP ngày 22 tháng 5 năm 2018 của Chính phủ quy định về quản lý khu công nghiệp và khu kinh tế để thẩm định, quyết định chủ trương đầu tư, chấp thuận chủ trương đầu tư, cấp Giấy chứng nhận đăng ký đầu tư, trừ trường hợp nhà đầu tư đề nghị thực hiện theo quy định tại Nghị định này;",
+    "span": "Nghị định số 82/2018/NĐ-CP",
+    "mention_text": "Nghị định số 82/2018/NĐ-CP",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry",
+    "can_cu": "Tên văn bản có đủ số hiệu Nghị định số 82/2018/NĐ-CP (văn bản bị NĐ 35/2022 thay thế); registry không có mục nào số hiệu 82/2018/NĐ-CP (chỉ nêu trong supersedes của ND35-2022-CP), ngoài kho ngữ liệu nên UNRESOLVED, reason not_in_registry (v2.1 §11.3; cùng cách GOLD-GD1-041, 043). (Ca viết mù đợt nạp NĐ 35/2022, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 27/11/2026.)"
+  },
+  {
+    "id": "GOLD-GD1-055",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND35-2022-CP",
+    "source_node": "ND35-2022-CP::D74::K4::P-c",
+    "context_sentence": "c) Khu công nghiệp có quy mô diện tích trên 500 ha thực hiện theo quy định tại điểm a, điểm b khoản này và quy định tại khoản 4, khoản 5 Điều 8, điểm a khoản 2, khoản 3 Điều 9 của Nghị định này.",
+    "span": "khoản 4, khoản 5 Điều 8, điểm a khoản 2, khoản 3 Điều 9 của Nghị định này",
+    "mention_text": "khoản 4, khoản 5 Điều 8, điểm a khoản 2, khoản 3 Điều 9 của Nghị định này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "ND35-2022-CP::D8::K4",
+      "ND35-2022-CP::D8::K5",
+      "ND35-2022-CP::D9::K2::P-a",
+      "ND35-2022-CP::D9::K3"
+    ],
+    "reason": null,
+    "can_cu": "Danh sách mục dùng chung DOCREF cuối \"của Nghị định này\" (Nghị định trong Nghị định → chính NĐ 35/2022, VALIDATED theo v2.1 §11.3). Mỗi mục lấy Điều gần nhất đứng sau: khoản 4, khoản 5 thuộc Điều 8; điểm a khoản 2 và khoản 3 thuộc Điều 9 (v2.1 §11.1, cùng cách GOLD-GD1-012). Nghĩa khớp: khu trên 500 ha → điểm a khoản 2 Điều 9 (phân kỳ, mỗi giai đoạn không quá 500 ha), khoản 3 Điều 9 (cụm liên kết ngành), khoản 4, 5 Điều 8 (thủ tục khi phân kỳ, khi thuộc khoản 3 Điều 9). Bốn nút có trong văn bản. \"điểm a, điểm b khoản này\" đứng trước là dẫn chiếu riêng, ngắt bởi \"và quy định tại\". (Ca viết mù đợt nạp NĐ 35/2022, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 27/11/2026.)"
+  },
+  {
+    "id": "GOLD-GD1-056",
+    "category": "UNRESOLVED",
+    "split": "holdout",
+    "source_doc": "ND35-2022-CP",
+    "source_node": "ND35-2022-CP::D73::K1",
+    "context_sentence": "1. Sửa đổi, bổ sung khoản 2 Điều 4 như sau:",
+    "span": "khoản 2 Điều 4",
+    "mention_text": "khoản 2 Điều 4",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "trong_dieu_sua_doi",
+    "can_cu": "Điều 73 sửa đổi đúng một văn bản có tên (\"Sửa đổi, bổ sung Nghị định số 145/2020/NĐ-CP ...\"); \"khoản 2 Điều 4\" không nêu văn bản nên chỉ khoản 2 Điều 4 của NĐ 145/2020 bị sửa, không phải Điều 4 của NĐ 35/2022 → UNRESOLVED, reason trong_dieu_sua_doi, không liên kết về văn bản đang đọc (QUY-TAC mục 1.5, quyết định 02/11/2026). NĐ 145/2020 cũng không có trong registry. (Ca viết mù đợt nạp NĐ 35/2022, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 27/11/2026.)"
   }
 ]
