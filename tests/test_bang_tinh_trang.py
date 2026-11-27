@@ -12,6 +12,8 @@ hàng sửa đổi trùng. Kiểm ở đây:
   4. JS (legal_a3.js) tra đoạn đúng như Python trên bảng thật; NĐ 30/2020 hiện «Chưa đủ cơ sở» theo ngày mở trang
      (anh Dũng chọn 13/11/2026).
   5. Máy dẫn chiếu dùng cùng quy tắc (anh Dũng chọn 13/11/2026 «Dùng chung quy tắc»): NĐ 30/2020 → None.
+Từ PĐX-2026-075 (27/11/2026) thẻ NĐ 30/2020 có tình trạng; ý 4, 5 kiểm trên bản giả xóa tình trạng của thẻ đó trong bộ
+nhớ (E-P077-01), phần so JS với Python vẫn chạy trên bảng thật.
 Các ca đột biến (tên có dot_bien) làm hỏng bảng, JS, trang, máy dẫn chiếu theo từng cách và đòi kiểm thử bắt được.
 """
 
@@ -283,23 +285,45 @@ def _hoi_js(bang: dict) -> list:
         [["KHONG-CO-1999-XX", "2026-11-13"]]
 
 
-def test_js_tra_doan_nhu_python_moi_van_ban_moi_moc(bang, tmp_path):
+def _the_thieu_tinh_trang(cac_the: dict, did: str = "ND30-2020-CP") -> dict:
+    """Bản chép thẻ thật, xóa tình trạng và ngày kiểm tra của một văn bản: mẫu «thẻ thiếu tình trạng» (E-P077-01).
+    NĐ 30/2020 có tình trạng từ PĐX-2026-075 nên thư viện thật không còn mẫu này."""
+    gia = copy.deepcopy(cac_the)
+    gia[did]["tinh_trang"], gia[did]["ngay_kiem_tra"] = "", ""
+    return gia
+
+
+def test_js_tra_doan_nhu_python_moi_van_ban_moi_moc(bang, nguon, tmp_path):
     hoi = _hoi_js(bang)
     kq = chay_js(bt.TEP_JS, hoi, tmp_path)
     mong = [bt.tra_van_ban(bang, did, x)["tinh_trang"] for did, x in hoi]
     lech = [(h, a, b) for h, a, b in zip(hoi, kq["ra"], mong) if a != b]
     assert not lech, lech[:10]
-    # NĐ 30/2020 (thẻ thiếu tình trạng, ngày kiểm tra): trang hiện «Chưa đủ cơ sở» tại ngày xem
+    assert kq["so"] == 2 and kq["tt"][0] == bt.tra_van_ban(bang, "ND30-2020-CP", "2026-11-13")["tinh_trang"]
+    # Thẻ thiếu tình trạng, ngày kiểm tra (bản giả): trang hiện «Chưa đủ cơ sở» tại ngày xem
+    cac_the, hang, cay = nguon
+    gia = _the_thieu_tinh_trang(cac_the)
+    bang_gia = bt.lap_bang(gia, hang, cay, rieng=bt.nap_rieng(gia))
+    bt.ghi(bang_gia, tmp_path / "bang_gia.json", tmp_path / "tinh_trang_gia.js")
+    kq = chay_js(tmp_path / "tinh_trang_gia.js", [["ND30-2020-CP", "2026-11-13"]], tmp_path)
     assert kq["so"] == 2 and kq["tt"][0] == bt.CHUA_DU and "Chưa đủ cơ sở" in kq["chu"][0]
     assert "13/11/2026" in kq["chu"][0] and kq["tt"][1] == "còn hiệu lực"
 
 
 # ------------------------------------------------------------------ 5. máy dẫn chiếu: cùng quy tắc
 
+def _thieu_tinh_trang_trong_registry(e, did: str = "ND30-2020-CP") -> None:
+    """Máy dẫn chiếu thấy NĐ 30/2020 như thẻ thiếu tình trạng, ngày kiểm tra (bản giả trong bộ nhớ, E-P077-01)."""
+    hl = dict(e.doc_map[did].get("hieu_luc") or {})
+    hl["tinh_trang"], hl["ngay_kiem_tra"] = "", ""
+    e.doc_map[did] = {**e.doc_map[did], "hieu_luc": hl}
+
+
 def test_may_dan_chieu_dung_chung_quy_tac_nd30_la_chua_du_co_so(nguon):
     from scripts.citation_engine import CitationEngine
     e = CitationEngine(ROOT / "data" / "documents", ROOT / "data" / "config", ROOT / "data" / "citations",
                        ngay_tra="2026-11-13")
+    _thieu_tinh_trang_trong_registry(e)
     assert e._co_hieu_luc_tai("ND30-2020-CP", "2026-11-13") is None
     assert e._co_hieu_luc_tai("L143-2025-QH15", "2026-11-13") is True
     assert e._co_hieu_luc_tai("L61-2020-QH14", "2026-11-13") is False
@@ -411,4 +435,5 @@ def test_dot_bien_may_dan_chieu_chi_xet_ngay_bi_bat(monkeypatch):
     monkeypatch.setattr(CitationEngine, "_co_hieu_luc_tai", cu)
     e = CitationEngine(ROOT / "data" / "documents", ROOT / "data" / "config", ROOT / "data" / "citations",
                        ngay_tra="2026-11-13")
+    _thieu_tinh_trang_trong_registry(e)
     assert e._co_hieu_luc_tai("ND30-2020-CP", "2026-11-13") is not None, "hàm cũ coi NĐ 30/2020 là có hiệu lực"
