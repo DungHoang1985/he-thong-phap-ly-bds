@@ -321,15 +321,25 @@ def test_bang_can_cu_moi_ma_mot_dong_du_cot_vai_tro_trong(cay):
     k2, d2, d9, sai = (o(x) for x in d[2:])
     assert all(len(x) == len(tc.COT_BANG_CAN_CU) for x in (k2, d2, d9, sai))
     assert k2[0] == f"{A}::D1::K2" and k2[1] == f"{A} (1/2024/QH15)" and k2[4] == "đã sửa đổi"
-    assert k2[5] == f"sửa đổi {A}::D1::K2 bởi {B}::D1::K1 từ 2025-07-01" and k2[6] == "" and k2[-1] == ""
-    assert d2[5] == f"bổ sung {A}::D2 bởi {B}::D1::K1 từ 2026-01-01" and d2[6] == ""
+    assert k2[5] == f"[chính nút] sửa đổi {A}::D1::K2 bởi {B}::D1::K1 từ 2025-07-01" and k2[6] == "" and k2[-1] == ""
+    assert d2[5] == f"[chính nút] bổ sung {A}::D2 bởi {B}::D1::K1 từ 2026-01-01" and d2[6] == ""
     assert d9[4].startswith(tc.CHUA_DU) and "không có trong kho ngữ liệu" in d9[4]
     assert sai[4].startswith("LỖI:")
 
 
 def test_dot_bien_ngay_tra_truoc_hang_thi_sua_doi_sang_cot_chua_hieu_luc(cay):
     k2 = o(bang(cay, [f"{A}::D1::K2"], "2025-01-01")[2])
-    assert k2[4] == "nguyên văn" and k2[5] == "" and k2[6].startswith(f"sửa đổi {A}::D1::K2")
+    assert k2[4] == "nguyên văn" and k2[5] == "" and k2[6].startswith(f"[chính nút] sửa đổi {A}::D1::K2")
+
+
+def test_bang_can_cu_ghi_quan_he_hang_cha_con(cay):
+    """Hàng trên nút cha và nút con ghi rõ quan hệ, không lẫn với hàng trên chính nút."""
+    k1, d1 = (o(x) for x in bang(cay, [f"{A}::D1::K1::P-a", f"{A}::D1"])[2:])
+    assert k1[5] == f"[chính nút] thay cụm từ {A}::D1::K1::P-a bởi {B}::D1::K1 từ 2025-07-01"
+    assert f"[nút con] sửa đổi {A}::D1::K2" in d1[5] and f"[nút con] thay cụm từ {A}::D1::K1::P-a" in d1[5]
+    assert "[chính nút]" not in d1[5]
+    k = o(bang(cay, [f"{A}::D2::K1"])[2])
+    assert k[5] == f"[nút cha] bổ sung {A}::D2 bởi {B}::D1::K1 từ 2026-01-01"
 
 
 def test_bang_can_cu_khong_trich_chu_va_khong_vo_bang_khi_o_co_dau_gach(cay):

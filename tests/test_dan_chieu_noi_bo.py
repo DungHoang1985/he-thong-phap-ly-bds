@@ -128,6 +128,20 @@ class TestCapCoDauPhay:
         assert engine.parse_items("điểm a, khoản 1 và khoản 2 Điều 3") == [
             {"article": "3", "clause": "1", "point": "a"}, {"article": "3", "clause": "2"}]
 
+    @pytest.mark.parametrize("cau, muc", [
+        # Câu GPT kiểm toán nêu (05/12/2026) là có thể gộp sai — máy đọc đúng, khóa lại
+        ("khoản 1, Điều 5 và Điều 6", [("5", "1"), ("6",)]),
+        ("Điều 5, Điều 6", [("5",), ("6",)]),
+        ("khoản 3, Điều 5 và khoản 2, Điều 7", [("5", "3"), ("7", "2")]),
+        ("điểm a, khoản 1, khoản 2 Điều 3", [("3", "1", "a"), ("3", "2")]),
+        ("khoản 1, khoản 2, Điều 3", [("3", "1"), ("3", "2")]),
+        ("điểm a, điểm b, khoản 1, Điều 3", [("3", "1", "a"), ("3", "1", "b")]),
+        ("Điều 5, 6, khoản 2 Điều 7", [("5",), ("6",), ("7", "2")]),
+    ])
+    def test_cau_kiem_toan_nghi_gop_sai(self, engine, cau, muc):
+        ra = [tuple(m[k] for k in ("article", "clause", "point") if k in m) for m in engine.parse_items(cau)]
+        assert ra == muc
+
     def test_ca_that_mot_dich(self, engine):
         c = _mot(engine, "(Điểm g, khoản 2, Điều 92 Nghị định số 31/2021/NĐ-CP)", "TT03-2021-BKHDT::TRL",
                  "Điểm g, khoản 2, Điều 92 Nghị định số 31/2021/NĐ-CP")

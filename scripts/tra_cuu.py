@@ -331,8 +331,11 @@ def tra_nhieu(cac_ma: list[str], ngay: str | date, cay: CayNut, hang: list[dict[
 
 # ------------------------------------------------------------------ bảng căn cứ (C2, 05/12/2026)
 
-COT_BANG_CAN_CU = ("Mã nút", "Văn bản", "Tiêu đề", "Tình trạng văn bản", "Tình trạng nút", "Sửa đổi đã hiệu lực",
-                   "Sửa đổi chưa hiệu lực", "Hiệu lực riêng", "Nhắc kiểm tra", "Vai trò")
+COT_BANG_CAN_CU = ("Mã nút", "Văn bản", "Tiêu đề", "Tình trạng văn bản", "Tình trạng nút",
+                   "Hàng sửa đổi đã đến ngày hiệu lực", "Hàng sửa đổi chưa đến ngày hiệu lực", "Hiệu lực riêng",
+                   "Nhắc kiểm tra", "Vai trò")
+# Hàng sửa đổi nằm trên chính nút, nút cha hay nút con của mã được tra (GPT kiểm toán 05/12/2026: ghi rõ quan hệ).
+QUAN_HE_HANG = {"chinh": "chính nút", "to_tien": "nút cha", "con_chau": "nút con"}
 
 
 def _o(s: Any) -> str:
@@ -357,7 +360,8 @@ def bang_can_cu(ket_qua: list[dict[str, Any]], cay: CayNut, cac_the: dict[str, d
             nut = r.get("tinh_trang_nut", CHUA_DU) if r.get("co_nut") else f"{CHUA_DU} — {r.get('ly_do', '')}"
 
             def hang(co: bool) -> str:
-                return "; ".join(f"{h['hanh_dong']} {h['nut']}" + (f" bởi {h['nut_moi']}" if h["nut_moi"] else "")
+                return "; ".join(f"[{QUAN_HE_HANG.get(h['quan_he'], h['quan_he'])}] {h['hanh_dong']} {h['nut']}"
+                                 + (f" bởi {h['nut_moi']}" if h["nut_moi"] else "")
                                  + f" từ {h['ngay_hieu_luc']}" for h in r.get("chi_tiet_hang") or []
                                  if h["co_hieu_luc"] is co)
             rieng = "; ".join(f"{d['nut']} ({d['quan_he']}): " + (f"từ {d['ngay_hieu_luc']}" if d["ngay_hieu_luc"]
