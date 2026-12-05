@@ -967,9 +967,29 @@ class CitationEngine:
                     and (co_khoan or not nxt["clauses"]):
                 bo_manh.add(i + 1)
 
+        def chi_cap_tuong_doi(nxt: dict[str, Any]) -> bool:
+            """Mảnh chỉ có «khoản này» hoặc «Điều này», không số, không điểm."""
+            return not nxt["points"] and not nxt["clauses"] and not nxt["articles"] and not nxt["is_rel_pt"]
+
         for i in range(len(chunk_results) - 2, -1, -1):
             curr = chunk_results[i]
             nxt = chunk_results[i + 1]
+            # Mảnh đã neo vào «khoản này»/«điểm này» là chỗ dẫn trọn vẹn: không nhận cấp trên của mảnh sau, không bỏ mảnh
+            # sau («điểm a khoản này, khoản 2 Điều 12» là hai chỗ — Gemini kiểm toán 05/12/2026 bắt lỗi 77e0d78).
+            if curr["is_rel_cl"] or curr["is_rel_pt"]:
+                continue
+            dau_phay = i < len(noi) and noi[i] == ","
+            # Kiểu dấu phẩy với cấp trên tương đối: «điểm a, khoản này», «khoản 1, Điều này» — một chỗ được dẫn
+            if dau_phay and curr["points"] and not curr["clauses"] and not curr["articles"] and not curr["is_rel_art"] \
+                    and nxt["is_rel_cl"] and not nxt["is_rel_art"] and chi_cap_tuong_doi(nxt):
+                curr["is_rel_cl"] = True
+                bo_manh.add(i + 1)
+                continue
+            if dau_phay and curr["clauses"] and not curr["articles"] and not curr["is_rel_art"] \
+                    and nxt["is_rel_art"] and not nxt["is_rel_cl"] and chi_cap_tuong_doi(nxt):
+                curr["is_rel_art"] = True
+                bo_manh.add(i + 1)
+                continue
             if not curr["articles"] and not curr["is_rel_art"] and nxt["articles"]:
                 if curr["points"] and not curr["clauses"] and nxt["clauses"]:
                     curr["clauses"] = list(nxt["clauses"])

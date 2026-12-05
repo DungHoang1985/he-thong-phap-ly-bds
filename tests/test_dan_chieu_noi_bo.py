@@ -142,6 +142,22 @@ class TestCapCoDauPhay:
         ra = [tuple(m[k] for k in ("article", "clause", "point") if k in m) for m in engine.parse_items(cau)]
         assert ra == muc
 
+    @pytest.mark.parametrize("cau, node, dich", [
+        # Gemini kiểm toán 05/12/2026: 77e0d78 làm mất đích thứ hai khi mảnh trước đã neo «khoản này»
+        ("theo quy định tại điểm a khoản này, khoản 2 Điều 12 của Luật này", "L143-2025-QH15::D23::K1::P-b",
+         ["L143-2025-QH15::D23::K1::P-a", "L143-2025-QH15::D12::K2"]),
+        ("theo quy định tại điểm a khoản này, khoản 2", "L143-2025-QH15::D23::K1::P-b",
+         ["L143-2025-QH15::D23::K1::P-a", "L143-2025-QH15::D23::K2"]),
+        # Lỗi cũ cùng lượt kiểm toán: điểm của khoản này bị ghép nhầm sang khoản 2; kiểu dấu phẩy với cấp trên tương đối
+        ("theo điểm a khoản này, khoản 2 Điều này", "L143-2025-QH15::D23::K1::P-b",
+         ["L143-2025-QH15::D23::K1::P-a", "L143-2025-QH15::D23::K2"]),
+        ("theo quy định tại điểm a, khoản này", "L143-2025-QH15::D23::K1::P-b", ["L143-2025-QH15::D23::K1::P-a"]),
+        ("theo quy định tại khoản 1, Điều này", "L143-2025-QH15::D23::K2", ["L143-2025-QH15::D23::K1"]),
+    ])
+    def test_cap_tuong_doi_khong_mat_dich(self, engine, cau, node, dich):
+        ra = [t for c in _dan_chieu(engine, cau, node) for t in c["targets"]]
+        assert ra == dich
+
     def test_ca_that_mot_dich(self, engine):
         c = _mot(engine, "(Điểm g, khoản 2, Điều 92 Nghị định số 31/2021/NĐ-CP)", "TT03-2021-BKHDT::TRL",
                  "Điểm g, khoản 2, Điều 92 Nghị định số 31/2021/NĐ-CP")
