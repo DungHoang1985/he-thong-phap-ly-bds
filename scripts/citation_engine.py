@@ -913,7 +913,11 @@ class CitationEngine:
 
         # 3. Decompose compound expression into sequential single_item chunks
         re_single = re.compile(self.single_item, re.IGNORECASE | re.UNICODE)
-        chunks = [m.group(0).strip() for m in re_single.finditer(text)]
+        khop = list(re_single.finditer(text))
+        chunks = [m.group(0).strip() for m in khop]
+        # Chữ nối giữa hai mảnh liền nhau: «,» đứng một mình là dấu hiệu viết các cấp cách nhau bằng dấu phẩy
+        # («Điểm g, khoản 2, Điều 92») — xem phần gộp mảnh thiếu cấp trên ở dưới.
+        noi = [text[a.end():b.start()].strip() for a, b in zip(khop, khop[1:])]
         if not chunks:
             chunks = [text]
 
@@ -952,6 +956,17 @@ class CitationEngine:
 
         # Backward context propagation: right-to-left inheritance for unanchored provisions
         # Relative provisions do NOT inherit article from right chunk
+        # Mảnh chỉ là cấp trên của mảnh liền trước, cách đúng một dấu phẩy («điểm a, khoản 3, Điều 101»): sau khi
+        # truyền khoản, Điều sang mảnh trước thì bỏ mảnh này — nó không phải chỗ được dẫn riêng (B4 lượt 4, 05/12/2026:
+        # trước đây sinh thêm đích ở khoản 3 và Điều 101). Mục cùng cấp («khoản 4, khoản 5 Điều 8», «điểm a khoản 2,
+        # khoản 3 Điều 9») và mảnh nối bằng «và», «hoặc» giữ nguyên.
+        bo_manh: set[int] = set()
+
+        def cap_tren_sau_dau_phay(i: int, nxt: dict[str, Any], co_khoan: bool) -> None:
+            if i < len(noi) and noi[i] == "," and not nxt["points"] and not nxt["is_rel_cl"] and not nxt["is_rel_pt"] \
+                    and (co_khoan or not nxt["clauses"]):
+                bo_manh.add(i + 1)
+
         for i in range(len(chunk_results) - 2, -1, -1):
             curr = chunk_results[i]
             nxt = chunk_results[i + 1]
@@ -959,8 +974,11 @@ class CitationEngine:
                 if curr["points"] and not curr["clauses"] and nxt["clauses"]:
                     curr["clauses"] = list(nxt["clauses"])
                     curr["articles"] = list(nxt["articles"])
+                    cap_tren_sau_dau_phay(i, nxt, co_khoan=len(nxt["clauses"]) == 1)
                 elif curr["clauses"]:
                     curr["articles"] = list(nxt["articles"])
+                    if len(nxt["articles"]) == 1:
+                        cap_tren_sau_dau_phay(i, nxt, co_khoan=False)
             # Điểm đứng trước điểm cùng khoản: "điểm a và điểm b khoản 1 Điều này", "điểm a, điểm b khoản này"
             elif curr["points"] and not curr["clauses"] and not curr["articles"] and not curr["is_rel_art"]:
                 if nxt["is_rel_cl"] and nxt["points"]:
@@ -968,6 +986,9 @@ class CitationEngine:
                 elif nxt["clauses"]:
                     curr["clauses"] = list(nxt["clauses"])
                     curr["is_rel_art"] = nxt["is_rel_art"]
+                    cap_tren_sau_dau_phay(i, nxt, co_khoan=len(nxt["clauses"]) == 1)
+
+        chunk_results = [cr for j, cr in enumerate(chunk_results) if j not in bo_manh]
 
         res: list[dict[str, Any]] = []
         for cr in chunk_results:

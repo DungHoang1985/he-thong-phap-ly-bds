@@ -97,6 +97,43 @@ class TestDayDiemTruocKhoan:
         assert muc == [{"clause": "2", "point": p} for p in ("a", "b")]
 
 
+class TestCapCoDauPhay:
+    """Kiểu viết có dấu phẩy giữa các cấp («Điểm g, khoản 2, Điều 92»; Thông tư 03/2021, 25/2023, 55/2026): một chỗ được
+    dẫn, không sinh thêm đích ở nút cha (B4 lượt 4, 05/12/2026: dòng 51, 52 trỏ khoản 3, Điều 92 thay cho điểm). Chỉ gộp
+    mảnh thiếu cấp trên với mảnh liền sau chỉ có cấp trên, cách nhau đúng một dấu phẩy; mục ngang hàng giữ nguyên."""
+
+    def test_diem_khoan_dieu_co_dau_phay(self, engine):
+        assert engine.parse_items("Điểm g, khoản 2, Điều 92") == [{"article": "92", "clause": "2", "point": "g"}]
+        assert engine.parse_items("điểm a, khoản 3, Điều 101") == [{"article": "101", "clause": "3", "point": "a"}]
+
+    def test_khoan_dieu_co_dau_phay(self, engine):
+        assert engine.parse_items("khoản 2, Điều 72") == [{"article": "72", "clause": "2"}]
+
+    def test_nhieu_diem_khoan_dieu_co_dau_phay(self, engine):
+        assert engine.parse_items("điểm a, b khoản 1, Điều 3") == [
+            {"article": "3", "clause": "1", "point": p} for p in ("a", "b")]
+
+    def test_ngang_hang_giu_nguyen(self, engine):
+        # GOLD-GD1-055, GOLD-NV-022: dấu phẩy nối hai mục cùng cấp — không gộp
+        assert engine.parse_items("điểm a khoản 2, khoản 3 Điều 9") == [
+            {"article": "9", "clause": "2", "point": "a"}, {"article": "9", "clause": "3"}]
+        assert engine.parse_items("khoản 4, khoản 5 Điều 8") == [
+            {"article": "8", "clause": "4"}, {"article": "8", "clause": "5"}]
+        assert engine.parse_items("điểm a, điểm b khoản 2 Điều 17") == [
+            {"article": "17", "clause": "2", "point": p} for p in ("a", "b")]
+        assert engine.parse_items("Điều 5, khoản 2 Điều 6") == [{"article": "5"}, {"article": "6", "clause": "2"}]
+
+    def test_noi_bang_va_khong_gop(self, engine):
+        # «và» nối hai mục: khoản 1 vẫn là một đích riêng (hành vi cũ giữ nguyên)
+        assert engine.parse_items("điểm a, khoản 1 và khoản 2 Điều 3") == [
+            {"article": "3", "clause": "1", "point": "a"}, {"article": "3", "clause": "2"}]
+
+    def test_ca_that_mot_dich(self, engine):
+        c = _mot(engine, "(Điểm g, khoản 2, Điều 92 Nghị định số 31/2021/NĐ-CP)", "TT03-2021-BKHDT::TRL",
+                 "Điểm g, khoản 2, Điều 92 Nghị định số 31/2021/NĐ-CP")
+        assert (c["status"], c["targets"]) == ("VALIDATED", ["ND31-2021-CP::D92::K2::P-g"])
+
+
 class TestDieuSuaDoiVanBanKhac:
     NODE = "L146-2025-QH15::D1::K4"
 
