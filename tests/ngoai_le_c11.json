@@ -486,6 +486,18 @@
    "tep": "tests/test_adversarial_m8.js",
    "loai": "doi-cau-kiem-tra",
    "chi_tiet": "assert.strictEqual(scrollBlock, 'center', 'scrollIntoView block must be \"center\"');"
+  },
+  {
+   "ngoai_le": "E-P080-01",
+   "tep": "tests/test_doi_ma.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert len(dong) == 181 and len(ca) == 181 + len(nv)"
+  },
+  {
+   "ngoai_le": "E-P080-01",
+   "tep": "tests/test_doi_ma.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert {x[\"id\"] for x in dong} == {c[\"id\"] for c in ca} - {e[\"id\"] for e in nv}"
   }
  ]
 }
