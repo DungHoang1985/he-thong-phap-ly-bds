@@ -74,6 +74,9 @@
   let INDEX_DOCS = [];
   let isIndexed = false;
   let DIEM_CONG = {};   // doc_id -> điểm cộng thứ tự ưu tiên (xem initIndex)
+  // Thứ hạng của doc theo location.localeCompare, tính một lần lúc dựng chỉ mục: so hai số
+  // cho đúng thứ tự như localeCompare mà không gọi localeCompare ở mỗi lần so khi sắp xếp.
+  let LOC_RANK = new Map();
 
   // Word index over the normalised texts, built once by initIndex():
   //   VOCAB_WORDS[id]    — each distinct whitespace-separated word of all texts;
@@ -86,8 +89,14 @@
   let VOCAB_START = [];
   let VOCAB_TEXT = '';
   let VOCAB_POSTINGS = [];
+  // Counts of a token over every text depend only on the token and the index: keep the last
+  // COUNT_CACHE_MAX of them so a token met again (typing, repeated words across queries) is
+  // not rescanned. Cached arrays are only read by searchIndex, never written.
+  const COUNT_CACHE_MAX = 256;
+  let COUNT_CACHE = new Map();
 
   function buildWordIndex() {
+    COUNT_CACHE = new Map();
     const wordId = new Map();
     VOCAB_WORDS = [];
     VOCAB_POSTINGS = [];
@@ -132,6 +141,15 @@
   // Number of non-overlapping occurrences of `tok` (no whitespace) in each document text,
   // as the left-to-right scan `text.indexOf(tok, previous + tok.length)` would count them.
   function countInTexts(tok) {
+    const cached = COUNT_CACHE.get(tok);
+    if (cached !== undefined) return cached;
+    const counts = scanCounts(tok);
+    if (COUNT_CACHE.size >= COUNT_CACHE_MAX) COUNT_CACHE.delete(COUNT_CACHE.keys().next().value);
+    COUNT_CACHE.set(tok, counts);
+    return counts;
+  }
+
+  function scanCounts(tok) {
     const counts = new Int32Array(INDEX_DOCS.length);
     let pos = VOCAB_TEXT.indexOf(tok);
     while (pos !== -1) {
@@ -184,6 +202,12 @@
     const bang = (window.__SEARCH_INDEX__ && window.__SEARCH_INDEX__.van_ban) || [];
     bang.forEach(v => { if (v && v.doc_id && v.diem_cong > 0) DIEM_CONG[v.doc_id] = v.diem_cong; });
     buildWordIndex();
+    LOC_RANK = new Map();
+    const theoViTri = INDEX_DOCS.slice().sort((a, b) => a.location.localeCompare(b.location));
+    for (let k = 0, hang = 0; k < theoViTri.length; k++) {
+      if (k > 0 && theoViTri[k - 1].location.localeCompare(theoViTri[k].location) !== 0) hang = k;
+      LOC_RANK.set(theoViTri[k], hang);
+    }
     if (INDEX_DOCS.length > 0) {
       isIndexed = true;
     }
@@ -226,10 +250,10 @@
     // Occurrence count of each distinct token in every document text (word index lookup).
     const textCounts = uniqTokens.map(countInTexts);
     const scored = [];
+    const canPhrase = [];  // canPhrase[k]: scored[k] may still get the Tier 4 phrase bonus
     for (let i = 0; i < INDEX_DOCS.length; i++) {
       const doc = INDEX_DOCS[i];
       const normTitle = doc.norm_title;
-      const normText = doc.norm_text;
       let score = 0;
 
       // Legal Document Hierarchy Precedence Boost:
@@ -250,9 +274,9 @@
         if (!isTargetMatch) continue;
       }
 
-      // Tier 2: Title exact phrase match (+3,000)
-      if (normTitle.includes(qNorm)) {
-        score += 3000 + docBoost;
+      let textMatches = 0;
+      for (let j = 0; j < nUniq; j++) {
+        if (textCounts[j][i] > 0) textMatches += tokenWeight[j];
       }
 
       // Tier 3: Title token coverage (+1,500)
@@ -260,24 +284,23 @@
       for (let j = 0; j < nUniq; j++) {
         if (normTitle.includes(uniqTokens[j])) titleMatches += tokenWeight[j];
       }
+      // A keyword query only returns documents whose title or text contains every token
+      // (checked before the phrase tiers: a dropped document needs no phrase scan).
+      if (!targetDieu && titleMatches !== nTokens && textMatches !== nTokens) continue;
       if (titleMatches === nTokens) {
         score += 1500;
       } else {
         score += titleMatches * 200;
       }
 
-      let textMatches = 0;
-      for (let j = 0; j < nUniq; j++) {
-        if (textCounts[j][i] > 0) textMatches += tokenWeight[j];
+      // Tier 2: Title exact phrase match (+3,000). Every token is a substring of the phrase,
+      // so the phrase can only occur in a title that contains every token.
+      if (titleMatches === nTokens && normTitle.includes(qNorm)) {
+        score += 3000 + docBoost;
       }
-      // A keyword query only returns documents whose title or text contains every token.
-      if (!targetDieu && titleMatches !== nTokens && textMatches !== nTokens) continue;
 
-      // Tier 4: Text exact phrase match (+200). Every token is a substring of the phrase,
-      // so the phrase can only occur in a text that contains every token.
-      if (textMatches === nTokens && normText.includes(qNorm)) {
-        score += 200;
-      }
+      // Tier 4: Text exact phrase match (+200) is added after the loop (see below). Every token
+      // is a substring of the phrase, so the phrase can only occur in a text with every token.
 
       // Tier 5: Text token coverage (+100)
       if (textMatches === nTokens) {
@@ -292,12 +315,30 @@
       }
 
       const matchedAll = (titleMatches === nTokens) || (textMatches === nTokens);
+      // The phrase bonus never decides admission: an article match already scores >= 5000 and a
+      // document matching every token already scores >= 100 (Tier 5) or 1500 (Tier 3).
       if (targetDieu) {
         if (isTargetMatch && score >= 5000) {
           scored.push({ score, doc });
+          canPhrase.push(textMatches === nTokens);
         }
       } else if (!targetDieu && matchedAll && score > 50) {
         scored.push({ score, doc });
+        canPhrase.push(textMatches === nTokens);
+      }
+    }
+
+    // Tier 4 (+200), scanning the text only where it can change the first `limit` results.
+    // cut = the limit-th best score before the bonus; the bonus only raises scores, so at least
+    // `limit` results end at >= cut, and a result with score + 200 < cut stays below all of them.
+    let cut = -Infinity;
+    if (scored.length > limit) {
+      const s = scored.map(r => r.score).sort((a, b) => b - a);
+      cut = s[limit - 1];
+    }
+    for (let k = 0; k < scored.length; k++) {
+      if (canPhrase[k] && scored[k].score + 200 >= cut && scored[k].doc.norm_text.includes(qNorm)) {
+        scored[k].score += 200;
       }
     }
 
@@ -307,7 +348,7 @@
       const rA = DIEM_CONG[a.doc.doc_id] || 0;
       const rB = DIEM_CONG[b.doc.doc_id] || 0;
       if (rB !== rA) return rB - rA;
-      return a.doc.location.localeCompare(b.doc.location);
+      return LOC_RANK.get(a.doc) - LOC_RANK.get(b.doc);
     });
 
     return scored.slice(0, limit);
