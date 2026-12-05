@@ -329,6 +329,47 @@ def tra_nhieu(cac_ma: list[str], ngay: str | date, cay: CayNut, hang: list[dict[
     return ra
 
 
+# ------------------------------------------------------------------ bảng căn cứ (C2, 05/12/2026)
+
+COT_BANG_CAN_CU = ("Mã nút", "Văn bản", "Tiêu đề", "Tình trạng văn bản", "Tình trạng nút", "Sửa đổi đã hiệu lực",
+                   "Sửa đổi chưa hiệu lực", "Hiệu lực riêng", "Nhắc kiểm tra", "Vai trò")
+
+
+def _o(s: Any) -> str:
+    """Một ô bảng Markdown: một dòng, không có dấu | trần."""
+    return " ".join(str(s or "").split()).replace("|", "\\|")
+
+
+def bang_can_cu(ket_qua: list[dict[str, Any]], cay: CayNut, cac_the: dict[str, dict[str, Any]]) -> str:
+    """Bảng căn cứ (học từ bảng SOT của một kỹ năng tư vấn bên ngoài; AI kiểm toán chọn 05/12/2026): mỗi mã nút một
+    dòng do máy điền từ kết quả `tra_nhieu` — tình trạng tại ngày, sửa đổi đã/chưa hiệu lực, hiệu lực riêng, nhắc kiểm
+    tra; KHÔNG trích chữ (đọc nguyên văn bằng tra_cuu kèm chữ); cột «Vai trò» để trống cho người hoặc AI điền."""
+    dong = ["| " + " | ".join(COT_BANG_CAN_CU) + " |", "|" + "---|" * len(COT_BANG_CAN_CU)]
+    for r in ket_qua:
+        ma = r.get("nut", "")
+        if "loi" in r:
+            o = [ma, "", "", "", f"LỖI: {r['loi']}", "", "", "", "", ""]
+        else:
+            did = doc_id_cua(ma)
+            so_hieu = (cac_the.get(did) or {}).get("so_hieu")
+            tieu_de = next((str(cay.nut[m].get("title")) for m in [ma, *cay.to_tien(ma)]
+                            if m in cay.nut and cay.nut[m].get("title")), "") if r.get("co_nut") else ""
+            nut = r.get("tinh_trang_nut", CHUA_DU) if r.get("co_nut") else f"{CHUA_DU} — {r.get('ly_do', '')}"
+
+            def hang(co: bool) -> str:
+                return "; ".join(f"{h['hanh_dong']} {h['nut']}" + (f" bởi {h['nut_moi']}" if h["nut_moi"] else "")
+                                 + f" từ {h['ngay_hieu_luc']}" for h in r.get("chi_tiet_hang") or []
+                                 if h["co_hieu_luc"] is co)
+            rieng = "; ".join(f"{d['nut']} ({d['quan_he']}): " + (f"từ {d['ngay_hieu_luc']}" if d["ngay_hieu_luc"]
+                                                                   else f"chờ sự kiện: {d['dieu_kien']}")
+                              + (f", hết {d['ngay_het_hieu_luc']}" if d["ngay_het_hieu_luc"] else "")
+                              + f" — căn cứ {d['can_cu']}" for d in r.get("hieu_luc_rieng") or [])
+            o = [ma, f"{did} ({so_hieu})" if so_hieu else did, tieu_de, r.get("tinh_trang_van_ban", ""), nut,
+                 hang(True), hang(False), rieng, "; ".join(r.get("nhac_kiem_tra") or []), ""]
+        dong.append("| " + " | ".join(_o(x) for x in o) + " |")
+    return "\n".join(dong)
+
+
 # ------------------------------------------------------------------ ca "tại ngày X" khóa băm (B3)
 
 def so_dap_an(dap_an: dict[str, Any], may: dict[str, Any],
@@ -422,6 +463,8 @@ def main() -> int:
     ap.add_argument("ma_nut", nargs="*", help="một hoặc nhiều mã nút; nhiều mã thì in một danh sách JSON")
     ap.add_argument("--tai-ngay", help="ngày X, dạng YYYY-MM-DD")
     ap.add_argument("--chu", action="store_true", help="kèm chữ nguyên văn và chữ các nút sửa (bản ghép, không lưu)")
+    ap.add_argument("--bang", action="store_true",
+                    help="in bảng căn cứ (Markdown, mỗi mã một dòng, không có chữ; cột Vai trò để trống)")
     ap.add_argument("--hom-nay", help="ngày dùng để nhắc ngay_kiem_tra (mặc định hôm nay)")
     ap.add_argument("--kiem-ca")
     ap.add_argument("--khoa")
@@ -448,6 +491,10 @@ def main() -> int:
         if not (a.ma_nut and a.tai_ngay):
             ap.error("cần mã nút và --tai-ngay, hoặc --kiem-ca và --khoa")
         hom_nay = date.fromisoformat(a.hom_nay) if a.hom_nay else None
+        if a.bang:
+            kq = tra_nhieu(a.ma_nut, a.tai_ngay, cay, hang, cac_the, hom_nay, False, rieng)
+            print(bang_can_cu(kq, cay, cac_the))
+            return 2 if any("loi" in r for r in kq) else 0
         if len(a.ma_nut) == 1:  # một mã: đầu ra như trước nay (một đối tượng; lỗi ra đầu ra lỗi, mã thoát 2)
             print(json.dumps(tai_ngay(a.ma_nut[0], a.tai_ngay, cay, hang, cac_the, hom_nay, a.chu, rieng),
                              ensure_ascii=False, indent=2))

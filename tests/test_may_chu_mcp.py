@@ -385,6 +385,22 @@ def test_tra_cuu_dau_vao_sai_la_loi_cong_cu_noi_ro(may, doi_so, trong_loi):
     assert trong_loi in loi(goi(may, "tra_cuu", tai_ngay=NGAY, **doi_so))
 
 
+def test_tra_cuu_dang_bang_dung_bang_can_cu_cua_goi_ham(may, kho):
+    """C2 (05/12/2026): dang="bang" trả đúng bảng của tra_cuu.bang_can_cu, không có chữ, cột Vai trò trống."""
+    ma = [f"{A}::D2::K1", f"{A}::D99", "sai::D1"]
+    kq = chinh(goi(may, "tra_cuu", ma_nut=ma, tai_ngay="2027-03-01", dang="bang"))
+    bang = tra_cuu.bang_can_cu(tra_cuu.tra_nhieu(ma, "2027-03-01", kho.cay, kho.hang, kho.cac_the, HOM_NAY, False,
+                                                 kho.rieng), kho.cay, kho.cac_the)
+    assert kq.endswith(bang) and kq.startswith("Bảng căn cứ tại ngày 2027-03-01")
+    assert "1. Bộ cấp giấy" not in kq and len(kq.split("\n")) == 1 + 2 + 3
+
+
+@pytest.mark.parametrize("doi_so,trong_loi", [
+    ({"dang": "chu"}, '`dang` chỉ nhận "json"'), ({"dang": "bang", "trang": 1}, "không dùng với dang")])
+def test_tra_cuu_dang_sai_la_loi(may, doi_so, trong_loi):
+    assert trong_loi in loi(goi(may, "tra_cuu", ma_nut=[f"{A}::D1"], tai_ngay=NGAY, **doi_so))
+
+
 def test_nut_dai_hon_tran_khong_bi_cat_ngam_va_doc_du_bang_trang(may, kho, monkeypatch):
     monkeypatch.setattr(mc, "TRAN_CHU", 700)
     day_du = kho.cay.chu(f"{A}::D3")

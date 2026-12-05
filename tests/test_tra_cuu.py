@@ -302,3 +302,40 @@ def test_dot_bien_thieu_truong_dap_an(cay, tmp_path):
     del d["ca"][0]["dap_an"]["sua_doi_chua_hieu_luc"]
     bc = kiem(cay, *ghi_va_khoa(tmp_path, d))
     assert not bc["dat"] and bc["ca"][0]["thieu_truong"] == ["sua_doi_chua_hieu_luc"]
+
+
+# ------------------------------------------------------------------ bảng căn cứ (C2, 05/12/2026)
+
+def bang(cay, cac_ma, ngay="2026-03-01"):
+    kq = tc.tra_nhieu(cac_ma, ngay, cay, HANG, cac_the(), hom_nay=date(2026, 11, 3))
+    return tc.bang_can_cu(kq, cay, cac_the()).split("\n")
+
+
+def o(dong):
+    return [x.strip() for x in dong.strip("|").split(" | ")]
+
+
+def test_bang_can_cu_moi_ma_mot_dong_du_cot_vai_tro_trong(cay):
+    d = bang(cay, [f"{A}::D1::K2", f"{A}::D2", f"{A}::D9", "sai"])
+    assert len(d) == 2 + 4 and o(d[0]) == list(tc.COT_BANG_CAN_CU)
+    k2, d2, d9, sai = (o(x) for x in d[2:])
+    assert all(len(x) == len(tc.COT_BANG_CAN_CU) for x in (k2, d2, d9, sai))
+    assert k2[0] == f"{A}::D1::K2" and k2[1] == f"{A} (1/2024/QH15)" and k2[4] == "đã sửa đổi"
+    assert k2[5] == f"sửa đổi {A}::D1::K2 bởi {B}::D1::K1 từ 2025-07-01" and k2[6] == "" and k2[-1] == ""
+    assert d2[5] == f"bổ sung {A}::D2 bởi {B}::D1::K1 từ 2026-01-01" and d2[6] == ""
+    assert d9[4].startswith(tc.CHUA_DU) and "không có trong kho ngữ liệu" in d9[4]
+    assert sai[4].startswith("LỖI:")
+
+
+def test_dot_bien_ngay_tra_truoc_hang_thi_sua_doi_sang_cot_chua_hieu_luc(cay):
+    k2 = o(bang(cay, [f"{A}::D1::K2"], "2025-01-01")[2])
+    assert k2[4] == "nguyên văn" and k2[5] == "" and k2[6].startswith(f"sửa đổi {A}::D1::K2")
+
+
+def test_bang_can_cu_khong_trich_chu_va_khong_vo_bang_khi_o_co_dau_gach(cay):
+    d = bang(cay, [f"{A}::D1::K1::P-a"])
+    assert "Điểm a" not in "\n".join(d)  # không trích chữ của nút
+    h = dict(HANG[1], ghi_chu="x")
+    kq = tc.tra_nhieu([f"{A}::D1::K1::P-a"], "2026-03-01", cay, [h], cac_the(), hom_nay=date(2026, 11, 3))
+    kq[0]["nhac_kiem_tra"] = ["a | b"]
+    assert len(o(tc.bang_can_cu(kq, cay, cac_the()).split("\n")[2])) == len(tc.COT_BANG_CAN_CU)

@@ -440,7 +440,7 @@ def _json(ngay: date, ket_qua: list[dict[str, Any]]) -> str:
 
 def cong_cu_tra_cuu(kho: Any, doi_so: dict[str, Any], hom_nay: date | None = None) -> str:
     """Kết quả chính của công cụ tra_cuu: JSON {"ngay", "ket_qua": [kết quả `tra_cuu.tai_ngay` của từng mã]}."""
-    _chi_khoa(doi_so, ("ma_nut", "tai_ngay", "kem_chu", "trang"))
+    _chi_khoa(doi_so, ("ma_nut", "tai_ngay", "kem_chu", "trang", "dang"))
     # cắt khoảng trắng hai đầu mã (K5, P5): «…::D252 » không được trông như một Điều không có trong kho
     ma = list(dict.fromkeys(m.strip() for m in _danh_sach(
         doi_so, "ma_nut", TRAN_MA_NUT, '["L31-2024-QH15::D252", "L31-2024-QH15::D79::K1"]')))
@@ -451,9 +451,22 @@ def cong_cu_tra_cuu(kho: Any, doi_so: dict[str, Any], hom_nay: date | None = Non
     trang = _so_nguyen(doi_so, "trang", None, 10 ** 6)
     if trang is not None and (len(ma) != 1 or not kem_chu):
         raise LoiCongCu("`trang` chỉ dùng khi tra đúng một mã nút và có kèm chữ.")
+    dang = doi_so.get("dang", "json")
+    if dang not in ("json", "bang"):
+        raise LoiCongCu('`dang` chỉ nhận "json" (mặc định) hoặc "bang".')
+    if dang == "bang" and trang is not None:
+        raise LoiCongCu('`trang` không dùng với dang="bang" (bảng không có chữ).')
     if kho.hang is None or kho.cac_the is None:
         raise LoiCongCu(f"Không tra được tình trạng hiệu lực vì thư viện (thẻ văn bản, bảng sửa đổi) không nạp được: "
                         f"{kho.loi_hieu_luc}. {KHONG_PHAI_KHONG_TIM_THAY}")
+    if dang == "bang":  # C2: bảng căn cứ, không có chữ nên không cần trần chữ
+        bang = (f"Bảng căn cứ tại ngày {ngay.isoformat()} (máy điền; không có chữ — đọc nguyên văn bằng tra_cuu "
+                f"kèm chữ trước khi kết luận; cột «Vai trò» để trống):\n"
+                + tra_cuu.bang_can_cu(tra_cuu.tra_nhieu(ma, ngay, kho.cay, kho.hang, kho.cac_the, hom_nay, False,
+                                                        kho.rieng), kho.cay, kho.cac_the))
+        if len(bang) > TRAN_TONG:
+            raise LoiCongCu(f"Bảng dài {len(bang)} ký tự, quá trần {TRAN_TONG} của một lượt — chia danh sách mã nút.")
+        return bang
     ket_qua = tra_cuu.tra_nhieu(ma, ngay, kho.cay, kho.hang, kho.cac_the, hom_nay, kem_chu, kho.rieng)
     if trang is not None:
         if "loi" in ket_qua[0]:
@@ -502,6 +515,7 @@ MO_TA_TRA_CUU = (
     "L31-2024-QH15::D79::K1, ND96-2026-CP::D5::K2::P-a (lấy mã từ kết quả tim_dieu); tối đa 30 mã.\n"
     "- `tai_ngay` bắt buộc (YYYY-MM-DD).\n"
     "- `kem_chu` (mặc định true): kèm nguyên văn và chữ của các nút sửa đổi đã có hiệu lực (bản ghép khi tra).\n"
+    "- `dang`: \"json\" (mặc định) hoặc \"bang\" — bảng căn cứ mỗi mã một dòng, không có chữ, cột «Vai trò» trống.\n"
     "Mỗi mã trả: co_nut, tinh_trang_van_ban, tinh_trang_nut (nguyên văn · đã sửa đổi · sửa một phần · đã bãi bỏ · có "
     "sửa đổi liên quan · văn bản chưa/hết hiệu lực · điều khoản chưa/hết hiệu lực theo ngày riêng · CHƯA ĐỦ CƠ SỞ), "
     "các hàng sửa đổi đã và chưa có hiệu lực, hiệu lực riêng của điều, khoản (`hieu_luc_rieng`), nhắc kiểm "
@@ -555,6 +569,8 @@ CONG_CU: dict[str, dict[str, Any]] = {
                     "kem_chu": {"type": "boolean", "description": "Kèm nguyên văn và chữ nút sửa (mặc định true)."},
                     "trang": {"type": "integer", "minimum": 1,
                               "description": "Trang nguyên văn của MỘT nút dài (khi kết quả có nguyen_van_bi_luoc)."},
+                    "dang": {"type": "string", "enum": ["json", "bang"],
+                             "description": 'Dạng kết quả: "json" (mặc định) hoặc "bang" (bảng căn cứ, không có chữ).'},
                 },
                 "required": ["ma_nut", "tai_ngay"], "additionalProperties": False},
         },
