@@ -80,6 +80,16 @@ LY_DO_TRUNG_CHU = "trùng chữ"
 LY_DO_VUOT_TRAN = "trùng chữ — điểm thuộc nhóm đầu, thêm ngoài trần mỗi văn bản"
 LY_DO_DAU_VAN_BAN = "trùng chữ — Điều đứng đầu của văn bản này"
 LY_DO_HIEU_LUC = "Điều hiệu lực thi hành của văn bản nêu trong câu hỏi"
+# C4 (học từ kỹ năng tư vấn bên ngoài, AI kiểm toán chọn 05/12/2026): văn bản nêu tên đã hết hiệu lực tại ngày tra và
+# có văn bản thay thế (registry superseded_by) trong kho ngữ liệu, đã có hiệu lực tại ngày tra → thêm ngoài danh sách
+# chính tối đa SO_DIEU_CHUYEN_TIEP Điều chuyển tiếp của văn bản thay thế, kèm một dòng cảnh báo nêu đủ mã các Điều đó.
+LY_DO_CHUYEN_TIEP = "Điều chuyển tiếp của văn bản thay thế văn bản nêu trong câu hỏi (văn bản đó hết hiệu lực tại ngày tra)"
+SO_DIEU_CHUYEN_TIEP = 2
+TINH_TRANG_DA_CO_HIEU_LUC = ("còn hiệu lực", "hết hiệu lực một phần")
+# Nhận diện Điều chuyển tiếp: tiêu đề Điều, hoặc tiêu đề Chương/Mục chứa nó có «chuyển tiếp» (tiêu đề Điều cũng xét
+# «… trước ngày … có hiệu lực/thi hành», «khi … này có hiệu lực»). Đo 05/12/2026: NĐ 96/2026 11 Điều (Chương «Quy định
+# chuyển tiếp»), Luật 58/2024 Điều 103, Luật 143/2025 Điều 52.
+_RE_TIEU_DE_CHUYEN_TIEP = re.compile(r"chuyển tiếp|trước ngày .*(?:có hiệu lực|thi hành)|khi .* này có hiệu lực")
 CHUA_DU = tra_cuu.CHUA_DU
 
 # Bỏ dấu kiểu cũ ("hoà", "thuỷ") về kiểu mới ở cuối âm tiết; áp cho cả văn bản và câu hỏi nên luôn nhất quán.
@@ -208,6 +218,7 @@ class KhoTim:
         self.bo_thong_ke = frozenset(d for d, t in (cac_the or {}).items() if (t or {}).get("ngay_het_hieu_luc"))
         self._het: dict[tuple[str, date, date | None], bool] = {}
         self.chi_muc = ChiMuc({m: cay.chu(m) for m in self.don_vi}, self.tieu_de, self.bo_thong_ke)
+        self.chuyen_tiep = self._dieu_chuyen_tiep()
         self.tu_thong_dung = [(chuan(r["thong_dung"]), [chuan(t) for t in r["thuat_ngu"]]) for r in tu_thong_dung]
         self._bang_ten()
         self._do_thi(dan_chieu)
@@ -383,6 +394,7 @@ class KhoTim:
             chon.append((m, d, LY_DO_TRUNG_CHU))
             dem[did] += 1
         chon += self._them_ngoai_danh_sach(xep, {c[0] for c in chon}, so, tran_cung, vb_nhan)
+        chon += self._them_chuyen_tiep(nhan, diem, ngay, hom_nay, {c[0] for c in chon}, canh_bao)
 
         tu_thieu = sorted({t for t in tu if t not in TU_DUNG and not t.isdigit() and not self.chi_muc.co_tu(t)})
         if tu_thieu:
@@ -446,6 +458,58 @@ class KhoTim:
             m = self._dieu_hieu_luc(did)
             if m:
                 ghi(m, None, LY_DO_HIEU_LUC)
+        return them
+
+    def _dieu_chuyen_tiep(self) -> dict[str, list[str]]:
+        """doc_id → Điều chuyển tiếp theo thứ tự trong văn bản (_RE_TIEU_DE_CHUYEN_TIEP). Điều hiệu lực thi hành nằm trong
+        Chương «… chuyển tiếp» mà tiêu đề Điều không có chữ đó thì không tính."""
+        ra: dict[str, list[str]] = {}
+        for m, n in self.cay.nut.items():
+            if n.get("type") != "ARTICLE":
+                continue
+            did = tra_cuu.doc_id_cua(m)
+            t = chuan(str(n.get("title") or ""))
+            if _RE_TIEU_DE_CHUYEN_TIEP.search(t):
+                ra.setdefault(did, []).append(m)
+            elif m != self._dieu_hieu_luc(did) and any(
+                    "chuyển tiếp" in chuan(str(self.cay.nut[a].get("title") or "")) for a in self.cay.to_tien(m)):
+                ra.setdefault(did, []).append(m)
+        return ra
+
+    def _thay_the(self, did: str) -> list[str]:
+        """Văn bản thay thế `did` (registry superseded_by) có trong kho ngữ liệu."""
+        s = (self.van_ban.get(did) or {}).get("superseded_by") or []
+        return [x for x in ([s] if isinstance(s, str) else s) if self.trong_kho(x)]
+
+    def _them_chuyen_tiep(self, nhan: list[dict[str, Any]], diem: dict[str, float], ngay: date, hom_nay: date | None,
+                          da_chon: set[str], canh_bao: list[str]) -> list[tuple[str, float | None, str]]:
+        """C4: văn bản nêu tên (kể cả chỉ có trong danh mục) hết hiệu lực tại ngày tra, văn bản thay thế trong kho ngữ
+        liệu đã có hiệu lực → Điều chuyển tiếp của văn bản thay thế: chọn tối đa SO_DIEU_CHUYEN_TIEP Điều theo điểm của
+        câu hỏi rồi theo thứ tự trong văn bản; chỉ thêm, không bỏ Điều nào; cảnh báo nêu đủ mã."""
+        them: list[tuple[str, float | None, str]] = []
+        co = set(da_chon)
+        if self.hang is None or self.cac_the is None:
+            return them
+        for x in nhan:
+            did = x["doc_id"]
+            if self._tinh_trang(f"{did}::", ngay, hom_nay)["tinh_trang_van_ban"] != TINH_TRANG_HET:
+                continue
+            for moi in self._thay_the(did):
+                if self._tinh_trang(f"{moi}::", ngay, hom_nay)["tinh_trang_van_ban"] not in TINH_TRANG_DA_CO_HIEU_LUC:
+                    continue
+                ds = self.chuyen_tiep.get(moi) or []
+                if ds:
+                    canh_bao.append(f"{x['nhan']} hết hiệu lực tại ngày tra, được thay thế bởi {self.nhan_vb(moi)} — "
+                                    f"đọc quy định chuyển tiếp ({', '.join(ds)}) trước khi áp dụng văn bản cũ.")
+                else:
+                    canh_bao.append(f"{x['nhan']} hết hiệu lực tại ngày tra, được thay thế bởi {self.nhan_vb(moi)} — "
+                                    "không nhận ra Điều chuyển tiếp riêng; đọc Điều hiệu lực thi hành của văn bản "
+                                    "thay thế trước khi áp dụng văn bản cũ.")
+                thu_tu = {m: i for i, m in enumerate(ds)}
+                for m in sorted(ds, key=lambda m: (-diem.get(m, 0.0), thu_tu[m]))[:SO_DIEU_CHUYEN_TIEP]:
+                    if m not in co:
+                        co.add(m)
+                        them.append((m, None, LY_DO_CHUYEN_TIEP))
         return them
 
     def _dieu_chi_dinh(self, con_lai: str, nhan: list[dict[str, Any]], canh_bao: list[str]) -> tuple[list[str], str]:
@@ -672,17 +736,19 @@ def xuat_chi_muc(kho: KhoTim, bang: dict[str, Any], trang: dict[str, str]) -> di
         van_ban.append({"doc_id": did, "nhan": kho.nhan_vb(did), "trong_kho": kho.trong_kho(did),
                         "so_bo_0": re.sub(r"^0+(?=\d)", "", str(d.get("number") or "")),
                         "dieu_hieu_luc": kho._dieu_hieu_luc(did), "huong_dan": list(d.get("guided_by") or []),
+                        "thay_the": kho._thay_the(did), "chuyen_tiep": kho.chuyen_tiep.get(did, []),
                         "trang": trang.get(did, "")})
     goc = {
         "phien_ban": PHIEN_BAN_CHI_MUC,
         "hang_so": {"K1": K1, "B": B, "HE_SO_TIEU_DE": HE_SO_TIEU_DE, "HE_SO_VAN_BAN_NHAN_RA": HE_SO_VAN_BAN_NHAN_RA,
                     "SO_KET_QUA": SO_KET_QUA, "TOI_DA_MOI_VAN_BAN": TOI_DA_MOI_VAN_BAN,
                     "SO_VAN_BAN_BAO_DAM": SO_VAN_BAN_BAO_DAM, "TY_LE_BAO_DAM": TY_LE_BAO_DAM,
-                    "HE_SO_HET_HIEU_LUC": HE_SO_HET_HIEU_LUC},
+                    "HE_SO_HET_HIEU_LUC": HE_SO_HET_HIEU_LUC, "SO_DIEU_CHUYEN_TIEP": SO_DIEU_CHUYEN_TIEP},
         "tinh_trang_het": TINH_TRANG_HET,
+        "tinh_trang_da_co_hieu_luc": list(TINH_TRANG_DA_CO_HIEU_LUC),
         "bo_thong_ke": sorted(kho.bo_thong_ke),
         "ly_do": {"CHI_DINH": LY_DO_CHI_DINH, "TRUNG_CHU": LY_DO_TRUNG_CHU, "VUOT_TRAN": LY_DO_VUOT_TRAN,
-                  "DAU_VAN_BAN": LY_DO_DAU_VAN_BAN, "HIEU_LUC": LY_DO_HIEU_LUC},
+                  "DAU_VAN_BAN": LY_DO_DAU_VAN_BAN, "HIEU_LUC": LY_DO_HIEU_LUC, "CHUYEN_TIEP": LY_DO_CHUYEN_TIEP},
         "chua_du": CHUA_DU,
         "tu_dung": sorted(TU_DUNG),
         "dau_cu": _DAU_CU,

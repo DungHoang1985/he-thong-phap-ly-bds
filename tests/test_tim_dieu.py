@@ -819,3 +819,97 @@ def test_bo_thong_ke_lay_tu_the_ngay_het_hieu_luc(tmp_path):
     k = kho_cu_moi(tmp_path)
     assert k.bo_thong_ke == {CU}
     assert k.chi_muc.n == len(k.don_vi) - 31
+
+
+# ------------------------------------------------------------------ C4: Điều chuyển tiếp của văn bản thay thế (05/12/2026)
+
+R = "L7-2026-QH15"
+
+
+def kho_thay(tmp_path: Path, het_a: bool = True, r_hieu_luc: str = "2026-01-01", r_vb=None) -> td.KhoTim:
+    """A (Luật Rừng thiêng) bị R thay thế: R có Chương «Quy định chuyển tiếp» gồm D10, D11, D12 (D12 nói về cấp giấy)
+    và Điều hiệu lực thi hành D13 cũng nằm trong Chương đó; D9 tiêu đề «… trước ngày Luật này có hiệu lực»."""
+    cac_the = {d: the(d, s) for d, s in ((A, "1/2024/QH15"), (B, "2/2025/QH15"), (C, "3/2025/NĐ-CP"),
+                                          (CONG, "4/2024/QH15"), (R, "7/2026/QH15"))}
+    if het_a:
+        cac_the[A].update(tinh_trang="hết hiệu lực", ngay_het_hieu_luc="2026-01-01")
+    cac_the[R].update(ngay_hieu_luc=r_hieu_luc)
+    if r_vb is None:
+        r_vb = [
+            nut(f"{R}::D1", "ARTICLE", "Phạm vi điều chỉnh về rừng.", tieu_de="Điều 1. Phạm vi"),
+            nut(f"{R}::D9", "ARTICLE", "Hợp đồng ký trước ngày đó tiếp tục thực hiện.",
+                tieu_de="Điều 9. Hợp đồng ký trước ngày Luật này có hiệu lực thi hành"),
+            nut(f"{R}::C5", "CHAPTER", tieu_de="Chương V. QUY ĐỊNH CHUYỂN TIẾP VÀ HIỆU LỰC", con=[
+                nut(f"{R}::D10", "ARTICLE", "Hồ sơ đã nộp được giải quyết tiếp.", tieu_de="Điều 10. Hồ sơ đã nộp"),
+                nut(f"{R}::D11", "ARTICLE", "Dự án đang thực hiện tiếp tục.", tieu_de="Điều 11. Dự án đang thực hiện"),
+                nut(f"{R}::D12", "ARTICLE", "Cơ quan cấp giấy chứng nhận khai thác cấp lại giấy đã cấp.",
+                    tieu_de="Điều 12. Giấy đã cấp"),
+                nut(f"{R}::D13", "ARTICLE", "Luật này có hiệu lực từ ngày 01 tháng 01 năm 2026.",
+                    tieu_de="Điều 13. Hiệu lực thi hành")])]
+    k = kho_gia(tmp_path, cac_the=cac_the, them_vb={R: r_vb},
+                them_dm=[{"doc_id": R, "status": "IN_CORPUS", "title": "Luật Rừng thiêng mới", "number": "7/2026/QH15"}])
+    k.van_ban[A]["superseded_by"] = [R]
+    k.metadata[R] = {"dates": {"effective": {"value": r_hieu_luc, "evidence_node": f"{R}::D13"}}}
+    k.chuyen_tiep = k._dieu_chuyen_tiep()
+    return k
+
+
+def chuyen_tiep(kq):
+    return [r["ma"] for r in kq["ket_qua"] if r["ly_do_chon"] == td.LY_DO_CHUYEN_TIEP]
+
+
+def test_nhan_dien_dieu_chuyen_tiep_bo_dieu_hieu_luc(tmp_path):
+    assert kho_thay(tmp_path).chuyen_tiep[R] == [f"{R}::D9", f"{R}::D10", f"{R}::D11", f"{R}::D12"]
+
+
+def test_van_ban_neu_ten_het_hieu_luc_kem_dieu_chuyen_tiep_van_ban_thay_the(tmp_path):
+    kq = kho_thay(tmp_path).tim("Cơ quan cấp giấy theo Luật Rừng thiêng", NGAY)
+    # 2 Điều chọn: D12 (trùng chữ «cấp giấy», đã có ở danh sách chính nên không thêm lần nữa) rồi D9 (thứ tự văn bản)
+    assert chuyen_tiep(kq) == [f"{R}::D9"] and f"{R}::D12" in ma(kq)
+    assert f"{R}::D10" not in ma(kq) and f"{R}::D11" not in ma(kq)
+    assert all(r["diem"] is None for r in kq["ket_qua"] if r["ly_do_chon"] == td.LY_DO_CHUYEN_TIEP)
+    cb = [c for c in kq["canh_bao"] if "được thay thế bởi" in c]
+    assert len(cb) == 1 and all(f"{R}::D{i}" in cb[0] for i in (9, 10, 11, 12)) and f"{R}::D13" not in cb[0]
+    assert td.LY_DO_CHUYEN_TIEP in td.in_chu(kq)
+
+
+def test_dot_bien_van_ban_neu_ten_con_hieu_luc_thi_khong_kem(tmp_path):
+    kq = kho_thay(tmp_path, het_a=False).tim("Cơ quan cấp giấy theo Luật Rừng thiêng", NGAY)
+    assert chuyen_tiep(kq) == [] and not any("được thay thế bởi" in c for c in kq["canh_bao"])
+
+
+def test_dot_bien_van_ban_thay_the_chua_hieu_luc_thi_khong_kem(tmp_path):
+    kq = kho_thay(tmp_path, r_hieu_luc="2027-01-01").tim("Cơ quan cấp giấy theo Luật Rừng thiêng", NGAY)
+    assert chuyen_tiep(kq) == [] and not any("được thay thế bởi" in c for c in kq["canh_bao"])
+
+
+def test_dot_bien_khong_neu_ten_van_ban_thi_khong_kem_chuyen_tiep(tmp_path):
+    assert chuyen_tiep(kho_thay(tmp_path).tim("Cơ quan cấp giấy chứng nhận khai thác", NGAY)) == []
+
+
+def test_dot_bien_so_dieu_chuyen_tiep_mot(tmp_path, monkeypatch):
+    monkeypatch.setattr(td, "SO_DIEU_CHUYEN_TIEP", 1)
+    kq = kho_thay(tmp_path).tim("Cơ quan cấp giấy theo Luật Rừng thiêng", NGAY)
+    assert chuyen_tiep(kq) == [] and f"{R}::D9" not in ma(kq)
+
+
+def test_dot_bien_bo_diem_thi_chon_theo_thu_tu(tmp_path):
+    """Câu không trùng chữ Điều chuyển tiếp nào: chọn 2 Điều đầu theo thứ tự trong văn bản."""
+    assert chuyen_tiep(kho_thay(tmp_path).tim("Phí theo Luật Rừng thiêng", NGAY)) == [f"{R}::D9", f"{R}::D10"]
+
+
+def test_van_ban_thay_the_khong_co_dieu_chuyen_tiep_thi_chi_canh_bao(tmp_path):
+    k = kho_thay(tmp_path, r_vb=[nut(f"{R}::D1", "ARTICLE", "Phạm vi.", tieu_de="Điều 1. Phạm vi"),
+                                 nut(f"{R}::D13", "ARTICLE", "Hiệu lực.", tieu_de="Điều 13. Hiệu lực thi hành")])
+    kq = k.tim("Cơ quan cấp giấy theo Luật Rừng thiêng", NGAY)
+    assert chuyen_tiep(kq) == []
+    assert any("không nhận ra Điều chuyển tiếp riêng" in c for c in kq["canh_bao"])
+
+
+def test_that_nghi_dinh_31_kem_dieu_chuyen_tiep_nghi_dinh_96(kho_that):
+    kq = kho_that.tim("Thủ tục chấp thuận chủ trương đầu tư theo Nghị định 31/2021", date(2026, 12, 5))
+    ct = chuyen_tiep(kq)
+    assert len(ct) == 2 and all(m.startswith("ND96-2026-CP::D1") for m in ct)
+    # trước ngày Nghị định 31/2021 hết hiệu lực: không kèm
+    assert chuyen_tiep(kho_that.tim("Thủ tục chấp thuận chủ trương đầu tư theo Nghị định 31/2021",
+                                    date(2025, 6, 1))) == []

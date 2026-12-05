@@ -262,6 +262,33 @@
     return them;
   }
 
+  /** KhoTim._them_chuyen_tiep (C4): văn bản nêu tên hết hiệu lực tại ngày tra → Điều chuyển tiếp của văn bản thay thế. */
+  function themChuyenTiep(cm, bang, nhan, diem, ngay, daChon, canhBao) {
+    var them = [], co = new Set(daChon);
+    nhan.forEach(function (x) {
+      if (tinhTrangNut(bang, x.doc_id + '::', ngay).tinh_trang_van_ban !== cm.tinh_trang_het) return;
+      var v = cm.vb.get(x.doc_id);
+      ((v && v.thay_the) || []).forEach(function (moi) {
+        if (cm.tinh_trang_da_co_hieu_luc.indexOf(tinhTrangNut(bang, moi + '::', ngay).tinh_trang_van_ban) === -1) return;
+        var ds = (cm.vb.get(moi) || {}).chuyen_tiep || [];
+        if (ds.length) {
+          canhBao.push(x.nhan + ' hết hiệu lực tại ngày tra, được thay thế bởi ' + nhanVb(cm, moi) + ' — ' +
+                       'đọc quy định chuyển tiếp (' + ds.join(', ') + ') trước khi áp dụng văn bản cũ.');
+        } else {
+          canhBao.push(x.nhan + ' hết hiệu lực tại ngày tra, được thay thế bởi ' + nhanVb(cm, moi) + ' — ' +
+                       'không nhận ra Điều chuyển tiếp riêng; đọc Điều hiệu lực thi hành của văn bản thay thế trước ' +
+                       'khi áp dụng văn bản cũ.');
+        }
+        var xep = ds.map(function (m, i) { return [m, diem.has(m) ? diem.get(m) : 0, i]; });
+        xep.sort(function (a, b) { return a[1] !== b[1] ? b[1] - a[1] : a[2] - b[2]; });
+        xep.slice(0, cm.hang_so.SO_DIEU_CHUYEN_TIEP).forEach(function (t) {
+          if (!co.has(t[0])) { co.add(t[0]); them.push([t[0], null, cm.ly_do.CHUYEN_TIEP]); }
+        });
+      });
+    });
+    return them;
+  }
+
   /**
    * Tìm một câu hỏi tại ngày tra (YYYY-MM-DD). Kết quả cùng dạng phần so được của KhoTim.tim: van_ban_nhan_ra, tu_tim,
    * tu_thong_dung_them, canh_bao, ket_qua [{ma, van_ban, tieu_de, diem, diem_tho, ly_do_chon, tinh_trang_van_ban,
@@ -325,6 +352,7 @@
       dem.set(did, (dem.get(did) || 0) + 1);
     }
     chon = chon.concat(themNgoaiDanhSach(cm, xep, chon.map(function (c) { return c[0]; }), so, tranCung, vbNhan));
+    chon = chon.concat(themChuyenTiep(cm, bang, nhan, diem, ngay, chon.map(function (c) { return c[0]; }), canhBao));
 
     var thieu = Array.from(new Set(tu.filter(function (t) {
       return !cm.tuDung.has(t) && !/^\p{Nd}+$/u.test(t) && !(cm.maTu.has(t) && cm.coTuDon[cm.maTu.get(t)]);

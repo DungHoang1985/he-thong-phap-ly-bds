@@ -241,7 +241,31 @@ DOT_BIEN = {
     "bo_ha_het_hieu_luc": ("d3.set(m, het ? d * hs.HE_SO_HET_HIEU_LUC : d);", "d3.set(m, d);"),
     "ha_ca_van_ban_neu_ten": ("var het = !vbNhan.has(m.split('::')[0]) && ", "var het = "),
     "df_tinh_ca_van_ban_cu": ("if (!cm.ngoaiTk[dang[k][z][0]]) df++;", "df++;"),
+    # C4 (05/12/2026): Điều chuyển tiếp của văn bản thay thế văn bản nêu tên đã hết hiệu lực
+    # (điều kiện «văn bản thay thế đã có hiệu lực» không đột biến ở đây: dữ liệu thật không có ngày nào văn bản cũ đã
+    # hết mà văn bản thay thế chưa hiệu lực — test_tim_dieu.py kiểm bằng kho giả)
+    "bo_chuyen_tiep": ("    chon = chon.concat(themChuyenTiep(", "    void (themChuyenTiep("),
+    "chuyen_tiep_bo_diem": ("return [m, diem.has(m) ? diem.get(m) : 0, i];", "return [m, 0, i];"),
+    "chuyen_tiep_bo_canh_bao": ("'đọc quy định chuyển tiếp (' + ds.join(', ')", "'đọc quy định chuyển tiếp (' + ds.slice(1).join(', ')"),
 }
+
+# Câu có văn bản nêu tên đã hết hiệu lực tại ngày tra và có văn bản thay thế trong kho ngữ liệu (C4): NĐ 31/2021 (thay
+# bởi NĐ 96/2026 — 11 Điều chuyển tiếp), Luật Đầu tư 61/2020 (chỉ trong danh mục; thay bởi Luật 143/2025), Thông tư
+# 03/2021 (thay bởi TT 55/2026 — không có Điều chuyển tiếp riêng); thêm một ngày văn bản thay thế chưa có hiệu lực.
+HOI_CHUYEN_TIEP = [
+    ["Thủ tục chấp thuận chủ trương đầu tư theo Nghị định 31/2021", "2026-12-05"],
+    ["Điều chỉnh dự án đầu tư đã thực hiện theo Nghị định 31/2021/NĐ-CP", "2026-12-05"],
+    ["Bảo đảm thực hiện dự án đầu tư theo Nghị định 31/2021", "2026-12-05"],
+    ["Luật Đầu tư số 61/2020/QH14 quy định ưu đãi đầu tư", "2026-12-05"],
+    ["Mẫu văn bản theo Thông tư 03/2021/TT-BKHĐT", "2026-12-05"],
+    ["Thủ tục chấp thuận chủ trương đầu tư theo Nghị định 31/2021", "2026-02-01"],
+]
+
+
+def test_ngang_hang_dieu_chuyen_tiep(kho, tmp_path):
+    py = [rut_gon_py(kho, c, n) for c, n in HOI_CHUYEN_TIEP]
+    assert sum(1 for x in py for r in x.get("ket_qua", []) if r["ly_do_chon"] == tim_dieu.LY_DO_CHUYEN_TIEP) >= 4
+    assert so_sanh(HOI_CHUYEN_TIEP, py, chay_js(HOI_CHUYEN_TIEP, tmp_path)) == []
 
 
 def _dot_bien(ten: str, tmp_path: Path, kho, hoi_them: list | None = None) -> list[str]:
@@ -264,6 +288,8 @@ def test_dot_bien_loi_tim_bi_ngang_hang_bat(ten, kho, tmp_path):
         them = hoi_sinh(kho, 40)
     if ten == "ha_ca_van_ban_neu_ten":
         them = [["Thủ tục chấp thuận chủ trương đầu tư theo Nghị định 31/2021", "2026-11-13"]]
+    if ten.startswith("bo_chuyen_tiep") or ten.startswith("chuyen_tiep"):
+        them = HOI_CHUYEN_TIEP
     if ten == "doan_ngat":
         # ngày đúng bằng ngày hiệu lực của một lần sửa (mốc của bảng)
         them = [["Điều 251 Luật Đất đai", "2024-08-01"], ["khoản 2 Điều 251 Luật Đất đai 2024", "2024-08-01"]]
