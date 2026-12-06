@@ -528,6 +528,12 @@
    "tep": "tests/test_nap_nhom_2_3.py",
    "loai": "doi-cau-kiem-tra",
    "chi_tiet": "assert may.doc_map[did][\"number\"] == \"1153/BNNMT-QLĐĐ\" and kieu == \"EXTERNAL\""
+  },
+  {
+   "ngoai_le": "E-N3-01",
+   "tep": "tests/test_citation_stress.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert res[\"status\"] == \"UNRESOLVED\""
   }
  ]
 }

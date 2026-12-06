@@ -306,6 +306,8 @@ class CitationEngine:
                     for b in n.get("blocks", [])
                     if re.match(r"\s*Căn cứ", b.get("text", ""))
                 )
+                if not self.can_cu[d_id]:
+                    self.can_cu[d_id] = self._can_cu_van_ban_doan(doc_data.get("nodes", []))
         self.ten_luat_tu_kho = ten_luat_co_so_hieu(
             d for doc_data in self.canonical_docs.values() for d in chu_cua_van_ban(doc_data))
 
@@ -386,9 +388,21 @@ class CitationEngine:
         # "điểm a khoản này": một dẫn chiếu tới điểm a của khoản đang đọc (QUY-TAC mục 1.5)
         self.rel_cl_composite = rf"{self.pt_pat}\s*(?:của\s+)?(?:khoản|Khoản)\s+này\b"
 
+        # Chỗ nằm TRONG một phụ lục: «khoản 10 Mục II nội dung A Phần V Phụ lục I …», «điểm a khoản 2 Phụ lục II»,
+        # «Mục 2 Phần B Phụ lục I» — một dẫn chiếu tới phụ lục (nút sâu nhất có mã), không tách «khoản 10» thành
+        # dẫn chiếu riêng tới văn bản đang đọc (GOLD-N2-100; N3, kiểm toán Gemini 10 chọn A). Các cấp chỉ cách nhau
+        # bằng khoảng trắng: dấu phẩy, «và», «hoặc», «Điều …» chen giữa thì không gộp.
+        cap_pl = (r"(?:Tiểu\s+mục|tiểu\s+mục|Mục|mục|Phần|phần|Nội\s+dung|nội\s+dung|Chương|chương|Tiết|tiết)"
+                  r"\s+(?:[IVXLC]+|\d+(?:\.\d+)*[a-z]?|[A-ZĐ])\b")
+        self.app_path_pat = (
+            rf"(?:(?:{self.pt_pat}\s*)?{self.cl_pat}\s+(?:{cap_pl}\s+)*|(?:{self.pt_pat}\s*)?(?:{cap_pl}\s+)+)"
+            rf"{self.app_pat}"
+        )
+
         # Item expression: points, clauses, articles or relative composite provisions
         self.single_item = (
             rf"(?:"
+            rf"{self.app_path_pat}|"
             rf"(?:{self.pt_pat}\s*)?(?:{self.cl_pat}\s*)?(?:{self.art_pat})|"
             rf"{self.rel_art_composite}|"
             rf"{self.rel_cl_composite}|"
@@ -663,6 +677,13 @@ class CitationEngine:
             else:
                 return None, "AMBIGUOUS", "wrong_type_this"
 
+        # «Tên + năm YYYY» không số hiệu (N3, 06/12/2026 — kiểm toán Gemini 10 chọn C): chỉ tra theo dòng «Căn cứ»
+        # của văn bản nguồn; mục Căn cứ cùng tên, số hiệu hoặc ngày thông qua mang đúng năm đó → văn bản đó. Không có
+        # thì AMBIGUOUS unknown_follower (v2.1 §11.3), kể cả khi danh mục có bí danh «Tên năm YYYY».
+        m_nam = re.fullmatch(r"(?P<ten>.+?)\s+năm\s+(?P<nam>\d{4})", clean)
+        if m_nam and not re.search(r"\d+/\d+/", clean):
+            return self._ten_nam_theo_can_cu(m_nam.group("ten"), m_nam.group("nam"), source_doc)
+
         # Check if docref itself has a short name qualified by forbidden follower without official number
         # (e.g. "Luật Đầu tư năm 2020" -> AMBIGUOUS, unknown_follower per Plan v2.1 §11.3)
         m_num = re.search(r"\b\d+/\d+/[A-Z0-9Đ\-]+\b", clean)
@@ -733,6 +754,61 @@ class CitationEngine:
 
         # 5. External law not in registry
         return None, "UNRESOLVED", "not_in_registry"
+
+    @staticmethod
+    def _can_cu_van_ban_doan(nodes: list[dict[str, Any]]) -> str:
+        """Văn bản tách thành đoạn (PA-n, như QĐ 222/QĐ-TTg) không có nút PRE: dòng «Căn cứ» là các đoạn đầu văn bản,
+        trước dòng mở phần quyết định («QUYẾT ĐỊNH:», «QUYẾT NGHỊ:»…) hoặc trước Điều đầu tiên (N3, 06/12/2026)."""
+        dong: list[str] = []
+        for n in nodes:
+            ma = n.get("canonical_id") or n.get("id") or ""
+            if ma.endswith("::PRE"):
+                continue
+            if "::PA-" not in ma:
+                break
+            for b in n.get("blocks", []):
+                chu = norm_str(b.get("text", ""))
+                if re.match(r"\s*(?:QUYẾT\s+ĐỊNH|QUYẾT\s+NGHỊ|NGHỊ\s+QUYẾT|CHỈ\s+THỊ)\s*:", chu) \
+                        or re.match(r"\s*Điều\s+1\b", chu):
+                    return "\n".join(dong)
+                if re.match(r"\s*Căn cứ", chu):
+                    dong.append(chu)
+        return "\n".join(dong)
+
+    def _ten_nam_theo_can_cu(self, ten: str, nam: str, source_doc: str) -> Tuple[Optional[str], str, Optional[str]]:
+        """«Luật Đất đai năm 2024»: tìm mục Căn cứ bắt đầu bằng đúng tên đó (sau «Căn cứ », «; » hoặc đầu dòng — không
+        nhận tên nằm giữa «Luật … sửa đổi … của Luật X số …») kèm số hiệu năm `nam` hoặc ngày thông qua năm `nam`.
+        Một văn bản khớp → văn bản đó; không khớp → AMBIGUOUS unknown_follower; nhiều bản → AMBIGUOUS."""
+        can_cu = self.can_cu.get(source_doc, "")
+        dau = r"(?:^|(?<=Căn cứ )|(?<=; ))"
+        ten_re = re.escape(ten).replace("\\ ", r"\s+")
+        tim_thay: set[str] = set()
+        ngoai_danh_muc = False
+        for m in re.finditer(rf"{dau}{ten_re}\s+số\s+(\d+/(\d{{4}})/[A-Z0-9Đ\-]+)", can_cu, re.IGNORECASE | re.MULTILINE):
+            if m.group(2) != nam:
+                continue
+            ma = self.alias_map.get(m.group(1).lower())
+            if ma and ma != "COLLISION":
+                tim_thay.add(ma)
+            else:
+                ngoai_danh_muc = True
+        for m in re.finditer(rf"{dau}{ten_re}\s+ngày\s+(\d{{1,2}})\s+tháng\s+(\d{{1,2}})\s+năm\s+(\d{{4}})",
+                             can_cu, re.IGNORECASE | re.MULTILINE):
+            if m.group(3) != nam:
+                continue
+            ngay_cc = f"{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}"
+            khop = [ma for ma in self.doc_map if self._ngay_ban_hanh(ma) == ngay_cc and self._dung_ten(ma, ten)]
+            if khop:
+                tim_thay.update(khop)
+            else:
+                ngoai_danh_muc = True
+        if len(tim_thay) == 1:
+            return self._ket_qua_doc(tim_thay.pop())
+        if tim_thay:
+            return None, "AMBIGUOUS", LY_DO_CAN_CU_NHIEU_BAN
+        if ngoai_danh_muc:
+            return None, "UNRESOLVED", "not_in_registry"
+        return None, "AMBIGUOUS", "unknown_follower"
 
     def _ket_qua_doc(self, doc_id: str) -> Tuple[Optional[str], str, Optional[str]]:
         if self.doc_map.get(doc_id, {}).get("status") == "IN_CORPUS":
@@ -999,6 +1075,11 @@ class CitationEngine:
                     curr["articles"] = list(nxt["articles"])
                     if len(nxt["articles"]) == 1:
                         cap_tren_sau_dau_phay(i, nxt, co_khoan=False)
+            # Khoản cùng cấp đứng trước khoản neo «Điều này»: «khoản 1, khoản 2 Điều này», «khoản 2 hoặc khoản 3 Điều
+            # này», «khoản 1, khoản 2 và khoản 3 Điều này» (truyền dây chuyền từ phải sang trái) — N3, kiểm toán 10.
+            elif curr["clauses"] and not curr["articles"] and not curr["is_rel_art"] \
+                    and nxt["is_rel_art"] and not nxt["articles"] and nxt["clauses"]:
+                curr["is_rel_art"] = True
             # Điểm đứng trước điểm cùng khoản: "điểm a và điểm b khoản 1 Điều này", "điểm a, điểm b khoản này"
             elif curr["points"] and not curr["clauses"] and not curr["articles"] and not curr["is_rel_art"]:
                 if nxt["is_rel_cl"] and nxt["points"]:

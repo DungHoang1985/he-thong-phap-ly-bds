@@ -1870,6 +1870,18 @@
       "ngoai_le": "E-N1-01",
       "sha256_cu": "7ae00a825968ee4d5d02fbf7eec11384b61b1974b993ce836f61c1effea0bd4b",
       "sha256_moi": "6e0f76ded50f32ade969a458aead8abcaa9cd37b47f69a290100abe3a508255c"
+    },
+    {
+      "id": "GOLD-GD1-032",
+      "ngoai_le": "E-N3-01",
+      "sha256_cu": "19f7e3ed892ab766a339d895326985771c00340fffdb42177ae9cf89dd5ce00d",
+      "sha256_moi": "1c462fe3fd351a927a38f3fd0262eff205cea345873dfead5be1afc7fff6ad2e"
+    },
+    {
+      "id": "GOLD-GD1-041",
+      "ngoai_le": "E-N3-01",
+      "sha256_cu": "17ed9561b6bde092fd3b53da11eb4c0211460f9e64837db6eecf21946301de4f",
+      "sha256_moi": "e0fd51f0e28538dff956f0d9d2b76d3517547701e5d8eed88e9d7d5874f4f134"
     }
   ]
 }

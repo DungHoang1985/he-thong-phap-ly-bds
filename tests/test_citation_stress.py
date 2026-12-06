@@ -272,9 +272,10 @@ class TestSupersededLawReferences:
         mentions = engine.detect_and_normalize(text, "ND96-2026-CP::D1", 0)
         assert len(mentions) == 1
         res = engine.resolve_and_validate(mentions[0], "ND96-2026-CP")
-        assert res["status"] == "UNRESOLVED"
+        # E-N3-01: L61-2020-QH14 vào kho ngữ liệu ở đợt N3 — số hiệu luật cũ vẫn trỏ đúng luật cũ, không sang L143.
+        assert res["status"] == "VALIDATED"
         assert res["doc_ref"] == "L61-2020-QH14"
-        assert res["targets"] == []
+        assert res["targets"] == ["L61-2020-QH14::D10"]
 
     def test_active_luat_dau_tu_2025(self, engine):
         """'Luật Đầu tư năm 2025' was added as an alias in registry.json for L143-2025-QH15.

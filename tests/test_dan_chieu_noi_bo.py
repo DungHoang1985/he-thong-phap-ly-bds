@@ -254,3 +254,91 @@ class TestTenLuatTheoCanCuVaThoiDiem:
         # hiệu) — đoạn tìm đổi từ «Luật Đất đai» sang cả «… số 31/2024/QH15»; câu kiểm giữ nguyên.
         c = _mot(engine, "theo Luật Đất đai số 31/2024/QH15;", "L27-2023-QH15::D5", "Luật Đất đai số 31/2024/QH15")
         assert (c["status"], c["doc_ref"]) == ("VALIDATED", "L31-2024-QH15")
+
+
+class TestTenKemNamTheoCanCu:
+    """«Luật X năm YYYY» không số hiệu (N3, 06/12/2026 — kiểm toán Gemini 10 chọn C): chỉ tra theo dòng Căn cứ của văn
+    bản nguồn (mục Căn cứ bắt đầu bằng đúng tên, số hiệu hoặc ngày thông qua mang năm đó); không có → AMBIGUOUS."""
+
+    def test_can_cu_so_hieu_cung_nam(self, engine):
+        c = _mot(engine, "quy định tại khoản 3 Điều 157 Luật Đất đai năm 2024, trong quá trình",
+                 "ND291-2025-CP::D1::K5::P-c", "khoản 3 Điều 157 Luật Đất đai năm 2024")
+        assert (c["status"], c["targets"]) == ("VALIDATED", ["L31-2024-QH15::D157::K3"])
+
+    def test_can_cu_ngay_thong_qua_cung_nam(self, engine):
+        c = _mot(engine, "theo quy định tại Điều 20 Luật Doanh nghiệp năm 2020;", "ND168-2025-CP::D24::K2",
+                 "Điều 20 Luật Doanh nghiệp năm 2020")
+        assert (c["status"], c["targets"]) == ("VALIDATED", ["L59-2020-QH14::D20"])
+
+    def test_can_cu_van_ban_tach_doan(self, engine):
+        # QĐ 222/QĐ-TTg tách thành đoạn PA-n, Căn cứ không nằm ở nút PRE (GOLD-N2-090)
+        assert "Luật Đất đai ngày 18 tháng 01 năm 2024" in engine.can_cu["QD222-2024-TTG"]
+        assert "Căn cứ quy định của Luật Đất đai" not in engine.can_cu["QD222-2024-TTG"]
+        c = _mot(engine, "nhiệm vụ được giao tại Điều 190 Luật Đất đai năm 2024:", "QD222-2024-TTG::PA-41",
+                 "Điều 190 Luật Đất đai năm 2024")
+        assert (c["status"], c["targets"]) == ("VALIDATED", ["L31-2024-QH15::D190"])
+
+    def test_nam_khac_can_cu_la_mo_ho(self, engine):
+        c = _mot(engine, "theo khoản 2 Điều 3 Luật Đất đai năm 2013;", "ND291-2025-CP::D3::K1",
+                 "khoản 2 Điều 3 Luật Đất đai năm 2013")
+        assert (c["status"], c["reason"], c["targets"]) == ("AMBIGUOUS", "unknown_follower", [])
+
+    def test_ten_nam_trong_ten_luat_sua_doi_o_can_cu_khong_tinh(self, engine):
+        # Ca cố ý sai: tên chỉ nằm giữa «Luật số 43/2024/QH15 sửa đổi … của Luật Đất đai số 31/2024/QH15» → không nhận.
+        engine.can_cu["__THU__"] = "Căn cứ Luật số 43/2024/QH15 sửa đổi, bổ sung một số điều của Luật Đất đai số 31/2024/QH15"
+        try:
+            assert engine._ten_nam_theo_can_cu("Luật Đất đai", "2024", "__THU__") == (None, "AMBIGUOUS", "unknown_follower")
+            engine.can_cu["__THU__"] = "Căn cứ Luật Đất đai số 31/2024/QH15;"
+            assert engine._ten_nam_theo_can_cu("Luật Đất đai", "2024", "__THU__") == ("L31-2024-QH15", "CORPUS", None)
+        finally:
+            del engine.can_cu["__THU__"]
+
+    def test_bi_danh_nam_khong_vuot_can_cu_khi_van_ban_vao_kho(self):
+        # GOLD-AMB-009, 010: Căn cứ Luật 143/2025 không nêu Luật Đầu tư 2020 → giữ AMBIGUOUS kể cả khi L61-2020-QH14 vào kho
+        # ngữ liệu (thẻ có bí danh «Luật Đầu tư năm 2020»).
+        e = CitationEngine(DOCS_DIR, CONFIG_DIR, CITATIONS_DIR)
+        e.doc_map["L61-2020-QH14"] = dict(e.doc_map["L61-2020-QH14"], status="IN_CORPUS")
+        c = _mot(e, "quy định tại Luật Đầu tư năm 2020 nhưng", "L143-2025-QH15::D52::K15", "Luật Đầu tư năm 2020")
+        assert (c["status"], c["reason"]) == ("AMBIGUOUS", "unknown_follower")
+
+
+class TestDanhSachKhoanDieuNay:
+    """«khoản 1, khoản 2 Điều này»: mọi khoản cùng cấp đứng trước nhận «Điều này» (GOLD-N2-054; kiểm toán 10)."""
+
+    @pytest.mark.parametrize("cum,dich", [
+        ("khoản 1, khoản 2 Điều này", ["K1", "K2"]),
+        ("khoản 2 hoặc khoản 3 Điều này", ["K2", "K3"]),
+        ("khoản 1, khoản 2 và khoản 3 Điều này", ["K1", "K2", "K3"]),
+    ])
+    def test_validated_du_dich(self, engine, cum, dich):
+        c = _mot(engine, f"theo quy định tại {cum} thì", "ND49-2026-CP::D5::K3", cum)
+        assert (c["status"], c["targets"]) == ("VALIDATED", [f"ND49-2026-CP::D5::{k}" for k in dich])
+
+    def test_khoan_da_co_dieu_khong_bi_ghi_de(self, engine):
+        cum = "khoản 1 Điều 4, khoản 2 Điều này"
+        c = _mot(engine, f"theo quy định tại {cum} thì", "ND49-2026-CP::D5::K3", cum)
+        assert c["targets"] == ["ND49-2026-CP::D4::K1", "ND49-2026-CP::D5::K2"]
+
+
+class TestChoTrongPhuLuc:
+    """«khoản 10 Mục II nội dung A Phần V Phụ lục I ban hành kèm theo Nghị định số 151/2025/NĐ-CP»: một bản ghi tới
+    Phụ lục, không tách «khoản 10» thành dẫn chiếu tới văn bản đang đọc (GOLD-N2-100; kiểm toán 10)."""
+
+    def test_mot_ban_ghi_toi_phu_luc(self, engine):
+        cum = "khoản 10 Mục II nội dung A Phần V Phụ lục I ban hành kèm theo Nghị định số 151/2025/NĐ-CP"
+        kq = _dan_chieu(engine, f"không tính thời gian thực hiện các công việc quy định tại {cum}.",
+                        "CV1153-2026-BNNMT-QLDD::PA-356")
+        assert [(c["text"], c["status"], c["targets"]) for c in kq] == [(cum, "VALIDATED", ["ND151-2025-CP::PL-I"])]
+
+    @pytest.mark.parametrize("cum,gop", [
+        ("khoản 10 Mục II nội dung A Phần V Phụ lục I", True),
+        ("điểm a khoản 2 Phụ lục II", True),
+        ("Mục 2 Phần B Phụ lục I", True),
+        # ca cố ý sai: dấu phẩy, «và», «Điều …» chen giữa → không phải một chỗ trong phụ lục
+        ("khoản 3, Phụ lục I", False),
+        ("khoản 3 và Mục II Phụ lục I", False),
+        ("khoản 3 Điều 5 Phụ lục I", False),
+    ])
+    def test_chi_gop_khi_cac_cap_cach_nhau_bang_khoang_trang(self, engine, cum, gop):
+        import re
+        assert bool(re.fullmatch(engine.app_path_pat, cum)) is gop
