@@ -4851,6 +4851,23 @@
     "can_cu": "«Luật này» trong một Luật là chính L61-2020-QH14, nên VALIDATED (v2.1 §6). Đích là nút thấp nhất được nêu: điểm e khoản 1 Điều 57. Dẫn chiếu này tách khỏi «Điều 59 của Luật này» đứng trước, vì hai cụm có DOCREF riêng và ngăn bởi «hoặc các văn bản quy định tại». (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
   },
   {
+    "id": "GOLD-N3-018",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "L61-2020-QH14",
+    "source_node": "L61-2020-QH14::D63::K5",
+    "context_sentence": "5. Đối với các dự án đầu tư thuộc diện chấp thuận chủ trương đầu tư ra nước ngoài, khi điều chỉnh các nội dung quy định tại khoản 1 Điều này và khoản 8 Điều 57 của Luật này, Bộ Kế hoạch và Đầu tư thực hiện thủ tục chấp thuận điều chỉnh chủ trương đầu tư ra nước ngoài trước khi điều chỉnh Giấy chứng nhận đăng ký đầu tư ra nước ngoài.",
+    "span": "khoản 1 Điều này và khoản 8 Điều 57 của Luật này",
+    "mention_text": "khoản 1 Điều này và khoản 8 Điều 57 của Luật này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L61-2020-QH14::D63::K1",
+      "L61-2020-QH14::D57::K8"
+    ],
+    "reason": null,
+    "can_cu": "Chuỗi «khoản 1 Điều này và khoản 8 Điều 57 của Luật này» nối bằng «và» là một lần nhắc, hai đích, theo tiền lệ đã khóa GOLD-POS-041 («khoản 1 Điều này và khoản 2 Điều 10 của Luật Đầu tư») và GOLD-POS-027: «khoản 1 Điều này» → khoản 1 Điều 63 đang đọc (L61-2020-QH14::D63::K1), không gắn vào Điều 57; «khoản 8 Điều 57 của Luật này» → L61-2020-QH14::D57::K8 (có trong văn bản). Bản viết mù đầu (06/12/2026) tách riêng «khoản 1 Điều này»; sửa span và thêm đích thứ hai theo tiền lệ trước khi đưa vào bộ (kiểm toán 14, Gemini, phương án A; không theo kết quả máy)."
+  },
+  {
     "id": "GOLD-N3-019",
     "category": "POSITIVE",
     "split": "dev",
@@ -5034,6 +5051,20 @@
     "expected_targets": [],
     "reason": "target_not_found",
     "can_cu": "«Luật Đầu tư» không kèm số hiệu nhưng kèm điều, khoản, nên tra theo dòng Căn cứ: «Căn cứ Luật Đầu tư ngày 17 tháng 6 năm 2020» khớp L61-2020-QH14 (ban hành 2020-06-17, IN_CORPUS), cũng là bản đã ban hành tại ngày ban hành NĐ 19/2025 (QUY-TAC 1.5, 02/11/2026). Điều 36a không có trong văn bản gốc Luật 61/2020 mà do luật sửa đổi 2024 (L57-2024-QH15) bổ sung; kho lưu bản gốc, liên kết sửa đổi làm ở bảng sửa đổi, nên đích khoản 8 Điều 36a không có trong văn bản đích → không đủ điều kiện VALIDATED (v2.1 §6), AMBIGUOUS target_not_found. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-031",
+    "category": "NEGATIVE",
+    "split": "holdout",
+    "source_doc": "ND19-2025-CP",
+    "source_node": "ND19-2025-CP::D6::K2",
+    "context_sentence": "Báo cáo kinh tế - kỹ thuật đầu tư xây dựng của dự án thành phần hoặc theo giai đoạn phải thể hiện được các nội dung của báo cáo kinh tế - kỹ thuật theo quy định của pháp luật về xây dựng, bảo đảm yêu cầu đồng bộ của toàn dự án.",
+    "span": "pháp luật về xây dựng",
+    "mention_text": "pháp luật về xây dựng",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term",
+    "can_cu": "«pháp luật về xây dựng» viết thường, chỉ chung pháp luật một lĩnh vực, không nêu tên riêng viết hoa hay số hiệu văn bản → không phải dẫn chiếu, NOT_A_CITATION non_citation_term (QUY-TAC 1.5 quyết định K1 12/11/2026; tiền lệ cùng đợt GOLD-N3-024 — «pháp luật về quản lý nợ công» trong cùng câu không được trích). Bản viết mù đầu (06/12/2026) ghi UNRESOLVED theo câu «cụm chung viết thường» của QUY-TAC 1.5 (02–03/11/2026), câu này vênh với K1 — vấn đề mở ghi ở sổ theo dõi; chọn theo kiểm toán 14 (Gemini, phương án A)."
   },
   {
     "id": "GOLD-N3-032",
