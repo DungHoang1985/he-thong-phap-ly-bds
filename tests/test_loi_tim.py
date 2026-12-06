@@ -228,6 +228,12 @@ def test_ngang_hang_dau_vao_sinh_tu_dong(kho, tmp_path):
 # ------------------------------------------------------------------ đột biến lõi JS
 
 DOT_BIEN = {
+    "bo_gan_so_hieu": ("if (chung.length) { r.ids = chung; }", "if (false) { r.ids = chung; }"),
+    "bo_dieu_kien_chung": ("if (chung.length) { r.ids = chung;", "if (true) { r.ids = chung;"),
+    "chon_cung_ten_ban_dau": ("return dung.length === 1 ? dung[0].doc_id : cung[0].doc_id;", "return cung[0].doc_id;"),
+    "bo_cung_ten_khong_sau": ("new Set(trongKho.map(function (x) { return x.vi_tri; })).size === 1",
+                              "trongKho.length === 1"),
+    "bo_kiem_khoang_giua": ("['', 'số '].indexOf(s.slice(sau, r2.vi_tri)) !== -1", "true"),
     "k1": ("w * n * (hs.K1 + 1)", "w * n * (hs.K1 + 1.01)"),
     "pha_hoa": ("(a[0] < b[0] ? -1 : (a[0] > b[0] ? 1 : 0))", "(a[0] > b[0] ? -1 : (a[0] < b[0] ? 1 : 0))"),
     "bo_cap_tu": ("return Array.from(new Set(don.concat(cap)));", "return Array.from(new Set(don));"),
@@ -252,6 +258,39 @@ DOT_BIEN = {
 # Câu có văn bản nêu tên đã hết hiệu lực tại ngày tra và có văn bản thay thế trong kho ngữ liệu (C4): NĐ 31/2021 (thay
 # bởi NĐ 96/2026 — 11 Điều chuyển tiếp), Luật Đầu tư 61/2020 (chỉ trong danh mục; thay bởi Luật 143/2025), Thông tư
 # 03/2021 (thay bởi TT 55/2026 — không có Điều chuyển tiếp riêng); thêm một ngày văn bản thay thế chưa có hiệu lực.
+# N3 (06/12/2026): tên chung nhiều bản đi liền số hiệu → chỉ nhận bản có số hiệu đó (tim_dieu.nhan_van_ban).
+HOI_SO_HIEU_SAU_TEN = [
+    ["Dự án đầu tư đã được cấp giấy chứng nhận trước khi Luật Đầu tư 143/2025 có hiệu lực thì xử lý chuyển tiếp thế nào?",
+     "2026-11-08"],
+    ["Luật Đầu tư số 143/2025 quy định thủ tục đầu tư đặc biệt", "2026-11-08"],
+    ["Luật Đầu tư 61/2020 quy định chuyển tiếp", "2025-06-01"],
+    ["Luật Đầu tư và Nghị định 96/2026 về chuyển tiếp", "2026-11-08"],
+    ["Luật Đầu tư 96/2026 quy định chuyển tiếp", "2026-11-08"],
+    ["Luật Đầu tư số 96/2026 quy định chuyển tiếp", "2026-11-08"],
+    ["Luật Đầu tư và 143/2025 về chuyển tiếp", "2026-11-08"],
+    ["Luật Đầu tư 2020 quy định chuyển tiếp", "2025-06-01"],
+    ["Luật Đất đai 31/2024 quy định thu hồi đất", "2026-11-08"],
+]
+
+# N3: một tên nhiều văn bản trong kho («Luật Đầu tư công» 39/2019, 58/2024) + «Điều N» → bản có hiệu lực tại ngày tra.
+HOI_CUNG_TEN = [
+    ["Điều 18 Luật Đầu tư công", "2026-11-08"],
+    ["Điều 18 Luật Đầu tư công", "2020-06-01"],
+    ["Luật Đầu tư công quy định Điều 18", "2026-11-08"],
+    ["Luật Đầu tư công quy định Điều 18", "2020-06-01"],
+]
+
+
+def test_ngang_hang_cung_ten_chon_ban_hieu_luc(kho, tmp_path):
+    py = [rut_gon_py(kho, c, n) for c, n in HOI_CUNG_TEN]
+    assert so_sanh(HOI_CUNG_TEN, py, chay_js(HOI_CUNG_TEN, tmp_path)) == []
+
+
+def test_ngang_hang_ten_kem_so_hieu(kho, tmp_path):
+    py = [rut_gon_py(kho, c, n) for c, n in HOI_SO_HIEU_SAU_TEN]
+    assert so_sanh(HOI_SO_HIEU_SAU_TEN, py, chay_js(HOI_SO_HIEU_SAU_TEN, tmp_path)) == []
+
+
 HOI_CHUYEN_TIEP = [
     ["Thủ tục chấp thuận chủ trương đầu tư theo Nghị định 31/2021", "2026-12-05"],
     ["Điều chỉnh dự án đầu tư đã thực hiện theo Nghị định 31/2021/NĐ-CP", "2026-12-05"],
@@ -288,6 +327,10 @@ def test_dot_bien_loi_tim_bi_ngang_hang_bat(ten, kho, tmp_path):
         them = hoi_sinh(kho, 40)
     if ten == "ha_ca_van_ban_neu_ten":
         them = [["Thủ tục chấp thuận chủ trương đầu tư theo Nghị định 31/2021", "2026-11-13"]]
+    if ten in ("bo_gan_so_hieu", "bo_dieu_kien_chung", "bo_kiem_khoang_giua"):
+        them = HOI_SO_HIEU_SAU_TEN
+    if ten in ("chon_cung_ten_ban_dau", "bo_cung_ten_khong_sau"):
+        them = HOI_CUNG_TEN
     if ten.startswith("bo_chuyen_tiep") or ten.startswith("chuyen_tiep"):
         them = HOI_CHUYEN_TIEP
     if ten == "doan_ngat":

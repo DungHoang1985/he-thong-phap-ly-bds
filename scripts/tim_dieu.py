@@ -304,6 +304,19 @@ class KhoTim:
             if ids and not any(dung[a:b]):
                 dung[a:b] = [True] * (b - a)
                 ra.append({"ids": ids, "vi_tri": a, "chu": m.group(0).replace(" ", "/")})
+        # Tên chung nhiều bản (vd «Luật Đầu tư» → 61/2020, 143/2025) đi liền số hiệu («… 143/2025», «… số 143/2025»)
+        # → tên chỉ còn bản có số hiệu đó (N3, kiểm toán 13); số hiệu của văn bản khác thì giữ nguyên cả hai.
+        for r in ra:
+            if len(r["ids"]) < 2 or "/" in r["chu"]:
+                continue
+            sau = r["vi_tri"] + len(r["chu"]) + 1
+            if s[sau - 1:sau] != " ":
+                continue
+            for r2 in ra:
+                if "/" in r2["chu"] and r2["vi_tri"] in (sau, sau + len("số ")) and s[sau:r2["vi_tri"]] in ("", "số "):
+                    chung = [i for i in r["ids"] if i in r2["ids"]]
+                    if chung:
+                        r["ids"] = chung
         nhan: list[dict[str, Any]] = []
         for r in ra:
             ids = [i for i in r["ids"] if self.trong_kho(i)] or r["ids"]
@@ -362,7 +375,7 @@ class KhoTim:
             if not x["trong_kho"]:
                 canh_bao.append(f"{x['nhan']} có trong danh mục nhưng chưa nạp vào kho ngữ liệu — không tìm được "
                                 f"Điều của văn bản này; phần hỏi về văn bản này: {CHUA_DU}.")
-        chi_dinh, con_lai = self._dieu_chi_dinh(con_lai, nhan, canh_bao)
+        chi_dinh, con_lai = self._dieu_chi_dinh(con_lai, nhan, canh_bao, ngay, hom_nay)
 
         tu = tach_tu(con_lai)
         them: list[str] = []
@@ -512,15 +525,29 @@ class KhoTim:
                         them.append((m, None, LY_DO_CHUYEN_TIEP))
         return them
 
-    def _dieu_chi_dinh(self, con_lai: str, nhan: list[dict[str, Any]], canh_bao: list[str]) -> tuple[list[str], str]:
-        """"[điểm x] [khoản K] Điều N" → mã nút trong văn bản được nêu ngay sau (hoặc văn bản duy nhất nêu trong câu)."""
+    def _chon_cung_ten(self, cung: list[dict[str, Any]], ngay: date, hom_nay: date | None) -> str:
+        """Một tên ứng với nhiều văn bản trong kho (vd «Luật Đầu tư công» → 39/2019, 58/2024): lấy bản đã có hiệu lực tại
+        ngày tra (QUY-TAC mục 1, nhắc cả văn bản); không có hoặc nhiều hơn một bản như vậy thì giữ bản đầu (N3)."""
+        dung = [x["doc_id"] for x in cung if self._tinh_trang(f"{x['doc_id']}::", ngay, hom_nay)["tinh_trang_van_ban"]
+                in TINH_TRANG_DA_CO_HIEU_LUC]
+        return dung[0] if len(dung) == 1 else cung[0]["doc_id"]
+
+    def _dieu_chi_dinh(self, con_lai: str, nhan: list[dict[str, Any]], canh_bao: list[str], ngay: date,
+                       hom_nay: date | None = None) -> tuple[list[str], str]:
+        """"[điểm x] [khoản K] Điều N" → mã nút trong văn bản được nêu ngay sau (hoặc văn bản duy nhất nêu trong câu);
+        tên đó ứng với nhiều văn bản → _chon_cung_ten."""
         trong_kho = [x for x in nhan if x["trong_kho"]]
         ra: list[str] = []
         re_ref = re.compile(r"(?:điểm (\w) )?(?:khoản (\d+) )?điều (\d+[a-zđ]?)(?!\w)")
         for m in re_ref.finditer(con_lai):
             sau = sorted((x for x in trong_kho if x["vi_tri"] is not None and x["vi_tri"] >= m.end()),
                          key=lambda x: x["vi_tri"])
-            did = sau[0]["doc_id"] if sau else (trong_kho[0]["doc_id"] if len(trong_kho) == 1 else None)
+            if sau:
+                did = self._chon_cung_ten([x for x in sau if x["vi_tri"] == sau[0]["vi_tri"]], ngay, hom_nay)
+            elif trong_kho and len({x["vi_tri"] for x in trong_kho}) == 1:
+                did = self._chon_cung_ten(trong_kho, ngay, hom_nay)
+            else:
+                did = None
             if did is None:
                 if not any(not x["trong_kho"] for x in nhan):
                     canh_bao.append(f"\"{m.group(0)}\" không nêu văn bản nào trong kho ngữ liệu — chưa chỉ định được.")

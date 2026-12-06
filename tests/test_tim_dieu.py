@@ -396,10 +396,38 @@ def test_that_dieu_34_luat_dau_tu(kho_that):
     assert ma(kq)[0] == "L143-2025-QH15::D34"
 
 
+def _nhan(kho, cau):
+    return [x["doc_id"] for x in kho.nhan_van_ban(cau)[0]]
+
+
+def test_that_ten_chung_kem_so_hieu_chi_nhan_ban_do(kho_that):
+    # N3 (06/12/2026): Luật 61/2020 vào kho ngữ liệu; «Luật Đầu tư 143/2025» không được nhận cả Luật 61/2020 (bộ cu C16).
+    assert _nhan(kho_that, "trước khi Luật Đầu tư 143/2025 có hiệu lực") == ["L143-2025-QH15"]
+    assert _nhan(kho_that, "Luật Đầu tư số 143/2025 quy định") == ["L143-2025-QH15"]
+    assert _nhan(kho_that, "Luật Đầu tư 61/2020 quy định chuyển tiếp") == ["L61-2020-QH14"]
+
+
+def test_that_ten_chung_khong_kem_so_hieu_van_nhan_ca_hai(kho_that):
+    # Ca cố ý sai cho phép gắn số hiệu: số hiệu không đứng liền sau tên, hoặc thuộc văn bản khác → giữ cả hai bản.
+    assert set(_nhan(kho_that, "Luật Đầu tư quy định gì")) == {"L61-2020-QH14", "L143-2025-QH15"}
+    assert {"L61-2020-QH14", "L143-2025-QH15"} <= set(_nhan(kho_that, "Luật Đầu tư và Nghị định 96/2026"))
+    assert {"L61-2020-QH14", "L143-2025-QH15"} <= set(_nhan(kho_that, "Luật Đầu tư năm nay, xem thêm 143/2025"))
+    # kiểm toán 13: số hiệu văn bản KHÁC đứng liền tên (nhánh không có bản chung), từ nối khác «số», tên kèm năm
+    for cau in ("Luật Đầu tư 96/2026 quy định", "Luật Đầu tư số 96/2026 quy định"):
+        assert set(_nhan(kho_that, cau)) == {"L61-2020-QH14", "L143-2025-QH15", "ND96-2026-CP"}, cau
+    assert set(_nhan(kho_that, "Luật Đầu tư và 143/2025")) == {"L61-2020-QH14", "L143-2025-QH15"}
+    assert _nhan(kho_that, "Luật Đầu tư 2020 quy định") == ["L61-2020-QH14"]
+    assert _nhan(kho_that, "Luật Đất đai 31/2024 quy định") == ["L31-2024-QH15"]
+
+
 def test_that_luat_dau_tu_cong_khong_nham_luat_dau_tu(kho_that):
     kq = kho_that.tim("Điều 18 Luật Đầu tư công", NGAY)
-    assert [x["doc_id"] for x in kq["van_ban_nhan_ra"]] == ["L58-2024-QH15"]
+    # N3 (E-N3-03): Luật Đầu tư công 39/2019 vào kho ngữ liệu → tên nhận cả hai bản; «Điều 18» lấy bản có hiệu lực
+    assert sorted(x["doc_id"] for x in kq["van_ban_nhan_ra"]) == ["L39-2019-QH14", "L58-2024-QH15"]
     assert ma(kq)[0] == "L58-2024-QH15::D18"
+    assert ma(kho_that.tim("Điều 18 Luật Đầu tư công", date(2020, 6, 1)))[0] == "L39-2019-QH14::D18"
+    assert ma(kho_that.tim("Luật Đầu tư công quy định Điều 18", NGAY))[0] == "L58-2024-QH15::D18"
+    assert ma(kho_that.tim("Điều 18 Luật Đầu tư công 39/2019", NGAY))[0] == "L39-2019-QH14::D18"
 
 
 def test_that_chay_dong_lenh_json(tmp_path):
@@ -421,7 +449,7 @@ def test_that_c15_thue_gtgt_canh_bao_chua_du_co_so(kho_that):
 
 def test_that_luat_dat_dai_dieu_250_sua_luat_dau_tu_cu(kho_that):
     v = kho_that.van_ban_bi_sua("L31-2024-QH15::D250")
-    assert [(x["doc_id"], x["trong_kho"]) for x in v] == [("L61-2020-QH14", False)]
+    assert [(x["doc_id"], x["trong_kho"]) for x in v] == [("L61-2020-QH14", True)]  # N3: 61/2020 đã nạp (E-N3-03)
     assert [x["doc_id"] for x in kho_that.van_ban_bi_sua("L90-2025-QH15::D7")] == ["L58-2024-QH15"]
 
 

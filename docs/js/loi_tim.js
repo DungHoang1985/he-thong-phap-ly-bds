@@ -160,6 +160,20 @@
         ra.push({ ids: ids2, vi_tri: a2, chu: m[0].replace(' ', '/') });
       }
     }
+    // Tên chung nhiều bản đi liền số hiệu («… 143/2025», «… số 143/2025») → tên chỉ còn bản có số hiệu đó
+    // (như tim_dieu.py, N3 kiểm toán 13); số hiệu của văn bản khác thì giữ nguyên cả hai.
+    ra.forEach(function (r) {
+      if (r.ids.length < 2 || r.chu.indexOf('/') !== -1) return;
+      var sau = r.vi_tri + r.chu.length + 1;
+      if (s.slice(sau - 1, sau) !== ' ') return;
+      ra.forEach(function (r2) {
+        if (r2.chu.indexOf('/') !== -1 && (r2.vi_tri === sau || r2.vi_tri === sau + 'số '.length) &&
+            ['', 'số '].indexOf(s.slice(sau, r2.vi_tri)) !== -1) {
+          var chung = r.ids.filter(function (i) { return r2.ids.indexOf(i) !== -1; });
+          if (chung.length) { r.ids = chung; }
+        }
+      });
+    });
     var nhan = [];
     ra.forEach(function (r) {
       var trongKho = r.ids.filter(function (i) { return cm.vb.get(i) && cm.vb.get(i).trong_kho; });
@@ -189,7 +203,15 @@
     return p[0] + '::' + p[1];
   }
 
-  function dieuChiDinh(cm, conLai, nhan, canhBao) {
+  /** KhoTim._chon_cung_ten: một tên nhiều văn bản trong kho → bản duy nhất đã có hiệu lực tại ngày tra, không thì bản đầu. */
+  function chonCungTen(cm, bang, cung, ngay) {
+    var dung = cung.filter(function (x) {
+      return cm.tinh_trang_da_co_hieu_luc.indexOf(tinhTrangNut(bang, x.doc_id + '::', ngay).tinh_trang_van_ban) !== -1;
+    });
+    return dung.length === 1 ? dung[0].doc_id : cung[0].doc_id;
+  }
+
+  function dieuChiDinh(cm, bang, conLai, nhan, canhBao, ngay) {
     var trongKho = nhan.filter(function (x) { return x.trong_kho; });
     var ra = [];
     var re = /(?:điểm ([\p{L}\p{N}_]) )?(?:khoản (\p{Nd}+) )?điều (\p{Nd}+[a-zđ]?)(?![\p{L}\p{N}_])/gu, m;
@@ -197,7 +219,12 @@
       var het = m.index + m[0].length;
       var sau = trongKho.filter(function (x) { return x.vi_tri !== null && x.vi_tri >= het; })
         .sort(function (a, b) { return a.vi_tri - b.vi_tri; });
-      var did = sau.length ? sau[0].doc_id : (trongKho.length === 1 ? trongKho[0].doc_id : null);
+      var did = null;
+      if (sau.length) {
+        did = chonCungTen(cm, bang, sau.filter(function (x) { return x.vi_tri === sau[0].vi_tri; }), ngay);
+      } else if (trongKho.length && new Set(trongKho.map(function (x) { return x.vi_tri; })).size === 1) {
+        did = chonCungTen(cm, bang, trongKho, ngay);
+      }
       if (did === null) {
         if (!nhan.some(function (x) { return !x.trong_kho; })) {
           canhBao.push('"' + m[0] + '" không nêu văn bản nào trong kho ngữ liệu — chưa chỉ định được.');
@@ -309,7 +336,7 @@
                      'này; phần hỏi về văn bản này: ' + CHUA_DU + '.');
       }
     });
-    var cd = dieuChiDinh(cm, nv.conLai, nhan, canhBao), chiDinh = cd.ra;
+    var cd = dieuChiDinh(cm, bang, nv.conLai, nhan, canhBao, ngay), chiDinh = cd.ra;
 
     var tu = tachTu(cm, cd.conLai);
     var them = [];

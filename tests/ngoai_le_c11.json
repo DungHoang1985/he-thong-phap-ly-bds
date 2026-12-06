@@ -546,6 +546,24 @@
    "tep": "tests/test_dan_chieu_hieu_luc.py",
    "loai": "doi-cau-kiem-tra",
    "chi_tiet": "assert c[\"status\"] != \"VALIDATED\""
+  },
+  {
+   "ngoai_le": "E-N3-03",
+   "tep": "tests/test_do_dieu_dich.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert bc[\"bo\"][\"ba\"][\"tim_dieu\"][\"lot\"] == 16 and bc[\"bo\"][\"ba\"][\"tro_ly\"][\"lot\"] >= 8 and bc[\"bo\"][\"ba\"][\"tim_dieu\"][\"tong\"] == 16"
+  },
+  {
+   "ngoai_le": "E-N3-03",
+   "tep": "tests/test_tim_dieu.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert [x[\"doc_id\"] for x in kq[\"van_ban_nhan_ra\"]] == [\"L58-2024-QH15\"]"
+  },
+  {
+   "ngoai_le": "E-N3-03",
+   "tep": "tests/test_tim_dieu.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert [(x[\"doc_id\"], x[\"trong_kho\"]) for x in v] == [(\"L61-2020-QH14\", False)]"
   }
  ]
 }

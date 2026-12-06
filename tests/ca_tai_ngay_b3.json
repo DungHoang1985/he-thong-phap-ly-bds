@@ -100,7 +100,7 @@
               "sua_doi_ap_dung": ["L27-2023-QH15::D33::K3::P-b|bãi bỏ|2025-07-01"], "sua_doi_chua_hieu_luc": []},
    "ghi_chu": "Hàng 90-2025-QH15.yaml bãi bỏ điểm b khoản 3 Điều 33 (theo L90-2025-QH15::D9::K2) hiệu lực 2025-07-01 → N5. Không có hàng trên D33, D33::K3 hay Chương/Mục của L27."},
   {"ma": "B3-26", "nut": "L61-2020-QH14::D1", "ngay": "2027-06-01",
-   "dap_an": {"co_nut": false, "tinh_trang_van_ban": "hết hiệu lực", "tinh_trang_nut": "CHƯA ĐỦ CƠ SỞ",
+   "dap_an": {"co_nut": true, "tinh_trang_van_ban": "hết hiệu lực", "tinh_trang_nut": "văn bản hết hiệu lực",
               "sua_doi_ap_dung": [], "sua_doi_chua_hieu_luc": []},
-   "ghi_chu": "L61-2020-QH14 có thẻ (ngay_het_hieu_luc 2026-03-01 ≤ X → V2 hết hiệu lực) nhưng không có toàn văn trong van-ban/ → mọi nút coi là không có → N1. Bảng sửa đổi không có hàng nào của L61."}
+   "ghi_chu": "E-N3-03 (06/12/2026): đợt N3 nạp toàn văn L61-2020-QH14 → nút D1 có (co_nut true); ngay_het_hieu_luc 2026-03-01 ≤ X → V2 hết hiệu lực → N4 «văn bản hết hiệu lực». Bảng sửa đổi của bản chụp (03/11/2026) không có hàng nào của L61; bảng thật sau PĐX-2026-087 cũng không có hàng trên D1, tổ tiên (Chương I) hay con cháu — D1 không có nút con. Đáp án cũ (trước N3): co_nut false, N1 «CHƯA ĐỦ CƠ SỞ» vì không có toàn văn."}
 ]}

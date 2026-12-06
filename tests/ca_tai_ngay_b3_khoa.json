@@ -1,6 +1,6 @@
 {
   "tep": "tests/ca_tai_ngay_b3.json",
-  "sha256": "dcbfb25a3a874c0cb4c8ac6e406738203db497a3a2ab31c6b158b4288f633d6b",
+  "sha256": "cbcc646032f2d060b2c603f724de57c981651c2aed692afebdc7537229c988f2",
   "dac_ta": "tests/ca_tai_ngay_b3_dac_ta.md",
   "dac_ta_sha256": "092107a544c51b847f0c85396ee450442b51078844edfafaa66f9a524d5fb524",
   "ban_chup": "tests/the_gd2b_b3",
@@ -16,5 +16,16 @@
   "nguoi_duyet": "Dũng",
   "ngay_duyet": "2026-11-03",
   "khoa_luc": "2026-11-03T18:16:58+07:00",
-  "ghi_chu": "Khóa trước lần chạy đầu của máy (tra_cuu.py) trên bộ ca này (cổng GĐ2b B3). Sửa tệp ca hoặc bản chụp phải lập ngoại lệ trong QUY-TAC mục 4."
+  "ghi_chu": "Khóa trước lần chạy đầu của máy (tra_cuu.py) trên bộ ca này (cổng GĐ2b B3). Sửa tệp ca hoặc bản chụp phải lập ngoại lệ trong QUY-TAC mục 4.",
+  "sua_sau_khoa": [
+    {
+      "ngoai_le": "E-N3-03",
+      "ca": [
+        "B3-26"
+      ],
+      "sha256_truoc": "dcbfb25a3a874c0cb4c8ac6e406738203db497a3a2ab31c6b158b4288f633d6b",
+      "ngay": "2026-12-06",
+      "ly_do": "Luật 61/2020 vào kho ngữ liệu (N3): đáp án theo đặc tả đổi N1 → N4; ngoại lệ E-N3-03 (QUY-TAC mục 4)"
+    }
+  ]
 }

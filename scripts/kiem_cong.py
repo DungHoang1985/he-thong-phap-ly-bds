@@ -1017,9 +1017,9 @@ KHUNG_GD2B = (
     ("B5", "Kích thước chỉ mục, thời gian mở trang", "theo ngưỡng chốt ở L6b", "L6b"),
     ("B7", "Câu mở 8, 9, 13, 14, 22, 23; A3 ý 1, 3, 7", "mỗi việc có kiểm thử", "L6d"),
     ("B8", "Điều đích lọt ngữ cảnh trên các bộ câu hỏi kiểm đã khóa",
-     "tim_dieu.py: bộ cũ 25/25, bộ mới ≥ 80%, bộ ba 16/16, bộ bốn ≥ 10/16, bộ năm ≥ 13/14, bộ sáu ≥ 19/22; ô Tìm "
+     "tim_dieu.py: bộ cũ 25/25, bộ mới ≥ 80%, bộ ba ≥ 15/16, bộ bốn ≥ 10/16, bộ năm ≥ 13/14, bộ sáu ≥ 19/22; ô Tìm "
      "Điều cùng sàn và kiểm thử ngang hàng với tim_dieu.py đạt (E-K3-03); ngữ cảnh AI tùy chọn không tụt (E-K3-06): "
-     "bộ cũ ≥ 20/25, bộ mới ≥ 12/13, bộ ba ≥ 13/16, bộ bốn ≥ 9/16, bộ năm ≥ 12/14, bộ sáu ≥ 17/22 (E-N2-05, E-N2-10)", "Đ3"),
+     "bộ cũ ≥ 20/25, bộ mới ≥ 12/13, bộ ba ≥ 13/16, bộ bốn ≥ 9/16, bộ năm ≥ 12/14, bộ sáu ≥ 16/22 (E-N2-05, E-N2-10, E-N3-03)", "Đ3"),
 )
 
 

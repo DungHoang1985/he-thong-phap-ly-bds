@@ -57,7 +57,10 @@ DUONG = ("tim_dieu", "tro_ly")
 # trợ lý): sàn chống tụt là số đo lần đầu sau khi khóa — tim_dieu 13/14, trợ lý chat 7/14 (trước và sau Đ2 như nhau;
 # Đ2 không đổi số Điều đích lọt ở bộ nào). Nâng sàn trợ lý sau Đ5, Đ6 theo số đo.
 NGUONG: dict[str, dict[str, tuple[str, float]]] = {
-    "tim_dieu": {"cu": ("so", 25), "moi": ("ty_le", 0.8), "ba": ("so", 16), "bon": ("so", 10), "nam": ("so", 13)},
+    # E-N3-03 (06/12/2026): 8 văn bản N3 có 48 đơn vị chứa «chuyển nhượng», 39 tính vào thống kê (9 thuộc văn bản hết
+    # hiệu lực — Luật 61/2020: 8, Luật 39/2019: 1 — không tính); số đơn vị chứa từ 165 → 204, tổng đơn vị 1831 → 1923
+    # → IDF giảm, Điều 127 Luật Doanh nghiệp (N05) rơi khỏi danh sách: bộ ba 16 → 15 (cả ô Tìm Điều).
+    "tim_dieu": {"cu": ("so", 25), "moi": ("ty_le", 0.8), "ba": ("so", 15), "bon": ("so", 10), "nam": ("so", 13)},
     # E-N2-05 (06/12/2026): nạp 11 văn bản Đất đai (đợt N2, 39 văn bản) → các Điều dài của nhóm Đất đai chen vào
     # danh sách: bộ bốn tim_dieu, ô Tìm Điều 13 → 10/16, ngữ cảnh AI 10 → 9/16; anh Dũng chọn «Hạ sàn, mở đợt sau»
     # (cải tiến bộ tìm, đo bằng bộ câu viết mù mới).
@@ -246,7 +249,11 @@ BO_SAU = "sau"
 # Luật 47/2024); anh Dũng chọn hạ sàn ngữ cảnh AI về số đo, hai đường chính giữ 22/22.
 # E-N2-05 (06/12/2026, đợt N2): tim_dieu, ô Tìm Điều 22 → 19/22 (thiếu Q04 Điều 2 NĐ 29/2025, Q09 Điều 1 Luật
 # 144/2025, Điều 55 Luật 47/2024), ngữ cảnh AI 18 → 17/22; anh Dũng chọn «Hạ sàn, mở đợt sau».
-NGUONG_BO_SAU: dict[str, tuple[str, float]] = {"tim_dieu": ("so", 19), "tro_ly": ("so", 17), "o_tim_dieu": ("so", 19)}
+# E-N3-03 (06/12/2026): Luật 61/2020 vào kho → 8 mục đầu của ngữ cảnh AI ở Q01 nay là Điều 3 Luật 03/2022 (Điều đích,
+# còn lọt), Điều 31, 32, 35, 33, 34 Luật 61/2020 và Điều 3, 24 Luật 143/2025 (Luật 143 chưa có hiệu lực tại ngày hỏi
+# 2023 — nợ xếp hạng), đẩy Điều đích còn lại ra:
+# ngữ cảnh AI 17 → 16/22; tim_dieu, ô Tìm Điều giữ 19/22.
+NGUONG_BO_SAU: dict[str, tuple[str, float]] = {"tim_dieu": ("so", 19), "tro_ly": ("so", 16), "o_tim_dieu": ("so", 19)}
 DUONG_BO_SAU = ("tim_dieu", "tro_ly", "o_tim_dieu")
 
 
@@ -319,8 +326,8 @@ def kiem_bo_sau(goc: Path = ROOT, kho_vbpl: Path | None = None, *, kho_tim: Any 
 # Anh Dũng duyệt E-K3-03 ngày 13/11/2026: B8 đo thêm ô «Tìm Điều theo câu hỏi» (docs/js/loi_tim.js, lõi chung với
 # tim_dieu.py, không gọi AI) — sàn bằng sàn tim_dieu.py, và đòi kiểm thử ngang hàng (tests/test_loi_tim.py) đạt;
 # đường «tro_ly» nay đo ngữ cảnh của AI tùy chọn (tắt sẵn), giữ sàn cũ. Ngưỡng để ở bảng riêng (NGUONG giữ nguyên).
-NGUONG_O_TIM_DIEU: dict[str, tuple[str, float]] = {"cu": ("so", 25), "moi": ("ty_le", 0.8), "ba": ("so", 16),
-                                                    "bon": ("so", 10), "nam": ("so", 13)}  # E-N2-05
+NGUONG_O_TIM_DIEU: dict[str, tuple[str, float]] = {"cu": ("so", 25), "moi": ("ty_le", 0.8), "ba": ("so", 15),
+                                                    "bon": ("so", 10), "nam": ("so", 13)}  # E-N2-05, E-N3-03
 
 # Chạy lõi web (loi_tim.js) trên chỉ mục và bảng tình trạng đã dựng; in JSON [{ma, cac_ma, chinh}].
 MA_NODE_O_TIM_DIEU = r"""

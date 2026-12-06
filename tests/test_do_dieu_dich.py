@@ -102,7 +102,8 @@ def test_that_ca_hai_duong_dat_nguong_tren_ca_hai_bo(kho_that):
     assert bc["bo"]["cu"]["tim_dieu"]["lot"] == 25 and bc["bo"]["cu"]["tim_dieu"]["cau_du"] == 14
     assert bc["bo"]["moi"]["tim_dieu"]["lot"] >= 11 and bc["bo"]["moi"]["tim_dieu"]["tong"] == 13
     assert bc["bo"]["cu"]["tro_ly"]["lot"] >= 17 and bc["bo"]["moi"]["tro_ly"]["lot"] >= 6
-    assert bc["bo"]["ba"]["tim_dieu"]["lot"] == 16 and bc["bo"]["ba"]["tro_ly"]["lot"] >= 8 and bc["bo"]["ba"]["tim_dieu"]["tong"] == 16
+    # E-N3-03: bộ ba tim_dieu 16 → 15 (N05 mất Điều 127 Luật Doanh nghiệp do IDF «chuyển nhượng» giảm sau N3).
+    assert bc["bo"]["ba"]["tim_dieu"]["lot"] >= 15 and bc["bo"]["ba"]["tro_ly"]["lot"] >= 8 and bc["bo"]["ba"]["tim_dieu"]["tong"] == 16
     assert bc["bo"]["bon"]["tim_dieu"]["lot"] >= 10 and bc["bo"]["bon"]["tro_ly"]["lot"] >= 6 and bc["bo"]["bon"]["tim_dieu"]["tong"] == 16
     assert bc["bo"]["nam"]["tim_dieu"]["lot"] >= 13 and bc["bo"]["nam"]["tro_ly"]["lot"] >= 7 and bc["bo"]["nam"]["tim_dieu"]["tong"] == 14
 
@@ -116,12 +117,12 @@ def test_that_chay_dong_lenh():
 
 
 def test_nguong_la_muc_anh_dung_chon_va_khop_quy_tac():
-    assert dd.NGUONG == {"tim_dieu": {"cu": ("so", 25), "moi": ("ty_le", 0.8), "ba": ("so", 16), "bon": ("so", 10),
+    assert dd.NGUONG == {"tim_dieu": {"cu": ("so", 25), "moi": ("ty_le", 0.8), "ba": ("so", 15), "bon": ("so", 10),
                                       "nam": ("so", 13)},
                          "tro_ly": {"cu": ("so", 20), "moi": ("so", 12), "ba": ("so", 13), "bon": ("so", 9), "nam": ("so", 12)}}
     s = (ROOT / "QUY-TAC.md").read_text(encoding="utf-8")
     dong = next(d for d in s.splitlines() if d.startswith("| B8 |"))
-    assert all(x in dong for x in ("25/25", "≥ 80%", "bộ ba 16/16", "bộ bốn ≥ 10/16", "≥ 20/25", "≥ 12/13", "≥ 13/16", "bộ bốn ≥ 9/16",
+    assert all(x in dong for x in ("25/25", "≥ 80%", "bộ ba ≥ 15/16", "bộ bốn ≥ 10/16", "≥ 20/25", "≥ 12/13", "≥ 13/16", "bộ bốn ≥ 9/16",
                                  "bộ năm ≥ 13/14", "bộ năm ≥ 12/14"))
 
 
@@ -300,7 +301,7 @@ def test_that_o_tim_dieu_dat_cung_san_tim_dieu_va_bao_danh_sach_chinh():
     assert web["dat"] and web["khoa_khop"] and web["loi"] == [], web["loi"]
     assert dd.NGUONG_O_TIM_DIEU == dd.NGUONG["tim_dieu"]
     lot = {ten: b["o_tim_dieu"]["lot"] for ten, b in web["bo"].items()}
-    assert lot["cu"] == 25 and lot["ba"] == 16 and lot["moi"] >= 11 and lot["bon"] >= 10 and lot["nam"] >= 13, lot
+    assert lot["cu"] == 25 and lot["ba"] >= 15 and lot["moi"] >= 11 and lot["bon"] >= 10 and lot["nam"] >= 13, lot
     assert all(b["o_tim_dieu"]["lot_danh_sach_chinh"] <= b["o_tim_dieu"]["lot"] for b in web["bo"].values())
 
 
@@ -359,16 +360,16 @@ def test_that_bo_sau_ba_duong_dat_san_va_kiem_do_that_co_bo_sau(kho_that):
     sau = dd.kiem_bo_sau(ROOT, kho_tim=kho_that)
     assert sau["dat"] is True and sau["loi"] == [], sau["loi"]
     assert sau["tim_dieu"]["lot"] >= 19 and sau["o_tim_dieu"]["lot"] >= 19 and sau["tim_dieu"]["tong"] == 22  # E-N2-05
-    assert sau["tro_ly"]["lot"] >= 17  # E-P080-03, E-N2-05
+    assert sau["tro_ly"]["lot"] >= 16  # E-P080-03, E-N2-05, E-N3-03
     bc = dd.kiem(ROOT)
     assert bc["dat"] is True and bc["bo_sau"]["dat"] is True and set(bc["bo"]) == set(dd.NGUONG["tim_dieu"])
 
 
 def test_san_bo_sau_la_so_do_lan_dau_va_khop_quy_tac():
-    assert dd.NGUONG_BO_SAU == {"tim_dieu": ("so", 19), "tro_ly": ("so", 17), "o_tim_dieu": ("so", 19)}
+    assert dd.NGUONG_BO_SAU == {"tim_dieu": ("so", 19), "tro_ly": ("so", 16), "o_tim_dieu": ("so", 19)}
     s = (ROOT / "QUY-TAC.md").read_text(encoding="utf-8")
     dong = next(d for d in s.splitlines() if d.startswith("| B8 |"))
-    assert "bộ sáu ≥ 19/22" in dong and "bộ sáu ≥ 17/22" in dong
+    assert "bộ sáu ≥ 19/22" in dong and "bộ sáu ≥ 16/22" in dong
 
 
 class KhoGhiNgay(KhoRong):
