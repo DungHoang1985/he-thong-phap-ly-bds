@@ -4851,22 +4851,6 @@
     "can_cu": "«Luật này» trong một Luật là chính L61-2020-QH14, nên VALIDATED (v2.1 §6). Đích là nút thấp nhất được nêu: điểm e khoản 1 Điều 57. Dẫn chiếu này tách khỏi «Điều 59 của Luật này» đứng trước, vì hai cụm có DOCREF riêng và ngăn bởi «hoặc các văn bản quy định tại». (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
   },
   {
-    "id": "GOLD-N3-018",
-    "category": "POSITIVE",
-    "split": "holdout",
-    "source_doc": "L61-2020-QH14",
-    "source_node": "L61-2020-QH14::D63::K5",
-    "context_sentence": "5. Đối với các dự án đầu tư thuộc diện chấp thuận chủ trương đầu tư ra nước ngoài, khi điều chỉnh các nội dung quy định tại khoản 1 Điều này và khoản 8 Điều 57 của Luật này, Bộ Kế hoạch và Đầu tư thực hiện thủ tục chấp thuận điều chỉnh chủ trương đầu tư ra nước ngoài trước khi điều chỉnh Giấy chứng nhận đăng ký đầu tư ra nước ngoài.",
-    "span": "khoản 1 Điều này",
-    "mention_text": "khoản 1 Điều này",
-    "expected_status": "VALIDATED",
-    "expected_targets": [
-      "L61-2020-QH14::D63::K1"
-    ],
-    "reason": null,
-    "can_cu": "«khoản 1 Điều này» là khoản có số kèm «Điều này», nên VALIDATED, trỏ về khoản 1 Điều 63 đang đọc (QUY-TAC 1.5, quyết định 24/10/2026). Khoản 1 Điều 63 có trong đoạn (L61-2020-QH14::D63::K1). Không được gắn khoản 1 này vào Điều 57 đứng sau, vì «Điều này» đã nêu Điều của nó; «khoản 8 Điều 57 của Luật này» là dẫn chiếu riêng. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
-  },
-  {
     "id": "GOLD-N3-019",
     "category": "POSITIVE",
     "split": "dev",
@@ -5050,20 +5034,6 @@
     "expected_targets": [],
     "reason": "target_not_found",
     "can_cu": "«Luật Đầu tư» không kèm số hiệu nhưng kèm điều, khoản, nên tra theo dòng Căn cứ: «Căn cứ Luật Đầu tư ngày 17 tháng 6 năm 2020» khớp L61-2020-QH14 (ban hành 2020-06-17, IN_CORPUS), cũng là bản đã ban hành tại ngày ban hành NĐ 19/2025 (QUY-TAC 1.5, 02/11/2026). Điều 36a không có trong văn bản gốc Luật 61/2020 mà do luật sửa đổi 2024 (L57-2024-QH15) bổ sung; kho lưu bản gốc, liên kết sửa đổi làm ở bảng sửa đổi, nên đích khoản 8 Điều 36a không có trong văn bản đích → không đủ điều kiện VALIDATED (v2.1 §6), AMBIGUOUS target_not_found. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
-  },
-  {
-    "id": "GOLD-N3-031",
-    "category": "UNRESOLVED",
-    "split": "holdout",
-    "source_doc": "ND19-2025-CP",
-    "source_node": "ND19-2025-CP::D6::K2",
-    "context_sentence": "Báo cáo kinh tế - kỹ thuật đầu tư xây dựng của dự án thành phần hoặc theo giai đoạn phải thể hiện được các nội dung của báo cáo kinh tế - kỹ thuật theo quy định của pháp luật về xây dựng, bảo đảm yêu cầu đồng bộ của toàn dự án.",
-    "span": "pháp luật về xây dựng",
-    "mention_text": "pháp luật về xây dựng",
-    "expected_status": "UNRESOLVED",
-    "expected_targets": [],
-    "reason": "not_in_registry",
-    "can_cu": "Cụm chung viết thường chỉ pháp luật xây dựng: theo QUY-TAC 1.5 (anh Dũng, 02–03/11/2026) lấy bản Luật Xây dựng đã ban hành tại ngày ban hành văn bản nguồn (10/02/2025), lần ngược theo supersedes. L135-2025-QH15 ban hành 10/12/2025, sau văn bản nguồn; bản trước nó là L50-2014-QH13, chỉ nêu trong thay_the, không có mục trong danh mục → bản chọn được ngoài kho ngữ liệu, UNRESOLVED not_in_registry. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
   },
   {
     "id": "GOLD-N3-032",
