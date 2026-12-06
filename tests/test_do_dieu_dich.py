@@ -118,10 +118,10 @@ def test_that_chay_dong_lenh():
 def test_nguong_la_muc_anh_dung_chon_va_khop_quy_tac():
     assert dd.NGUONG == {"tim_dieu": {"cu": ("so", 25), "moi": ("ty_le", 0.8), "ba": ("so", 16), "bon": ("so", 10),
                                       "nam": ("so", 13)},
-                         "tro_ly": {"cu": ("so", 21), "moi": ("so", 13), "ba": ("so", 14), "bon": ("so", 9), "nam": ("so", 12)}}
+                         "tro_ly": {"cu": ("so", 20), "moi": ("so", 12), "ba": ("so", 13), "bon": ("so", 9), "nam": ("so", 12)}}
     s = (ROOT / "QUY-TAC.md").read_text(encoding="utf-8")
     dong = next(d for d in s.splitlines() if d.startswith("| B8 |"))
-    assert all(x in dong for x in ("25/25", "≥ 80%", "bộ ba 16/16", "bộ bốn ≥ 10/16", "≥ 21/25", "≥ 13/13", "≥ 14/16", "bộ bốn ≥ 9/16",
+    assert all(x in dong for x in ("25/25", "≥ 80%", "bộ ba 16/16", "bộ bốn ≥ 10/16", "≥ 20/25", "≥ 12/13", "≥ 13/16", "bộ bốn ≥ 9/16",
                                  "bộ năm ≥ 13/14", "bộ năm ≥ 12/14"))
 
 
@@ -254,10 +254,23 @@ def test_dot_bien_tro_ly_mat_mot_dieu_dich_dang_co_la_khong_dat(kho_that, ngu_ca
     cu = {ma: list(v) for ma, v in ngu_canh_tro_ly["cu"].items()}
     q = next(q for q in bo_that["cu"]["cau"] if q["dich"] and all(d in cu[q["ma"]] for d in q["dich"]))
     truoc = dd.cham(bo_that["cu"]["cau"], cu, dd.NGUONG["tro_ly"]["cu"])
-    assert truoc["lot"] == 21 and truoc["dat"] is True
+    assert truoc["lot"] == 20 and truoc["dat"] is True  # E-N2-10
     cu[q["ma"]].remove(q["dich"][0])
     sau = dd.cham(bo_that["cu"]["cau"], cu, dd.NGUONG["tro_ly"]["cu"])
-    assert sau["lot"] == 20 and sau["dat"] is False
+    assert sau["lot"] == 19 and sau["dat"] is False
+
+
+def test_san_tro_ly_dung_bang_so_do_va_mat_them_mot_dieu_o_moi_bo_thi_truot(bo_that):
+    """E-N2-10 (kiểm toán 09): sàn ngữ cảnh AI đúng bằng số đo tại ngày hỏi của bộ, không đệm; ở BẤT KỲ bộ nào mất
+    thêm 1 Điều đích đang lọt thì phép chấm phải trượt."""
+    for ten, b in bo_that.items():
+        co = {ma: list(v) for ma, v in dd.do_tro_ly_chat(b["cau"], ROOT, b["ngay"]).items()}
+        k = dd.cham(b["cau"], co, dd.NGUONG["tro_ly"][ten])
+        assert k["dat"] and k["lot"] == k["toi_thieu"], (ten, k["lot"], k["toi_thieu"])
+        q = next(q for q in b["cau"] if any(d in co[q["ma"]] for d in q["dich"]))
+        co[q["ma"]].remove(next(d for d in q["dich"] if d in co[q["ma"]]))
+        sau = dd.cham(b["cau"], co, dd.NGUONG["tro_ly"][ten])
+        assert sau["lot"] == k["lot"] - 1 and sau["dat"] is False, (ten, sau["lot"])
 
 
 def test_dot_bien_tro_ly_khong_tim_duoc_gi_la_khong_dat(tmp_path, bo_that):

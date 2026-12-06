@@ -65,7 +65,10 @@ NGUONG: dict[str, dict[str, tuple[str, float]]] = {
     # sau khi đổi (13/11/2026): 20/25 · 13/13 · 11/16 · 10/16 · 9/14 (trước: 17/6/8/6/7 của bộ tìm cũ).
     # B8 sau đợt nạp N1 (anh Dũng chọn 22/11/2026 «Nâng sàn AI lên số đo mới»): ngữ cảnh AI lấy theo điểm, kèm Điều sửa
     # đổi đang hiệu lực; xếp hạng ưu tiên văn bản còn hiệu lực — sàn nâng lên số đo sau sửa 21/13/14/10/12.
-    "tro_ly": {"cu": ("so", 21), "moi": ("so", 13), "ba": ("so", 14), "bon": ("so", 9), "nam": ("so", 12)},
+    # E-N2-10 (06/12/2026, kiểm toán 09 Gemini, theo ủy quyền anh Dũng): sau PĐX-2026-086 các Điều Đất đai chen vào
+    # 8 mục đầu của ngữ cảnh AI → hạ về số đo: ba 14 → 13, cu 21 → 20, moi 13 → 12; đợt cải tiến xếp hạng của
+    # E-N2-05 phải nâng lại (sàn trước N2: ba 14, cu 21, moi 13, bon 10, bộ sáu 18).
+    "tro_ly": {"cu": ("so", 20), "moi": ("so", 12), "ba": ("so", 13), "bon": ("so", 9), "nam": ("so", 12)},
 }
 SO_NGUON_TRO_LY = 8  # TOP_K của docs/js/legal_ai.js
 
