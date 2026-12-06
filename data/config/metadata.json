@@ -1737,7 +1737,7 @@
     },
     "counts_verified_by_human": true,
     "hieu_luc": {
-      "tinh_trang": "còn hiệu lực",
+      "tinh_trang": "hết hiệu lực một phần",
       "ngay_ban_hanh": "2025-06-12",
       "ngay_hieu_luc": "2025-07-01",
       "ngay_het_hieu_luc": "2027-03-01",
@@ -1821,7 +1821,7 @@
     },
     "counts_verified_by_human": true,
     "hieu_luc": {
-      "tinh_trang": "còn hiệu lực",
+      "tinh_trang": "hết hiệu lực một phần",
       "ngay_ban_hanh": "2025-08-15",
       "ngay_hieu_luc": "2025-08-15",
       "ngay_het_hieu_luc": "",
@@ -1959,7 +1959,7 @@
     "field": "luat-dau-tu",
     "document_type": "NGHI_DINH",
     "type": "NGHI_DINH",
-    "title": "Nghị định quy định chi tiết một số điều của Nghị quyết số 254/2025/QH15 ngày 11 tháng 12 năm 2025 của Quốc hội quy định một số cơ chế, chính sách tháo gỡ khó khăn, vướng mắc trong tổ chức thi hành Luật Đất đai",
+    "title": "Nghị định quy định chi tiết một số điều của Nghị quyết số 254/2025/QH15 ngày 11 tháng 12 năm 2025 của Quốc hội quy định một số cơ chế, chính sách tháo gỡ khó khăn, vướng mắc trong tổ chức thi hành Luật Đất đai về tiền sử dụng đất, tiền thuê đất",
     "official_number": "50/2026/NĐ-CP",
     "number": "50/2026/NĐ-CP",
     "issuing_body": "Chính phủ",
