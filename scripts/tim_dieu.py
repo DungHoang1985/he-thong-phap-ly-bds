@@ -323,11 +323,13 @@ class KhoTim:
             for did in ids:
                 if did not in {x["doc_id"] for x in nhan}:
                     nhan.append({"doc_id": did, "trong_kho": self.trong_kho(did), "vi_tri": r["vi_tri"],
-                                 "chu": r["chu"], "nhan": self.nhan_vb(did)})
+                                 "chu": r["chu"], "nhan": self.nhan_vb(did), "lan_nhac": []})
                 else:
                     x = next(x for x in nhan if x["doc_id"] == did)
                     if x["vi_tri"] is None:
                         x["vi_tri"] = r["vi_tri"]
+                # Mọi lần nêu (kể cả lần sau của cùng văn bản) giữ nhóm bản ở đúng chỗ đó — _van_ban_uu_tien (kiểm toán 16).
+                next(x for x in nhan if x["doc_id"] == did)["lan_nhac"].append(ids)
         con_lai = "".join(" " if d else c for c, d in zip(s, dung))
         return nhan, con_lai
 
@@ -389,9 +391,11 @@ class KhoTim:
             cau_tim += [x for x in tu_cau_hoi(tach_tu(t)) if x not in cau_tim]
         diem = self.chi_muc.cham(cau_tim) if cau_tim else {}
         vb_nhan = {x["doc_id"] for x in nhan if x["trong_kho"]}
-        if vb_nhan:
-            diem = {m: d * (HE_SO_VAN_BAN_NHAN_RA if tra_cuu.doc_id_cua(m) in vb_nhan else 1.0) for m, d in diem.items()}
-        diem = {m: d * HE_SO_HET_HIEU_LUC if tra_cuu.doc_id_cua(m) not in vb_nhan and self._het_hieu_luc(m, ngay, hom_nay)
+        vb_uu_tien = self._van_ban_uu_tien(nhan, ngay, hom_nay)
+        if vb_uu_tien:
+            diem = {m: d * (HE_SO_VAN_BAN_NHAN_RA if tra_cuu.doc_id_cua(m) in vb_uu_tien else 1.0)
+                    for m, d in diem.items()}
+        diem = {m: d * HE_SO_HET_HIEU_LUC if tra_cuu.doc_id_cua(m) not in vb_uu_tien and self._het_hieu_luc(m, ngay, hom_nay)
                 else d for m, d in diem.items()}
 
         chon: list[tuple[str, float | None, str]] = [(m, None, LY_DO_CHI_DINH) for m in
@@ -531,6 +535,21 @@ class KhoTim:
         dung = [x["doc_id"] for x in cung if self._tinh_trang(f"{x['doc_id']}::", ngay, hom_nay)["tinh_trang_van_ban"]
                 in TINH_TRANG_DA_CO_HIEU_LUC]
         return dung[0] if len(dung) == 1 else cung[0]["doc_id"]
+
+    def _van_ban_uu_tien(self, nhan: list[dict[str, Any]], ngay: date, hom_nay: date | None) -> set[str]:
+        """Văn bản được nêu tên (trong kho) hưởng HE_SO_VAN_BAN_NHAN_RA và không bị hạ vì hết hiệu lực. Xét từng lần nêu
+        (lan_nhac): lần nêu đích danh một bản (số hiệu, tên kèm số hiệu) → bản đó luôn được ưu tiên; lần nêu một tên ứng
+        với nhiều bản (vd «Luật Đầu tư» → 61/2020, 143/2025) mà đúng một bản có hiệu lực tại ngày tra → chỉ bản đó (N3,
+        kiểm toán 16); không bản nào hoặc nhiều bản có hiệu lực → cả nhóm."""
+        trong = {x["doc_id"] for x in nhan if x["trong_kho"]}
+        ra: set[str] = set()
+        for x in nhan:
+            for ids in x["lan_nhac"]:
+                cung = [i for i in ids if i in trong]
+                dung = [i for i in cung if len(cung) > 1 and self._tinh_trang(
+                    f"{i}::", ngay, hom_nay)["tinh_trang_van_ban"] in TINH_TRANG_DA_CO_HIEU_LUC]
+                ra |= set(dung) if len(dung) == 1 else set(cung)
+        return ra
 
     def _dieu_chi_dinh(self, con_lai: str, nhan: list[dict[str, Any]], canh_bao: list[str], ngay: date,
                        hom_nay: date | None = None) -> tuple[list[str], str]:

@@ -447,6 +447,37 @@ def test_that_c15_thue_gtgt_canh_bao_chua_du_co_so(kho_that):
     assert any("L90-2025-QH15::D4" in c and "Luật Thuế giá trị gia tăng" in c and tc.CHUA_DU in c for c in kq["canh_bao"])
 
 
+def test_that_ten_nhieu_ban_chi_uu_tien_ban_co_hieu_luc(kho_that):
+    # N3: «Luật Đầu tư» nhận cả 61/2020 (hết hiệu lực 01/3/2026) và 143/2025; chỉ bản có hiệu lực tại ngày tra được ưu tiên
+    assert ma(kho_that.tim("Theo Luật Đầu tư thì ký quỹ bảo đảm thực hiện dự án thế nào", NGAY))[0] == "L143-2025-QH15::D30"
+    cu = ma(kho_that.tim("Theo Luật Đầu tư thì ký quỹ bảo đảm thực hiện dự án thế nào", date(2025, 6, 1)))
+    assert cu[0].startswith("L61-2020-QH14::"), cu[:3]
+
+
+
+UU_TIEN_MOI_LAN_NEU = [  # kiểm toán 16: xét từng lần nêu, không chỉ lần nêu đầu của mỗi văn bản
+    ("Luật Đầu tư hay 61/2020 quy định thế nào", NGAY, {"L61-2020-QH14", "L143-2025-QH15"}),
+    ("Luật Đầu tư và Luật Đầu tư số 143/2025/QH15", NGAY, {"L143-2025-QH15"}),
+    ("Luật Đầu tư 61/2020 quy định ký quỹ", NGAY, {"L61-2020-QH14"}),
+    ("Luật Đầu tư công và 39/2019/QH14", NGAY, {"L39-2019-QH14", "L58-2024-QH15"}),
+    ("Theo Luật Đầu tư thì ký quỹ thế nào", NGAY, {"L143-2025-QH15"}),
+    ("Theo Luật Đầu tư thì ký quỹ thế nào", date(2020, 6, 1), {"L61-2020-QH14", "L143-2025-QH15"}),
+]
+
+
+@pytest.mark.parametrize("cau,ngay,mong", UU_TIEN_MOI_LAN_NEU)
+def test_that_uu_tien_xet_moi_lan_neu(kho_that, cau, ngay, mong):
+    nhan, _ = kho_that.nhan_van_ban(cau)
+    assert kho_that._van_ban_uu_tien(nhan, ngay, None) == mong
+
+
+def test_that_uu_tien_chi_lan_neu_dau_thi_sai(kho_that):
+    # Ca cố ý sai: chỉ giữ lần nêu đầu (lỗi trước kiểm toán 16) thì «… hay 61/2020» mất 61/2020 → phép kiểm trên bắt được.
+    nhan, _ = kho_that.nhan_van_ban(UU_TIEN_MOI_LAN_NEU[0][0])
+    for x in nhan:
+        x["lan_nhac"] = x["lan_nhac"][:1]
+    assert kho_that._van_ban_uu_tien(nhan, NGAY, None) != UU_TIEN_MOI_LAN_NEU[0][2]
+
 def test_that_luat_dat_dai_dieu_250_sua_luat_dau_tu_cu(kho_that):
     v = kho_that.van_ban_bi_sua("L31-2024-QH15::D250")
     assert [(x["doc_id"], x["trong_kho"]) for x in v] == [("L61-2020-QH14", True)]  # N3: 61/2020 đã nạp (E-N3-03)

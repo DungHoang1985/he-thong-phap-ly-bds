@@ -760,6 +760,25 @@ QUA_TRAN_BO_KIEM = ["Bên em có nhà xưởng trên đất thuê của Nhà nư
                     "Theo Luật Đất đai 2024, doanh nghiệp đang thuê đất trả tiền hằng năm muốn chuyển sang trả một lần "
                     "thì có được không, giá đất tính tại lúc nào?"]
 TRAN_THAT = mc.TRAN_TONG
+# E-N3-04 (kiểm toán 16): đầu vào sinh tự động có json một lượt quá trần, đo 06/12/2026 sau N3 (47 văn bản).
+QUA_TRAN_GHEP_SINH = [  # ghép đủ trang 1…n được
+    ["Điều 140. Cấp Giấy chứng nhận quyền sử dụng đất, quyền sở hữu tài sản gắn liền với đất cho hộ gia đình, cá nhân "
+     "đang sử dụng đất được giao không đúng thẩm quyền", "2025-03-01"],
+    ["Điều 13. Tính tiền sử dụng đất khi điều chỉnh quyết định giao đất quy định tại điểm c khoản 3 Điều 155 Luật Đất "
+     "đai, cấp đổi Giấy chứng nhận theo quy định tại khoản 6 Điều 135 Luật Đất đai", "2027-06-01"],
+    ["Điều 6. Tính tiền sử dụng đất đối với hộ gia đình, cá nhân khi chuyển mục đích sử dụng đất từ đất vườn, ao, đất "
+     "nông nghiệp sang đất ở quy định tại điểm c khoản 2 Điều 10 Nghị quyết số 254/2025/QH15", "2027-06-01"],
+    ["hợp đất thu hồi, chuyển giao cho địa phương để thực", "2024-07-15"],
+    ["tiền đất thì phải làm gì", "2026-11-13"],
+    ["Trường hợp có sổ có được không?", "2024-07-15"],
+    ["hỏi về ra sổ và hồ sơ", "2024-07-15"],
+    ["đấu giá đất thì phải làm gì", "2027-06-01"],
+    ["Trường hợp cắm sổ có được không?", "2027-06-01"],
+    ["tie\u0302\u0300n \u0111a\u0302\u0301t thi\u0300 pha\u0309i la\u0300m gi\u0300", "2024-07-15"],  # chữ tổ hợp (NFD) như đầu vào sinh
+    ["ĐIỀU 140. CẤP GIẤY CHỨNG NHẬN QUYỀN SỬ DỤNG ĐẤT, QUYỀN SỞ HỮU TÀI SẢN GẮN LIỀN VỚI ĐẤT CHO HỘ GIA ĐÌNH, CÁ NHÂN "
+     "ĐANG SỬ DỤNG ĐẤT ĐƯỢC GIAO KHÔNG ĐÚNG THẨM QUYỀN", "2024-07-15"],
+]
+QUA_TRAN_MOT_MINH_SINH = [["Điều", "2026-11-13"]]  # có Điều 1 NĐ 102/2024 dài hơn trần — chỉ đọc được dạng chữ
 
 
 def doc_json_du_trang(goi_ham, cau: list[str], ngay: str, qua_tran: list | None = None) -> dict:
@@ -824,24 +843,18 @@ def test_ngang_hang_62_cau_cua_5_bo_qua_may_chu(khach, kho_that):
 def test_ngang_hang_12_cau_bo_sau_ngay_rieng_qua_may_chu(khach, kho_that):
     """Bộ sáu qua máy chủ, tại ngày hỏi riêng từng câu. Đo 25/11/2026: một câu cho kết quả dạng json dài hơn trần một
     lượt (48.717 > 40.000 ký tự) — máy chủ trả lỗi quá trần (không cắt bớt Điều) như thiết kế K4; câu đó phải chạy
-    được ở dạng chữ (mặc định) và Python cũng cho kết quả dài; 11 câu còn lại so ngang hàng đủ trường."""
+    được ở dạng chữ (mặc định) và Python cũng cho kết quả dài. Từ E-N3-04 cả 12 câu so json đủ trường (ghép trang)."""
     cau = hoi_bo_sau()
     assert len(cau) == 12 and len({n for _, n in cau}) >= 4
-    so_tran, so_sanh_duoc = [], []
-    for c, n in cau:
-        kq = khach.goi("tim_dieu", cau_hoi=[c], tai_ngay=n, dang="json")
-        chu = kq["content"][0]["text"] if kq["isError"] else ""
-        if chu.startswith("LỖI: Kết quả dài") and "quá trần" in chu:
-            so_tran.append((c, n))
-            chu_gon = khach.goi("tim_dieu", cau_hoi=[c], tai_ngay=n)
-            assert not chu_gon["isError"], chu_gon["content"][0]["text"][:300]
-            assert len(json.dumps(kho_that.tim(c, date.fromisoformat(n), date.fromisoformat(n)), ensure_ascii=False,
-                                  default=str)) > 20000
-        else:
-            so_sanh_duoc.append((c, n))
-    assert len(so_tran) <= 1 and len(so_sanh_duoc) >= 11, [n for _, n in so_tran]
-    py = [rut_gon_py(kho_that, c, n) for c, n in so_sanh_duoc]
-    lech = so_sanh(so_sanh_duoc, py, [rut_gon_mcp(khach, c, n) for c, n in so_sanh_duoc])
+    # E-N3-04: sau N3 (Luật 61/2020 vào kho) 3 câu Q01, Q07, Q10 quá trần một lượt (đo 06/12/2026: 53.040, 43.563,
+    # 56.254 ký tự); cả 12 câu so json đủ trường, câu quá trần ghép đủ trang 1…n (doc_json_du_trang). Ghim theo mã câu
+    # (kiểm toán 16): câu khác phình quá trần hoặc câu ghim hết quá trần → dừng để xét.
+    ma_cua = {q["hoi"]: q["ma"] for q in json.loads((ROOT / "tests" / "cau_hoi_kiem" / "bo-sau.json").read_text(
+        encoding="utf-8"))}
+    qua_tran: list = []
+    py = [rut_gon_py(kho_that, c, n) for c, n in cau]
+    lech = so_sanh(cau, py, [rut_gon_mcp(khach, c, n, qua_tran) for c, n in cau])
+    assert [ma_cua[c] for c in qua_tran] == ["Q01", "Q07", "Q10"], qua_tran
     assert not lech, f"{len(lech)} lệch:" + chr(10) + chr(10).join(lech[:10])
     assert sum(len(x["ket_qua"]) for x in py) > 50
 
@@ -850,19 +863,26 @@ def test_ngang_hang_dau_vao_sinh_tu_dong_qua_may_chu(khach, kho_that):
     cau = hoi_sinh(kho_that)
     assert len(cau) >= 300
     py = [rut_gon_py(kho_that, c, n) for c, n in cau]
-    # E-P080-02: câu có kết quả json quá trần một lượt, máy chủ trả lỗi «quá trần» (đúng thiết kế) — so bằng dạng chữ
-    # với tim_dieu.in_chu của gọi trực tiếp thay cho so json; mọi câu khác so json như cũ.
-    mcp, qua_tran = [], 0
+    # E-P080-02, E-N3-04 (kiểm toán 16): câu có kết quả json quá trần một lượt → ghép đủ trang 1…n, so json đủ trường
+    # (doc_json_du_trang). Chỉ câu có một Điều tự nó đã quá trần (máy chủ báo «một mình đã quá trần», không chia trang
+    # được) mới so dạng chữ với tim_dieu.in_chu của gọi trực tiếp. Ghim cả hai danh sách (đo 06/12/2026).
+    mcp, ghep, mot_minh = [], [], []
     for (c, n), x in zip(cau, py):
         kq = khach.goi("tim_dieu", cau_hoi=[c], tai_ngay=n, dang="json")
         if kq["isError"] and "quá trần" in kq["content"][0]["text"]:
-            qua_tran += 1
-            assert chinh(khach.goi("tim_dieu", cau_hoi=[c], tai_ngay=n)) == \
-                tim_dieu.in_chu(kho_that.tim_nhieu([c], date.fromisoformat(n))), c
-            mcp.append(x)
-        else:
-            mcp.append(rut_gon_mcp(khach, c, n))
-    assert qua_tran <= 5, qua_tran
+            t1 = khach.goi("tim_dieu", cau_hoi=[c], tai_ngay=n, dang="json", trang=1)
+            if t1["isError"]:
+                assert "một mình đã quá trần" in t1["content"][0]["text"], t1["content"][0]["text"][:300]
+                truc_tiep = kho_that.tim_nhieu([c], date.fromisoformat(n))
+                assert len(json.dumps(truc_tiep, ensure_ascii=False, separators=(",", ":"))) > mc.TRAN_TONG, c
+                assert chinh(khach.goi("tim_dieu", cau_hoi=[c], tai_ngay=n)) == tim_dieu.in_chu(truc_tiep), c
+                mot_minh.append([c, n])
+                mcp.append(x)
+                continue
+            ghep.append([c, n])
+        mcp.append(rut_gon_mcp(khach, c, n))
+    assert mot_minh == QUA_TRAN_MOT_MINH_SINH, mot_minh
+    assert ghep == QUA_TRAN_GHEP_SINH, ghep
     lech = so_sanh(cau, py, mcp)
     assert not lech, f"{len(lech)} lệch:\n" + "\n".join(lech[:10])
     assert any("loi" in x for x in py) and any(x.get("canh_bao") for x in py)
@@ -897,7 +917,8 @@ def test_ngang_hang_nhieu_cach_hoi_dang_chu_va_json_qua_may_chu(khach, kho_that)
             continue  # giới hạn có chủ đích, không tính là so json đạt
         assert json.loads(chinh(kq)) == json.loads(json.dumps(truc_tiep, ensure_ascii=False))
         so_json += 1
-    assert qua_tran == ["Nhà đang cầm ngân hàng có bán được không?"], qua_tran
+    # E-N3-04: sau N3 (đo 06/12/2026) câu quá trần là «Điều 251 Luật Đất đai…» (ngày 01/8/2024), câu «Nhà đang cầm…» hết quá trần
+    assert qua_tran == ["Điều 251 Luật Đất đai"], qua_tran
     assert so_json == 2
 
 

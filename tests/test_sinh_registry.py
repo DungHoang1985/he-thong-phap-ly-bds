@@ -79,7 +79,8 @@ def test_trong_corpus_va_ngoai(sinh_ra):
     assert set(meta) == trong_corpus >= {"L143-2025-QH15", "ND96-2026-CP", "TT55-2026-BTC"}
     assert trong_corpus == set(json.loads((sr.CONFIG / "cau_truc_van_ban.json").read_text(encoding="utf-8"))["van_ban"])
     assert all(d["path"] == f"luat-dau-tu/{d['doc_id']}.html" for d in reg["documents"] if d["status"] == "IN_CORPUS")
-    assert tt["L61-2020-QH14"] == "KNOWN_EXTERNAL"
+    # E-N3-04: Luật 61/2020 vào kho ngữ liệu đợt N3; QĐ 36/2025 (bỏ khỏi N3) vẫn chỉ có trong thư viện
+    assert tt["L61-2020-QH14"] == "IN_CORPUS" and tt["QD36-2025-TTG"] == "KNOWN_EXTERNAL"
 
 
 # ------------------------------------------------------------------ câu hỏi mở 11, 18

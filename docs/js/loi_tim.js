@@ -181,10 +181,13 @@
         var x = nhan.find(function (y) { return y.doc_id === did; });
         if (!x) {
           var v = cm.vb.get(did) || {};
-          nhan.push({ doc_id: did, trong_kho: !!v.trong_kho, vi_tri: r.vi_tri, chu: r.chu, nhan: v.nhan || did });
+          x = { doc_id: did, trong_kho: !!v.trong_kho, vi_tri: r.vi_tri, chu: r.chu, nhan: v.nhan || did, lan_nhac: [] };
+          nhan.push(x);
         } else if (x.vi_tri === null) {
           x.vi_tri = r.vi_tri;
         }
+        // Mọi lần nêu giữ nhóm bản ở đúng chỗ đó — vanBanUuTien (như tim_dieu.py, kiểm toán 16).
+        x.lan_nhac.push(trongKho.length ? trongKho : r.ids);
       });
     });
     var conLai = '';
@@ -209,6 +212,23 @@
       return cm.tinh_trang_da_co_hieu_luc.indexOf(tinhTrangNut(bang, x.doc_id + '::', ngay).tinh_trang_van_ban) !== -1;
     });
     return dung.length === 1 ? dung[0].doc_id : cung[0].doc_id;
+  }
+
+  /** KhoTim._van_ban_uu_tien: xét từng lần nêu — nêu đích danh một bản thì bản đó luôn được ưu tiên; một tên nhiều bản
+   *  trong kho mà đúng một bản có hiệu lực tại ngày tra → chỉ bản đó; không thì cả nhóm (kiểm toán 16). */
+  function vanBanUuTien(cm, bang, nhan, ngay) {
+    var trong = new Set(nhan.filter(function (x) { return x.trong_kho; }).map(function (x) { return x.doc_id; }));
+    var ra = new Set();
+    nhan.forEach(function (x) {
+      x.lan_nhac.forEach(function (ids) {
+        var cung = ids.filter(function (i) { return trong.has(i); });
+        var dung = cung.length > 1 ? cung.filter(function (i) {
+          return cm.tinh_trang_da_co_hieu_luc.indexOf(tinhTrangNut(bang, i + '::', ngay).tinh_trang_van_ban) !== -1;
+        }) : [];
+        (dung.length === 1 ? dung : cung).forEach(function (i) { ra.add(i); });
+      });
+    });
+    return ra;
   }
 
   function dieuChiDinh(cm, bang, conLai, nhan, canhBao, ngay) {
@@ -350,15 +370,16 @@
     });
     var diem = cauTim.length ? cham(cm, cauTim) : new Map();
     var vbNhan = new Set(nhan.filter(function (x) { return x.trong_kho; }).map(function (x) { return x.doc_id; }));
-    if (vbNhan.size) {
+    var vbUuTien = vanBanUuTien(cm, bang, nhan, ngay);
+    if (vbUuTien.size) {
       var d2 = new Map();
-      diem.forEach(function (d, m) { d2.set(m, d * (vbNhan.has(m.split('::')[0]) ? hs.HE_SO_VAN_BAN_NHAN_RA : 1.0)); });
+      diem.forEach(function (d, m) { d2.set(m, d * (vbUuTien.has(m.split('::')[0]) ? hs.HE_SO_VAN_BAN_NHAN_RA : 1.0)); });
       diem = d2;
     }
     // ưu tiên văn bản còn hiệu lực tại ngày tra (KhoTim.tim, HE_SO_HET_HIEU_LUC): văn bản không nêu tên → nửa điểm
     var d3 = new Map();
     diem.forEach(function (d, m) {
-      var het = !vbNhan.has(m.split('::')[0]) && tinhTrangNut(bang, m, ngay).tinh_trang_van_ban === cm.tinh_trang_het;
+      var het = !vbUuTien.has(m.split('::')[0]) && tinhTrangNut(bang, m, ngay).tinh_trang_van_ban === cm.tinh_trang_het;
       d3.set(m, het ? d * hs.HE_SO_HET_HIEU_LUC : d);
     });
     diem = d3;

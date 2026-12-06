@@ -321,9 +321,12 @@ def test_cong_van_tra_duoc_thu_vien(may):
         assert may.resolve_docref("Công văn số 1153/BNNMT-QLĐĐ", "GIA-2026", "")[:2] == (did, "EXTERNAL")
     finally:
         may.doc_map[did]["status"] = cu
-    # Kiểm toán 05 (Gemini): văn bản KNOWN_EXTERNAL thật (Quyết định chỉ có trong thư viện) ra EXTERNAL, không giả lập
-    did2, kieu2, _ = may.resolve_docref("Quyết định số 35/2026/QĐ-TTg", "GIA-2026", "")
-    assert may.doc_map[did2]["status"] == "KNOWN_EXTERNAL" and kieu2 == "EXTERNAL"
+    # Kiểm toán 05 (Gemini): văn bản KNOWN_EXTERNAL thật (Quyết định chỉ có trong thư viện) ra EXTERNAL, không giả lập.
+    # E-N3-04: QĐ 35/2026 vào kho ngữ liệu đợt N3 → dùng QĐ 36/2025 (bỏ khỏi đợt N3, chỉ có trong thư viện).
+    did2, kieu2, _ = may.resolve_docref("Quyết định số 36/2025/QĐ-TTg", "GIA-2026", "")
+    assert did2 == "QD36-2025-TTG" and may.doc_map[did2]["status"] == "KNOWN_EXTERNAL" and kieu2 == "EXTERNAL"
+    did3, kieu3, _ = may.resolve_docref("Quyết định số 35/2026/QĐ-TTg", "GIA-2026", "")
+    assert may.doc_map[did3]["status"] == "IN_CORPUS" and kieu3 == "CORPUS"
 
 
 def test_so_hieu_khong_co_trong_thu_vien_la_unresolved(may):

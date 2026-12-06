@@ -233,6 +233,8 @@ DOT_BIEN = {
     "chon_cung_ten_ban_dau": ("return dung.length === 1 ? dung[0].doc_id : cung[0].doc_id;", "return cung[0].doc_id;"),
     "bo_cung_ten_khong_sau": ("new Set(trongKho.map(function (x) { return x.vi_tri; })).size === 1",
                               "trongKho.length === 1"),
+    "uu_tien_ca_ban_het_hieu_luc": ("(dung.length === 1 ? dung : cung).forEach", "cung.forEach"),
+    "uu_tien_chi_lan_neu_dau": ("x.lan_nhac.push(", "if (!x.lan_nhac.length) x.lan_nhac.push("),
     "bo_kiem_khoang_giua": ("['', 'số '].indexOf(s.slice(sau, r2.vi_tri)) !== -1", "true"),
     "k1": ("w * n * (hs.K1 + 1)", "w * n * (hs.K1 + 1.01)"),
     "pha_hoa": ("(a[0] < b[0] ? -1 : (a[0] > b[0] ? 1 : 0))", "(a[0] > b[0] ? -1 : (a[0] < b[0] ? 1 : 0))"),
@@ -245,7 +247,7 @@ DOT_BIEN = {
     "doan_ngat": ("if (doan[i][0] <= x) chon = doan[i]; else break;", "if (doan[i][0] < x) chon = doan[i]; else break;"),
     # B8 sau N1 (anh Dũng chọn 22/11/2026): ưu tiên văn bản còn hiệu lực, thống kê bỏ văn bản có ngày hết hiệu lực
     "bo_ha_het_hieu_luc": ("d3.set(m, het ? d * hs.HE_SO_HET_HIEU_LUC : d);", "d3.set(m, d);"),
-    "ha_ca_van_ban_neu_ten": ("var het = !vbNhan.has(m.split('::')[0]) && ", "var het = "),
+    "ha_ca_van_ban_neu_ten": ("var het = !vbUuTien.has(m.split('::')[0]) && ", "var het = "),
     "df_tinh_ca_van_ban_cu": ("if (!cm.ngoaiTk[dang[k][z][0]]) df++;", "df++;"),
     # C4 (05/12/2026): Điều chuyển tiếp của văn bản thay thế văn bản nêu tên đã hết hiệu lực
     # (điều kiện «văn bản thay thế đã có hiệu lực» không đột biến ở đây: dữ liệu thật không có ngày nào văn bản cũ đã
@@ -278,6 +280,13 @@ HOI_CUNG_TEN = [
     ["Điều 18 Luật Đầu tư công", "2020-06-01"],
     ["Luật Đầu tư công quy định Điều 18", "2026-11-08"],
     ["Luật Đầu tư công quy định Điều 18", "2020-06-01"],
+    ["Theo Luật Đầu tư thì ký quỹ bảo đảm thực hiện dự án thế nào", "2026-11-08"],
+    ["Theo Luật Đầu tư thì ký quỹ bảo đảm thực hiện dự án thế nào", "2025-06-01"],
+    ["Theo Luật Đầu tư thì ký quỹ bảo đảm thực hiện dự án thế nào", "2020-06-01"],
+    ["Luật Đầu tư hay 61/2020 quy định ký quỹ thế nào", "2026-11-08"],
+    ["Luật Đầu tư và Luật Đầu tư số 143/2025/QH15 quy định ký quỹ", "2026-11-08"],
+    ["Luật Đầu tư 61/2020 quy định ký quỹ", "2026-11-08"],
+    ["Luật Đầu tư công và 39/2019/QH14 quy định Điều 18", "2026-11-08"],
 ]
 
 
@@ -329,7 +338,8 @@ def test_dot_bien_loi_tim_bi_ngang_hang_bat(ten, kho, tmp_path):
         them = [["Thủ tục chấp thuận chủ trương đầu tư theo Nghị định 31/2021", "2026-11-13"]]
     if ten in ("bo_gan_so_hieu", "bo_dieu_kien_chung", "bo_kiem_khoang_giua"):
         them = HOI_SO_HIEU_SAU_TEN
-    if ten in ("chon_cung_ten_ban_dau", "bo_cung_ten_khong_sau"):
+    if ten in ("chon_cung_ten_ban_dau", "bo_cung_ten_khong_sau", "uu_tien_ca_ban_het_hieu_luc",
+               "uu_tien_chi_lan_neu_dau"):
         them = HOI_CUNG_TEN
     if ten.startswith("bo_chuyen_tiep") or ten.startswith("chuyen_tiep"):
         them = HOI_CHUYEN_TIEP

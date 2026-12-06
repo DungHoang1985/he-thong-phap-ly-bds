@@ -564,6 +564,12 @@
    "tep": "tests/test_tim_dieu.py",
    "loai": "doi-cau-kiem-tra",
    "chi_tiet": "assert [(x[\"doc_id\"], x[\"trong_kho\"]) for x in v] == [(\"L61-2020-QH14\", False)]"
+  },
+  {
+   "ngoai_le": "E-N3-04",
+   "tep": "tests/test_sinh_registry.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert tt[\"L61-2020-QH14\"] == \"KNOWN_EXTERNAL\""
   }
  ]
 }
