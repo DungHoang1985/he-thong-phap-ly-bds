@@ -4572,5 +4572,781 @@
     "expected_targets": [],
     "reason": "non_citation_term",
     "can_cu": "«thời điểm» là từ thường chỉ mốc thời gian sử dụng đất trong hướng dẫn kê khai đơn. Từ này không chỉ Điều, khoản, điểm nào nên NOT_A_CITATION, reason non_citation_term (v2.1 §6, danh sách từ thường giống dẫn chiếu). (Ca viết mù đợt N2, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-001",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "L29-2023-QH15",
+    "source_node": "L29-2023-QH15::D9::K1",
+    "context_sentence": "1. Tổ chức, cá nhân khi kinh doanh bất động sản phải thành lập doanh nghiệp theo quy định của pháp luật về doanh nghiệp hoặc thành lập hợp tác xã, liên hiệp hợp tác xã theo quy định của pháp luật về hợp tác xã, có ngành, nghề kinh doanh bất động sản (gọi chung là doanh nghiệp kinh doanh bất động sản), trừ trường hợp quy định tại khoản 3 và khoản 4 Điều này.",
+    "span": "khoản 3 và khoản 4 Điều này",
+    "mention_text": "khoản 3 và khoản 4 Điều này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L29-2023-QH15::D9::K3",
+      "L29-2023-QH15::D9::K4"
+    ],
+    "reason": null,
+    "can_cu": "Chuỗi khoản cùng gắn «Điều này» thuộc Điều đang đọc (Điều 9), VALIDATED như «khoản N Điều này» (QUY-TAC 1.5, quyết định N3 06/12/2026; v2.1 §6). Mỗi khoản một đích: khoản 3 (cá nhân kinh doanh quy mô nhỏ) và khoản 4 (bán không nhằm mục đích kinh doanh) đều có trong đoạn giao, khớp nghĩa «trừ trường hợp» không phải thành lập doanh nghiệp. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-002",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "L29-2023-QH15",
+    "source_node": "L29-2023-QH15::D9::K6",
+    "context_sentence": "6. Chính phủ quy định chi tiết điểm b và điểm c khoản 2 Điều này; quy định việc xác định kinh doanh bất động sản quy mô nhỏ quy định tại khoản 3 và khoản 4 Điều này.",
+    "span": "điểm b và điểm c khoản 2 Điều này",
+    "mention_text": "điểm b và điểm c khoản 2 Điều này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L29-2023-QH15::D9::K2::P-b",
+      "L29-2023-QH15::D9::K2::P-c"
+    ],
+    "reason": null,
+    "can_cu": "Danh sách hai điểm dùng chung «khoản 2 Điều này»: mỗi điểm thuộc khoản 2 của Điều đang đọc (Điều 9), VALIDATED theo v2.1 §6 và §11.1 (QUY-TAC 1.5, «khoản N Điều này»). Điểm b (tỷ lệ dư nợ trên vốn chủ sở hữu) và điểm c (vốn chủ sở hữu tối thiểu) có trong đoạn giao, đúng là nội dung cần Chính phủ quy định chi tiết. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-003",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "L29-2023-QH15",
+    "source_node": "L29-2023-QH15::D9::K4",
+    "context_sentence": "trường hợp cá nhân bán, cho thuê mua nhà ở, công trình xây dựng, phần diện tích sàn xây dựng trong công trình xây dựng thì còn phải thực hiện công chứng, chứng thực theo quy định tại khoản 5 Điều 44 của Luật này.",
+    "span": "khoản 5 Điều 44 của Luật này",
+    "mention_text": "khoản 5 Điều 44 của Luật này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L29-2023-QH15::D44::K5"
+    ],
+    "reason": null,
+    "can_cu": "«Luật này» nằm trong văn bản nguồn loại Luật (Luật Kinh doanh bất động sản 29/2023/QH15) nên trỏ chính văn bản, VALIDATED theo v2.1 §6, §11.3. Đích thấp nhất là khoản 5 Điều 44 — quy định về công chứng, chứng thực hợp đồng mua bán, thuê mua nhà ở, công trình xây dựng khi bên bán là cá nhân, khớp nghĩa câu. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-004",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "L29-2023-QH15",
+    "source_node": "L29-2023-QH15::D21::K3",
+    "context_sentence": "3. Trường hợp mua nhà ở, công trình xây dựng, phần diện tích sàn xây dựng trong công trình xây dựng đang cho thuê, ngoài các nghĩa vụ quy định tại khoản 1 và khoản 2 Điều này, bên mua nhà ở, công trình xây dựng, phần diện tích sàn xây dựng trong công trình xây dựng có nghĩa vụ bảo đảm quyền, lợi ích của bên thuê theo thỏa thuận trong hợp đồng thuê khi thời hạn thuê còn hiệu lực.",
+    "span": "khoản 1 và khoản 2 Điều này",
+    "mention_text": "khoản 1 và khoản 2 Điều này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L29-2023-QH15::D21::K1",
+      "L29-2023-QH15::D21::K2"
+    ],
+    "reason": null,
+    "can_cu": "Chuỗi hai khoản nối bằng «và», dùng chung «Điều này» ở cuối; theo QUY-TAC 1.5 (chuỗi khoản cùng gắn «Điều này», N3 06/12/2026) và v2.1 §6, mỗi khoản thuộc Điều đang đọc là Điều 21, VALIDATED. Khoản 1 và khoản 2 Điều 21 đều có trong đoạn được giao. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-005",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "L29-2023-QH15",
+    "source_node": "L29-2023-QH15::D21::K5",
+    "context_sentence": "5. Ngoài các nghĩa vụ quy định tại khoản 1 và khoản 2 Điều này, bên thuê mua nhà ở, công trình xây dựng, phần diện tích sàn xây dựng trong công trình xây dựng còn có nghĩa vụ không được thay đổi, cải tạo, phá dỡ nhà ở, công trình xây dựng, phần diện tích sàn xây dựng trong công trình xây dựng nếu không có sự đồng ý của bên cho thuê mua;",
+    "span": "khoản 1 và khoản 2 Điều này",
+    "mention_text": "khoản 1 và khoản 2 Điều này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L29-2023-QH15::D21::K1",
+      "L29-2023-QH15::D21::K2"
+    ],
+    "reason": null,
+    "can_cu": "Hai khoản nối «và» dùng chung «Điều này»; theo QUY-TAC 1.5 (chuỗi khoản cùng gắn «Điều này») và v2.1 §6, cả hai thuộc Điều 21 đang đọc, VALIDATED. Nghĩa khớp: bên thuê mua chịu nghĩa vụ chung (khoản 1) và nghĩa vụ riêng với sàn thương mại, dịch vụ (khoản 2); cả hai nút có trong đoạn. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-006",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "L29-2023-QH15",
+    "source_node": "L29-2023-QH15::D21::K4",
+    "context_sentence": "4. Ngoài các nghĩa vụ quy định tại khoản 1 Điều này, bên thuê nhà ở, công trình xây dựng, phần diện tích sàn xây dựng trong công trình xây dựng có các nghĩa vụ sau đây:",
+    "span": "khoản 1 Điều này",
+    "mention_text": "khoản 1 Điều này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L29-2023-QH15::D21::K1"
+    ],
+    "reason": null,
+    "can_cu": "«khoản 1 Điều này» là khoản có số kèm «Điều này» nên VALIDATED, trỏ khoản 1 của Điều 21 đang đọc (QUY-TAC 1.5, quyết định 24/10/2026; v2.1 §6). Khoản 1 Điều 21 có trong đoạn được giao. Đoạn không có dẫn chiếu tới văn bản ngoài danh mục hay cụm giống dẫn chiếu đủ rõ cho loại UNRESOLVED, NEGATIVE nên không bịa. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-007",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "L29-2023-QH15",
+    "source_node": "L29-2023-QH15::D42::K3",
+    "context_sentence": "3. Trường hợp bên nhận chuyển nhượng toàn bộ hoặc một phần dự án quy định tại khoản 2 Điều 41 của Luật này là tổ chức kinh tế có vốn đầu tư nước ngoài quy định tại khoản 4 Điều 10 của Luật này, sau khi có quyết định cho phép chuyển nhượng của cơ quan nhà nước có thẩm quyền và các bên đã ký hợp đồng chuyển nhượng thì việc thực hiện thủ tục về đất đai theo quy định của pháp luật về đất đai.",
+    "span": "khoản 4 Điều 10 của Luật này",
+    "mention_text": "khoản 4 Điều 10 của Luật này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L29-2023-QH15::D10::K4"
+    ],
+    "reason": null,
+    "can_cu": "«Luật này» nằm trong một Luật (L29-2023-QH15), đúng loại văn bản nguồn, nên chỉ chính Luật Kinh doanh bất động sản 29/2023/QH15 và là VALIDATED (v2.1 §6, §11.3). Đích là nút thấp nhất được nêu: khoản 4 Điều 10, nói về tổ chức kinh tế có vốn đầu tư nước ngoài. Cụm này chỉ xuất hiện một lần trong khoản 3. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-008",
+    "category": "NEGATIVE",
+    "split": "holdout",
+    "source_doc": "L29-2023-QH15",
+    "source_node": "L29-2023-QH15::D42::K4",
+    "context_sentence": "4. Chính phủ quy định chi tiết Điều này.",
+    "span": "Điều này",
+    "mention_text": "Điều này",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "self_reference",
+    "can_cu": "«Điều này» đứng một mình, không kèm số khoản hay điểm, và trỏ về chính Điều 42 đang đọc. Theo QUY-TAC mục 1.5 (anh Dũng, 25/10/2026), trường hợp này không liên kết và ghi NOT_A_CITATION với reason self_reference. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-009",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "L29-2023-QH15",
+    "source_node": "L29-2023-QH15::D42::K1",
+    "context_sentence": "1. Thủ tục chuyển nhượng toàn bộ hoặc một phần dự án bất động sản thuộc thẩm quyền quyết định cho phép chuyển nhượng của Thủ tướng Chính phủ quy định tại khoản 2 Điều 41 của Luật này như sau:",
+    "span": "khoản 2 Điều 41 của Luật này",
+    "mention_text": "khoản 2 Điều 41 của Luật này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L29-2023-QH15::D41::K2"
+    ],
+    "reason": null,
+    "can_cu": "«Luật này» trong một Luật chỉ chính L29-2023-QH15, nên là VALIDATED (v2.1 §6, §11.3). Đích là khoản 2 Điều 41, nơi quy định thẩm quyền cho phép chuyển nhượng dự án. Câu dẫn của khoản 1 chỉ có một lần cụm này. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-010",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "L61-2020-QH14",
+    "source_node": "L61-2020-QH14::D34::K1",
+    "context_sentence": "1. Hồ sơ theo quy định tại khoản 1, khoản 2 Điều 33 của Luật này được gửi cho Bộ Kế hoạch và Đầu tư.",
+    "span": "khoản 1, khoản 2 Điều 33 của Luật này",
+    "mention_text": "khoản 1, khoản 2 Điều 33 của Luật này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L61-2020-QH14::D33::K1",
+      "L61-2020-QH14::D33::K2"
+    ],
+    "reason": null,
+    "can_cu": "Danh sách hai khoản dùng chung DOCREF cuối «của Luật này». Văn bản nguồn là Luật (L61-2020-QH14), nên «Luật này» đúng loại và trỏ chính văn bản nguồn → VALIDATED (v2.1 §6, §11). Mỗi khoản thuộc Điều gần nhất đứng sau nó là Điều 33, nên đích là khoản 1 và khoản 2 Điều 33 (v2.1 §11.1). (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-011",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "L61-2020-QH14",
+    "source_node": "L61-2020-QH14::D34::K5::P-b",
+    "context_sentence": "b) Hồ sơ quy định tại khoản 1 Điều này;",
+    "span": "khoản 1 Điều này",
+    "mention_text": "khoản 1 Điều này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L61-2020-QH14::D34::K1"
+    ],
+    "reason": null,
+    "can_cu": "«khoản 1 Điều này» là «Điều này» kèm số khoản, nên VALIDATED và có liên kết (QUY-TAC 1.5, quyết định 24/10/2026). Điểm b nằm trong Điều 34, vì vậy đích là khoản 1 Điều 34. Nút này có trong đoạn được giao, nói về hồ sơ gửi Bộ Kế hoạch và Đầu tư. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-012",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "L61-2020-QH14",
+    "source_node": "L61-2020-QH14::D34::K3",
+    "context_sentence": "3. Trong thời hạn 90 ngày kể từ ngày thành lập, Hội đồng thẩm định nhà nước tổ chức thẩm định hồ sơ và lập báo cáo thẩm định gồm các nội dung thẩm định quy định tại Điều 33 của Luật này để trình Chính phủ.",
+    "span": "Điều 33 của Luật này",
+    "mention_text": "Điều 33 của Luật này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L61-2020-QH14::D33"
+    ],
+    "reason": null,
+    "can_cu": "«Luật này» trong một Luật (L61-2020-QH14) đúng loại văn bản nguồn, nên VALIDATED (v2.1 §6). Cụm chỉ nêu Điều, không nêu khoản, nên đích là nút Điều 33 của chính Luật Đầu tư 2020. Sự tồn tại của Điều 33 được khẳng định bởi khoản 1 cùng Điều 34, nơi văn bản nhắc khoản 1, khoản 2 Điều 33. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-013",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "L61-2020-QH14",
+    "source_node": "L61-2020-QH14::D36::K1",
+    "context_sentence": "1. Hồ sơ quy định tại khoản 1, khoản 2 Điều 33 của Luật này được gửi cho cơ quan đăng ký đầu tư.",
+    "span": "khoản 1, khoản 2 Điều 33 của Luật này",
+    "mention_text": "khoản 1, khoản 2 Điều 33 của Luật này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L61-2020-QH14::D33::K1",
+      "L61-2020-QH14::D33::K2"
+    ],
+    "reason": null,
+    "can_cu": "Danh sách hai khoản dùng chung DOCREF cuối «của Luật này»; nguồn là Luật nên «Luật này» chỉ chính Luật Đầu tư 61/2020 (v2.1 §6, §11.3), VALIDATED. Mỗi khoản thuộc Điều gần nhất đứng sau là Điều 33, nên hai đích là khoản 1 và khoản 2 Điều 33 (v2.1 §11.1); chữ văn bản nêu hồ sơ tại hai khoản này nên chúng có trong văn bản. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-014",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "L61-2020-QH14",
+    "source_node": "L61-2020-QH14::D36::K2",
+    "context_sentence": "2. Trong thời hạn 03 ngày làm việc kể từ ngày nhận đủ hồ sơ, cơ quan đăng ký đầu tư gửi hồ sơ lấy ý kiến thẩm định của cơ quan nhà nước có liên quan đến nội dung thẩm định quy định tại Điều 33 của Luật này.",
+    "span": "Điều 33 của Luật này",
+    "mention_text": "Điều 33 của Luật này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L61-2020-QH14::D33"
+    ],
+    "reason": null,
+    "can_cu": "«Luật này» trong một Luật đúng loại văn bản nguồn → chính L61-2020-QH14, VALIDATED (v2.1 §6). Đích là nút thấp nhất được nêu: Điều 33 (nội dung thẩm định), có trong văn bản vì khoản 1 cùng Điều cũng dẫn khoản 1, khoản 2 Điều 33. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-015",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "L61-2020-QH14",
+    "source_node": "L61-2020-QH14::D36::K6",
+    "context_sentence": "6. Ủy ban nhân dân cấp tỉnh xem xét chấp thuận chủ trương đầu tư gồm các nội dung quy định tại khoản 1 Điều 3 của Luật này.",
+    "span": "khoản 1 Điều 3 của Luật này",
+    "mention_text": "khoản 1 Điều 3 của Luật này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L61-2020-QH14::D3::K1"
+    ],
+    "reason": null,
+    "can_cu": "«của Luật này» trong Luật → chính Luật Đầu tư 61/2020, VALIDATED (v2.1 §6). Đích là khoản 1 Điều 3 theo đúng chữ văn bản (Điều 3 giải thích từ ngữ, khoản 1 nêu nội dung chấp thuận chủ trương đầu tư); đáp án ghi theo chữ văn bản, không sửa số Điều. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-016",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "L61-2020-QH14",
+    "source_node": "L61-2020-QH14::D63::K1::P-e",
+    "context_sentence": "e) Sử dụng lợi nhuận đầu tư ở nước ngoài theo quy định tại điểm a và điểm b khoản 1 Điều 67 của Luật này.",
+    "span": "điểm a và điểm b khoản 1 Điều 67 của Luật này",
+    "mention_text": "điểm a và điểm b khoản 1 Điều 67 của Luật này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L61-2020-QH14::D67::K1::P-a",
+      "L61-2020-QH14::D67::K1::P-b"
+    ],
+    "reason": null,
+    "can_cu": "«Luật này» nằm trong một Luật (L61-2020-QH14), đúng loại văn bản nguồn, nên dẫn chiếu là VALIDATED theo v2.1 §6. Hai điểm nối bằng «và» dùng chung «khoản 1 Điều 67 của Luật này», nên mỗi điểm một đích, cùng thuộc khoản 1 Điều 67 (v2.1 §11.1). Chữ văn bản nêu điểm a, điểm b khoản 1 Điều 67 nên hai nút này có trong chính Luật Đầu tư 61/2020. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-017",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "L61-2020-QH14",
+    "source_node": "L61-2020-QH14::D63::K3::P-d",
+    "context_sentence": "d) Quyết định điều chỉnh hoạt động đầu tư ra nước ngoài theo quy định tại Điều 59 của Luật này hoặc các văn bản quy định tại điểm e khoản 1 Điều 57 của Luật này;",
+    "span": "điểm e khoản 1 Điều 57 của Luật này",
+    "mention_text": "điểm e khoản 1 Điều 57 của Luật này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L61-2020-QH14::D57::K1::P-e"
+    ],
+    "reason": null,
+    "can_cu": "«Luật này» trong một Luật là chính L61-2020-QH14, nên VALIDATED (v2.1 §6). Đích là nút thấp nhất được nêu: điểm e khoản 1 Điều 57. Dẫn chiếu này tách khỏi «Điều 59 của Luật này» đứng trước, vì hai cụm có DOCREF riêng và ngăn bởi «hoặc các văn bản quy định tại». (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-018",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "L61-2020-QH14",
+    "source_node": "L61-2020-QH14::D63::K5",
+    "context_sentence": "5. Đối với các dự án đầu tư thuộc diện chấp thuận chủ trương đầu tư ra nước ngoài, khi điều chỉnh các nội dung quy định tại khoản 1 Điều này và khoản 8 Điều 57 của Luật này, Bộ Kế hoạch và Đầu tư thực hiện thủ tục chấp thuận điều chỉnh chủ trương đầu tư ra nước ngoài trước khi điều chỉnh Giấy chứng nhận đăng ký đầu tư ra nước ngoài.",
+    "span": "khoản 1 Điều này",
+    "mention_text": "khoản 1 Điều này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L61-2020-QH14::D63::K1"
+    ],
+    "reason": null,
+    "can_cu": "«khoản 1 Điều này» là khoản có số kèm «Điều này», nên VALIDATED, trỏ về khoản 1 Điều 63 đang đọc (QUY-TAC 1.5, quyết định 24/10/2026). Khoản 1 Điều 63 có trong đoạn (L61-2020-QH14::D63::K1). Không được gắn khoản 1 này vào Điều 57 đứng sau, vì «Điều này» đã nêu Điều của nó; «khoản 8 Điều 57 của Luật này» là dẫn chiếu riêng. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-019",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "L39-2019-QH14",
+    "source_node": "L39-2019-QH14::D17::K4::P-b",
+    "context_sentence": "b) Chương trình, dự án đầu tư sử dụng vốn vay ODA và vốn vay ưu đãi của các nhà tài trợ nước ngoài, trừ chương trình mục tiêu quốc gia, chương trình đầu tư công quy định tại khoản 1 và khoản 2 Điều này;",
+    "span": "khoản 1 và khoản 2 Điều này",
+    "mention_text": "khoản 1 và khoản 2 Điều này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L39-2019-QH14::D17::K1",
+      "L39-2019-QH14::D17::K2"
+    ],
+    "reason": null,
+    "can_cu": "Chuỗi khoản cùng gắn «Điều này» nên mọi khoản thuộc Điều đang đọc, tức Điều 17, và là VALIDATED như «khoản N Điều này» (QUY-TAC 1.5, quyết định N3 06/12/2026; v2.1 §6). Mỗi khoản là một đích. Khoản 1 (Quốc hội quyết định chương trình mục tiêu quốc gia) và khoản 2 (Chính phủ quyết định chương trình đầu tư công) đều có trong đoạn, khớp nghĩa câu. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-020",
+    "category": "NEGATIVE",
+    "split": "holdout",
+    "source_doc": "L39-2019-QH14",
+    "source_node": "L39-2019-QH14::D17::K3",
+    "context_sentence": "Trường hợp chương trình, dự án quy định tại khoản này có sử dụng nguồn vốn của ngân sách nhà nước thì thẩm quyền, trình tự, thủ tục thực hiện theo quy định của Luật này đối với chương trình, dự án sử dụng vốn ngân sách nhà nước.",
+    "span": "khoản này",
+    "mention_text": "khoản này",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "self_reference",
+    "can_cu": "«khoản này» đứng một mình, không kèm số, trỏ về chính khoản 3 đang đọc. Theo QUY-TAC 1.5 (anh Dũng, 25/10/2026), đại từ đứng một mình là NOT_A_CITATION, reason self_reference, không liên kết. Cụm chỉ xuất hiện một lần trong chữ riêng của khoản 3. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-021",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "L39-2019-QH14",
+    "source_node": "L39-2019-QH14::D17::K2",
+    "context_sentence": "2. Chính phủ quyết định chủ trương đầu tư chương trình đầu tư công sử dụng vốn ngân sách trung ương, trừ chương trình quy định tại điểm a khoản 1 Điều này.",
+    "span": "điểm a khoản 1 Điều này",
+    "mention_text": "điểm a khoản 1 Điều này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L39-2019-QH14::D17::K1::P-a"
+    ],
+    "reason": null,
+    "can_cu": "«điểm a khoản 1 Điều này» có kèm số nên VALIDATED, trỏ vào Điều 17 đang đọc (v2.1 §6; QUY-TAC 1.5, 24/10/2026). Đích thấp nhất là điểm a khoản 1 Điều 17, «Chương trình mục tiêu quốc gia». Đích này có trong đoạn và khớp nghĩa loại trừ của câu. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-022",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "L39-2019-QH14",
+    "source_node": "L39-2019-QH14::D41::K2::P-a",
+    "context_sentence": "a) Trình tự lập, thẩm định, quyết định đầu tư chương trình mục tiêu quốc gia, dự án quan trọng quốc gia thực hiện theo quy định tại Điều 37 và khoản 1 Điều 40 của Luật này;",
+    "span": "Điều 37 và khoản 1 Điều 40 của Luật này",
+    "mention_text": "Điều 37 và khoản 1 Điều 40 của Luật này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L39-2019-QH14::D37",
+      "L39-2019-QH14::D40::K1"
+    ],
+    "reason": null,
+    "can_cu": "Hai mục nối bằng «và» dùng chung DOCREF cuối «của Luật này»; văn bản nguồn là Luật nên «Luật này» chỉ chính L39-2019-QH14 → VALIDATED (v2.1 §6, §11). Mỗi mục là một đích: Điều 37 và khoản 1 thuộc Điều 40, theo Điều gần nhất đứng sau. Chính chữ văn bản nguồn nêu hai nút này. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-023",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "L39-2019-QH14",
+    "source_node": "L39-2019-QH14::D41::K2",
+    "context_sentence": "2. Đối với chương trình, dự án thuộc thẩm quyền quyết định của Thủ tướng Chính phủ theo quy định tại điểm c khoản 1 Điều 35 của Luật này:",
+    "span": "điểm c khoản 1 Điều 35 của Luật này",
+    "mention_text": "điểm c khoản 1 Điều 35 của Luật này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L39-2019-QH14::D35::K1::P-c"
+    ],
+    "reason": null,
+    "can_cu": "«Luật này» trong một Luật đúng loại văn bản nguồn nên trỏ chính L39-2019-QH14 → VALIDATED (v2.1 §6). Đích là nút thấp nhất được nêu: điểm c khoản 1 Điều 35. Nút này nói về thẩm quyền quyết định đầu tư của Thủ tướng Chính phủ, khớp nghĩa câu. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-024",
+    "category": "NEGATIVE",
+    "split": "holdout",
+    "source_doc": "L39-2019-QH14",
+    "source_node": "L39-2019-QH14::D41::K4",
+    "context_sentence": "4. Đối với chương trình, dự án sử dụng vốn ODA và vốn vay ưu đãi của các nhà tài trợ nước ngoài áp dụng cơ chế tài chính trong nước theo hình thức cho vay lại, việc lập, thẩm định chương trình, dự án theo quy định của Luật này và phải được thẩm định phương án tài chính của chương trình, dự án, năng lực tài chính của chủ đầu tư theo quy định của pháp luật về quản lý nợ công và quy định khác của pháp luật có liên quan.",
+    "span": "pháp luật có liên quan",
+    "mention_text": "pháp luật có liên quan",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term",
+    "can_cu": "«pháp luật có liên quan» viết thường, chỉ chung, không nêu tên hay số hiệu văn bản cụ thể nào. Vì vậy cụm này không phải dẫn chiếu → NOT_A_CITATION, reason non_citation_term (v2.1 §6; QUY-TAC 1.5 quyết định K1 12/11/2026, ngoại lệ E-K1-01). (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-025",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "L39-2019-QH14",
+    "source_node": "L39-2019-QH14::D87::K1",
+    "context_sentence": "1. Chủ trì tổ chức giám sát đầu tư của cộng đồng và phản biện xã hội đối với các chương trình, dự án theo quy định tại khoản 1 và khoản 3 Điều 74 của Luật này và quy định khác của pháp luật có liên quan.",
+    "span": "khoản 1 và khoản 3 Điều 74 của Luật này",
+    "mention_text": "khoản 1 và khoản 3 Điều 74 của Luật này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L39-2019-QH14::D74::K1",
+      "L39-2019-QH14::D74::K3"
+    ],
+    "reason": null,
+    "can_cu": "Biểu thức hai mục dùng chung DOCREF cuối «của Luật này»; văn bản nguồn là Luật nên «Luật này» chỉ chính L39-2019-QH14 → VALIDATED (v2.1 §6, §11). Mỗi khoản thuộc Điều gần nhất đứng sau là Điều 74, nên đích là khoản 1 và khoản 3 Điều 74. Điều 74 thuộc phần giám sát đầu tư của cộng đồng, khớp nghĩa câu. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-026",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "L39-2019-QH14",
+    "source_node": "L39-2019-QH14::D87::K2",
+    "context_sentence": "2. Tổ chức lấy ý kiến cộng đồng về chủ trương đầu tư các chương trình, dự án trên địa bàn theo quy định tại khoản 2 Điều 74 của Luật này và theo quy định của pháp luật về thực hiện dân chủ ở xã, phường, thị trấn.",
+    "span": "khoản 2 Điều 74 của Luật này",
+    "mention_text": "khoản 2 Điều 74 của Luật này",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L39-2019-QH14::D74::K2"
+    ],
+    "reason": null,
+    "can_cu": "«Luật này» trong một Luật đúng loại văn bản nguồn, chỉ chính Luật Đầu tư công 39/2019/QH14 → VALIDATED (v2.1 §6); đích thấp nhất được nêu là khoản 2 Điều 74. Cụm «pháp luật về thực hiện dân chủ…» đứng sau là cụm chung viết thường, không thuộc span. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-027",
+    "category": "NEGATIVE",
+    "split": "dev",
+    "source_doc": "L39-2019-QH14",
+    "source_node": "L39-2019-QH14::D87::K1",
+    "context_sentence": "1. Chủ trì tổ chức giám sát đầu tư của cộng đồng và phản biện xã hội đối với các chương trình, dự án theo quy định tại khoản 1 và khoản 3 Điều 74 của Luật này và quy định khác của pháp luật có liên quan.",
+    "span": "pháp luật có liên quan",
+    "mention_text": "pháp luật có liên quan",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term",
+    "can_cu": "«pháp luật có liên quan» viết thường, chỉ chung, không nêu tên một văn bản cụ thể nên không phải dẫn chiếu (v2.1 §6 nêu đúng ví dụ này; QUY-TAC 1.5 quyết định K1 12/11/2026 về «luật» viết thường chỉ chung). Cụm đứng ngay sau «của Luật này» nên dễ bị máy gộp nhầm thành dẫn chiếu. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-028",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "ND19-2025-CP",
+    "source_node": "ND19-2025-CP::D1::K1::P-a",
+    "context_sentence": "a) Nghị định này quy định chi tiết về thủ tục đầu tư đặc biệt quy định tại Điều 36a của Luật Đầu tư, được sửa đổi, bổ sung tại khoản 8 Điều 2 của Luật số 57/2024/QH15 sửa đổi, bổ sung một số điều của Luật Quy hoạch, Luật Đầu tư, Luật Đầu tư theo phương thức đối tác công tư và Luật Đấu thầu;",
+    "span": "khoản 8 Điều 2 của Luật số 57/2024/QH15",
+    "mention_text": "khoản 8 Điều 2 của Luật số 57/2024/QH15",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L57-2024-QH15::D2::K8"
+    ],
+    "reason": null,
+    "can_cu": "Cụm nêu đủ số hiệu «Luật số 57/2024/QH15», khớp bí danh của L57-2024-QH15, status IN_CORPUS, nên VALIDATED theo v2.1 §6. Đích là nút thấp nhất được nêu: khoản 8 Điều 2. Chính câu này cho biết khoản 8 Điều 2 của luật đó là chỗ bổ sung Điều 36a Luật Đầu tư. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-029",
+    "category": "NEGATIVE",
+    "split": "holdout",
+    "source_doc": "ND19-2025-CP",
+    "source_node": "ND19-2025-CP::D1::K1",
+    "context_sentence": "1. Phạm vi điều chỉnh",
+    "span": "điều chỉnh",
+    "mention_text": "điều chỉnh",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term",
+    "can_cu": "«điều chỉnh» ở đây là từ thường trong tiêu đề khoản «Phạm vi điều chỉnh». Nó không chỉ tới Điều nào của văn bản nào, nên là NOT_A_CITATION, reason non_citation_term theo v2.1 §6. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-030",
+    "category": "AMBIGUOUS",
+    "split": "dev",
+    "source_doc": "ND19-2025-CP",
+    "source_node": "ND19-2025-CP::D6::K1",
+    "context_sentence": "1. Đối với dự án đầu tư có cấu phần xây dựng, chậm nhất là 30 ngày trước khi khởi công xây dựng, nhà đầu tư có trách nhiệm thông báo khởi công cho cơ quan nhà nước có thẩm quyền về quản lý trật tự xây dựng tại địa phương và Ban quản lý theo quy định tại khoản 8 Điều 36a của Luật Đầu tư.",
+    "span": "khoản 8 Điều 36a của Luật Đầu tư",
+    "mention_text": "khoản 8 Điều 36a của Luật Đầu tư",
+    "expected_status": "AMBIGUOUS",
+    "expected_targets": [],
+    "reason": "target_not_found",
+    "can_cu": "«Luật Đầu tư» không kèm số hiệu nhưng kèm điều, khoản, nên tra theo dòng Căn cứ: «Căn cứ Luật Đầu tư ngày 17 tháng 6 năm 2020» khớp L61-2020-QH14 (ban hành 2020-06-17, IN_CORPUS), cũng là bản đã ban hành tại ngày ban hành NĐ 19/2025 (QUY-TAC 1.5, 02/11/2026). Điều 36a không có trong văn bản gốc Luật 61/2020 mà do luật sửa đổi 2024 (L57-2024-QH15) bổ sung; kho lưu bản gốc, liên kết sửa đổi làm ở bảng sửa đổi, nên đích khoản 8 Điều 36a không có trong văn bản đích → không đủ điều kiện VALIDATED (v2.1 §6), AMBIGUOUS target_not_found. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-031",
+    "category": "UNRESOLVED",
+    "split": "holdout",
+    "source_doc": "ND19-2025-CP",
+    "source_node": "ND19-2025-CP::D6::K2",
+    "context_sentence": "Báo cáo kinh tế - kỹ thuật đầu tư xây dựng của dự án thành phần hoặc theo giai đoạn phải thể hiện được các nội dung của báo cáo kinh tế - kỹ thuật theo quy định của pháp luật về xây dựng, bảo đảm yêu cầu đồng bộ của toàn dự án.",
+    "span": "pháp luật về xây dựng",
+    "mention_text": "pháp luật về xây dựng",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry",
+    "can_cu": "Cụm chung viết thường chỉ pháp luật xây dựng: theo QUY-TAC 1.5 (anh Dũng, 02–03/11/2026) lấy bản Luật Xây dựng đã ban hành tại ngày ban hành văn bản nguồn (10/02/2025), lần ngược theo supersedes. L135-2025-QH15 ban hành 10/12/2025, sau văn bản nguồn; bản trước nó là L50-2014-QH13, chỉ nêu trong thay_the, không có mục trong danh mục → bản chọn được ngoài kho ngữ liệu, UNRESOLVED not_in_registry. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-032",
+    "category": "AMBIGUOUS",
+    "split": "dev",
+    "source_doc": "ND19-2025-CP",
+    "source_node": "ND19-2025-CP::D6::K2",
+    "context_sentence": "2. Báo cáo kinh tế - kỹ thuật đầu tư xây dựng quy định tại điểm a khoản 8 Điều 36a của Luật Đầu tư được lập cho toàn bộ dự án đầu tư hoặc từng dự án thành phần, từng giai đoạn thực hiện dự án khi dự án có phân kỳ đầu tư nhưng phải bảo đảm phù hợp với Giấy chứng nhận đăng ký đầu tư được cơ quan có thẩm quyền cấp.",
+    "span": "điểm a khoản 8 Điều 36a của Luật Đầu tư",
+    "mention_text": "điểm a khoản 8 Điều 36a của Luật Đầu tư",
+    "expected_status": "AMBIGUOUS",
+    "expected_targets": [],
+    "reason": "target_not_found",
+    "can_cu": "Như khoản 1: «Luật Đầu tư» kèm điều, khoản tra theo dòng Căn cứ «Luật Đầu tư ngày 17 tháng 6 năm 2020» → L61-2020-QH14 (IN_CORPUS), đúng bản đã ban hành tại ngày ban hành văn bản nguồn (QUY-TAC 1.5). Điều 36a là điều do luật sửa đổi 2024 chèn thêm, không có trong chữ gốc Luật 61/2020 lưu trong kho, nên đích điểm a khoản 8 Điều 36a không có → không VALIDATED (v2.1 §6), AMBIGUOUS target_not_found. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-033",
+    "category": "POSITIVE",
+    "split": "dev",
+    "source_doc": "TT06-2025-BKHDT",
+    "source_node": "TT06-2025-BKHDT::D1",
+    "context_sentence": "Thông tư này quy định các mẫu văn bản liên quan đến thủ tục đầu tư đặc biệt quy định tại Điều 36a Luật Đầu tư, được sửa đổi bổ sung tại khoản 8 Điều 2 của Luật số 57/2024/QH15 sửa đổi, bổ sung một số điều của Luật Quy hoạch, Luật Đầu tư, Luật Đầu tư theo phương thức đối tác công tư và Luật Đấu thầu và điểm c khoản 2 Điều 6 của Luật số 57/2024/QH15.",
+    "span": "khoản 8 Điều 2 của Luật số 57/2024/QH15",
+    "mention_text": "khoản 8 Điều 2 của Luật số 57/2024/QH15",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L57-2024-QH15::D2::K8"
+    ],
+    "reason": null,
+    "can_cu": "Cụm nêu đủ số hiệu «Luật số 57/2024/QH15», khớp bí danh của L57-2024-QH15, status IN_CORPUS trong danh mục, nên VALIDATED (v2.1 §6, §11.3). Đích là nút thấp nhất được nêu: khoản 8 Điều 2 của Luật 57/2024; chính câu nguồn nói khoản này sửa đổi, bổ sung Điều 36a Luật Đầu tư. Cụm có số hiệu chỉ xuất hiện một lần ở dạng «khoản 8 Điều 2 của …» trong Điều 1. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-034",
+    "category": "POSITIVE",
+    "split": "holdout",
+    "source_doc": "TT06-2025-BKHDT",
+    "source_node": "TT06-2025-BKHDT::D1",
+    "context_sentence": "Thông tư này quy định các mẫu văn bản liên quan đến thủ tục đầu tư đặc biệt quy định tại Điều 36a Luật Đầu tư, được sửa đổi bổ sung tại khoản 8 Điều 2 của Luật số 57/2024/QH15 sửa đổi, bổ sung một số điều của Luật Quy hoạch, Luật Đầu tư, Luật Đầu tư theo phương thức đối tác công tư và Luật Đấu thầu và điểm c khoản 2 Điều 6 của Luật số 57/2024/QH15.",
+    "span": "điểm c khoản 2 Điều 6 của Luật số 57/2024/QH15",
+    "mention_text": "điểm c khoản 2 Điều 6 của Luật số 57/2024/QH15",
+    "expected_status": "VALIDATED",
+    "expected_targets": [
+      "L57-2024-QH15::D6::K2::P-c"
+    ],
+    "reason": null,
+    "can_cu": "Cụm cuối câu nêu số hiệu «Luật số 57/2024/QH15» (L57-2024-QH15, IN_CORPUS) nên VALIDATED theo v2.1 §6; đích là nút thấp nhất: điểm c khoản 2 Điều 6. Đây là dẫn chiếu riêng, ngắt khỏi cụm «khoản 8 Điều 2 của Luật số 57/2024/QH15 …» bởi chữ «và»; tên dài của Luật 57 chen giữa không được làm máy gán nhầm sang Luật Đầu tư hay Luật Đấu thầu. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-035",
+    "category": "NEGATIVE",
+    "split": "dev",
+    "source_doc": "TT06-2025-BKHDT",
+    "source_node": "TT06-2025-BKHDT::D1",
+    "context_sentence": "Điều 1. Phạm vi điều chỉnh",
+    "span": "điều chỉnh",
+    "mention_text": "điều chỉnh",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term",
+    "can_cu": "«điều chỉnh» trong tiêu đề «Phạm vi điều chỉnh» là từ thường, bắt đầu bằng «điều» nhưng không trỏ tới Điều nào; v2.1 §6 liệt kê đúng từ «điều chỉnh» là non_citation_term nên NOT_A_CITATION. Cụm chỉ có một lần trong chữ riêng của Điều 1. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-036",
+    "category": "NEGATIVE",
+    "split": "holdout",
+    "source_doc": "TT06-2025-BKHDT",
+    "source_node": "TT06-2025-BKHDT::D5",
+    "context_sentence": "Điều 5. Điều khoản thi hành",
+    "span": "Điều khoản thi hành",
+    "mention_text": "Điều khoản thi hành",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term",
+    "can_cu": "«Điều khoản thi hành» là tên gọi chung của phần quy định thi hành trong tiêu đề Điều 5, viết giống «Điều …» nhưng không kèm số Điều, khoản, điểm nào và không trỏ tới nút nào; là từ thường trông giống dẫn chiếu nên NOT_A_CITATION, reason non_citation_term (v2.1 §6). (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-037",
+    "category": "NEGATIVE",
+    "split": "holdout",
+    "source_doc": "TT06-2025-BKHDT",
+    "source_node": "TT06-2025-BKHDT::TRL",
+    "context_sentence": "- Trường hợp dự án đề xuất đầu tư vào ngành nghề kinh doanh có điều kiện, nhà đầu tư cần giải trình việc đáp ứng các điều kiện theo quy định pháp luật.",
+    "span": "các điều kiện theo quy định pháp luật",
+    "mention_text": "các điều kiện theo quy định pháp luật",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term",
+    "can_cu": "«điều kiện» là từ thường, mở đầu bằng chữ «điều» nên trông giống dẫn chiếu, nhưng không chỉ Điều nào. «quy định pháp luật» là cụm chung viết thường, không nêu văn bản cụ thể. Vì vậy cụm này là NOT_A_CITATION, reason non_citation_term (v2.1 §6, QUY-TAC 1.5 K1). (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-038",
+    "category": "UNRESOLVED",
+    "split": "dev",
+    "source_doc": "L57-2024-QH15",
+    "source_node": "L57-2024-QH15::D3::K2",
+    "context_sentence": "e) Dự án không thuộc trường hợp phải quyết định chủ trương đầu tư, gồm các dự án quy định tại các khoản 2a, 2b và 2c Điều 11 của Luật này.”.",
+    "span": "các khoản 2a, 2b và 2c Điều 11 của Luật này",
+    "mention_text": "các khoản 2a, 2b và 2c Điều 11 của Luật này",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "trong_dieu_sua_doi",
+    "can_cu": "Điều 3 sửa đổi đúng một văn bản có tên: «Luật Đầu tư theo phương thức đối tác công tư». Câu nằm trong đoạn chữ mới thay Điều 4 của luật đó, nên «Luật này» chỉ luật bị sửa, không chỉ Luật 57/2024 đang đọc. Theo QUY-TAC mục 1.5 (02/11/2026), ca này là UNRESOLVED, reason trong_dieu_sua_doi, không liên kết về văn bản đang đọc; danh sách nhiều khoản vẫn là một dẫn chiếu bị sửa. Theo dòng mở đầu, luật bị sửa là số 64/2020/QH14, cũng không có trong danh mục. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-039",
+    "category": "UNRESOLVED",
+    "split": "holdout",
+    "source_doc": "L57-2024-QH15",
+    "source_node": "L57-2024-QH15::D3::K4::P-b",
+    "context_sentence": "Dự án quy định tại khoản này không phải lựa chọn nhà đầu tư theo quy định tại Chương III và không phải thực hiện nội dung liên quan đến triển khai thực hiện hợp đồng dự án tại các điều 53, 54, 55, 58, 59, 61, 62, 63, 64, 65 và 66 của Luật này.”;",
+    "span": "các điều 53, 54, 55, 58, 59, 61, 62, 63, 64, 65 và 66 của Luật này",
+    "mention_text": "các điều 53, 54, 55, 58, 59, 61, 62, 63, 64, 65 và 66 của Luật này",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "trong_dieu_sua_doi",
+    "can_cu": "Danh sách nhiều Điều dùng chung «của Luật này» nằm trong khoản 2c mới bổ sung vào Điều 11 của Luật Đầu tư theo phương thức đối tác công tư. Đây là văn bản duy nhất bị sửa ở Điều 3 Luật 57/2024. «Luật này» chỉ luật bị sửa, nên theo QUY-TAC mục 1.5 (02/11/2026) ca này là UNRESOLVED, reason trong_dieu_sua_doi. Luật 64/2020/QH14 cũng không có trong danh mục. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-040",
+    "category": "NEGATIVE",
+    "split": "holdout",
+    "source_doc": "L57-2024-QH15",
+    "source_node": "L57-2024-QH15::D3::K4::P-c",
+    "context_sentence": "“5. Chính phủ quy định chi tiết Điều này.”.",
+    "span": "Điều này",
+    "mention_text": "Điều này",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "self_reference",
+    "can_cu": "«Điều này» đứng một mình, không kèm số khoản hay điểm, nên là đại từ chỉ chính Điều đang nói. QUY-TAC mục 1.5 (25/10/2026) xếp trường hợp này là NOT_A_CITATION, reason self_reference. Quyết định 02/11/2026 nói rõ đại từ đứng một mình trong Điều sửa đổi vẫn là NOT_A_CITATION, không chuyển sang trong_dieu_sua_doi. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-041",
+    "category": "UNRESOLVED",
+    "split": "dev",
+    "source_doc": "L57-2024-QH15",
+    "source_node": "L57-2024-QH15::D4::K4",
+    "context_sentence": "4. Sửa đổi, bổ sung khoản 9 Điều 16 như sau:",
+    "span": "khoản 9 Điều 16",
+    "mention_text": "khoản 9 Điều 16",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "trong_dieu_sua_doi",
+    "can_cu": "Điều 4 sửa đổi đúng một văn bản có tên («Sửa đổi, bổ sung một số điều của Luật Đấu thầu», tức Luật Đấu thầu số 22/2023/QH15 nêu ở phần mở đầu). Cụm «khoản 9 Điều 16» không nêu văn bản, nên chỉ khoản 9 Điều 16 của Luật Đấu thầu, không chỉ Luật 57/2024. Vì vậy ghi UNRESOLVED, reason trong_dieu_sua_doi, không liên kết về văn bản đang đọc (QUY-TAC mục 1.5, quyết định 02/11/2026). Danh mục cũng chỉ ghi L22-2023-QH15 là KNOWN_EXTERNAL. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-042",
+    "category": "UNRESOLVED",
+    "split": "holdout",
+    "source_doc": "L57-2024-QH15",
+    "source_node": "L57-2024-QH15::D4::K5",
+    "context_sentence": "“e) Hủy thầu theo quy định tại khoản 5 Điều 42 của Luật này.”.",
+    "span": "khoản 5 Điều 42 của Luật này",
+    "mention_text": "khoản 5 Điều 42 của Luật này",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "trong_dieu_sua_doi",
+    "can_cu": "Cụm nằm trong đoạn chữ mới bổ sung vào Điều 17 Luật Đấu thầu, thuộc Điều 4 chỉ sửa một văn bản là Luật Đấu thầu. «Luật này» chỉ văn bản bị sửa, không chỉ Luật 57/2024. Theo QUY-TAC mục 1.5 (02/11/2026), cụm này là UNRESOLVED, reason trong_dieu_sua_doi; việc liên kết làm ở bảng sửa đổi. Luật Đấu thầu 22/2023/QH15 trong danh mục là KNOWN_EXTERNAL. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-043",
+    "category": "UNRESOLVED",
+    "split": "dev",
+    "source_doc": "L57-2024-QH15",
+    "source_node": "L57-2024-QH15::D4::K1::P-b",
+    "context_sentence": "lựa chọn nhà thầu để thực hiện các gói thầu thuộc dự án đầu tư kinh doanh quy định tại khoản 3 Điều 2 của Luật này;",
+    "span": "khoản 3 Điều 2 của Luật này",
+    "mention_text": "khoản 3 Điều 2 của Luật này",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "trong_dieu_sua_doi",
+    "can_cu": "Đoạn chữ mới thay điểm d khoản 7 Điều 3 Luật Đấu thầu, nằm trong Điều 4 sửa đúng một văn bản là Luật Đấu thầu. «khoản 3 Điều 2 của Luật này» chỉ khoản 3 Điều 2 của Luật Đấu thầu, không chỉ Điều 2 của Luật 57/2024 (Điều 2 của Luật 57/2024 sửa Luật Đầu tư). Vì vậy ghi UNRESOLVED, reason trong_dieu_sua_doi (QUY-TAC mục 1.5, 02/11/2026). Danh mục ghi L22-2023-QH15 là KNOWN_EXTERNAL. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-044",
+    "category": "UNRESOLVED",
+    "split": "dev",
+    "source_doc": "NQ17-2026-CP",
+    "source_node": "NQ17-2026-CP::PA-18",
+    "context_sentence": "- Báo cáo Thủ tướng Chính phủ việc tổng hợp danh mục các dự án, đất đai được Quốc hội cho phép mở rộng việc áp dụng các cơ chế, chính sách đặc thù tại Điều 3, Điều 4, Điều 5, Điều 6, Điều 7 và Điều 8 của Nghị quyết số 170/2024/QH15 ngày 30/11/2024 của Quốc hội để tháo gỡ khó khăn, vướng mắc đối với các dự án, đất đai trong kết luận thanh tra, kiểm tra, bản án có tình huống pháp lý tương tự",
+    "span": "Điều 3, Điều 4, Điều 5, Điều 6, Điều 7 và Điều 8 của Nghị quyết số 170/2024/QH15",
+    "mention_text": "Điều 3, Điều 4, Điều 5, Điều 6, Điều 7 và Điều 8 của Nghị quyết số 170/2024/QH15",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry",
+    "can_cu": "Danh sách sáu Điều dùng chung văn bản nêu ở cuối là Nghị quyết số 170/2024/QH15, có đủ số hiệu. Danh mục không có mục nào mang số hiệu 170/2024/QH15, nên văn bản ngoài kho ngữ liệu → UNRESOLVED, reason not_in_registry (v2.1 §6, §11.3). (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-045",
+    "category": "UNRESOLVED",
+    "split": "holdout",
+    "source_doc": "NQ17-2026-CP",
+    "source_node": "NQ17-2026-CP::PA-24",
+    "context_sentence": "- Chủ trì hướng dẫn các bộ, cơ quan trung ương và địa phương thực hiện các chính sách đặc thù, điều kiện áp dụng, nguyên tắc thực hiện nêu tại Nghị quyết số 170/2024/QH15 đối với các dự án, đất đai được áp dụng cơ chế chính sách theo mục 14 Nghị quyết số 265/2025/QH15 của Quốc hội.",
+    "span": "mục 14 Nghị quyết số 265/2025/QH15",
+    "mention_text": "mục 14 Nghị quyết số 265/2025/QH15",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry",
+    "can_cu": "Cụm nêu mục 14 của một văn bản có đủ số hiệu là Nghị quyết số 265/2025/QH15. Văn bản này chỉ xuất hiện ở dòng Căn cứ của chính Nghị quyết 17, còn danh mục không có số hiệu 265/2025/QH15, nên không tra được đích → UNRESOLVED, reason not_in_registry (v2.1 §6, §11.3). (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-046",
+    "category": "NEGATIVE",
+    "split": "holdout",
+    "source_doc": "NQ17-2026-CP",
+    "source_node": "NQ17-2026-CP::PA-19",
+    "context_sentence": "- Chủ động hướng dẫn và mở Hệ thống 751 để các bộ, cơ quan trung ương, địa phương tiếp tục cập nhật thông tin, danh mục các dự án gặp khó khăn, vướng mắc tồn đọng lâu dài mà đến thời điểm ngày 31 tháng 12 năm 2025 chưa được báo cáo hoặc xử lý, giải quyết.",
+    "span": "thời điểm",
+    "mention_text": "thời điểm",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term",
+    "can_cu": "«thời điểm» là từ thường chỉ mốc thời gian, ở đây đứng trước ngày 31 tháng 12 năm 2025. Cụm này không chỉ tới Điều hay điểm nào của văn bản nào → NOT_A_CITATION, reason non_citation_term (v2.1 §6, danh sách từ thường giống dẫn chiếu). (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-047",
+    "category": "UNRESOLVED",
+    "split": "dev",
+    "source_doc": "NQ17-2026-CP",
+    "source_node": "NQ17-2026-CP::PA-43",
+    "context_sentence": "Chính phủ yêu cầu các bộ, ngành, địa phương trong quá trình triển khai tháo gỡ các khó khăn, vướng mắc cho các dự án tồn đọng, kéo dài thực hiện đúng và đầy đủ các nguyên tắc quy định tại Điều 2 Nghị quyết số 170/2024/QH15 và các nguyên tắc khác có liên quan, đảm bảo công khai, minh bạch và không làm phát sinh sai phạm mới.",
+    "span": "Điều 2 Nghị quyết số 170/2024/QH15",
+    "mention_text": "Điều 2 Nghị quyết số 170/2024/QH15",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry",
+    "can_cu": "Dẫn chiếu nêu Điều 2 kèm đủ số hiệu Nghị quyết số 170/2024/QH15. Danh mục không có mục nào mang số hiệu 170/2024/QH15, nên văn bản này ở ngoài kho ngữ liệu. Vì vậy ca là UNRESOLVED, reason not_in_registry (v2.1 §6, §11.3). (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-048",
+    "category": "NEGATIVE",
+    "split": "holdout",
+    "source_doc": "NQ17-2026-CP",
+    "source_node": "NQ17-2026-CP::PA-39",
+    "context_sentence": "không để sót, để lọt các dự án cần được tháo gỡ khó khăn, vướng mắc mà đến thời điểm ngày 31 tháng 12 năm 2025 chưa được xử lý, giải quyết, nhất là các dự án đã có kết luận thanh tra, kiểm tra, bản án, tình huống pháp lý tương tự.",
+    "span": "thời điểm",
+    "mention_text": "thời điểm",
+    "expected_status": "NOT_A_CITATION",
+    "expected_targets": [],
+    "reason": "non_citation_term",
+    "can_cu": "«thời điểm» là từ thường chỉ mốc thời gian (ngày 31 tháng 12 năm 2025). Chữ «điểm» ở đây không phải điểm của một khoản nào. Theo v2.1 §6, đây là từ thường giống dẫn chiếu, nên ghi NOT_A_CITATION, reason non_citation_term. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-049",
+    "category": "UNRESOLVED",
+    "split": "dev",
+    "source_doc": "NQ17-2026-CP",
+    "source_node": "NQ17-2026-CP::PA-36",
+    "context_sentence": "- Chịu trách nhiệm rà soát danh mục các dự án, đất đai đề nghị cho phép áp dụng cơ chế, chính sách được Quốc hội quyết nghị tại mục 14 Nghị quyết số 265/2025/QH15 trên địa bàn của mình đảm bảo bám sát nguyên tắc tại Nghị quyết số 170/2024/QH15 của Quốc hội và Kết luận số 182-KL/TW của Bộ Chính trị;",
+    "span": "mục 14 Nghị quyết số 265/2025/QH15",
+    "mention_text": "mục 14 Nghị quyết số 265/2025/QH15",
+    "expected_status": "UNRESOLVED",
+    "expected_targets": [],
+    "reason": "not_in_registry",
+    "can_cu": "Cụm này dẫn tới mục 14 của Nghị quyết số 265/2025/QH15 và có đủ số hiệu. Văn bản này chỉ được nêu ở dòng Căn cứ của NQ17, danh mục không có mục nào số hiệu 265/2025/QH15. Vì vậy ca là UNRESOLVED, reason not_in_registry (v2.1 §11.3). Cụm dài có «mục 14» chỉ xuất hiện một lần trong nút. (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-050",
+    "category": "AMBIGUOUS",
+    "split": "dev",
+    "source_doc": "QD35-2026-TTG",
+    "source_node": "QD35-2026-TTG::TRL",
+    "context_sentence": "1. Không đáp ứng các yêu cầu theo quy định tại Điều 9 của Quy chế này;",
+    "span": "Điều 9 của Quy chế này",
+    "mention_text": "Điều 9 của Quy chế này",
+    "expected_status": "AMBIGUOUS",
+    "expected_targets": [],
+    "reason": "target_not_found",
+    "can_cu": "«Quy chế này» không phải DOCREF thuộc loại văn bản (Luật/Nghị định/Thông tư này) và không có trong danh mục, nên «Điều 9» là dẫn chiếu trần, hiểu theo văn bản nguồn QD35-2026-TTG. Quy chế kèm theo nằm ở phần cuối văn bản (TRL): Điều 9 của Quy chế chỉ là một đoạn chữ trong phần cuối, không phải một nút Điều. Phần Quyết định chỉ có các Điều ngắn về ban hành, hiệu lực, thi hành, không có Điều 9. Đích không có trong văn bản nguồn nên AMBIGUOUS, reason target_not_found (v2.1 §6). (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
+  },
+  {
+    "id": "GOLD-N3-051",
+    "category": "AMBIGUOUS",
+    "split": "holdout",
+    "source_doc": "QD35-2026-TTG",
+    "source_node": "QD35-2026-TTG::TRL",
+    "context_sentence": "4. Nội dung thông tin không phù hợp với nguyên tắc quản lý, vận hành, khai thác, cung cấp thông tin trên Cổng Pháp luật quốc gia quy định tại Điều 5 của Quy chế này;",
+    "span": "Điều 5 của Quy chế này",
+    "mention_text": "Điều 5 của Quy chế này",
+    "expected_status": "AMBIGUOUS",
+    "expected_targets": [],
+    "reason": "target_not_found",
+    "can_cu": "Cùng cách với «Điều 9 của Quy chế này»: «Quy chế này» không phải DOCREF loại văn bản có trong quy tắc hay danh mục, nên «Điều 5» là dẫn chiếu trần theo văn bản nguồn QD35-2026-TTG. Điều 5 (nguyên tắc) của Quy chế nằm trong phần cuối TRL dưới dạng đoạn chữ, không phải nút Điều. Phần Quyết định cũng không có Điều 5. Đích không tìm được nên AMBIGUOUS, reason target_not_found (v2.1 §6). (Ca viết mù đợt N3, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
   }
 ]
