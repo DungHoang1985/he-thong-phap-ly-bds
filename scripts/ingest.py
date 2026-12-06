@@ -102,13 +102,12 @@ class XmlHelper:
         """Extract text from paragraph element, matching docx_text.py exactly."""
         if any(a.tag == f"{{{MC_NS}}}Fallback" for a in p.iterancestors()):
             return ""
-        parts: list[str] = []
-        for el in p.iter():
-            if el.tag == _w("t") and el.text:
-                parts.append(el.text)
-            elif el.tag in (_w("tab"), _w("br"), _w("cr")):
-                parts.append(" ")
-        return docx_text.norm_text("".join(parts))
+        return docx_text.chu_doan(p)
+
+    @staticmethod
+    def doan_khung(p: etree._Element) -> list[etree._Element]:
+        """Đoạn nằm trong khung chữ của đoạn p, đúng thứ tự — đọc thành đoạn riêng ngay sau p (E-N2-03)."""
+        return [q for q in p.iter(_w("p")) if q is not p]
 
     @staticmethod
     def is_p_bold(p: etree._Element) -> bool:
@@ -184,9 +183,10 @@ class XmlHelper:
                     if child.tag == _w("p"):
                         if any(a.tag == f"{{{MC_NS}}}Fallback" for a in child.iterancestors()):
                             continue
-                        t = XmlHelper.extract_p_text(child)
-                        if t:
-                            cell_blocks.append({"kind": "para", "text": t, "bullet": False})
+                        for q in [child, *XmlHelper.doan_khung(child)]:
+                            t = XmlHelper.extract_p_text(q)
+                            if t:
+                                cell_blocks.append({"kind": "para", "text": t, "bullet": False})
                     elif child.tag == _w("tbl"):
                         table_counters[table_id] = table_counters.get(table_id, 0) + 1
                         nested_id = ids.make_id(table_id, f"T{table_counters[table_id]}")
@@ -287,8 +287,15 @@ class DocumentStateMachine:
 
     def __init__(self, doc_id: str, doc_type: str, rules: dict[str, Any], tach_doan: bool = False,
                  khoan_lech_so: dict[str, dict[str, str]] | None = None,
-                 ngoac_thieu_dong: list[dict[str, str]] | None = None, phu_luc_chu_thuong: bool = False):
+                 ngoac_thieu_dong: list[dict[str, str]] | None = None, phu_luc_chu_thuong: bool = False,
+                 khoan_khong_tach_diem: list[str] | None = None):
         self.doc_id = doc_id
+        # Khoản có tiểu mục «1.1.», «1.2.» mỗi tiểu mục đánh điểm a), b) lại từ đầu (NĐ 103/2024 Điều 14, 36 khoản 1):
+        # cau_truc_van_ban.json khai "D<điều>::K<khoản>" — trong khoản đó không dựng nút điểm, chữ giữ trong nút khoản.
+        # Mỗi mục khai phải gặp đúng một khoản (ingest kiểm sau khi đọc hết văn bản).
+        self.khoan_khong_tach_diem = set(khoan_khong_tach_diem or [])
+        self.khoan_khong_tach_diem_da_gap: set[str] = set()
+        self.khoan_khong_tach_diem_chu: dict[str, list[str]] = {}  # chữ điểm gặp trong từng khoản khai
         self.doc_type = doc_type
         self.rules = rules
         self.tach_doan = tach_doan
@@ -441,6 +448,23 @@ class DocumentStateMachine:
 
         tbl_block = XmlHelper.parse_table_xml(tbl_elem, t_id, self.table_counters)
         parent["blocks"].append(tbl_block)
+
+    def loi_khoan_khong_tach_diem(self) -> str:
+        """Khai sai khoan_khong_tach_diem: khoản khai không có đoạn điểm nào, hoặc không có chữ điểm lặp lại (chỉ nhận
+        khoản thật sự đánh điểm lại — điều kiện kiểm toán Gemini 06/12/2026, E-N2-01). Rỗng = khai đúng."""
+        khong_gap = sorted(self.khoan_khong_tach_diem - self.khoan_khong_tach_diem_da_gap)
+        khong_lap = sorted(k for k, c in self.khoan_khong_tach_diem_chu.items() if len(set(c)) == len(c))
+        return "; ".join(x for x in (f"khoản không có đoạn điểm nào: {khong_gap}" if khong_gap else "",
+                                     f"khoản không có chữ điểm lặp lại: {khong_lap}" if khong_lap else "") if x)
+
+    def khong_tach_diem(self, chu: str = "") -> bool:
+        """True khi khoản đang đọc được khai khoan_khong_tach_diem (đoạn «a)», «b)» giữ làm chữ của khoản)."""
+        khoa = f"D{self.current_article['number']}::K{self.current_clause['number']}"
+        if khoa in self.khoan_khong_tach_diem:
+            self.khoan_khong_tach_diem_da_gap.add(khoa)
+            self.khoan_khong_tach_diem_chu.setdefault(khoa, []).append(chu)
+            return True
+        return False
 
     def so_phu_luc(self, text: str) -> str | None:
         """Số Phụ lục của đoạn tiêu đề, hoặc None. "PHỤ LỤC I", "PHỤ LỤC A", "PHỤ LỤC B:"; "Phụ lục I" (chữ thường,
@@ -656,7 +680,8 @@ class DocumentStateMachine:
             return
 
         # 9. Point header (a), b), ...)
-        if self.current_clause is not None and re.match(r"^([a-zđ])\)\s+", text):
+        if (self.current_clause is not None and re.match(r"^([a-zđ])\)\s+", text)
+                and not self.khong_tach_diem(text[0])):
             m_pt = re.match(r"^([a-zđ])\)\s+", text)
             pt_letter = m_pt.group(1)
             pt_id = ids.make_canonical_id(
@@ -753,7 +778,8 @@ class IngestEngine:
                                   tach_doan=chi_tach_doan(doc_type, meta.get("nhom")),
                                   khoan_lech_so=meta.get("khoan_lech_so"),
                                   ngoac_thieu_dong=meta.get("ngoac_thieu_dong"),
-                                  phu_luc_chu_thuong=bool(meta.get("phu_luc_chu_thuong")))
+                                  phu_luc_chu_thuong=bool(meta.get("phu_luc_chu_thuong")),
+                                  khoan_khong_tach_diem=meta.get("khoan_khong_tach_diem"))
 
         for phan, (tep, _) in enumerate(cac_tep):
             with zipfile.ZipFile(tep) as z:
@@ -771,12 +797,17 @@ class IngestEngine:
                 if child.tag == _w("tbl"):
                     sm.feed_table(child)
                 else:
-                    sm.feed_paragraph(child)
+                    for q in [child, *XmlHelper.doan_khung(child)]:
+                        sm.feed_paragraph(q)
         sm.dang_noi = False
         thua = set(sm.quote_tracker.doan_dong) - sm.quote_tracker.da_dung
         if thua:
             raise ValueError(f"ngoac_thieu_dong của {doc_id} có {len(thua)} đoạn không gặp trong đoạn trích: "
                              + "; ".join(x[:60] for x in thua))
+
+        loi = sm.loi_khoan_khong_tach_diem()
+        if loi:
+            raise ValueError(f"khoan_khong_tach_diem của {doc_id}: {loi}")
 
         # 4. Self-verification: 1:1 text diff vs docx_text
         json_texts = self.flatten_canonical_text(sm.nodes)

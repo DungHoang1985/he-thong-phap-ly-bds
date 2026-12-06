@@ -82,7 +82,18 @@ def test_chi_tach_doan_theo_nhom_va_loai(loai, nhom, mong):
 def test_metadata_mang_nhom_cua_the():
     import scripts.sinh_registry as sr
     _, meta = sr.nap_nguon()
-    assert meta and all(m["nhom"] == "1-qppl" for m in meta.values())
+    # E-N2-06: từ đợt N2 kho ngữ liệu có văn bản nhóm 2 (QĐ 222/2024) và nhóm 3 (CV 1153/2026) — nhóm của metadata
+    # phải đúng thư mục nhóm của thẻ trong thư viện, và đủ cả ba nhóm.
+    assert meta and all(m["nhom"] == m["source_file"].split("/")[1] for m in meta.values())
+    assert {m["nhom"] for m in meta.values()} == {"1-qppl", "2-van-ban-ap-dung", "3-huong-dan-giai-dap"}
+    # Đối chiếu nguồn độc lập với trường `nhom` (kiểm toán 05): thư mục nhóm nơi tệp thẻ thật sự nằm trong thư viện.
+    the = thu_vien.doc_tat_ca_the()
+    assert all(Path(the[did]["_tep"]).parent.parent.name == m["nhom"] for did, m in meta.items())
+    # Kiểm toán 05 (Gemini): ghim đích danh hai văn bản nhóm 2, 3 của đợt N2, cả trong metadata.json trên đĩa
+    import json
+    tren_dia = json.loads((ROOT / "data" / "config" / "metadata.json").read_text(encoding="utf-8"))
+    for did, nhom in (("QD222-2024-TTG", "2-van-ban-ap-dung"), ("CV1153-2026-BNNMT-QLDD", "3-huong-dan-giai-dap")):
+        assert meta[did]["nhom"] == tren_dia[did]["nhom"] == nhom, did
 
 
 # ---------------------------------------------------------------- nhóm 1
@@ -297,7 +308,22 @@ def test_dieu_khoan_gan_dung_van_ban(may, cau, tham_chieu, so_hieu):
 
 def test_cong_van_tra_duoc_thu_vien(may):
     did, kieu, _ = may.resolve_docref("Công văn số 1153/BNNMT-QLĐĐ", "GIA-2026", "")
-    assert may.doc_map[did]["number"] == "1153/BNNMT-QLĐĐ" and kieu == "EXTERNAL"
+    # E-N2-06: CV 1153/2026 vào kho ngữ liệu từ đợt N2 → CORPUS; văn bản chỉ có trong thư viện vẫn ra EXTERNAL.
+    assert may.doc_map[did]["number"] == "1153/BNNMT-QLĐĐ" and kieu == "CORPUS"
+    # Kiểm toán 05: Công văn có nội dung thật trong kho ngữ liệu (bản dựng có đoạn DOAN), không chỉ có thẻ
+    import json
+    doan = [n for n in json.loads((ROOT / "data" / "documents" / f"{did}.json").read_text(encoding="utf-8"))["nodes"]
+            if n["type"] == "DOAN"]
+    assert len(doan) >= 3
+    cu = may.doc_map[did]["status"]
+    try:
+        may.doc_map[did]["status"] = "KNOWN_EXTERNAL"
+        assert may.resolve_docref("Công văn số 1153/BNNMT-QLĐĐ", "GIA-2026", "")[:2] == (did, "EXTERNAL")
+    finally:
+        may.doc_map[did]["status"] = cu
+    # Kiểm toán 05 (Gemini): văn bản KNOWN_EXTERNAL thật (Quyết định chỉ có trong thư viện) ra EXTERNAL, không giả lập
+    did2, kieu2, _ = may.resolve_docref("Quyết định số 35/2026/QĐ-TTg", "GIA-2026", "")
+    assert may.doc_map[did2]["status"] == "KNOWN_EXTERNAL" and kieu2 == "EXTERNAL"
 
 
 def test_so_hieu_khong_co_trong_thu_vien_la_unresolved(may):

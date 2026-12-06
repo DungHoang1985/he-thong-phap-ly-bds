@@ -9,7 +9,7 @@ không lưu bản hợp nhất. Quy tắc theo đặc tả tests/ca_tai_ngay_b3_
     1. nút không có trong kho ngữ liệu → CHƯA ĐỦ CƠ SỞ
     2–4. tình trạng cả văn bản (hieu_luc.tai_ngay): CHƯA ĐỦ CƠ SỞ → CHƯA ĐỦ CƠ SỞ; chưa hiệu lực → văn bản chưa
          hiệu lực; hết hiệu lực → văn bản hết hiệu lực
-    5. bãi bỏ (nút hoặc tổ tiên) → đã bãi bỏ
+    5. bãi bỏ (nút hoặc tổ tiên) → đã bãi bỏ, trừ khi chính nút bị bãi bỏ có hàng sửa đổi muộn hơn (ban hành lại cùng số)
     6. sửa đổi (chính nút) → đã sửa đổi
     7. thay cụm từ, bổ sung (chính nút) → sửa một phần
     8. hàng khác trong phạm vi (tổ tiên, con cháu) → có sửa đổi liên quan
@@ -220,6 +220,22 @@ def dong_rieng_ra(r: dict[str, Any], quan_he: str) -> dict[str, Any]:
             "can_cu": r["can_cu"], "ghi_chu": r["ghi_chu"]}
 
 
+def bai_bo_con_ap(ap_dung: list[tuple[dict[str, Any], str]]) -> list[dict[str, Any]]:
+    """Hàng bãi bỏ (chính nút, tổ tiên) còn áp trong các hàng đã có hiệu lực (quy tắc N5). Hàng bãi bỏ B không áp khi
+    có hàng sửa đổi R trên ĐÚNG nút của B, R muộn hơn B: nút bị bãi bỏ rồi được ban hành lại cùng số (N2, 06/12/2026:
+    NĐ 151/2025 làm hết hiệu lực Điều 23 NĐ 102/2024 từ 01/7/2025, NĐ 226/2025 bổ sung Điều 23 mới từ 15/8/2025).
+    Chỉ gỡ cho CHÍNH nút được ban hành lại: nút con của nút cũ (bãi bỏ ở tổ tiên) vẫn đã bãi bỏ — nội dung mới không
+    phục hồi khoản, điểm cũ (điều kiện kiểm toán GPT 06/12/2026). Hàng bổ sung trên nút cha không gỡ bãi bỏ nào."""
+    sua = [h for h, _ in ap_dung if h["hanh_dong"] == "sửa đổi"]
+    return [h for h, qh in ap_dung if h["hanh_dong"] == "bãi bỏ" and qh in ("chinh", "to_tien")
+            and not (qh == "chinh" and ban_hanh_lai_sau(h, sua))]
+
+
+def ban_hanh_lai_sau(b: dict[str, Any], sua: list[dict[str, Any]]) -> bool:
+    """Có hàng sửa đổi trên đúng nút của hàng bãi bỏ b, hiệu lực muộn hơn b."""
+    return any(r["nut"] == b["nut"] and r["ngay_hieu_luc"] > b["ngay_hieu_luc"] for r in sua)
+
+
 def tai_ngay(ma: str, ngay: str | date, cay: CayNut, hang: list[dict[str, Any]],
              cac_the: dict[str, dict[str, Any]], hom_nay: date | None = None, kem_chu: bool = False,
              rieng: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
@@ -271,7 +287,7 @@ def tai_ngay(ma: str, ngay: str | date, cay: CayNut, hang: list[dict[str, Any]],
         pass
     elif vb["tinh_trang"] == "chưa hiệu lực" and not r_qua:
         kq, ly_do = "văn bản chưa hiệu lực", vb.get("ly_do", "")
-    elif any(h["hanh_dong"] == "bãi bỏ" and qh in ("chinh", "to_tien") for h, qh in ap_dung):
+    elif bai_bo_con_ap(ap_dung):
         kq, ly_do = "đã bãi bỏ", "hàng bãi bỏ trên nút hoặc nút chứa nó"
     elif any(h["hanh_dong"] == "sửa đổi" and qh == "chinh" for h, qh in ap_dung):
         kq, ly_do = "đã sửa đổi", "hàng sửa đổi trên chính nút"
@@ -282,6 +298,14 @@ def tai_ngay(ma: str, ngay: str | date, cay: CayNut, hang: list[dict[str, Any]],
     else:
         kq, ly_do = "nguyên văn", "không có hàng sửa đổi nào có hiệu lực trong phạm vi nút"
 
+    sua_ap = [h for h, _ in ap_dung if h["hanh_dong"] == "sửa đổi"]
+    ban_hanh_lai = [(h, qh) for h, qh in ap_dung if h["hanh_dong"] == "bãi bỏ" and qh in ("chinh", "to_tien")
+                    and ban_hanh_lai_sau(h, sua_ap) and (qh == "to_tien" or kq == "đã sửa đổi")]
+    if kq in ("đã bãi bỏ", "đã sửa đổi") and ban_hanh_lai:
+        ly_do += "; " + "; ".join(
+            f"{h['nut']} bãi bỏ từ {h['ngay_hieu_luc'].isoformat()} rồi được ban hành lại cùng số (hàng sửa đổi muộn hơn "
+            f"trên đúng nút đó)" + ("" if qh == "chinh" else " — nội dung mới không phục hồi nút con cũ này; xem chữ "
+                                  f"mới ở {h['nut']}") for h, qh in ban_hanh_lai)
     if r_qua and vb["tinh_trang"] == "chưa hiệu lực":
         ly_do += (f" (văn bản chưa hiệu lực theo ngày chung, nhưng nút có hiệu lực riêng từ "
                   f"{r_ap['ngay_hieu_luc'].isoformat()} — {r_ap['nut']}, {r_ap['can_cu']})")

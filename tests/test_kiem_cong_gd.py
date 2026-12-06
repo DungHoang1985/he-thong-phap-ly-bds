@@ -691,7 +691,7 @@ def _kiem_tay(tmp_path, ds, hat=20261103, sua=None):
 @pytest.fixture(scope="module")
 def ds_b4():
     ck = kc.nap_cong_cu("chon_lien_ket_kiem_tay")
-    return ck.chon(kc.SO_LIEN_KET_B4, 20261103, "lon-nho")[0]
+    return ck.chon(None, 20261103, "lon-nho")[0]  # E-N2-07: tổng tự tính
 
 
 def test_b4_chua_kiem_khi_chua_co_ket_qua(tmp_path):
@@ -739,6 +739,21 @@ def test_dot_bien_chia_chi_tieu_cap_lon_vuot_tong():
     import random
     with pytest.raises(ValueError):
         ck.chia_chi_tieu(3, {("A", "A"): [0] * 60, ("B", "B"): [0] * 60}, random.Random(1), "lon-nho")
+
+
+def test_so_mau_lon_nho_moi_cap_lon_hai_va_toi_thieu_60():
+    """E-N2-07: tổng mẫu lon-nho = max(60, 2 × số cặp lớn + 12); ít cặp lớn thì giữ 60 như trước."""
+    ck = kc.nap_cong_cu("chon_lien_ket_kiem_tay")
+    lon = {(str(i), str(i)): [0] * 50 for i in range(34)}
+    nho12 = {("m", str(i)): [0] * 49 for i in range(12)}
+    assert ck.so_mau_lon_nho({**lon, **nho12}) == 80 and ck.so_mau_lon_nho(lon) == 68
+    assert ck.so_mau_lon_nho({**{k: v for k, v in list(lon.items())[:24]}, **nho12}) == 60
+    assert ck.so_mau_lon_nho({}) == 60
+    import random
+    nho = {("n", str(i)): [0] for i in range(20)}
+    ct = ck.chia_chi_tieu(ck.so_mau_lon_nho({**lon, **nho}), {**lon, **nho}, random.Random(1), "lon-nho")
+    assert all(ct[k] == 2 for k in lon) and sum(ct[k] for k in nho) == 12
+    assert ck.so_mau_lon_nho({**lon, ("a", "b"): [0], ("b", "c"): [0]}) == 70  # ít cặp nhỏ: lấy hết cặp nhỏ có
 
 
 def test_chia_chi_tieu_deu_giu_cach_gd1():

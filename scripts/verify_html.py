@@ -264,6 +264,13 @@ class Gate2Verifier:
                                 for cell in r.get("cells", []):
                                     for cb in cell.get("blocks", []):
                                         _collect_ids(cb)
+                # Bảng lồng từ tầng 3 (N2, 06/12/2026: NĐ 151 PL-II::T52::T1::T1): `cb` ở trên là chính khối bảng,
+                # nên phải đi tiếp các ô của nó — trước đây mã nút bảng tầng 3 không được đếm, lệch đếm lại C3
+                if node.get("kind") == "table":
+                    for r in node.get("rows", []):
+                        for cell in r.get("cells", []):
+                            for cb in cell.get("blocks", []):
+                                _collect_ids(cb)
 
             for top in (data.get("nodes") or data.get("body") or []):
                 _collect_ids(top)

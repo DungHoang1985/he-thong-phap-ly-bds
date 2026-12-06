@@ -59,7 +59,7 @@ Cuối tệp: `nguoi_duyet`, `so_phieu`.
    - c. `ngay_het_hieu_luc` có và ≤ X → `điều khoản hết hiệu lực`;
    - d. còn lại → **bỏ qua quy tắc 5**, xét tiếp từ quy tắc 6.
 5. `tinh_trang_van_ban` là `chưa hiệu lực` → `văn bản chưa hiệu lực`.
-6. Có hàng `bãi bỏ` có hiệu lực tại X mà `nut` là chính nút hoặc tổ tiên → `đã bãi bỏ`.
+6. Có hàng `bãi bỏ` có hiệu lực tại X mà `nut` là chính nút hoặc tổ tiên → `đã bãi bỏ`. Ngoại lệ như quy tắc N5 của `ca_tai_ngay_b3_dac_ta.md` (E-N2-04): hàng `bãi bỏ` trên chính nút không tính khi có hàng `sửa đổi` có hiệu lực tại X trên đúng nút đó, muộn hơn; bãi bỏ ở tổ tiên vẫn tính.
 7. Có hàng `sửa đổi` có hiệu lực tại X mà `nut` là chính nút → `đã sửa đổi`.
 8. Có hàng `thay cụm từ` hoặc `bổ sung` có hiệu lực tại X mà `nut` là chính nút → `sửa một phần`.
 9. Còn hàng nào có hiệu lực tại X thuộc phạm vi của nút → `có sửa đổi liên quan`.

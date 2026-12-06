@@ -498,6 +498,36 @@
    "tep": "tests/test_doi_ma.py",
    "loai": "doi-cau-kiem-tra",
    "chi_tiet": "assert {x[\"id\"] for x in dong} == {c[\"id\"] for c in ca} - {e[\"id\"] for e in nv}"
+  },
+  {
+   "ngoai_le": "E-N2-05",
+   "tep": "tests/test_do_dieu_dich.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert bc[\"bo\"][\"bon\"][\"tim_dieu\"][\"lot\"] >= 13 and bc[\"bo\"][\"bon\"][\"tro_ly\"][\"lot\"] >= 6 and bc[\"bo\"][\"bon\"][\"tim_dieu\"][\"tong\"] == 16"
+  },
+  {
+   "ngoai_le": "E-N2-05",
+   "tep": "tests/test_do_dieu_dich.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert dd.NGUONG == {\"tim_dieu\": {\"cu\": (\"so\", 25), \"moi\": (\"ty_le\", 0.8), \"ba\": (\"so\", 16), \"bon\": (\"so\", 13),"
+  },
+  {
+   "ngoai_le": "E-N2-05",
+   "tep": "tests/test_do_dieu_dich.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert bc[\"dat\"] is False and k[\"lot\"] < 25 and {\"C03\", \"C14\"} <= set(k[\"thieu\"])"
+  },
+  {
+   "ngoai_le": "E-N2-06",
+   "tep": "tests/test_nap_nhom_2_3.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert meta and all(m[\"nhom\"] == \"1-qppl\" for m in meta.values())"
+  },
+  {
+   "ngoai_le": "E-N2-06",
+   "tep": "tests/test_nap_nhom_2_3.py",
+   "loai": "doi-cau-kiem-tra",
+   "chi_tiet": "assert may.doc_map[did][\"number\"] == \"1153/BNNMT-QLĐĐ\" and kieu == \"EXTERNAL\""
   }
  ]
 }

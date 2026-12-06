@@ -1013,7 +1013,7 @@ KHUNG_GD2B = (
     ("B1", "Văn bản mới qua Gate 1–4; đếm máy hai cách khớp; mẫu người kiểm", "100%", "L6b"),
     ("B2", "Mã nút trong mọi sua-doi.yaml có thật; anh duyệt bảng", "100%", "L6c"),
     ("B3", "Ca tại ngày X cấp điều khoản, viết mù, khóa băm", "≥ 20 ca, đạt hết", "L6c"),
-    ("B4", "Kiểm tay theo cặp, mẫu phân tầng", "tổng 60 liên kết; 0 sai", "L6d"),
+    ("B4", "Kiểm tay theo cặp, mẫu phân tầng", "tổng max(60, 2 × số cặp lớn + 12) liên kết (mỗi cặp lớn 2); 0 sai (E-N2-07)", "L6d"),
     ("B5", "Kích thước chỉ mục, thời gian mở trang", "theo ngưỡng chốt ở L6b", "L6b"),
     ("B7", "Câu mở 8, 9, 13, 14, 22, 23; A3 ý 1, 3, 7", "mỗi việc có kiểm thử", "L6d"),
     ("B8", "Điều đích lọt ngữ cảnh trên các bộ câu hỏi kiểm đã khóa",
@@ -1362,14 +1362,15 @@ def b3_bo_sau(tc_mod, cay, goc: Path = ROOT) -> dict | None:
 
 
 TEP_KIEM_TAY_B4 = "kiem-tay/gd2b-60-lien-ket.json"
-SO_LIEN_KET_B4 = 60
+SO_LIEN_KET_B4 = 60  # tối thiểu; tổng thật = chon_lien_ket_kiem_tay.so_mau_lon_nho (E-N2-07)
 
 
 def b4_kiem_tay(goc: Path = ROOT) -> dict:
     """B4: anh Dũng kiểm tay 60 liên kết chọn theo cặp văn bản (chon_lien_ket_kiem_tay.py --phan-tang lon-nho).
     Đạt khi đủ 60 dòng, 0 sai, và danh sách đã kiểm đúng bằng danh sách máy chọn lại trên dữ liệu hiện tại
     (cùng hạt giống): dữ liệu đổi sau khi kiểm thì phải kiểm lại các dòng đổi."""
-    ten, nguong = "Kiểm tay theo cặp, mẫu phân tầng", f"tổng {SO_LIEN_KET_B4} liên kết; 0 sai"
+    ten = "Kiểm tay theo cặp, mẫu phân tầng"
+    nguong = f"tổng max({SO_LIEN_KET_B4}, 2 × số cặp lớn + 12) liên kết (mỗi cặp lớn 2); 0 sai"
     p = goc / TEP_KIEM_TAY_B4
     if not p.exists():
         return tieu_chi("B4", ten, nguong, CHUA_KIEM, {"ly_do": f"chưa có {TEP_KIEM_TAY_B4} (anh chưa kiểm tay)"})
@@ -1377,13 +1378,13 @@ def b4_kiem_tay(goc: Path = ROOT) -> dict:
     ds = d.get("ket_qua", [])
     sai = [x.get("stt") for x in ds if x.get("dung") is not True]
     loi = []
-    if len(ds) != SO_LIEN_KET_B4:
-        loi.append(f"{len(ds)} dòng, cần {SO_LIEN_KET_B4}")
     if sai:
         loi.append(f"dòng sai hoặc chưa kiểm: {sai}")
     try:
         ck = nap_cong_cu("chon_lien_ket_kiem_tay")
-        moi, tk = ck.chon(SO_LIEN_KET_B4, int(d["hat"]), "lon-nho")
+        moi, tk = ck.chon(None, int(d["hat"]), "lon-nho")
+        if len(ds) != len(moi):
+            loi.append(f"{len(ds)} dòng, cần {len(moi)}")
         lech = sorted({(x["stt"], x["cite_id"]) for x in moi} ^ {(x.get("stt"), x.get("cite_id")) for x in ds})
         if lech:
             loi.append(f"danh sách đã kiểm khác danh sách máy chọn trên dữ liệu hiện tại: {lech[:6]}")

@@ -167,6 +167,12 @@ def sinh(cac_the: dict[str, dict[str, Any]], cau_truc: dict[str, Any], bi_danh: 
                 m["khoan_lech_so"] = ct["khoan_lech_so"]
             if ct.get("ngoac_thieu_dong"):
                 m["ngoac_thieu_dong"] = ct["ngoac_thieu_dong"]
+            if ct.get("khoan_khong_tach_diem"):
+                m["khoan_khong_tach_diem"] = ct["khoan_khong_tach_diem"]
+            if ct.get("khung_chu_da_kiem"):
+                m["khung_chu_da_kiem"] = ct["khung_chu_da_kiem"]
+            if ct.get("diem_bo_chu"):
+                m["diem_bo_chu"] = ct["diem_bo_chu"]
             if ct.get("phu_luc_chu_thuong"):
                 m["phu_luc_chu_thuong"] = ct["phu_luc_chu_thuong"]
             if ct.get("ghi_chu_tep_goc"):

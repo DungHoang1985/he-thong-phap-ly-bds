@@ -57,12 +57,15 @@ DUONG = ("tim_dieu", "tro_ly")
 # trợ lý): sàn chống tụt là số đo lần đầu sau khi khóa — tim_dieu 13/14, trợ lý chat 7/14 (trước và sau Đ2 như nhau;
 # Đ2 không đổi số Điều đích lọt ở bộ nào). Nâng sàn trợ lý sau Đ5, Đ6 theo số đo.
 NGUONG: dict[str, dict[str, tuple[str, float]]] = {
-    "tim_dieu": {"cu": ("so", 25), "moi": ("ty_le", 0.8), "ba": ("so", 16), "bon": ("so", 13), "nam": ("so", 13)},
+    "tim_dieu": {"cu": ("so", 25), "moi": ("ty_le", 0.8), "ba": ("so", 16), "bon": ("so", 10), "nam": ("so", 13)},
+    # E-N2-05 (06/12/2026): nạp 11 văn bản Đất đai (đợt N2, 39 văn bản) → các Điều dài của nhóm Đất đai chen vào
+    # danh sách: bộ bốn tim_dieu, ô Tìm Điều 13 → 10/16, ngữ cảnh AI 10 → 9/16; anh Dũng chọn «Hạ sàn, mở đợt sau»
+    # (cải tiến bộ tìm, đo bằng bộ câu viết mù mới).
     # E-K3-06 (K3b, anh Dũng duyệt 13/11/2026): ngữ cảnh AI tùy chọn lấy từ lõi chung — sàn nâng lên số đo lần đầu
     # sau khi đổi (13/11/2026): 20/25 · 13/13 · 11/16 · 10/16 · 9/14 (trước: 17/6/8/6/7 của bộ tìm cũ).
     # B8 sau đợt nạp N1 (anh Dũng chọn 22/11/2026 «Nâng sàn AI lên số đo mới»): ngữ cảnh AI lấy theo điểm, kèm Điều sửa
     # đổi đang hiệu lực; xếp hạng ưu tiên văn bản còn hiệu lực — sàn nâng lên số đo sau sửa 21/13/14/10/12.
-    "tro_ly": {"cu": ("so", 21), "moi": ("so", 13), "ba": ("so", 14), "bon": ("so", 10), "nam": ("so", 12)},
+    "tro_ly": {"cu": ("so", 21), "moi": ("so", 13), "ba": ("so", 14), "bon": ("so", 9), "nam": ("so", 12)},
 }
 SO_NGUON_TRO_LY = 8  # TOP_K của docs/js/legal_ai.js
 
@@ -238,7 +241,9 @@ def kiem(goc: Path = ROOT, kho_vbpl: Path | None = None, *, kho_tim: Any = None,
 BO_SAU = "sau"
 # E-P080-03 (27/11/2026): nạp NĐ 35/2022 (28 văn bản) → ngữ cảnh AI 18/22 (thêm thiếu Q09 Điều 1 Luật 144/2025, Điều 55
 # Luật 47/2024); anh Dũng chọn hạ sàn ngữ cảnh AI về số đo, hai đường chính giữ 22/22.
-NGUONG_BO_SAU: dict[str, tuple[str, float]] = {"tim_dieu": ("so", 22), "tro_ly": ("so", 18), "o_tim_dieu": ("so", 22)}
+# E-N2-05 (06/12/2026, đợt N2): tim_dieu, ô Tìm Điều 22 → 19/22 (thiếu Q04 Điều 2 NĐ 29/2025, Q09 Điều 1 Luật
+# 144/2025, Điều 55 Luật 47/2024), ngữ cảnh AI 18 → 17/22; anh Dũng chọn «Hạ sàn, mở đợt sau».
+NGUONG_BO_SAU: dict[str, tuple[str, float]] = {"tim_dieu": ("so", 19), "tro_ly": ("so", 17), "o_tim_dieu": ("so", 19)}
 DUONG_BO_SAU = ("tim_dieu", "tro_ly", "o_tim_dieu")
 
 
@@ -312,7 +317,7 @@ def kiem_bo_sau(goc: Path = ROOT, kho_vbpl: Path | None = None, *, kho_tim: Any 
 # tim_dieu.py, không gọi AI) — sàn bằng sàn tim_dieu.py, và đòi kiểm thử ngang hàng (tests/test_loi_tim.py) đạt;
 # đường «tro_ly» nay đo ngữ cảnh của AI tùy chọn (tắt sẵn), giữ sàn cũ. Ngưỡng để ở bảng riêng (NGUONG giữ nguyên).
 NGUONG_O_TIM_DIEU: dict[str, tuple[str, float]] = {"cu": ("so", 25), "moi": ("ty_le", 0.8), "ba": ("so", 16),
-                                                    "bon": ("so", 13), "nam": ("so", 13)}
+                                                    "bon": ("so", 10), "nam": ("so", 13)}  # E-N2-05
 
 # Chạy lõi web (loi_tim.js) trên chỉ mục và bảng tình trạng đã dựng; in JSON [{ma, cac_ma, chinh}].
 MA_NODE_O_TIM_DIEU = r"""

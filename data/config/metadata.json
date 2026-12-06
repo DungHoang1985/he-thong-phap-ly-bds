@@ -1570,5 +1570,654 @@
         "sha256": "ee346b73e3292907d6ef52cbb6952c4314f5b6856896cd050b05620de8283362"
       }
     ]
+  },
+  "ND102-2024-CP": {
+    "document_id": "ND102-2024-CP",
+    "field": "luat-dau-tu",
+    "document_type": "NGHI_DINH",
+    "type": "NGHI_DINH",
+    "title": "Nghị định quy định chi tiết thi hành một số điều của Luật Đất đai",
+    "official_number": "102/2024/NĐ-CP",
+    "number": "102/2024/NĐ-CP",
+    "issuing_body": "Chính phủ",
+    "nhom": "1-qppl",
+    "source_file": "dat-dai/1-qppl/102-2024-ND-CP/ban-chuyen-doi.1.docx",
+    "sha256": "e3c56daf3b5d497980284335cd343c68dfb4ced4a22fb0e2848ef411203dbdc4",
+    "issue_date": "2024-07-30",
+    "effective_date": "2024-08-01",
+    "dates": {
+      "promulgated": {
+        "value": "2024-07-30",
+        "evidence_node": "ND102-2024-CP::PRE"
+      },
+      "effective": {
+        "value": "2024-08-01",
+        "evidence_node": "ND102-2024-CP::D111::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 10,
+      "sections": 18,
+      "articles": 113,
+      "clauses": 511,
+      "points": 786,
+      "appendices": 0,
+      "tables_total": 41,
+      "tables": 41
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "hết hiệu lực một phần",
+      "ngay_ban_hanh": "2024-07-30",
+      "ngay_hieu_luc": "2024-08-01",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-11-01",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.1.docx",
+        "sha256": "fe7eeb9742118a7248000c0d1db1c9327120da958b58324ad479433e4a44ad9a"
+      },
+      {
+        "tep": "ban-chuyen-doi.2.docx",
+        "sha256": "3230f529b0f417c718122f082af115bf740600223f33d2146f515d8af794eb3e"
+      },
+      {
+        "tep": "ban-chuyen-doi.3.docx",
+        "sha256": "6ad9300300c9365066a6524b0acee726059c6ce34bb18c7ac2c4336d6e34354a"
+      }
+    ]
+  },
+  "ND103-2024-CP": {
+    "document_id": "ND103-2024-CP",
+    "field": "luat-dau-tu",
+    "document_type": "NGHI_DINH",
+    "type": "NGHI_DINH",
+    "title": "Nghị định quy định về tiền sử dụng đất, tiền thuê đất",
+    "official_number": "103/2024/NĐ-CP",
+    "number": "103/2024/NĐ-CP",
+    "issuing_body": "Chính phủ",
+    "nhom": "1-qppl",
+    "source_file": "dat-dai/1-qppl/103-2024-ND-CP/ban-chuyen-doi.1.docx",
+    "sha256": "d1a8589866efb58411d52d80ae38a66a4e8299ddb838479d4c7a768b9ccdad72",
+    "issue_date": "2024-07-30",
+    "effective_date": "2024-08-01",
+    "dates": {
+      "promulgated": {
+        "value": "2024-07-30",
+        "evidence_node": "ND103-2024-CP::PRE"
+      },
+      "effective": {
+        "value": "2024-08-01",
+        "evidence_node": "ND103-2024-CP::D53::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 5,
+      "sections": 11,
+      "articles": 54,
+      "clauses": 245,
+      "points": 233,
+      "appendices": 2,
+      "tables_total": 88,
+      "tables": 88
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "hết hiệu lực một phần",
+      "ngay_ban_hanh": "2024-07-30",
+      "ngay_hieu_luc": "2024-08-01",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-11-01",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.1.docx",
+        "sha256": "21eb6b3c802daa3877063f45cc6d610e50ef75743290eea649d778cd769b2682"
+      },
+      {
+        "tep": "ban-chuyen-doi.2.docx",
+        "sha256": "a68f2af9e1cd23678504b4f3e04e666c62313af439ead49c8fcd326afe8e5d7f"
+      }
+    ],
+    "khoan_khong_tach_diem": [
+      "D14::K1",
+      "D36::K1"
+    ],
+    "diem_bo_chu": {
+      "D39::K3": [
+        "đ"
+      ]
+    },
+    "phu_luc_chu_thuong": true
+  },
+  "ND151-2025-CP": {
+    "document_id": "ND151-2025-CP",
+    "field": "luat-dau-tu",
+    "document_type": "NGHI_DINH",
+    "type": "NGHI_DINH",
+    "title": "Nghị định quy định về phân định thẩm quyền của chính quyền địa phương 02 cấp, phân quyền, phân cấp trong lĩnh vực đất đai",
+    "official_number": "151/2025/NĐ-CP",
+    "number": "151/2025/NĐ-CP",
+    "issuing_body": "Chính phủ",
+    "nhom": "1-qppl",
+    "source_file": "dat-dai/1-qppl/151-2025-ND-CP/ban-chuyen-doi.1.docx",
+    "sha256": "17b6c304473101df3dbf0a5caab5e49889af02695222b904116b3572a318ba16",
+    "issue_date": "2025-06-12",
+    "effective_date": "2025-07-01",
+    "dates": {
+      "promulgated": {
+        "value": "2025-06-12",
+        "evidence_node": "ND151-2025-CP::PRE"
+      },
+      "effective": {
+        "value": "2025-07-01",
+        "evidence_node": "ND151-2025-CP::D21::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 3,
+      "sections": 4,
+      "articles": 23,
+      "clauses": 81,
+      "points": 185,
+      "appendices": 2,
+      "tables_total": 109,
+      "tables": 109
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2025-06-12",
+      "ngay_hieu_luc": "2025-07-01",
+      "ngay_het_hieu_luc": "2027-03-01",
+      "ngay_kiem_tra": "2026-11-01",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.1.docx",
+        "sha256": "760ee565731e99a3376a75511dc89f6d2f82103f44456970f27d4cbf2263c756"
+      },
+      {
+        "tep": "ban-chuyen-doi.2.docx",
+        "sha256": "e8b504bf61dbe6db3a3955ca123ce1ae795d8a32249df40684c792f2d3913648"
+      },
+      {
+        "tep": "ban-chuyen-doi.3.docx",
+        "sha256": "26b901bd7159327b37b0a5190a03f447d3db07ed6044e05c33a3299a878c8b3c"
+      }
+    ],
+    "khung_chu_da_kiem": {
+      "chu": [
+        [
+          "Xã/Phường/...:...............",
+          "Tỉnh (TP)............"
+        ],
+        [
+          "Khu CNC:.................."
+        ],
+        [
+          "Tỉnh (TP):................."
+        ],
+        [
+          "Tỉnh (TP):.................."
+        ],
+        [
+          "Tỉnh (TP):.................."
+        ]
+      ],
+      "ghi_chu": "5 khung chữ ở tiêu đề các mẫu phần 3 (Mẫu số 32–35): chỉ là ô để trống của mẫu; chữ khớp chữ antiword của original.3.doc (Claude kiểm 06/12/2026)."
+    },
+    "phu_luc_chu_thuong": true
+  },
+  "ND226-2025-CP": {
+    "document_id": "ND226-2025-CP",
+    "field": "luat-dau-tu",
+    "document_type": "NGHI_DINH",
+    "type": "NGHI_DINH",
+    "title": "Nghị định sửa đổi, bổ sung một số điều của các nghị định quy định chi tiết thi hành Luật Đất đai",
+    "official_number": "226/2025/NĐ-CP",
+    "number": "226/2025/NĐ-CP",
+    "issuing_body": "Chính phủ",
+    "nhom": "1-qppl",
+    "source_file": "dat-dai/1-qppl/226-2025-ND-CP/ban-chuyen-doi.docx",
+    "sha256": "a84c6f02ba7d26269c630e38ecef44106b46c8f99221db9bfacd1225386ab563",
+    "issue_date": "2025-08-15",
+    "effective_date": "2025-08-15",
+    "dates": {
+      "promulgated": {
+        "value": "2025-08-15",
+        "evidence_node": "ND226-2025-CP::PRE"
+      },
+      "effective": {
+        "value": "2025-08-15",
+        "evidence_node": "ND226-2025-CP::D9::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 0,
+      "sections": 0,
+      "articles": 10,
+      "clauses": 69,
+      "points": 61,
+      "appendices": 0,
+      "tables_total": 4,
+      "tables": 4
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2025-08-15",
+      "ngay_hieu_luc": "2025-08-15",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-11-01",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.docx",
+        "sha256": "d43c614a25ac0ed984b0c23f66a0aaafeb10eb43988f72eb5057ca6f9768b22f"
+      }
+    ],
+    "ngoac_thieu_dong": [
+      {
+        "doan": "“5. Xác định giá của thửa đất so sánh như sau:",
+        "nut": "ND226-2025-CP::D1::K2::P-d",
+        "ghi_chu": "Đoạn trích (khoản 5 được sửa) chỉ có một đoạn chữ rồi bảng công thức; bản gốc không có dấu ” (đoạn sau là điểm đ)."
+      }
+    ]
+  },
+  "ND291-2025-CP": {
+    "document_id": "ND291-2025-CP",
+    "field": "luat-dau-tu",
+    "document_type": "NGHI_DINH",
+    "type": "NGHI_DINH",
+    "title": "Nghị định sửa đổi, bổ sung một số điều của Nghị định số 103/2024/NĐ-CP quy định về tiền sử dụng đất, tiền thuê đất và Nghị định số 104/2024/NĐ-CP quy định về Quỹ phát triển đất",
+    "official_number": "291/2025/NĐ-CP",
+    "number": "291/2025/NĐ-CP",
+    "issuing_body": "Chính phủ",
+    "nhom": "1-qppl",
+    "source_file": "dat-dai/1-qppl/291-2025-ND-CP/ban-chuyen-doi.docx",
+    "sha256": "5df4b02efcdda34fbc615845d7ae437712f59c1ad420487f2aed8b78c24679de",
+    "issue_date": "2025-11-06",
+    "effective_date": "2025-11-06",
+    "dates": {
+      "promulgated": {
+        "value": "2025-11-06",
+        "evidence_node": "ND291-2025-CP::PRE"
+      },
+      "effective": {
+        "value": "2025-11-06",
+        "evidence_node": "ND291-2025-CP::D4::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 0,
+      "sections": 0,
+      "articles": 4,
+      "clauses": 36,
+      "points": 76,
+      "appendices": 0,
+      "tables_total": 7,
+      "tables": 7
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2025-11-06",
+      "ngay_hieu_luc": "2025-11-06",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-11-01",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.docx",
+        "sha256": "930722e8f8716a418ea3c0f28d1087ac6c074a32f6f186fb65f1da244fdc12ac"
+      }
+    ]
+  },
+  "ND49-2026-CP": {
+    "document_id": "ND49-2026-CP",
+    "field": "luat-dau-tu",
+    "document_type": "NGHI_DINH",
+    "type": "NGHI_DINH",
+    "title": "Nghị định quy định chi tiết và hướng dẫn một số điều của Nghị quyết số 254/2025/QH15 của Quốc hội quy định một số cơ chế, chính sách tháo gỡ khó khăn, vướng mắc trong tổ chức thi hành Luật Đất đai",
+    "official_number": "49/2026/NĐ-CP",
+    "number": "49/2026/NĐ-CP",
+    "issuing_body": "Chính phủ",
+    "nhom": "1-qppl",
+    "source_file": "dat-dai/1-qppl/49-2026-ND-CP/ban-chuyen-doi.docx",
+    "sha256": "a72408b18c562f22cf9b2da63506ec1f7aa187f98894a3e64c092a413cd2c62d",
+    "issue_date": "2026-01-31",
+    "effective_date": "2026-01-31",
+    "dates": {
+      "promulgated": {
+        "value": "2026-01-31",
+        "evidence_node": "ND49-2026-CP::PRE"
+      },
+      "effective": {
+        "value": "2026-01-31",
+        "evidence_node": "ND49-2026-CP::D16::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 5,
+      "sections": 0,
+      "articles": 22,
+      "clauses": 79,
+      "points": 85,
+      "appendices": 0,
+      "tables_total": 9,
+      "tables": 9
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2026-01-31",
+      "ngay_hieu_luc": "2026-01-31",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-11-01",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.docx",
+        "sha256": "db970c962abaea6e8facdd96b05eb85aae8255e2c37ccf8fe2a5cbb31c5ea20d"
+      }
+    ]
+  },
+  "ND50-2026-CP": {
+    "document_id": "ND50-2026-CP",
+    "field": "luat-dau-tu",
+    "document_type": "NGHI_DINH",
+    "type": "NGHI_DINH",
+    "title": "Nghị định quy định chi tiết một số điều của Nghị quyết số 254/2025/QH15 ngày 11 tháng 12 năm 2025 của Quốc hội quy định một số cơ chế, chính sách tháo gỡ khó khăn, vướng mắc trong tổ chức thi hành Luật Đất đai",
+    "official_number": "50/2026/NĐ-CP",
+    "number": "50/2026/NĐ-CP",
+    "issuing_body": "Chính phủ",
+    "nhom": "1-qppl",
+    "source_file": "dat-dai/1-qppl/50-2026-ND-CP/original.docx",
+    "sha256": "af3a693fe806ebc69886c8e54d5eab29733feacf751fc3f71ff510dfd1031dd4",
+    "issue_date": "2026-01-31",
+    "effective_date": "2026-01-31",
+    "dates": {
+      "promulgated": {
+        "value": "2026-01-31",
+        "evidence_node": "ND50-2026-CP::PRE"
+      },
+      "effective": {
+        "value": "2026-01-31",
+        "evidence_node": "ND50-2026-CP::D14::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 3,
+      "sections": 0,
+      "articles": 14,
+      "clauses": 68,
+      "points": 41,
+      "appendices": 0,
+      "tables_total": 19,
+      "tables": 19
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2026-01-31",
+      "ngay_hieu_luc": "2026-01-31",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-11-01",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "ngoac_thieu_dong": [
+      {
+        "doan": "Trường hợp đất trước khi chuyển mục đích là đất nông nghiệp có nguồn gốc nhận chuyển nhượng hợp pháp của hộ gia đình, cá nhân được Nhà nước giao đất không thu tiền sử dụng đất thì tiền đất trước khi chuyển mục đích sử dụng đất được tính như sau:",
+        "nut": "ND50-2026-CP::D13::K3::P-b",
+        "ghi_chu": "Đoạn trích sửa điểm b khoản 2 Điều 7 Nghị định 103/2024 kết thúc bằng bảng công thức; bản gốc không có dấu ” (đoạn sau là điểm c khoản 3 Điều 13)."
+      },
+      {
+        "doan": "Trường hợp giá đất tính thu tiền thuê đất là giá đất trong bảng giá đất, hệ số sử dụng đất thì:",
+        "nut": "ND50-2026-CP::D13::K17",
+        "ghi_chu": "Đoạn trích sửa điểm a khoản 2 Điều 37 Nghị định 103/2024 kết thúc bằng bảng công thức; bản gốc không có dấu ” (đoạn sau là khoản 18 Điều 13)."
+      }
+    ]
+  },
+  "ND88-2024-CP": {
+    "document_id": "ND88-2024-CP",
+    "field": "luat-dau-tu",
+    "document_type": "NGHI_DINH",
+    "type": "NGHI_DINH",
+    "title": "Nghị định quy định về bồi thường, hỗ trợ, tái định cư khi Nhà nước thu hồi đất",
+    "official_number": "88/2024/NĐ-CP",
+    "number": "88/2024/NĐ-CP",
+    "issuing_body": "Chính phủ",
+    "nhom": "1-qppl",
+    "source_file": "dat-dai/1-qppl/88-2024-ND-CP/ban-chuyen-doi.docx",
+    "sha256": "0f267765dc5a618a6e1145ca4f28ac3c65742a24856495e31f9c905983de3499",
+    "issue_date": "2024-07-15",
+    "effective_date": "2024-08-01",
+    "dates": {
+      "promulgated": {
+        "value": "2024-07-15",
+        "evidence_node": "ND88-2024-CP::PRE"
+      },
+      "effective": {
+        "value": "2024-08-01",
+        "evidence_node": "ND88-2024-CP::D30::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 3,
+      "sections": 5,
+      "articles": 32,
+      "clauses": 121,
+      "points": 127,
+      "appendices": 0,
+      "tables_total": 6,
+      "tables": 6
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2024-07-15",
+      "ngay_hieu_luc": "2024-08-01",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-11-01",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.docx",
+        "sha256": "423f4255386995ec27aa040d892f20b810df60be548483549c4530f3384b3c95"
+      }
+    ]
+  },
+  "NQ254-2025-QH15": {
+    "document_id": "NQ254-2025-QH15",
+    "field": "luat-dau-tu",
+    "document_type": "NGHI_QUYET",
+    "type": "NGHI_QUYET",
+    "title": "Nghị quyết quy định một số cơ chế, chính sách tháo gỡ khó khăn, vướng mắc trong tổ chức thi hành Luật Đất đai",
+    "official_number": "254/2025/QH15",
+    "number": "254/2025/QH15",
+    "issuing_body": "Quốc hội",
+    "nhom": "1-qppl",
+    "source_file": "dat-dai/1-qppl/254-2025-QH15/original.docx",
+    "sha256": "cfb3b0ead637af829736fcaaf786371448199d0a151adeccb1346eb2617d4650",
+    "issue_date": "2025-12-11",
+    "effective_date": "2026-01-01",
+    "dates": {
+      "promulgated": {
+        "value": "2025-12-11",
+        "evidence_node": "NQ254-2025-QH15::PRE"
+      },
+      "effective": {
+        "value": "2026-01-01",
+        "evidence_node": "NQ254-2025-QH15::D13::K1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 3,
+      "sections": 0,
+      "articles": 13,
+      "clauses": 66,
+      "points": 73,
+      "appendices": 0,
+      "tables_total": 2,
+      "tables": 2
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2025-12-11",
+      "ngay_hieu_luc": "2026-01-01",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-11-01",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    }
+  },
+  "QD222-2024-TTG": {
+    "document_id": "QD222-2024-TTG",
+    "field": "luat-dau-tu",
+    "document_type": "QUYET_DINH",
+    "type": "QUYET_DINH",
+    "title": "Quyết định ban hành Kế hoạch triển khai thi hành Luật Đất đai số 31/2024/QH15",
+    "official_number": "222/QĐ-TTg",
+    "number": "222/QĐ-TTg",
+    "issuing_body": "Thủ tướng Chính phủ",
+    "nhom": "2-van-ban-ap-dung",
+    "source_file": "dat-dai/2-van-ban-ap-dung/222-2024-QD-TTG/ban-chuyen-doi.docx",
+    "sha256": "f06945a698a28bf0bd0cfde658f31e05793360e9c1c4565661520f0a5fa2a177",
+    "issue_date": "2024-03-05",
+    "effective_date": "2024-03-05",
+    "dates": {
+      "promulgated": {
+        "value": "2024-03-05",
+        "evidence_node": "QD222-2024-TTG::PA-2"
+      },
+      "effective": {
+        "value": "2024-03-05",
+        "evidence_node": "QD222-2024-TTG::PA-11"
+      }
+    },
+    "expected_counts": {
+      "chapters": 0,
+      "sections": 0,
+      "articles": 0,
+      "clauses": 0,
+      "points": 0,
+      "appendices": 0,
+      "doan": 135,
+      "tables_total": 4,
+      "tables": 4
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2024-03-05",
+      "ngay_hieu_luc": "2024-03-05",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-11-01",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    },
+    "tep_doc": [
+      {
+        "tep": "ban-chuyen-doi.docx",
+        "sha256": "695e50c053e0d86eb84ae2d509448c868d24cf9c52fa4cdd199fb8d7d0dc2f8d"
+      }
+    ]
+  },
+  "CV1153-2026-BNNMT-QLDD": {
+    "document_id": "CV1153-2026-BNNMT-QLDD",
+    "field": "luat-dau-tu",
+    "document_type": "CONG_VAN",
+    "type": "CONG_VAN",
+    "title": "Công văn về việc triển khai Nghị định số 49/2026/NĐ-CP của Chính phủ",
+    "official_number": "1153/BNNMT-QLĐĐ",
+    "number": "1153/BNNMT-QLĐĐ",
+    "issuing_body": "Bộ Nông nghiệp và Môi trường",
+    "nhom": "3-huong-dan-giai-dap",
+    "source_file": "dat-dai/3-huong-dan-giai-dap/1153-2026-BNNMT-QLDD/original.docx",
+    "sha256": "447a1d545ddcea58d21b0e8d4552369ec2a1e06791290049f2d54de8695833dc",
+    "issue_date": "2026-02-03",
+    "effective_date": "",
+    "dates": {
+      "promulgated": {
+        "value": "2026-02-03",
+        "evidence_node": "CV1153-2026-BNNMT-QLDD::PA-1"
+      },
+      "effective": {
+        "value": "",
+        "evidence_node": "CV1153-2026-BNNMT-QLDD::PA-1"
+      }
+    },
+    "expected_counts": {
+      "chapters": 0,
+      "sections": 0,
+      "articles": 0,
+      "clauses": 0,
+      "points": 0,
+      "appendices": 0,
+      "doan": 968,
+      "tables_total": 52,
+      "tables": 52
+    },
+    "counts_verified_by_human": true,
+    "hieu_luc": {
+      "tinh_trang": "còn hiệu lực",
+      "ngay_ban_hanh": "2026-02-03",
+      "ngay_hieu_luc": "",
+      "ngay_het_hieu_luc": "",
+      "ngay_kiem_tra": "2026-11-01",
+      "bac_nguon": "1",
+      "du_kien": "",
+      "du_kien_nguon": "",
+      "du_kien_tin_cay": "",
+      "du_kien_ngay_ghi": ""
+    }
   }
 }

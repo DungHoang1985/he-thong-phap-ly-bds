@@ -147,3 +147,36 @@ def test_dot_bien_khong_doc_duoc_metadata_thi_khong_dat(tmp_path):
     g4 = VH.Gate4Verifier(site_dir=site, graph_path=tmp_path / "khong-co.json", quiet=True,
                           metadata_path=tmp_path / "khong-co-metadata.json")
     assert g4._check_portal_completeness()["status"] == "FAIL"
+
+
+# ------------------------------------------------------------------ (c) bảng lồng tầng 3 (N2, 06/12/2026)
+# NĐ 151/2025 Phụ lục II có bảng lồng ba tầng (PL-II::T52::T1::T1); bộ đếm neo Gate 2 trước đây không đi vào ô của
+# bảng tầng 2 nên bỏ sót mã nút tầng 3 — C3 báo lệch 1 so với đếm lại từ dữ liệu.
+
+def _bang(ma: str, con: list) -> dict:
+    return {"kind": "table", "id": ma, "rows": [{"cells": [{"blocks": con}]}]}
+
+
+def _kiem_neo_long(tmp_path: Path, neo: list[str]) -> dict:
+    vb = "VBX-2026-CP"
+    du_lieu = {"doc_id": vb, "nodes": [{"id": f"{vb}::D1", "blocks": [
+        _bang(f"{vb}::D1::T1", [_bang(f"{vb}::D1::T1::T1", [_bang(f"{vb}::D1::T1::T1::T1", [])])])]}]}
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / f"{vb}.json").write_text(json.dumps(du_lieu), encoding="utf-8")
+    trang = tmp_path / "site" / "luat-dau-tu" / f"{vb}.html"
+    trang.parent.mkdir(parents=True)
+    trang.write_text("<html><body>" + "".join(f'<div id="{a}">x</div>' for a in neo) + "</body></html>",
+                     encoding="utf-8")
+    g2 = VH.Gate2Verifier(site_dir=tmp_path / "site", docs_dir=tmp_path / "docs", quiet=True)
+    return g2._check_canonical_anchors({trang.resolve(): VH.HTMLDocument(trang, tmp_path / "site")})
+
+
+def test_bang_long_tang_3_duoc_dem_va_thieu_neo_bi_bat(tmp_path):
+    du = ["VBX-2026-CP-D1", "VBX-2026-CP-D1-T1", "VBX-2026-CP-D1-T1-T1", "VBX-2026-CP-D1-T1-T1-T1"]
+    kq = _kiem_neo_long(tmp_path, du)
+    assert kq["total_expected"] == 4, kq
+    # đột biến: trang thiếu neo của bảng tầng 3 → phải bị bắt
+    (tmp_path / "dot-bien").mkdir()
+    kq2 = _kiem_neo_long(tmp_path / "dot-bien", du[:-1])
+    assert kq2["total_expected"] == 4 and kq2["status"] == "FAIL", kq2
+

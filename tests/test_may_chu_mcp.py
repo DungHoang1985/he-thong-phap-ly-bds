@@ -827,11 +827,32 @@ def test_ngang_hang_nhieu_cach_hoi_dang_chu_va_json_qua_may_chu(khach, kho_that)
     bo = [(["Nhà đang cầm ngân hàng có bán được không?", "thế chấp nhà ở", "điều kiện nhà ở tham gia giao dịch"], "2026-11-12"),
           (["Điều 251 Luật Đất đai", "hiệu lực thi hành Luật Đất đai", "bắt đầu áp dụng"], "2024-08-01"),
           (["Xin chủ trương đầu tư thì cơ quan nào có thẩm quyền quyết?"], "2027-06-01")]
+    # E-N2-06: từ đợt N2 (39 văn bản) kết quả json của câu nhiều cách hỏi có thể quá trần một lượt — máy chủ trả lỗi
+    # «quá trần» (đúng thiết kế K4, như E-P080-02): khi đó đòi kết quả gọi thẳng thật sự dài hơn trần; dạng chữ luôn so
+    # ngang hàng; ít nhất một câu vẫn so json đủ trường.
+    so_json, qua_tran = 0, []
     for cau, ngay in bo:
         truc_tiep = kho_that.tim_nhieu(cau, date.fromisoformat(ngay))
         assert chinh(khach.goi("tim_dieu", cau_hoi=cau, tai_ngay=ngay)) == tim_dieu.in_chu(truc_tiep)
-        assert json.loads(chinh(khach.goi("tim_dieu", cau_hoi=cau, tai_ngay=ngay, dang="json"))) == \
-            json.loads(json.dumps(truc_tiep, ensure_ascii=False))
+        kq = khach.goi("tim_dieu", cau_hoi=cau, tai_ngay=ngay, dang="json")
+        if kq["isError"] and "quá trần" in kq["content"][0]["text"]:
+            # Kiểm toán 05: đúng loại lỗi, đúng thông báo (không cắt cụt), đo đúng cách máy chủ tuần tự hóa
+            dai = len(json.dumps(truc_tiep, ensure_ascii=False, separators=(",", ":")))
+            assert dai > mc.TRAN_TONG, cau
+            assert f"Kết quả dài {dai} ký tự, quá trần {mc.TRAN_TONG}" in kq["content"][0]["text"]
+            assert "không cắt bớt" in kq["content"][0]["text"]
+            # Kiểm toán 05 (Gemini): ghim đúng các câu được quá trần (đo 06/12/2026: chỉ câu «Nhà đang cầm ngân hàng…»); gọi
+            # lại với `so` nhỏ (gợi ý của chính thông báo lỗi) để vẫn so json đủ trường cho câu đó
+            qua_tran.append(cau[0])
+            nho = khach.goi("tim_dieu", cau_hoi=cau, tai_ngay=ngay, dang="json", so=3)
+            assert not nho["isError"], nho["content"][0]["text"][:300]
+            assert json.loads(chinh(nho)) == json.loads(json.dumps(
+                kho_that.tim_nhieu(cau, date.fromisoformat(ngay), so=3), ensure_ascii=False))
+            continue  # giới hạn có chủ đích, không tính là so json đạt
+        assert json.loads(chinh(kq)) == json.loads(json.dumps(truc_tiep, ensure_ascii=False))
+        so_json += 1
+    assert qua_tran == ["Nhà đang cầm ngân hàng có bán được không?"], qua_tran
+    assert so_json == 2
 
 
 class KhoQuaMayChu:

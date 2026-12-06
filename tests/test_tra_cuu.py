@@ -349,3 +349,43 @@ def test_bang_can_cu_khong_trich_chu_va_khong_vo_bang_khi_o_co_dau_gach(cay):
     kq = tc.tra_nhieu([f"{A}::D1::K1::P-a"], "2026-03-01", cay, [h], cac_the(), hom_nay=date(2026, 11, 3))
     kq[0]["nhac_kiem_tra"] = ["a | b"]
     assert len(o(tc.bang_can_cu(kq, cay, cac_the()).split("\n")[2])) == len(tc.COT_BANG_CAN_CU)
+
+
+# ------------------------------------------------------------------ bãi bỏ rồi ban hành lại cùng số (N2, kiểm toán 04)
+# NĐ 151/2025 làm hết hiệu lực Điều 23 NĐ 102/2024 từ 01/7/2025; NĐ 226/2025 «Bổ sung Điều 23 vào sau Điều 22» từ
+# 15/8/2025 → hàng «sửa đổi» trên chính mã cũ gỡ hàng bãi bỏ trước đó cho CHÍNH nút; nút con cũ vẫn đã bãi bỏ.
+
+BAN_HANH_LAI = [hang(f"{A}::D1", "bãi bỏ", "2025-07-01", f"{B}::D1::K2"),
+                hang(f"{A}::D1", "sửa đổi", "2025-08-15")]
+
+
+@pytest.mark.parametrize("ngay,trang_thai", [("2025-06-30", "nguyên văn"), ("2025-07-01", "đã bãi bỏ"),
+                                             ("2025-08-14", "đã bãi bỏ"), ("2025-08-15", "đã sửa đổi"),
+                                             ("2026-11-03", "đã sửa đổi")])
+def test_ban_hanh_lai_cung_so_theo_moc(cay, ngay, trang_thai):
+    r = tra(cay, f"{A}::D1", ngay, BAN_HANH_LAI)
+    assert r["tinh_trang_nut"] == trang_thai
+    assert ("ban hành lại cùng số" in r["ly_do"]) == (trang_thai == "đã sửa đổi")
+
+
+def test_ban_hanh_lai_khong_phuc_hoi_nut_con_cu(cay):
+    r = tra(cay, f"{A}::D1::K1", "2026-11-03", BAN_HANH_LAI)
+    assert r["tinh_trang_nut"] == "đã bãi bỏ" and "không phục hồi nút con cũ" in r["ly_do"]
+
+
+def test_dot_bien_bai_bo_lai_sau_khi_ban_hanh_lai(cay):
+    h = BAN_HANH_LAI + [hang(f"{A}::D1", "bãi bỏ", "2026-01-31", f"{B}::D1::K2")]
+    assert tra(cay, f"{A}::D1", "2026-01-30", h)["tinh_trang_nut"] == "đã sửa đổi"
+    assert tra(cay, f"{A}::D1", "2026-01-31", h)["tinh_trang_nut"] == "đã bãi bỏ"
+
+
+@pytest.mark.parametrize("h", [
+    [hang(f"{A}::D1", "bãi bỏ", "2025-07-01", f"{B}::D1::K2"), hang(f"{A}::D1", "sửa đổi", "2025-07-01")],  # cùng ngày
+    [hang(f"{A}::D1", "bãi bỏ", "2025-07-01", f"{B}::D1::K2"), hang(f"{A}::D1", "sửa đổi", "2025-06-01")],  # sửa trước
+    [hang(f"{A}::D1", "bãi bỏ", "2025-07-01", f"{B}::D1::K2"), hang(f"{A}::D1", "bổ sung", "2025-08-15")],  # bổ sung
+    [hang(f"{A}::D1", "bãi bỏ", "2025-07-01", f"{B}::D1::K2"), hang(f"{A}::D1::K1", "sửa đổi", "2025-08-15")],
+    [hang(f"{A}::CH-I::SEC-1", "bãi bỏ", "2025-07-01", f"{B}::D1::K2"), hang(f"{A}::D1", "sửa đổi", "2025-08-15")],
+    [hang(f"{A}::D1", "bãi bỏ", "2025-07-01", f"{B}::D1::K2"), hang(f"{A}::CH-I::SEC-1", "sửa đổi", "2025-08-15")],
+])
+def test_dot_bien_khong_go_bai_bo_khi_khong_dung_nut_hoac_khong_muon_hon(cay, h):
+    assert tra(cay, f"{A}::D1", "2026-11-03", h)["tinh_trang_nut"] == "đã bãi bỏ"

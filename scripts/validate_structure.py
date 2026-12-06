@@ -271,17 +271,25 @@ class StructureValidator:
         tb = warnings.get("textbox_co_chu", warnings.get("textbox", 0))
         del_r = warnings.get("deleted_runs", 0)
         fb = warnings.get("fallback_co_chu", warnings.get("fallback", 0))
-        if tb > 0 or del_r > 0 or fb > 0:
+        # Khung chữ có chữ chỉ qua khi văn bản khai đúng nguyên văn từng khung, đúng thứ tự (cau_truc_van_ban.json,
+        # khung_chu_da_kiem.chu — người đã đối chiếu với bản gốc; N2, NĐ 151/2025). Thiếu, thừa, sai chữ → vẫn chặn.
+        khai = (self.meta.get("khung_chu_da_kiem") or {}).get("chu")
+        khung_da_kiem = bool(khai) and tb > 0 and khai == warnings.get("khung_chu") and len(khai) == tb
+        if (tb > 0 and not khung_da_kiem) or del_r > 0 or fb > 0 or (khai and not khung_da_kiem):
             return {
                 "status": "FAIL",
                 "textbox": tb,
                 "deleted_runs": del_r,
                 "fallback": fb,
-                "message": "Critical XML warnings present: textbox/deleted_runs/fallback > 0",
+                "khung_chu": warnings.get("khung_chu", []),
+                "khung_chu_da_kiem": khai or [],
+                "message": "Critical XML warnings present: textbox/deleted_runs/fallback > 0"
+                           + (" (khung_chu_da_kiem không khớp chữ khung trong tệp)" if khai else ""),
             }
         return {
             "status": "PASS",
             "textbox": tb,
+            "khung_chu_da_kiem": len(khai) if khung_da_kiem else 0,
             "deleted_runs": del_r,
             "fallback": fb,
             "drawings": warnings.get("drawings", 0),
@@ -395,6 +403,8 @@ class StructureValidator:
             violations.append("DOAN nodes mixed with ARTICLE/CHAPTER nodes")
 
         # 3. Clauses (1..n within each Article)
+        bo_chu = self.meta.get("diem_bo_chu") or {}
+        bo_chu_da_gap: set[tuple[str, str]] = set()
         for art in art_nodes:
             clauses = [c for c in art.get("children", []) if c.get("type") == "CLAUSE"]
             for c_idx, cl in enumerate(clauses):
@@ -412,6 +422,12 @@ class StructureValidator:
                         if p_num != "a":
                             violations.append(f"In {cl.get('id')}: First point must be 'a', got {p_num!r}")
                     else:
+                        # Văn bản gốc in thiếu một chữ điểm (NĐ 103/2024 Điều 39 khoản 3: d) rồi e)) — chỉ chấp nhận
+                        # khi cau_truc_van_ban.json khai diem_bo_chu {"D<điều>::K<khoản>": ["<chữ bị bỏ>"]}; mã giữ chữ in.
+                        khoa = f"D{art.get('number')}::K{c_num_str}"
+                        if p_num != expected_p and expected_p in bo_chu.get(khoa, []):
+                            bo_chu_da_gap.add((khoa, expected_p))
+                            expected_p = ids.expected_next_point(expected_p)
                         if p_num != expected_p:
                             violations.append(
                                 f"In {cl.get('id')}: Point out of sequence: got {p_num!r}, expected {expected_p!r}"
@@ -421,6 +437,10 @@ class StructureValidator:
                     except ValueError:
                         violations.append(f"In {cl.get('id')}: Invalid point letter {p_num!r}")
                         expected_p = None
+
+        khai_bo_chu = {(k, c) for k, ds in bo_chu.items() for c in ds}
+        if khai_bo_chu - bo_chu_da_gap:
+            violations.append(f"diem_bo_chu khai chỗ không bỏ chữ: {sorted(khai_bo_chu - bo_chu_da_gap)}")
 
         if violations:
             return {

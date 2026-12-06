@@ -47,7 +47,7 @@ Hai danh sách máy so như tập hợp (thứ tự không tính), nhưng vẫn 
 2. `tinh_trang_van_ban` là `CHƯA ĐỦ CƠ SỞ` → `CHƯA ĐỦ CƠ SỞ`.
 3. `tinh_trang_van_ban` là `chưa hiệu lực` → `văn bản chưa hiệu lực`.
 4. `tinh_trang_van_ban` là `hết hiệu lực` → `văn bản hết hiệu lực`.
-5. Có hàng `bãi bỏ` có hiệu lực tại X mà `nut` là chính nút hoặc tổ tiên của nút → `đã bãi bỏ`.
+5. Có hàng `bãi bỏ` có hiệu lực tại X mà `nut` là chính nút hoặc tổ tiên của nút → `đã bãi bỏ`. Ngoại lệ (N2, 06/12/2026, E-N2-04): hàng `bãi bỏ` trên **chính nút** không tính khi có hàng `sửa đổi` có hiệu lực tại X trên đúng nút đó với ngày hiệu lực **muộn hơn** (nút bị bãi bỏ rồi được ban hành lại cùng số, ví dụ Điều 23 NĐ 102/2024: hết hiệu lực 01/7/2025 theo NĐ 151/2025, NĐ 226/2025 bổ sung Điều 23 mới từ 15/8/2025); hàng `bãi bỏ` ở tổ tiên vẫn tính (nút con cũ không được phục hồi); hàng `bổ sung` không gỡ bãi bỏ.
 6. Có hàng `sửa đổi` có hiệu lực tại X mà `nut` là **chính nút** → `đã sửa đổi`.
 7. Có hàng `thay cụm từ` hoặc `bổ sung` có hiệu lực tại X mà `nut` là chính nút → `sửa một phần`.
 8. Còn hàng nào có hiệu lực tại X thuộc phạm vi của nút (trên tổ tiên hoặc con cháu) → `có sửa đổi liên quan`.

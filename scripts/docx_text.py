@@ -41,20 +41,43 @@ def raw_paragraphs(docx_path: str) -> tuple[list[str], dict]:
         "footnotes_ref": len(root.findall(f".//{_w('footnoteRef')}")),
     }
 
+    # Chữ của từng khung chữ có chữ (danh sách đoạn trong khung) — Gate 1 so với khai khung_chu_da_kiem của văn bản.
+    warnings["khung_chu"] = [
+        [d for d in (chu_doan(p) for p in tb.iter(_w("p"))) if d]
+        for tb in root.iter(_w("txbxContent"))
+        if not any(a.tag == f"{{{MC_NS}}}Fallback" for a in tb.iterancestors())
+        and any((t.text or "").strip() for t in tb.iter(_w("t")))
+    ]
+
     out: list[str] = []
     for p in root.iter(_w("p")):
         if any(a.tag == f"{{{MC_NS}}}Fallback" for a in p.iterancestors()):
             continue
-        parts: list[str] = []
-        for el in p.iter():
-            if el.tag == _w("t") and el.text:
-                parts.append(el.text)
-            elif el.tag in (_w("tab"), _w("br"), _w("cr")):
-                parts.append(" ")
-        text = norm_text("".join(parts))
+        # Đoạn trong khung chữ là đoạn riêng, đứng ngay sau đoạn chứa khung (thứ tự duyệt cây); chữ khung không tính
+        # vào đoạn chứa khung (E-N2-03, điều kiện kiểm toán Gemini 06/12/2026: không dính vào tiêu đề «Mẫu số»).
+        text = chu_doan(p)
         if text:
             out.append(text)
     return out, warnings
+
+
+def chu_doan(p: etree._Element) -> str:
+    """Chữ của một đoạn (w:t; tab, xuống dòng thành dấu cách), KHÔNG gồm chữ của khung chữ (w:txbxContent) nằm trong
+    đoạn — đoạn của khung được đọc riêng. Bộ nạp (ingest.XmlHelper.extract_p_text) dùng chính hàm này."""
+    parts: list[str] = []
+
+    def di(el: etree._Element) -> None:
+        for c in el:
+            if c.tag == _w("txbxContent"):
+                continue
+            if c.tag == _w("t"):
+                parts.append(c.text or "")
+            elif c.tag in (_w("tab"), _w("br"), _w("cr")):
+                parts.append(" ")
+            di(c)
+
+    di(p)
+    return norm_text("".join(parts))
 
 
 def raw_paragraphs_nhieu(cac_tep: list) -> tuple[list[str], dict]:
@@ -65,7 +88,7 @@ def raw_paragraphs_nhieu(cac_tep: list) -> tuple[list[str], dict]:
         doan, w = raw_paragraphs(str(tep))
         out += doan
         for k, v in w.items():
-            warnings[k] = warnings.get(k, 0) + v
+            warnings[k] = warnings.get(k, [] if isinstance(v, list) else 0) + v
     return out, warnings
 
 

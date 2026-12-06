@@ -128,6 +128,16 @@ def neo_trong_site(site: Path) -> dict[str, set[str]]:
 
 
 CAP_LON = 50  # v2.1 Gate 3 #4: cặp từ 50 cạnh trở lên là cặp lớn
+# E-N2-07 (đợt N2, 34 cặp lớn: 68 > 60): tổng mẫu `lon-nho` tự nâng để mỗi cặp lớn vẫn đủ 2 liên kết và còn
+# SO_CAP_NHO_TOI_THIEU cặp nhỏ: max(MAU_TOI_THIEU, 2 × số cặp lớn + SO_CAP_NHO_TOI_THIEU).
+MAU_TOI_THIEU = 60
+SO_CAP_NHO_TOI_THIEU = 12
+
+
+def so_mau_lon_nho(tang: dict) -> int:
+    """Tổng liên kết của mẫu `lon-nho` trên phân tầng `tang` (E-N2-07)."""
+    lon = sum(1 for k in tang if len(tang[k]) >= CAP_LON)
+    return max(MAU_TOI_THIEU, 2 * lon + min(SO_CAP_NHO_TOI_THIEU, len(tang) - lon))
 
 
 def chia_chi_tieu(so: int, tang: dict, rng: random.Random, kieu: str = "deu") -> dict:
@@ -164,7 +174,8 @@ def chia_chi_tieu(so: int, tang: dict, rng: random.Random, kieu: str = "deu") ->
     return chi_tieu
 
 
-def chon(so: int, hat: int, kieu: str = "deu") -> tuple[list[dict], dict]:
+def chon(so: int | None, hat: int, kieu: str = "deu") -> tuple[list[dict], dict]:
+    """`so` để trống (chỉ kiểu `lon-nho`): tổng tự tính bằng `so_mau_lon_nho` (E-N2-07)."""
     graph = doc_json(ROOT / "data" / "citations" / "citation_graph.json")
     cits = doc_json(ROOT / "data" / "citations" / "citations.json")
     cits = cits["citations"] if isinstance(cits, dict) else cits
@@ -189,6 +200,10 @@ def chon(so: int, hat: int, kieu: str = "deu") -> tuple[list[dict], dict]:
             continue
         tang[(e["source"].split("::")[0], e["target"].split("::")[0])].append({"canh": e, "cit": khop[0]})
     cap = sorted(tang)
+    if so is None:
+        if kieu != "lon-nho":
+            raise ValueError("chỉ kiểu lon-nho tự tính tổng mẫu")
+        so = so_mau_lon_nho(tang)
     rng = random.Random(hat)
     chi_tieu = chia_chi_tieu(so, tang, rng, kieu)
 
@@ -438,7 +453,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Chọn liên kết kiểm tay (cổng H1 GĐ1, B4 GĐ2b)")
     ap.add_argument("--ra", required=True, help="thư mục ghi trang HTML và JSON")
     ap.add_argument("--site", default="site", help="đường dẫn tương đối từ trang kiểm tay tới thư mục site")
-    ap.add_argument("--so", type=int, default=30)
+    ap.add_argument("--so", type=int, default=30, help="số liên kết; 0 = tự tính (kiểu lon-nho, E-N2-07)")
     ap.add_argument("--cong", default="GĐ1", help="tên cổng in trên trang (GĐ1, GĐ2b)")
     ap.add_argument("--phan-tang", default="deu", choices=("deu", "lon-nho"),
                     help="deu: chia đều cho mọi cặp (GĐ1); lon-nho: cặp lớn 2, cặp nhỏ rút ngẫu nhiên 1 (GĐ2b)")
@@ -447,7 +462,7 @@ def main() -> int:
     ap.add_argument("--ds-truoc", help="tệp JSON danh sách của lần kiểm trước")
     ap.add_argument("--kq-truoc", help="tệp kết quả lần kiểm trước (kiem-tay/gd1-30-lien-ket*.json)")
     a = ap.parse_args()
-    ds, tk = chon(a.so, a.hat, a.phan_tang)
+    ds, tk = chon(a.so or None, a.hat, a.phan_tang)
     neo = neo_trong_site(ROOT / "site")
     thieu = []
     for d in ds:
