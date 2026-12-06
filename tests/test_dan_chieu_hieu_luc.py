@@ -111,7 +111,16 @@ class TestGiuCachCu:
                "khoản 2 Điều 20 của Luật Đầu tư.")
         c = _mot(hom_nay, cau, "L67-2025-QH15::D12::K2::P-h", "khoản 2 Điều 20 của Luật Đầu tư")
         assert "L143-2025-QH15::D20::K2" not in c["targets"]
-        assert c["status"] != "VALIDATED"
+        # E-N3-02: Luật 61/2020 vào kho ngữ liệu (đợt N3) → nay trỏ đúng khoản 2 Điều 20 bản 61/2020.
+        assert (c["status"], c["doc_ref"], c["targets"]) == ("VALIDATED", "L61-2020-QH14", ["L61-2020-QH14::D20::K2"])
+
+    def test_dan_dieu_khong_co_trong_ban_cu_khong_lien_ket(self, hom_nay):
+        # E-N3-02, ca cố ý sai (kiểm toán 12): Điều không có trong bản 61/2020 → không VALIDATED, không đích,
+        # cũng không nhảy sang Luật 143/2025.
+        c = _mot(hom_nay, "h) Dự án quy định tại khoản 2 Điều 999 của Luật Đầu tư.", "L67-2025-QH15::D12::K2::P-h",
+                 "khoản 2 Điều 999 của Luật Đầu tư")
+        assert (c["status"], c["doc_ref"], c["targets"]) == ("AMBIGUOUS", "L61-2020-QH14", [])
+        assert c["reason"] == "target_not_found"
 
     def test_cum_chung_viet_thuong_khong_theo_hieu_luc(self, hom_nay):
         cau = ("Việc lập, thẩm định, phê duyệt quy hoạch phân khu được tiếp tục thực hiện theo quy định của "
@@ -133,10 +142,10 @@ class TestDanChieuTinh:
 
     def test_dieu_sua_doi_luat_dau_tu_tro_ban_bi_sua(self, hom_nay):
         # Luật 90/2025 (25/6/2025) sửa Điều 16, 19, 20, 36a… của Luật Đầu tư 61/2020 — không phải Luật 143/2025
-        # (ban hành 11/12/2025). Bản 61/2020 ngoài kho ngữ liệu nên không liên kết.
+        # (ban hành 11/12/2025). E-N3-02: bản 61/2020 vào kho ngữ liệu đợt N3 → liên kết tới chính bản 61/2020.
         c = _mot(hom_nay, "Điều 6. Sửa đổi, bổ sung một số điều của Luật Đầu tư", "L90-2025-QH15::D6", "Luật Đầu tư")
-        assert c["targets"] == []
-        assert c["status"] == "UNRESOLVED"
+        assert c["targets"] == ["L61-2020-QH14::PRE"]
+        assert c["status"] == "VALIDATED"
         assert c["doc_ref"] == "L61-2020-QH14"
 
     def test_dieu_sua_doi_ten_ngan_tro_ban_cu_lan_xuoi(self, hom_nay):

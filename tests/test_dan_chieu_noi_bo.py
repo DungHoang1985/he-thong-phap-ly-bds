@@ -223,8 +223,9 @@ class TestTenLuatTheoCanCuVaThoiDiem:
     ban hành; nhắc cả luật theo bản đang có hiệu lực tại ngày tra (anh Dũng, 03/11/2026)."""
 
     def test_nghi_dinh_can_cu_luat_cu(self, engine):
+        # E-N3-02: Luật 61/2020 vào kho ngữ liệu (đợt N3) → trỏ đúng Điều 12 bản 61/2020, không sang Luật 143/2025.
         c = _mot(engine, "theo quy định tại Điều 12 Luật Đầu tư;", "ND19-2026-CP::D98::K2", "Điều 12 Luật Đầu tư")
-        assert (c["status"], c["doc_ref"], c["targets"]) == ("UNRESOLVED", "L61-2020-QH14", [])
+        assert (c["status"], c["doc_ref"], c["targets"]) == ("VALIDATED", "L61-2020-QH14", ["L61-2020-QH14::D12"])
 
     def test_ten_dai_hon_khong_nham_luat_khac(self, engine):
         c = _mot(engine, "theo khoản 10 Điều 83 Luật Đầu tư công;", "ND19-2026-CP::D98::K2", "khoản 10 Điều 83 Luật Đầu tư công")
@@ -236,8 +237,9 @@ class TestTenLuatTheoCanCuVaThoiDiem:
 
     @pytest.mark.parametrize("nut", ["L27-2023-QH15::D5", "L31-2024-QH15::D5", "L67-2025-QH15::D5", "L59-2020-QH14::D5"])
     def test_luat_ban_hanh_truoc_143_chi_luat_61(self, engine, nut):
+        # E-N3-02: Luật 61/2020 vào kho ngữ liệu → khoản 2 Điều 20 bản 61/2020, không phải khoản 2 Điều 20 Luật 143/2025.
         c = _mot(engine, "theo khoản 2 Điều 20 của Luật Đầu tư;", nut, "khoản 2 Điều 20 của Luật Đầu tư")
-        assert (c["status"], c["doc_ref"], c["targets"]) == ("UNRESOLVED", "L61-2020-QH14", [])
+        assert (c["status"], c["doc_ref"], c["targets"]) == ("VALIDATED", "L61-2020-QH14", ["L61-2020-QH14::D20::K2"])
 
     def test_luat_ban_hanh_sau_giu_lien_ket(self, engine):
         c = _mot(engine, "theo quy định của Luật Đất đai;", "L143-2025-QH15::D5", "Luật Đất đai")
