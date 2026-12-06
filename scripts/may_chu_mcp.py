@@ -325,23 +325,65 @@ def chia_trang(chu: str, co: int | None = None) -> list[str]:
 
 def cong_cu_tim_dieu(kho: Any, doi_so: dict[str, Any], hom_nay: date | None = None) -> str:
     """Kết quả chính của công cụ tim_dieu: đúng chữ `tim_dieu.in_chu(kho.tim_nhieu(...))`, hoặc JSON của kết quả đó."""
-    _chi_khoa(doi_so, ("cau_hoi", "tai_ngay", "so", "toi_da_moi_van_ban", "dang"))
+    _chi_khoa(doi_so, ("cau_hoi", "tai_ngay", "so", "toi_da_moi_van_ban", "dang", "trang"))
     cau = _danh_sach(doi_so, "cau_hoi", tim_dieu.TOI_DA_CACH_HOI, '["câu hỏi gốc", "cách hỏi bằng thuật ngữ"]')
     ngay = _ngay(doi_so)
     so = _so_nguyen(doi_so, "so", tim_dieu.SO_KET_QUA, TRAN_SO_KET_QUA)
     toi_da = _so_nguyen(doi_so, "toi_da_moi_van_ban", None, TRAN_SO_KET_QUA)
+    trang = _so_nguyen(doi_so, "trang", None, 10 ** 6)
     dang = doi_so.get("dang", "chu")
     if dang not in ("chu", "json"):
         raise LoiCongCu('`dang` chỉ nhận "chu" (mặc định) hoặc "json".')
+    if trang is not None and dang != "json":
+        raise LoiCongCu('`trang` chỉ dùng với dang="json".')
     try:
         kq = kho.tim_nhieu(cau, ngay, hom_nay, so, toi_da)
     except tim_dieu.LoiTimDieu as exc:
         raise LoiCongCu(f"Không tìm được: {exc}.") from None
-    chu = tim_dieu.in_chu(kq) if dang == "chu" else json.dumps(kq, ensure_ascii=False, separators=(",", ":"))
+    if trang is not None:
+        return _trang_tim_dieu(kq, trang)
+    chu = tim_dieu.in_chu(kq) if dang == "chu" else _json_gon(kq)
     if len(chu) > TRAN_TONG:
-        goi_y = "ít cách hỏi hơn, `so` nhỏ hơn" + (', hoặc dang="chu" (gọn hơn json)' if dang == "json" else "")
+        goi_y = "ít cách hỏi hơn, `so` nhỏ hơn" + (', hoặc dang="chu" (gọn hơn json), hoặc đọc đủ từng trang '
+                                                   '`trang`=1…n (dang="json", không mất Điều)' if dang == "json" else "")
         raise LoiCongCu(f"Kết quả dài {len(chu)} ký tự, quá trần {TRAN_TONG} của một lượt (không cắt bớt để khỏi mất "
                         f"Điều). Gọi lại với {goi_y}.")
+    return chu
+
+
+def _json_gon(kq: Any) -> str:
+    return json.dumps(kq, ensure_ascii=False, separators=(",", ":"))
+
+
+def chia_trang_tim_dieu(kq: dict[str, Any]) -> list[list[dict[str, Any]]]:
+    """Chia `ket_qua` của tim_dieu thành các lát liền nhau, theo thứ tự, mỗi trang (phần chung + lát + mục `trang`)
+    vừa TRAN_TONG; không cắt bớt phần tử nào (kiểm toán 08, Gemini, 06/12/2026). Một phần tử tự nó quá trần thì báo lỗi."""
+    vo = len(_json_gon({**kq, "ket_qua": [], "trang": {"trang": 10 ** 6, "so_trang": 10 ** 6, "so_ket_qua": 10 ** 6,
+                                                    "tu": 10 ** 6, "den": 10 ** 6}}))
+    cac, lat, dai = [], [], vo
+    for i, r in enumerate(kq["ket_qua"]):
+        n = len(_json_gon(r)) + 1
+        if vo + n > TRAN_TONG:
+            raise LoiCongCu(f"Kết quả thứ {i + 1} ({r.get('ma')}) dài {n} ký tự, một mình đã quá trần {TRAN_TONG} của "
+                            f"một lượt (không cắt bớt) — dùng dang=\"chu\" hoặc tra_cuu nút đó.")
+        if lat and dai + n > TRAN_TONG:
+            cac.append(lat)
+            lat, dai = [], vo
+        lat.append(r)
+        dai += n
+    cac.append(lat)
+    return cac
+
+
+def _trang_tim_dieu(kq: dict[str, Any], trang: int) -> str:
+    cac = chia_trang_tim_dieu(kq)
+    if trang > len(cac):
+        raise LoiCongCu(f"`trang` = {trang} vượt số trang ({len(cac)}).")
+    tu = sum(len(x) for x in cac[:trang - 1])
+    chu = _json_gon({**kq, "ket_qua": cac[trang - 1],
+                 "trang": {"trang": trang, "so_trang": len(cac), "so_ket_qua": len(kq["ket_qua"]),
+                           "tu": tu + 1, "den": tu + len(cac[trang - 1])}})
+    assert len(chu) <= TRAN_TONG, len(chu)
     return chu
 
 
@@ -551,6 +593,8 @@ CONG_CU: dict[str, dict[str, Any]] = {
                                            "description": "Trần cứng số Điều mỗi văn bản (mặc định 5, có nới cho Điều điểm cao)."},
                     "dang": {"type": "string", "enum": ["chu", "json"],
                              "description": 'Dạng kết quả: "chu" (mặc định, gọn) hoặc "json" (đủ mọi trường).'},
+                    "trang": {"type": "integer", "minimum": 1,
+                              "description": 'Chỉ với dang="json" khi một lượt quá trần: trang 1…n của ket_qua (ghép đủ).'},
                 },
                 "required": ["cau_hoi", "tai_ngay"], "additionalProperties": False},
         },

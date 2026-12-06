@@ -1,15 +1,41 @@
 {
  "nguoi_kiem": "Claude kiểm thay (anh Dũng giao 05/12/2026: việc cần duyệt do AI kiểm toán và Claude chọn thay)",
- "ngay": "2026-12-05",
- "lan": 4,
+ "ngay": "2026-12-06",
+ "lan": 5,
  "hat": 20261103,
- "ban_dung": "cây ma-nguon 19865b5 (28 văn bản, có 77e0d78 sửa dẫn chiếu kiểu dấu phẩy); trang ket-qua-c4b4\\kiem-tay-b4\\kiem-tay-60-lien-ket.html (6091 liên kết, 119 cặp)",
- "tom_tat": "đúng 60/60; sai: không",
- "cach_kiem": "Chromium chạy ngầm (Playwright, không cửa sổ): mở chỗ dẫn chiếu, bấm cụm tô vàng hoặc dấu [n], so chỗ đến với «Phải tới», mở ô «Được dẫn chiếu từ», bấm dòng trỏ ngược về; nội dung pháp lý Claude đọc từng dòng. Kịch bản: ket-qua-b4c\\kiem_b4.py (máy đạt 50/60; 10 dòng còn lại là giới hạn kịch bản như lần 3, đã xem tay: 3 dòng tới đúng neo phần mở đầu, 7 dòng nguồn trong ô bảng có dòng ngược về nút chứa bảng); bằng chứng: ket-qua-c4b4\\kiem-may-b4\\ (ket-qua-may.json, anh\\).",
- "lan_truoc": "lần 3 (22/11/2026, 6009 liên kết, 118 cặp): 60/60; 33/60 dòng trùng lần 3, kiểm lại cả 60 vì thêm NĐ 35/2022 và sửa máy dẫn chiếu",
+ "ban_dung": "cây ma-nguon 89c8d64 (39 văn bản, sau đợt N2 nạp 11 văn bản cụm Đất đai); trang ket-qua-n2b4\\kiem-tay-b4\\kiem-tay-0-lien-ket.html (9025 liên kết, 183 cặp)",
+ "tom_tat": "đúng 80/80; sai: không",
+ "cach_kiem": "Chromium chạy ngầm (Playwright, không cửa sổ): mở chỗ dẫn chiếu, bấm cụm tô vàng hoặc dấu [n], so chỗ đến với «Phải tới», mở ô «Được dẫn chiếu từ», bấm dòng trỏ ngược về; nội dung pháp lý Claude đọc từng dòng (số điều, khoản, điểm, thứ tự đích trong cụm nhiều đích; văn bản đích theo dòng Căn cứ của văn bản nguồn hoặc quy tắc dẫn chiếu động QUY-TAC mục 1; đối chiếu nguyên văn bằng tra_cuu với các dòng nghi vấn). Kịch bản: ket-qua-n2b4\\kiem_b4.py (chép nguyên ket-qua-b4c\\kiem_b4.py; máy đạt 72/80; 8 dòng còn lại là giới hạn kịch bản như lần 3, 4: nguồn trong ô bảng, chiều tới đúng đích và khớp đoạn trích, ô «Được dẫn chiếu từ» có dòng trỏ về nút chứa bảng, kịch bản đòi neo bảng -T1/-T2; đã xem tay). Bằng chứng: ket-qua-n2b4\\kiem-may-b4\\ (ket-qua-may.json, anh\\).",
+ "lan_truoc": "lần 4 (05/12/2026, 6091 liên kết, 119 cặp): 60/60; 3/80 dòng có cite_id trùng lần 4 (0 dòng trùng cả stt), kiểm lại cả 80 vì nạp 11 văn bản cụm Đất đai và cỡ mẫu đổi theo E-N2-07",
  "ket_qua": [
   {
    "stt": 1,
+   "cite_id": "eb9b0648711d6556eb9e6cf5214e9ae598537a24",
+   "nguon": "CV1153-2026-BNNMT-QLDD::PA-607",
+   "dich": "L135-2025-QH15::PRE",
+   "dung": true,
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung",
+   "ghi_chu": "CV 1153/2026 «Luật Xây dựng» (chú thích mẫu, không có ở Căn cứ) → bản có hiệu lực tại ngày tra → 135/2025 (quy tắc 03/11/2026)"
+  },
+  {
+   "stt": 2,
+   "cite_id": "419c23df3c0ffbf5f96c98c1344cf68cc0688c1c",
+   "nguon": "CV1153-2026-BNNMT-QLDD::PA-359",
+   "dich": "L31-2024-QH15::D127::K1::P-c",
+   "dung": true,
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm 2 bước đầu đạt) + xem tay dòng ngược + đọc nội dung",
+   "ghi_chu": "kịch bản: dòng ngược về nút chứa bảng, không về neo bảng -T1/-T2; chiều tới đúng đích, đã xem tay"
+  },
+  {
+   "stt": 3,
+   "cite_id": "3474816715bf466d02580c6ad7e43a43349033ef",
+   "nguon": "CV1153-2026-BNNMT-QLDD::PA-119",
+   "dich": "L31-2024-QH15::D148::K3",
+   "dung": true,
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
+  },
+  {
+   "stt": 4,
    "cite_id": "8be408a90687ce682cbca5247e8d89871335fb06",
    "nguon": "L03-2022-QH15::PRE",
    "dich": "L59-2020-QH14::PRE",
@@ -17,422 +43,567 @@
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
-   "stt": 2,
-   "cite_id": "0011cc15c8355f3926c8bca40e4d6c1a7cb9bd52",
-   "nguon": "L135-2025-QH15::D94::K2",
-   "dich": "L135-2025-QH15::D71",
-   "dung": true,
-   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
-  },
-  {
-   "stt": 3,
-   "cite_id": "131e8a047f54a9a3d311c1b0f9bd09326212d8ef",
-   "nguon": "L135-2025-QH15::D26::K6",
-   "dich": "L135-2025-QH15::D27",
-   "dung": true,
-   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
-  },
-  {
-   "stt": 4,
-   "cite_id": "09a9e49af190593217e226243e2789596cb2be00",
-   "nguon": "L135-2025-QH15::D93::K1",
-   "dich": "L58-2024-QH15::PRE",
-   "dung": true,
-   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
-  },
-  {
    "stt": 5,
-   "cite_id": "e204cb428f25e50601777c750400cadbd73ae0ae",
-   "nguon": "L143-2025-QH15::PL-IV",
-   "dich": "L143-2025-QH15::PL-II",
+   "cite_id": "4a0a13461136dfe85a96ac94bcee8099e9c6beb6",
+   "nguon": "L135-2025-QH15::D58::K5",
+   "dich": "L135-2025-QH15::D58::K4",
    "dung": true,
-   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung",
-   "ghi_chu": "kịch bản: dòng ngược về nút chứa bảng («Phần cuối»/Phụ lục), không về neo bảng -T1/-T2"
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 6,
-   "cite_id": "6786554b56b177c0ccd66845278e15534038b45a",
-   "nguon": "L143-2025-QH15::D52::K6",
-   "dich": "L143-2025-QH15::D31::K1",
+   "cite_id": "16116ef2b892793c2c624bf815cfa5dc7357aa6f",
+   "nguon": "L135-2025-QH15::D84::K2::P-c",
+   "dich": "L135-2025-QH15::D13::K1",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 7,
-   "cite_id": "33f249188c71c68f677529559b6c891445dd7037",
-   "nguon": "L143-2025-QH15::D51::K4",
-   "dich": "L43-2024-QH15::PRE",
+   "cite_id": "e204cb428f25e50601777c750400cadbd73ae0ae",
+   "nguon": "L143-2025-QH15::PL-IV",
+   "dich": "L143-2025-QH15::PL-II",
    "dung": true,
-   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm 2 bước đầu đạt) + xem tay dòng ngược + đọc nội dung",
+   "ghi_chu": "kịch bản: dòng ngược về nút chứa bảng, không về neo bảng -T1/-T2; chiều tới đúng đích, đã xem tay"
   },
   {
    "stt": 8,
-   "cite_id": "4207d8194b3841d01d4b5426c58f8c9992fc0446",
-   "nguon": "L143-2025-QH15::D4::K3::P-a",
-   "dich": "L58-2024-QH15::PRE",
+   "cite_id": "3d561b65035846fa7640951a8430b61bd9a3dd74",
+   "nguon": "L143-2025-QH15::D20::K2",
+   "dich": "L143-2025-QH15::D20::K1::P-a",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 9,
-   "cite_id": "90364c6a5134106cf3e6bfbf816e1b574b8b2cc9",
-   "nguon": "L27-2023-QH15::D78::K1::P-a",
-   "dich": "L27-2023-QH15::D45::K1::P-c",
+   "cite_id": "75877c2dddba98b8d38efd888219609929269154",
+   "nguon": "L143-2025-QH15::D51::K4",
+   "dich": "L90-2025-QH15::PRE",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 10,
-   "cite_id": "b015eaf328397bf9052ca621f476cb9c0c6cb711",
-   "nguon": "L27-2023-QH15::D151::K4",
-   "dich": "L27-2023-QH15::D151::K7",
+   "cite_id": "90602dcc11d4206705ae9d9e1c59e4ceb2e2a4c5",
+   "nguon": "L27-2023-QH15::D43::K2::P-c",
+   "dich": "L27-2023-QH15::D45::K1::P-c",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 11,
-   "cite_id": "e5b94d80d7f4fc482e454532fbe42fcd24764ace",
-   "nguon": "L31-2024-QH15::D122::K1",
-   "dich": "L143-2025-QH15::PRE",
-   "dung": true,
-   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung",
-   "ghi_chu": "dẫn chiếu động (Luật Đất đai 2024 → «theo quy định của Luật Đầu tư») → 143/2025 (quy tắc 03/11/2026)"
-  },
-  {
-   "stt": 12,
-   "cite_id": "da6eab8d7a825db8b6385585a54898f88dc55941",
-   "nguon": "L31-2024-QH15::D140::K6",
-   "dich": "L31-2024-QH15::D140::K3",
+   "cite_id": "927c83c9653a1d01c1d39a8c5b488a942e8fc5b4",
+   "nguon": "L27-2023-QH15::D160::K1::P-e",
+   "dich": "L27-2023-QH15::D160::K1::P-b",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
+   "stt": 12,
+   "cite_id": "63cce230e100f93d486b3ffbdc8ba1eedd4d98fa",
+   "nguon": "L31-2024-QH15::D79::K21",
+   "dich": "L27-2023-QH15::PRE",
+   "dung": true,
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung",
+   "ghi_chu": "Luật Đất đai 2024 «theo quy định của Luật Nhà ở» không có ở Căn cứ → bản có hiệu lực tại ngày tra → 27/2023 (quy tắc 03/11/2026)"
+  },
+  {
    "stt": 13,
-   "cite_id": "fc30f971ab5235a622b988d0c589788112e2b24d",
-   "nguon": "L31-2024-QH15::D198::K4",
-   "dich": "L31-2024-QH15::D219",
+   "cite_id": "0ddea7b42c2d67f0eec697e85899a1e15df7d970",
+   "nguon": "L31-2024-QH15::D124::K3::P-m",
+   "dich": "L31-2024-QH15::D78",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 14,
-   "cite_id": "2a6b2666ccc117537d5bddc0b06a4a9744293916",
-   "nguon": "L47-2024-QH15::D43::K1",
-   "dich": "L47-2024-QH15::D45::K2",
+   "cite_id": "0d7f5673b654bdfaabbe64cc9220ef177da8d074",
+   "nguon": "L31-2024-QH15::D35::K4::P-b",
+   "dich": "L31-2024-QH15::D34::K1",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 15,
-   "cite_id": "39829b46d358bb0ce9cc0e0ae77f4d36dc2db17d",
-   "nguon": "L47-2024-QH15::D47::K1::P-a",
-   "dich": "L47-2024-QH15::D17",
+   "cite_id": "59d61395fdb4bd62bd7837cd8f9bab9d9a9e5aa0",
+   "nguon": "L31-2024-QH15::D248::K5",
+   "dich": "L58-2024-QH15::PRE",
    "dung": true,
-   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung",
+   "ghi_chu": "Điều 248 khoản 5 Luật Đất đai 2024 (đoạn chữ mới sửa Luật Lâm nghiệp) «Luật đầu tư công» → dẫn chiếu động, bản có hiệu lực tại ngày tra → 58/2024 (quy tắc 03/11/2026)"
   },
   {
    "stt": 16,
-   "cite_id": "d1a782becee67b552e7f64b805d06a15b4782370",
-   "nguon": "L58-2024-QH15::D102::K2",
-   "dich": "L03-2022-QH15::PRE",
+   "cite_id": "dd452cd58a8d473a0340fb76d2cdc44701f64e25",
+   "nguon": "L47-2024-QH15::D47::K2::P-c",
+   "dich": "L47-2024-QH15::D41",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 17,
-   "cite_id": "988224af1b5b420374c80c03b5f0dafa3d84fa53",
-   "nguon": "L58-2024-QH15::D102::K2",
-   "dich": "L27-2023-QH15::PRE",
+   "cite_id": "18ed19238e3adfa834fd904efa460ccfe616db30",
+   "nguon": "L47-2024-QH15::D41::K3",
+   "dich": "L47-2024-QH15::D41::K1",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 18,
-   "cite_id": "c47bfb3bdbf8231329219bfe30347efb93b201b7",
-   "nguon": "L58-2024-QH15::D64::K4::P-a",
-   "dich": "L58-2024-QH15::D34",
+   "cite_id": "ced1f6d9a5e1623872062d3cde156634728ecce7",
+   "nguon": "L58-2024-QH15::D12::K2",
+   "dich": "L58-2024-QH15::D9",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 19,
-   "cite_id": "aff87bd2fff14d7a546c338ba2a0f4478337fba7",
-   "nguon": "L58-2024-QH15::D64::K2::P-a",
-   "dich": "L58-2024-QH15::D19::K1",
+   "cite_id": "a8f5610e3aff9b27a323b862358b5dda1b7d423e",
+   "nguon": "L58-2024-QH15::D6::K1::P-c",
+   "dich": "L58-2024-QH15::D6::K1::P-b",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 20,
-   "cite_id": "40d068eccd3e930025424e42a05683a49a99984f",
-   "nguon": "L59-2020-QH14::D20::K5",
-   "dich": "L143-2025-QH15::PRE",
+   "cite_id": "056617dba34973393fb3bc1d510e3c75007f910a",
+   "nguon": "L59-2020-QH14::D65::K2",
+   "dich": "L59-2020-QH14::D168::K2",
    "dung": true,
-   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung",
-   "ghi_chu": "dẫn chiếu động (Luật Doanh nghiệp 2020 → «theo quy định của Luật Đầu tư») → 143/2025"
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 21,
-   "cite_id": "eebc2c8109114360b0f2356b8439b7a4b87ed695",
-   "nguon": "L59-2020-QH14::D47::K5",
-   "dich": "L59-2020-QH14::D48::K2::P-c",
+   "cite_id": "49a9332a0426272b156ff0eb12efd91f4fae792c",
+   "nguon": "L59-2020-QH14::D142::K3::P-a",
+   "dich": "L59-2020-QH14::D142::K2",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 22,
-   "cite_id": "6e0fe7e5f881ed0e488a99f7ad92486cc44524a9",
-   "nguon": "L59-2020-QH14::D127::K1",
-   "dich": "L59-2020-QH14::D120::K3",
+   "cite_id": "d0379de28bfb5cb409f38de48274c2467c6f04f0",
+   "nguon": "L64-2025-QH15::D35::K2",
+   "dich": "L64-2025-QH15::D34::K2::P-d",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 23,
-   "cite_id": "32fb492c9ed077da6750b8f857688c600cee1f68",
-   "nguon": "L64-2025-QH15::D64::K10",
-   "dich": "L64-2025-QH15::D64::K8",
+   "cite_id": "c1a41eeb547b9cde3ffa3f8bcfe0eb97b23d352e",
+   "nguon": "L64-2025-QH15::D29::K3",
+   "dich": "L64-2025-QH15::D27::K1",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 24,
-   "cite_id": "9076fc7e4526c7b0663bd8449fd871707edc21f8",
-   "nguon": "L64-2025-QH15::D30::K3",
-   "dich": "L64-2025-QH15::D31::K2::P-e",
+   "cite_id": "11a69b03b38b3d195c0426f83c4503ef58964a3b",
+   "nguon": "L67-2025-QH15::D18::K1",
+   "dich": "L67-2025-QH15::D13",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 25,
-   "cite_id": "8efbbd6f4d61b4257bfbdb6173e74517ad8d04c3",
-   "nguon": "L67-2025-QH15::D12::K2::P-s",
-   "dich": "L27-2023-QH15::PRE",
+   "cite_id": "fd9f0fd4f37988cc74aeffdab54809d49b3ffd1f",
+   "nguon": "L67-2025-QH15::D13::K1::P-d",
+   "dich": "L67-2025-QH15::D12::K3::P-b",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 26,
-   "cite_id": "fc0e4ce553c249f8652e05a95e768494ba0fb2a4",
-   "nguon": "L67-2025-QH15::D18::K4",
-   "dich": "L67-2025-QH15::D10::K2",
+   "cite_id": "194db3f42bd9be6952ee3ab53027e31be4d43677",
+   "nguon": "L76-2025-QH15::D3::K2",
+   "dich": "L03-2022-QH15::PRE",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 27,
-   "cite_id": "4a8e24fe802bcfdad7e659de17a54c1d75aab2f8",
-   "nguon": "L67-2025-QH15::D14::K1::P-b",
-   "dich": "L67-2025-QH15::D12::K2::P-r",
+   "cite_id": "456796ef3205ab3d189088eb6d66c6841da3235f",
+   "nguon": "ND102-2024-CP::TRL",
+   "dich": "L31-2024-QH15::D81",
+   "dung": true,
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm 2 bước đầu đạt) + xem tay dòng ngược + đọc nội dung",
+   "ghi_chu": "kịch bản: dòng ngược về nút chứa bảng, không về neo bảng -T1/-T2; chiều tới đúng đích, đã xem tay"
+  },
+  {
+   "stt": 28,
+   "cite_id": "d0483a354639792fe98f85edb0abe3cda03a7b82",
+   "nguon": "ND102-2024-CP::D34::K4",
+   "dich": "L31-2024-QH15::D79",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
-   "stt": 28,
-   "cite_id": "e6995f2ec7204fdc1afcb3010369b3f396cffc85",
-   "nguon": "L87-2025-QH15::D1",
-   "dich": "L64-2025-QH15::PRE",
-   "dung": true,
-   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung",
-   "ghi_chu": "kịch bản: đến đúng neo phần mở đầu; dòng đầu là tiêu đề cơ quan, kịch bản đòi khớp đoạn trích"
-  },
-  {
    "stt": 29,
-   "cite_id": "29ec860275dc89e5313f334047ed9f172e8f4f06",
-   "nguon": "L90-2025-QH15::D9::K2",
-   "dich": "L27-2023-QH15::D33::K3::P-b",
+   "cite_id": "1d9bf37f2d885b23a97749b36247c99cc88b4ed8",
+   "nguon": "ND102-2024-CP::D44::K3::P-d",
+   "dich": "ND102-2024-CP::D44::K2::P-i",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 30,
-   "cite_id": "c64137df75985af55fe2367b47f656a82f0672b0",
-   "nguon": "ND168-2025-CP::D44::K4",
-   "dich": "L59-2020-QH14::D68::K3::P-a",
+   "cite_id": "f9e3d994a99ba08c5e0f9ed86533b55e7f609e3f",
+   "nguon": "ND102-2024-CP::D22::K3::P-b",
+   "dich": "ND102-2024-CP::D22::K2::P-b",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 31,
-   "cite_id": "f549c0abd017d8b967300f444c4f15d5600d3415",
-   "nguon": "ND168-2025-CP::D64::K7",
-   "dich": "L59-2020-QH14::D208",
+   "cite_id": "6c2aa8ddc1bbbb1a2d1cc49190cb780e8a25799e",
+   "nguon": "ND103-2024-CP::D11",
+   "dich": "L31-2024-QH15::D139::K2",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 32,
-   "cite_id": "6bca6482d4d968fe91d948dafa9382773d6d7c69",
-   "nguon": "ND168-2025-CP::D100::K7",
-   "dich": "ND168-2025-CP::D100::K1::P-e",
+   "cite_id": "a744c77b216cfc31f53b425b7bc7e74cde758e52",
+   "nguon": "ND103-2024-CP::D10::K4::P-c",
+   "dich": "L31-2024-QH15::D138::K3::P-c",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 33,
-   "cite_id": "8dd4d6d5a4559f7e38948238d042711b9569d910",
-   "nguon": "ND168-2025-CP::D39::K5",
-   "dich": "ND168-2025-CP::D31::K6",
+   "cite_id": "b1da0c346869843e41bb53317e5965a554887c12",
+   "nguon": "ND103-2024-CP::D30::K1",
+   "dich": "ND103-2024-CP::D28::K2",
    "dung": true,
-   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm 2 bước đầu đạt) + xem tay dòng ngược + đọc nội dung",
+   "ghi_chu": "kịch bản: dòng ngược về nút chứa bảng, không về neo bảng -T1/-T2; chiều tới đúng đích, đã xem tay"
   },
   {
    "stt": 34,
-   "cite_id": "1b32ab0ee111597adba76979422c05d123aef311",
-   "nguon": "ND168-2025-CP::D124::K3",
-   "dich": "ND31-2021-CP::D66::K2::P-a",
+   "cite_id": "ba125865d9b24e1a37b5a1ec59f3f8d10c9d99f0",
+   "nguon": "ND103-2024-CP::D31::K7",
+   "dich": "ND103-2024-CP::D31::K3",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 35,
-   "cite_id": "938e5539ce86dd8156f5c0b9158dd869d27deff7",
-   "nguon": "ND19-2026-CP::D3::K19",
-   "dich": "L59-2020-QH14::PRE",
+   "cite_id": "e51cc28f770a0f6d8ff799aeb26c0bdd25c8fa67",
+   "nguon": "ND151-2025-CP::PL-II",
+   "dich": "L31-2024-QH15::D148::K3",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 36,
-   "cite_id": "8cbe4ab470a70639aa28d65ff546d83adcf6c39a",
-   "nguon": "ND19-2026-CP::D62::K1::P-c",
-   "dich": "ND19-2026-CP::D62::K1::P-b",
+   "cite_id": "17eeb9f7cdd45fc130540a0c6cd7385476610784",
+   "nguon": "ND151-2025-CP::D7::K4::P-b",
+   "dich": "L31-2024-QH15::D79::K31",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 37,
-   "cite_id": "142c3f5b10d3e157a5de91ca1b1115b78c40ffa1",
-   "nguon": "ND19-2026-CP::D95::K5::P-a",
-   "dich": "ND19-2026-CP::D95::K4",
+   "cite_id": "c6ff63e4245b8cecb7269adf34e52b6e86b7cb7d",
+   "nguon": "ND151-2025-CP::D21::K4::P-c",
+   "dich": "ND102-2024-CP::D73",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 38,
-   "cite_id": "d4c58895c09c76bd21dc736b22504a463d3999ad",
-   "nguon": "ND239-2025-CP::D1::K10::P-dd",
-   "dich": "L31-2024-QH15::PRE",
+   "cite_id": "dc6fb657e9d372d30834e2da6dd482dd132959f0",
+   "nguon": "ND151-2025-CP::D12::K3",
+   "dich": "ND102-2024-CP::D18",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 39,
-   "cite_id": "1f4d99597c6661935ebe7373da6469f296997396",
-   "nguon": "ND31-2021-CP::D49::K6",
-   "dich": "ND31-2021-CP::D44",
+   "cite_id": "41c60139f55296dda63f1b3d82cb088b477cf4f6",
+   "nguon": "ND168-2025-CP::D24::K5",
+   "dich": "L59-2020-QH14::D22::K4::P-c",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 40,
-   "cite_id": "e086e7b07de70048e80e8d436e9c7976d495aa92",
-   "nguon": "ND31-2021-CP::D33::K4::P-b",
-   "dich": "ND31-2021-CP::D31::K6",
+   "cite_id": "2f2cbf6aafa7fe4a85848a10d5d95a78d189c806",
+   "nguon": "ND168-2025-CP::D25::K1",
+   "dich": "L59-2020-QH14::D198",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 41,
-   "cite_id": "a8ec2c7a98339d70394db7a0a5095e6c441c7159",
-   "nguon": "ND35-2022-CP::D65",
-   "dich": "ND35-2022-CP::D61",
+   "cite_id": "c01303007dd17c55b6f889cf34f2481480ef8f7e",
+   "nguon": "ND168-2025-CP::D26::K6",
+   "dich": "ND168-2025-CP::D26::K1",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 42,
-   "cite_id": "011f18e94347a7d4702bb5bbb003060f9236c642",
-   "nguon": "ND35-2022-CP::D26::K4",
-   "dich": "ND35-2022-CP::D26::K4::P-c",
+   "cite_id": "97e30423512fa5c9bd217c6a42fbf5e19c3e56cf",
+   "nguon": "ND168-2025-CP::D71::K2::P-b",
+   "dich": "ND168-2025-CP::D68::K2",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 43,
-   "cite_id": "38ed34010e2070d0e40ade662d2d246104832d09",
-   "nguon": "ND96-2026-CP::D66::K6",
-   "dich": "L143-2025-QH15::D36::K2",
+   "cite_id": "383e1534cc1a90b26a53f821a0286d3508702503",
+   "nguon": "ND19-2026-CP::D80::K2",
+   "dich": "ND19-2026-CP::D80::K1::P-d",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 44,
-   "cite_id": "c8b0640947b2031e29a9604e487a66d9e0f87502",
-   "nguon": "ND96-2026-CP::D61::K5",
-   "dich": "L143-2025-QH15::D33::K3",
+   "cite_id": "2ab197d476f53ccdfc9f9c382146b36e0885db90",
+   "nguon": "ND19-2026-CP::D16::K7::P-a",
+   "dich": "ND19-2026-CP::D16::K1",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 45,
-   "cite_id": "66463e95f7375977c335b9a2e58d274f492d69bd",
-   "nguon": "ND96-2026-CP::D59::K2::P-a",
-   "dich": "L31-2024-QH15::PRE",
+   "cite_id": "7360f299c66c12c21106c3886caccbdb866a7609",
+   "nguon": "ND226-2025-CP::D7::K1::P-b",
+   "dich": "ND151-2025-CP::PL-II",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 46,
-   "cite_id": "56e7c3cd89a4f94dd305557115640c0dd065455b",
-   "nguon": "ND96-2026-CP::D2::K11",
-   "dich": "L43-2024-QH15::PRE",
+   "cite_id": "dfe46fc23a59fa2863e088ca0ebb99d32cd99c15",
+   "nguon": "ND226-2025-CP::D7::K6::P-a",
+   "dich": "ND151-2025-CP::PL-I",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 47,
-   "cite_id": "fb89df212add67cbda15a160695bcfb273401c87",
-   "nguon": "ND96-2026-CP::PRE",
-   "dich": "L59-2020-QH14::PRE",
+   "cite_id": "5c1955a32beca987c044b5ec45a61bcb449f4dae",
+   "nguon": "ND31-2021-CP::D77::K1::P-b",
+   "dich": "ND31-2021-CP::D75::K5",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 48,
-   "cite_id": "a9112b7fbedab3f5ccc6acf13df3a24e78140382",
-   "nguon": "ND96-2026-CP::D111::K3::P-c",
-   "dich": "ND239-2025-CP::PRE",
+   "cite_id": "4441bb382cd6ff24fd95a601c4cf34e80873dd27",
+   "nguon": "ND31-2021-CP::D17::K3",
+   "dich": "ND31-2021-CP::D18",
    "dung": true,
-   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung",
-   "ghi_chu": "kịch bản: đến đúng neo phần mở đầu; dòng đầu là tiêu đề cơ quan, kịch bản đòi khớp đoạn trích"
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 49,
-   "cite_id": "b8e4983769f1a3fa01ae5bd26eb6dbd867f8cc87",
-   "nguon": "ND96-2026-CP::D28::K2",
-   "dich": "ND96-2026-CP::D28::K8",
+   "cite_id": "2216c79cfec097fe734705c5b41c742a6482e38f",
+   "nguon": "ND35-2022-CP::D20::K5::P-b",
+   "dich": "ND35-2022-CP::D14::K2::P-d",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 50,
-   "cite_id": "00ac2c1e495cb43c2c806a93865b9d8b87191dc5",
-   "nguon": "ND96-2026-CP::D78::K3",
-   "dich": "ND96-2026-CP::D78::K2",
+   "cite_id": "35e8198eed51f357488f91b13eafae9827818386",
+   "nguon": "ND35-2022-CP::D13::K3::P-d",
+   "dich": "ND35-2022-CP::D13::K4",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 51,
-   "cite_id": "0f22ed97c76b3d0b7d9275d0e928e11940fbba1a",
-   "nguon": "TT03-2021-BKHDT::TRL",
-   "dich": "ND31-2021-CP::D45::K2::P-d",
+   "cite_id": "28d5ba49636a022483d27239bd75db3ffc94db54",
+   "nguon": "ND49-2026-CP::D11::K3",
+   "dich": "L31-2024-QH15::D139::K3",
    "dung": true,
-   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung",
-   "ghi_chu": "kiểu dấu phẩy «điểm d, khoản 2, Điều 45»: trước 77e0d78 ra 3 đích (điểm, khoản, Điều), nay một đích đúng điểm d khoản 2 Điều 45 NĐ 31/2021; kịch bản: dòng ngược về nút chứa bảng («Phần cuối»/Phụ lục), không về neo bảng -T1/-T2"
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 52,
-   "cite_id": "4faba2504c40f0a37d98dfa7ee056922b912ebce",
-   "nguon": "TT03-2021-BKHDT::TRL",
-   "dich": "ND31-2021-CP::D102::K3",
+   "cite_id": "03235b35b0b09f8470ff03efc9bc4b9cb33b6e98",
+   "nguon": "ND49-2026-CP::D9::K1::P-b",
+   "dich": "L31-2024-QH15::D30::K3",
    "dung": true,
-   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung",
-   "ghi_chu": "kiểu dấu phẩy «khoản 3, Điều 102»: trước 77e0d78 ra đích dư Điều 102, nay đúng khoản 3 Điều 102 NĐ 31/2021; kịch bản: dòng ngược về nút chứa bảng («Phần cuối»/Phụ lục), không về neo bảng -T1/-T2"
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
    "stt": 53,
+   "cite_id": "7a4e726034166efdd861e409b6774a53157b5892",
+   "nguon": "ND49-2026-CP::D16::K4::P-a",
+   "dich": "ND151-2025-CP::PL-I",
+   "dung": true,
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
+  },
+  {
+   "stt": 54,
+   "cite_id": "37d5b48674c0b02d83567ee124e2ea181a9ab1ec",
+   "nguon": "ND50-2026-CP::D1::K2",
+   "dich": "NQ254-2025-QH15::D10::K3::P-b",
+   "dung": true,
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
+  },
+  {
+   "stt": 55,
+   "cite_id": "3f0241bcabf7822501890a4f577fe440984ba17c",
+   "nguon": "ND50-2026-CP::D11",
+   "dich": "NQ254-2025-QH15::D10::K1",
+   "dung": true,
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
+  },
+  {
+   "stt": 56,
+   "cite_id": "ceac9769316add097441118074e8f77bfb102141",
+   "nguon": "ND88-2024-CP::D11::K1",
+   "dich": "L31-2024-QH15::D95::K1",
+   "dung": true,
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
+  },
+  {
+   "stt": 57,
+   "cite_id": "c8db634125c4669cb94f949e304bde1d5364e51c",
+   "nguon": "ND88-2024-CP::D7::K1",
+   "dich": "L31-2024-QH15::D92::K1",
+   "dung": true,
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
+  },
+  {
+   "stt": 58,
+   "cite_id": "645c922096e776e0162ceb049672e878e1f2423e",
+   "nguon": "ND88-2024-CP::D8::K3::P-d",
+   "dich": "ND88-2024-CP::D8::K3::P-a",
+   "dung": true,
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
+  },
+  {
+   "stt": 59,
+   "cite_id": "3a049a61dc503d9d8fcba618df6a3ce9a2a97ab6",
+   "nguon": "ND88-2024-CP::D7::K3",
+   "dich": "ND88-2024-CP::D12",
+   "dung": true,
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
+  },
+  {
+   "stt": 60,
+   "cite_id": "ef869afa2821cddc16a6b38a93d72474080474ea",
+   "nguon": "ND96-2026-CP::D1::K1",
+   "dich": "L143-2025-QH15::D37",
+   "dung": true,
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
+  },
+  {
+   "stt": 61,
+   "cite_id": "692217ebec7e30803ecafabb2ab1bb5d71f22962",
+   "nguon": "ND96-2026-CP::D19",
+   "dich": "L143-2025-QH15::D14::K1",
+   "dung": true,
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
+  },
+  {
+   "stt": 62,
+   "cite_id": "754df33ac9adde7f4ee617676d025f7edd3b608c",
+   "nguon": "ND96-2026-CP::D108::K2",
+   "dich": "L59-2020-QH14::PRE",
+   "dung": true,
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung",
+   "ghi_chu": "NĐ 96/2026 «Luật Doanh nghiệp» → theo Căn cứ: Luật 59/2020 (sửa bởi 03/2022, 76/2025)"
+  },
+  {
+   "stt": 63,
+   "cite_id": "440114b732d0dd68888642568ff7363294123571",
+   "nguon": "ND96-2026-CP::D21::K2",
+   "dich": "L67-2025-QH15::PRE",
+   "dung": true,
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung",
+   "ghi_chu": "NĐ 96/2026 «Luật Thuế thu nhập doanh nghiệp» không có ở Căn cứ → bản có hiệu lực tại ngày tra → 67/2025"
+  },
+  {
+   "stt": 64,
+   "cite_id": "a305191123b78633f624bf56b692616d070abe46",
+   "nguon": "ND96-2026-CP::D2::K11",
+   "dich": "L90-2025-QH15::PRE",
+   "dung": true,
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
+  },
+  {
+   "stt": 65,
+   "cite_id": "785b39d805445fedd787b03bd898e9f9474b8a22",
+   "nguon": "ND96-2026-CP::D100::K1::P-c",
+   "dich": "ND31-2021-CP::D29::K7",
+   "dung": true,
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
+  },
+  {
+   "stt": 66,
+   "cite_id": "8426348f90ba0487bd18f58c8f59935ac953d189",
+   "nguon": "ND96-2026-CP::D58::K6",
+   "dich": "ND96-2026-CP::D54",
+   "dung": true,
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
+  },
+  {
+   "stt": 67,
+   "cite_id": "a6d46031915a0cdf017a7c6a692fc4036266038b",
+   "nguon": "ND96-2026-CP::D53::K4::P-a",
+   "dich": "ND96-2026-CP::D32::K1::P-e",
+   "dung": true,
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
+  },
+  {
+   "stt": 68,
+   "cite_id": "a4102c46ae0974f5587bda558864e0a2c5c46c66",
+   "nguon": "NQ254-2025-QH15::D4::K2",
+   "dich": "L31-2024-QH15::D118",
+   "dung": true,
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
+  },
+  {
+   "stt": 69,
+   "cite_id": "95677b47014b8ead8f93647d0557588d7e82cda1",
+   "nguon": "NQ254-2025-QH15::D3::K10::P-a",
+   "dich": "L31-2024-QH15::D107::K1",
+   "dung": true,
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
+  },
+  {
+   "stt": 70,
+   "cite_id": "770877a08653c9a2a37be29ae6c1f1e80b9186ed",
+   "nguon": "QD222-2024-TTG::PA-34",
+   "dich": "L31-2024-QH15::D248",
+   "dung": true,
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
+  },
+  {
+   "stt": 71,
+   "cite_id": "a5e766ccd20c669a27847e51be830c23a8cacaf4",
+   "nguon": "QD222-2024-TTG::PA-27",
+   "dich": "L31-2024-QH15::PRE",
+   "dung": true,
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
+  },
+  {
+   "stt": 72,
+   "cite_id": "8c8a05f0dc7ba665d26ebcceda34b09c0465c080",
+   "nguon": "TT03-2021-BKHDT::TRL",
+   "dich": "ND31-2021-CP::D75::K2",
+   "dung": true,
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm 2 bước đầu đạt) + xem tay dòng ngược + đọc nội dung",
+   "ghi_chu": "kịch bản: dòng ngược về nút chứa bảng, không về neo bảng -T1/-T2; chiều tới đúng đích, đã xem tay"
+  },
+  {
+   "stt": 73,
+   "cite_id": "ef189c67f4ebd258d093de1619d0c6f5f9bc5ade",
+   "nguon": "TT03-2021-BKHDT::PL-A::FM-A_II_17",
+   "dich": "ND31-2021-CP::D60",
+   "dung": true,
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
+  },
+  {
+   "stt": 74,
    "cite_id": "9313d37459c36a21305931d7b8ef563378bc63b1",
    "nguon": "TT25-2023-BKHDT::PL-A::FM-A_I_2",
    "dich": "L27-2023-QH15::PRE",
@@ -441,65 +612,55 @@
    "ghi_chu": "TT 25/2023 «Luật Nhà ở» không có ở Căn cứ → bản có hiệu lực tại ngày tra, kẹp trong thời gian TT 25/2023 còn hiệu lực → 27/2023 (quy tắc 03/11/2026)"
   },
   {
-   "stt": 54,
-   "cite_id": "47074258ad92a4c8ddc4d8acb21c550ed8979238",
+   "stt": 75,
+   "cite_id": "a5255662d319c0456830e1b511c59b72cce6db14",
    "nguon": "TT25-2023-BKHDT::TRL",
-   "dich": "ND31-2021-CP::D75",
+   "dich": "ND31-2021-CP::D35::K4",
    "dung": true,
-   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung",
-   "ghi_chu": "kịch bản: dòng ngược về nút chứa bảng («Phần cuối»/Phụ lục), không về neo bảng -T1/-T2"
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm 2 bước đầu đạt) + xem tay dòng ngược + đọc nội dung",
+   "ghi_chu": "kịch bản: dòng ngược về nút chứa bảng, không về neo bảng -T1/-T2; chiều tới đúng đích, đã xem tay"
   },
   {
-   "stt": 55,
-   "cite_id": "8672ad13ce1b0b89d6f2df8a99ff4751cfc744b5",
-   "nguon": "TT25-2023-BKHDT::PL-B::FM-B_I_3",
-   "dich": "ND31-2021-CP::D79",
+   "stt": 76,
+   "cite_id": "1a416e36d5a4d78f86616ff3d2bdee70dfb1e878",
+   "nguon": "TT25-2023-BKHDT::PL-A::FM-A_I_2",
+   "dich": "ND31-2021-CP::D31::K3",
    "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
-   "stt": 56,
-   "cite_id": "ce04ff3c92de7a25ca31d3065e12cef728d975b7",
+   "stt": 77,
+   "cite_id": "9d9762afaebc51b0277205e60f122df0ea12ed01",
    "nguon": "TT55-2026-BTC::TRL",
-   "dich": "L143-2025-QH15::D47::K2::P-d",
+   "dich": "L143-2025-QH15::D47::K2::P-a",
    "dung": true,
-   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung",
-   "ghi_chu": "kịch bản: dòng ngược về nút chứa bảng («Phần cuối»/Phụ lục), không về neo bảng -T1/-T2"
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm 2 bước đầu đạt) + xem tay dòng ngược + đọc nội dung",
+   "ghi_chu": "kịch bản: dòng ngược về nút chứa bảng, không về neo bảng -T1/-T2; chiều tới đúng đích, đã xem tay"
   },
   {
-   "stt": 57,
-   "cite_id": "906bf9b2681979b452d54ca32974ed0b34017133",
-   "nguon": "TT55-2026-BTC::TRL",
-   "dich": "L143-2025-QH15::D47::K2::P-c",
+   "stt": 78,
+   "cite_id": "1e63600ae8cef379c84598767a003ecc5f5df327",
+   "nguon": "TT55-2026-BTC::PL-I::FM-I_1_8",
+   "dich": "L143-2025-QH15::D33::K3::P-a",
    "dung": true,
-   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung",
-   "ghi_chu": "kịch bản: dòng ngược về nút chứa bảng («Phần cuối»/Phụ lục), không về neo bảng -T1/-T2"
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
   },
   {
-   "stt": 58,
-   "cite_id": "e21bc8aa02663081a296a3ebf90ed47aad431657",
+   "stt": 79,
+   "cite_id": "777b02829c62672e74036fd0c381e1c2f30c59ae",
    "nguon": "TT55-2026-BTC::TRL",
+   "dich": "ND96-2026-CP::D32::K1::P-d",
+   "dung": true,
+   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm 2 bước đầu đạt) + xem tay dòng ngược + đọc nội dung",
+   "ghi_chu": "kịch bản: dòng ngược về nút chứa bảng, không về neo bảng -T1/-T2; chiều tới đúng đích, đã xem tay"
+  },
+  {
+   "stt": 80,
+   "cite_id": "bc19d0304af61ab44b74d1f8faf4e96fb406315e",
+   "nguon": "TT55-2026-BTC::PL-I::FM-I_2_6",
    "dich": "ND96-2026-CP::D39",
    "dung": true,
-   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung",
-   "ghi_chu": "kịch bản: dòng ngược về nút chứa bảng («Phần cuối»/Phụ lục), không về neo bảng -T1/-T2"
-  },
-  {
-   "stt": 59,
-   "cite_id": "211f14744d5261a3eb8ed0bbf6177ec699d35603",
-   "nguon": "TT55-2026-BTC::PL-I::FM-I_1_12",
-   "dich": "ND96-2026-CP::D66::K2::P-b",
-   "dung": true,
    "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung"
-  },
-  {
-   "stt": 60,
-   "cite_id": "5601f418c8b33b29a867783a35a60a242ea4c745",
-   "nguon": "TT55-2026-BTC::D5::K1",
-   "dich": "TT25-2023-BKHDT::PRE",
-   "dung": true,
-   "cach": "Claude kiểm bằng trình duyệt chạy ngầm (bấm thật 3 bước) + đọc nội dung",
-   "ghi_chu": "kịch bản: đến đúng neo phần mở đầu; dòng đầu là tiêu đề cơ quan, kịch bản đòi khớp đoạn trích"
   }
  ]
 }

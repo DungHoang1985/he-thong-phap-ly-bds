@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 import json
+import re
 import os
 from pathlib import Path
 import queue
@@ -752,13 +753,56 @@ def khach(tmp_path_factory):
     k.dong_lai()
 
 
-def rut_gon_mcp(khach: Khach, cau: str, ngay: str) -> dict:
-    kq = khach.goi("tim_dieu", cau_hoi=[cau], tai_ngay=ngay, dang="json")
-    if kq["isError"]:
-        chu = kq["content"][0]["text"]
+# E-N2-09 (kiểm toán 08, Gemini, 06/12/2026): câu có json một lượt quá trần được đọc đủ bằng `trang`=1…n, ghép lại so
+# ngang hàng đủ Điều (không hạ `so`). Ghim đúng các câu được quá trần (đo 06/12/2026, 39 văn bản, 62 câu của 5 bộ).
+QUA_TRAN_BO_KIEM = ["Bên em có nhà xưởng trên đất thuê của Nhà nước, trả tiền thuê hằng năm. Giờ muốn bán cả xưởng lẫn "
+                    "quyền thuê cho đối tác thì cần đủ những điều kiện gì?",
+                    "Theo Luật Đất đai 2024, doanh nghiệp đang thuê đất trả tiền hằng năm muốn chuyển sang trả một lần "
+                    "thì có được không, giá đất tính tại lúc nào?"]
+TRAN_THAT = mc.TRAN_TONG
+
+
+def doc_json_du_trang(goi_ham, cau: list[str], ngay: str, qua_tran: list | None = None) -> dict:
+    """Gọi tim_dieu dạng json; quá trần thì kiểm đúng lỗi (không cắt bớt, có gợi ý `trang`) rồi ghép đủ trang 1…n.
+    Trả {"loi": chữ lỗi} hoặc {"kq": json đã ghép}."""
+    kq = goi_ham(cau_hoi=cau, tai_ngay=ngay, dang="json")
+    if not kq["isError"]:
+        chu = chinh(kq)
+        assert len(chu) <= TRAN_THAT, len(chu)
+        return {"kq": json.loads(chu)}
+    chu = kq["content"][0]["text"]
+    if "quá trần" not in chu:
+        return {"loi": chu}
+    m = re.match(r"LỖI: Kết quả dài (\d+) ký tự, quá trần (\d+) ", chu)
+    assert m and int(m.group(1)) > TRAN_THAT and int(m.group(2)) == TRAN_THAT, chu
+    assert "không cắt bớt" in chu and "`trang`=1…n" in chu, chu
+    if qua_tran is not None:
+        qua_tran.append(cau[0])
+    dau = json.loads(chinh(goi_ham(cau_hoi=cau, tai_ngay=ngay, dang="json", trang=1)))
+    n, ket = dau["trang"]["so_trang"], list(dau["ket_qua"])
+    assert n >= 2 and dau["trang"]["tu"] == 1
+    chung = {k: v for k, v in dau.items() if k not in ("ket_qua", "trang")}
+    for i in range(2, n + 1):
+        chu_i = chinh(goi_ham(cau_hoi=cau, tai_ngay=ngay, dang="json", trang=i))
+        assert len(chu_i) <= TRAN_THAT, (i, len(chu_i))
+        t = json.loads(chu_i)
+        assert t["trang"]["trang"] == i and t["trang"]["tu"] == len(ket) + 1, t["trang"]
+        assert {k: v for k, v in t.items() if k not in ("ket_qua", "trang")} == chung
+        ket += t["ket_qua"]
+    assert len(ket) == dau["trang"]["so_ket_qua"], (len(ket), dau["trang"])
+    dau.pop("trang")
+    dau["ket_qua"] = ket
+    assert len(json.dumps(dau, ensure_ascii=False, separators=(",", ":"))) == int(m.group(1)), "ghép trang thiếu, thừa"
+    return {"kq": dau}
+
+
+def rut_gon_mcp(khach: Khach, cau: str, ngay: str, qua_tran: list | None = None) -> dict:
+    d = doc_json_du_trang(lambda **a: khach.goi("tim_dieu", **a), [cau], ngay, qua_tran)
+    if "loi" in d:
+        chu = d["loi"]
         assert chu.startswith("LỖI: Không tìm được: ") and chu.endswith("."), chu
         return {"loi": chu[len("LỖI: Không tìm được: "):-1]}
-    k = json.loads(kq["content"][-1]["text"])
+    k = d["kq"]
     return {"ket_qua": [{"ma": r["ma"], "ly_do_chon": r["ly_do_chon"], "diem": r["diem"], "diem_tho": r["diem_tho"],
                          "tinh_trang_van_ban": r["tinh_trang_van_ban"], "tinh_trang_dieu": r["tinh_trang_dieu"],
                          "nut_chi_dinh": r["nut_chi_dinh"]} for r in k["ket_qua"]],
@@ -770,9 +814,11 @@ def test_ngang_hang_62_cau_cua_5_bo_qua_may_chu(khach, kho_that):
     cau = hoi_bo_kiem()
     assert len(cau) == 62
     py = [rut_gon_py(kho_that, c, n) for c, n in cau]
-    lech = so_sanh(cau, py, [rut_gon_mcp(khach, c, n) for c, n in cau])
+    qua_tran: list[str] = []
+    lech = so_sanh(cau, py, [rut_gon_mcp(khach, c, n, qua_tran) for c, n in cau])
     assert not lech, f"{len(lech)} lệch:\n" + "\n".join(lech[:10])
     assert sum(len(x["ket_qua"]) for x in py) > 500
+    assert qua_tran == QUA_TRAN_BO_KIEM, qua_tran  # E-N2-09: câu mới phình quá trần phải dừng để xét
 
 
 def test_ngang_hang_12_cau_bo_sau_ngay_rieng_qua_may_chu(khach, kho_that):
@@ -861,9 +907,12 @@ class KhoQuaMayChu:
 
     def __init__(self, khach: Khach):
         self.khach = khach
+        self.qua_tran: list[str] = []
 
     def tim(self, cau, ngay, hom_nay=None):
-        return json.loads(chinh(self.khach.goi("tim_dieu", cau_hoi=[cau], tai_ngay=ngay.isoformat(), dang="json")))
+        d = doc_json_du_trang(lambda **a: self.khach.goi("tim_dieu", **a), [cau], ngay.isoformat(), self.qua_tran)
+        assert "kq" in d, d
+        return d["kq"]
 
     def cac_ma(self, kq):
         return tim_dieu.KhoTim.cac_ma(None, kq)
@@ -875,9 +924,11 @@ def du_dich(cau):
 
 def test_ngang_hang_dieu_dich_lot_cua_5_bo_qua_may_chu_bang_goi_ham(khach, kho_that):
     """Thước đo B8 (Điều đích lọt, kể phần mở rộng) qua máy chủ phải bằng đúng số của tim_dieu.py, từng bộ, từng Điều thiếu."""
-    qua = dd.kiem(ROOT, kho_tim=KhoQuaMayChu(khach), tro_ly=du_dich)
+    kqm = KhoQuaMayChu(khach)
+    qua = dd.kiem(ROOT, kho_tim=kqm, tro_ly=du_dich)
     thang = dd.kiem(ROOT, kho_tim=kho_that, tro_ly=du_dich)
     assert qua["khoa_khop"] and thang["dat"] and qua["dat"], qua["loi"]
+    assert set(kqm.qua_tran) <= set(QUA_TRAN_BO_KIEM) and kqm.qua_tran, kqm.qua_tran  # E-N2-09
     assert len(qua["bo"]) >= 5
     for ten in thang["bo"]:
         assert qua["bo"][ten]["tim_dieu"] == thang["bo"][ten]["tim_dieu"], ten
@@ -892,7 +943,7 @@ def test_dot_bien_may_chu_bo_phan_mo_rong_thi_thuoc_do_dieu_dich_tut(kho_that):
             self.may = mc.MayChu(mc.KhoSong(lambda: (kho_that, {}), lambda: 1, cho=0, ngu=lambda s: None))
 
         def tim(self, cau, ngay, hom_nay=None):
-            k = json.loads(chinh(goi(self.may, "tim_dieu", cau_hoi=[cau], tai_ngay=ngay.isoformat(), dang="json")))
+            k = doc_json_du_trang(lambda **a: goi(self.may, "tim_dieu", **a), [cau], ngay.isoformat())["kq"]
             for r in k["ket_qua"]:
                 r["sua_doi"], r["dan_chieu_di"], r["duoc_dan_chieu_tu"] = [], [], []
             return k
@@ -1311,3 +1362,48 @@ def test_k5_tim_dieu_dong_lenh_thieu_tai_ngay_thi_bao_cach_dung_khong_tu_lay_hom
     p = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / "tim_dieu.py"), "Điều 79 Luật Đất đai"],
                        capture_output=True, text=True, encoding="utf-8", cwd=tmp_path, timeout=60)
     assert p.returncode == 2 and "--tai-ngay" in p.stderr and p.stdout == ""
+
+
+# ------------------------------------------------------------------ E-N2-09: phân trang tim_dieu dạng json (đột biến)
+
+def _may_that(kho_that):
+    return mc.MayChu(mc.KhoSong(lambda: (kho_that, {}), lambda: 1, cho=0, ngu=lambda s: None))
+
+
+def test_tim_dieu_json_phan_trang_ghep_lai_dung_ket_qua_goi_ham(kho_that):
+    may = _may_that(kho_that)
+    c, n = QUA_TRAN_BO_KIEM[0], "2026-11-12"
+    d = doc_json_du_trang(lambda **a: goi(may, "tim_dieu", **a), [c], n)
+    assert d["kq"] == json.loads(json.dumps(kho_that.tim_nhieu([c], date.fromisoformat(n)), ensure_ascii=False))
+    assert "`trang` chỉ dùng" in loi(goi(may, "tim_dieu", cau_hoi=[c], tai_ngay=n, trang=1))
+    assert "vượt số trang" in loi(goi(may, "tim_dieu", cau_hoi=[c], tai_ngay=n, dang="json", trang=99))
+
+
+def test_dot_bien_phan_trang_bo_sot_phan_tu_thi_bi_bat(kho_that, monkeypatch):
+    goc = mc.chia_trang_tim_dieu
+    monkeypatch.setattr(mc, "chia_trang_tim_dieu", lambda kq: [lat[:-1] if i == 1 else lat for i, lat in enumerate(goc(kq))])
+    may = _may_that(kho_that)
+    with pytest.raises(AssertionError):
+        doc_json_du_trang(lambda **a: goi(may, "tim_dieu", **a), [QUA_TRAN_BO_KIEM[0]], "2026-11-12")
+
+
+def test_dot_bien_phan_trang_bo_trang_cuoi_thi_bi_bat(kho_that, monkeypatch):
+    goc = mc.chia_trang_tim_dieu
+    monkeypatch.setattr(mc, "chia_trang_tim_dieu", lambda kq: goc(kq)[:-1] or goc(kq))
+    may = _may_that(kho_that)
+    with pytest.raises(AssertionError):
+        doc_json_du_trang(lambda **a: goi(may, "tim_dieu", **a), [QUA_TRAN_BO_KIEM[0]], "2026-11-12")
+
+
+def test_dot_bien_khong_bao_qua_tran_thi_bi_bat(kho_that, monkeypatch):
+    monkeypatch.setattr(mc, "TRAN_TONG", 10 ** 6)
+    may = _may_that(kho_that)
+    with pytest.raises(AssertionError):
+        doc_json_du_trang(lambda **a: goi(may, "tim_dieu", **a), [QUA_TRAN_BO_KIEM[0]], "2026-11-12")
+
+
+def test_phan_tu_mot_minh_qua_tran_thi_bao_loi_khong_cat(kho_that, monkeypatch):
+    monkeypatch.setattr(mc, "TRAN_TONG", 3000)
+    may = _may_that(kho_that)
+    chu = loi(goi(may, "tim_dieu", cau_hoi=[QUA_TRAN_BO_KIEM[0]], tai_ngay="2026-11-12", dang="json", trang=1))
+    assert "một mình đã quá trần 3000" in chu and "không cắt bớt" in chu
