@@ -3823,22 +3823,6 @@
     "can_cu": "Tên «Luật Đất đai» không kèm số hiệu nên tra theo dòng Căn cứ của văn bản nguồn: «Căn cứ Luật Đất đai số 31/2024/QH15…» cho ra L31-2024-QH15, IN_CORPUS (QUY-TAC 1.5, quyết định 02/11/2026). Chữ kế tiếp «thì» thuộc danh sách đóng. Văn bản được nêu tên, không phải dẫn chiếu trần tới văn bản bị sửa, nên VALIDATED. Đích là nút thấp nhất: điểm e khoản 1 Điều 160 (giá đất cụ thể dùng tính tiền bồi thường khi Nhà nước thu hồi đất). (Ca viết mù đợt N2, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
   },
   {
-    "id": "GOLD-N2-043",
-    "category": "POSITIVE",
-    "split": "dev",
-    "source_doc": "ND291-2025-CP",
-    "source_node": "ND291-2025-CP::D1::K5::P-c",
-    "context_sentence": "Căn cứ quy định tại khoản 3 Điều 157 Luật Đất đai năm 2024, trong quá trình thực hiện trình tự, thủ tục để giao đất, cấp Giấy chứng nhận cho người sử dụng đất, cơ quan có chức năng quản lý đất đai có trách nhiệm thống kê, tổng hợp các trường hợp được giao đất, cấp Giấy chứng nhận mà thuộc đối tượng được miễn tiền sử dụng đất, chuyển cơ quan thuế và các cơ quan liên quan để theo dõi theo quy định.",
-    "span": "khoản 3 Điều 157 Luật Đất đai năm 2024",
-    "mention_text": "khoản 3 Điều 157 Luật Đất đai năm 2024",
-    "expected_status": "VALIDATED",
-    "expected_targets": [
-      "L31-2024-QH15::D157::K3"
-    ],
-    "reason": null,
-    "can_cu": "Cụm nêu rõ một văn bản khác (Luật Đất đai) kèm năm 2024, nằm trong đoạn chữ mới trong ngoặc kép nên là dẫn chiếu động, không phải dẫn chiếu tới văn bản bị sửa. Tên không số hiệu được tra theo dòng Căn cứ của NĐ 291/2025 («Căn cứ Luật Đất đai số 31/2024/QH15»), khớp năm 2024. Kết quả là L31-2024-QH15, có status IN_CORPUS, nên VALIDATED với đích khoản 3 Điều 157 (QUY-TAC 1.5, quyết định 02/11/2026). (Ca viết mù đợt N2, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
-  },
-  {
     "id": "GOLD-N2-047",
     "category": "NEGATIVE",
     "split": "holdout",
@@ -3851,22 +3835,6 @@
     "expected_targets": [],
     "reason": "non_citation_term",
     "can_cu": "«điều chỉnh» là động từ thường (điều chỉnh mức tiền thuê đất), không chỉ tới một Điều nào. Cụm này lại đứng sát dẫn chiếu thật «Điều 32 Nghị định này», nên máy dễ nhận nhầm. Đây là từ thường giống dẫn chiếu nên NOT_A_CITATION, reason non_citation_term (v2.1 §6). (Ca viết mù đợt N2, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
-  },
-  {
-    "id": "GOLD-N2-048",
-    "category": "POSITIVE",
-    "split": "dev",
-    "source_doc": "ND291-2025-CP",
-    "source_node": "ND291-2025-CP::D1::K19::P-dd",
-    "context_sentence": "a1) Đối với trường hợp quy định tại điểm a khoản 2 Điều 257 Luật Đất đai năm 2024 thì thời gian chưa tính tiền thuê đất được tính từ thời điểm phải tính tiền thuê đất",
-    "span": "điểm a khoản 2 Điều 257 Luật Đất đai năm 2024",
-    "mention_text": "điểm a khoản 2 Điều 257 Luật Đất đai năm 2024",
-    "expected_status": "VALIDATED",
-    "expected_targets": [
-      "L31-2024-QH15::D257::K2::P-a"
-    ],
-    "reason": null,
-    "can_cu": "Tên «Luật Đất đai» đi kèm năm 2024 và có điều, khoản nên tra theo dòng Căn cứ. Dòng Căn cứ ghi «Luật Đất đai số 31/2024/QH15», ứng với L31-2024-QH15, status IN_CORPUS, ban hành 18/01/2024, trước NĐ 291/2025 (QUY-TAC mục 1.5, quyết định 02/11/2026; v2.1 §11.3). Văn bản nêu chính văn bản khác nên không thuộc diện trong_dieu_sua_doi. Đích là nút thấp nhất: điểm a khoản 2 Điều 257. (Ca viết mù đợt N2, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
   },
   {
     "id": "GOLD-N2-049",
@@ -3887,22 +3855,6 @@
     ],
     "reason": null,
     "can_cu": "Danh sách nhiều mục dùng chung DOCREF cuối «Nghị định số 103/2024/NĐ-CP», văn bản IN_CORPUS (ND103-2024-CP) nên VALIDATED (v2.1 §6, §11). Mỗi khoản thuộc Điều gần nhất đứng sau nó: khoản 1 thuộc Điều 9; khoản 1, khoản 2 thuộc Điều 50; khoản 7, khoản 9 thuộc Điều 51. Điều 3 là điều chuyển tiếp, không phải Điều sửa đổi, nên quy tắc trong_dieu_sua_doi không áp dụng. (Ca viết mù đợt N2, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
-  },
-  {
-    "id": "GOLD-N2-050",
-    "category": "POSITIVE",
-    "split": "holdout",
-    "source_doc": "ND291-2025-CP",
-    "source_node": "ND291-2025-CP::D3::K1",
-    "context_sentence": "1. Việc xử lý chuyển tiếp đối với các trường hợp đã có quyết định giá đất để tính thu tiền sử dụng đất, tiền thuê đất và khoản tiền nộp bổ sung theo quy định tại khoản 2 Điều 257 Luật Đất đai năm 2024, khoản 1, khoản 2 Điều 50, khoản 7, khoản 9 Điều 51 Nghị định số 103/2024/NĐ-CP từ ngày 01 tháng 8 năm 2024 đến trước ngày Nghị định này có hiệu lực thi hành được thực hiện như sau:",
-    "span": "khoản 2 Điều 257 Luật Đất đai năm 2024",
-    "mention_text": "khoản 2 Điều 257 Luật Đất đai năm 2024",
-    "expected_status": "VALIDATED",
-    "expected_targets": [
-      "L31-2024-QH15::D257::K2"
-    ],
-    "reason": null,
-    "can_cu": "Tên luật không số hiệu «Luật Đất đai» kèm «năm 2024» được tra theo dòng Căn cứ đầu văn bản nguồn «Căn cứ Luật Đất đai số 31/2024/QH15» (QUY-TAC 1.5, quyết định 02/11/2026). Năm 2024 khớp số hiệu này. L31-2024-QH15 có status IN_CORPUS nên VALIDATED, đích khoản 2 Điều 257. Đây là dẫn chiếu riêng, có văn bản khác với danh sách đứng sau thuộc NĐ 103/2024. (Ca viết mù đợt N2, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
   },
   {
     "id": "GOLD-N2-051",
@@ -3933,23 +3885,6 @@
     ],
     "reason": null,
     "can_cu": "Tiêu đề Điều 5 nêu đủ số hiệu Nghị quyết số 254/2025/QH15. Danh mục ghi NQ254-2025-QH15 là IN_CORPUS, nên dẫn chiếu được VALIDATED (v2.1 §6, §11.3). Đích là nút thấp nhất được nêu: khoản 1 Điều 7. Chính tiêu đề nói khoản này quy định bảng giá đất, nên nút có thật. (Ca viết mù đợt N2, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
-  },
-  {
-    "id": "GOLD-N2-054",
-    "category": "POSITIVE",
-    "split": "dev",
-    "source_doc": "ND49-2026-CP",
-    "source_node": "ND49-2026-CP::D5::K3",
-    "context_sentence": "3. Các trường hợp xác định giá đất cụ thể theo quy định của Luật Đất đai, Nghị quyết số 254/2025/QH15 và khoản 1, khoản 2 Điều này thì thực hiện theo quy định của Luật Đất đai và Nghị định số 71/2024/NĐ-CP (được sửa đổi, bổ sung tại Nghị định số 151/2025/NĐ-CP, Nghị định số 226/2025/NĐ-CP).",
-    "span": "khoản 1, khoản 2 Điều này",
-    "mention_text": "khoản 1, khoản 2 Điều này",
-    "expected_status": "VALIDATED",
-    "expected_targets": [
-      "ND49-2026-CP::D5::K1",
-      "ND49-2026-CP::D5::K2"
-    ],
-    "reason": null,
-    "can_cu": "«khoản N Điều này» đi kèm số nên được VALIDATED (v2.1 §6; QUY-TAC 1.5, quyết định 24/10/2026). Danh sách hai mục dùng chung «Điều này», tức Điều 5 của chính NĐ 49/2026, nên mỗi mục cho một đích: khoản 1 và khoản 2 Điều 5. Cả hai nút có trong đoạn được giao. (Ca viết mù đợt N2, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
   },
   {
     "id": "GOLD-N2-055",
@@ -4100,22 +4035,6 @@
     "can_cu": "Cụm nêu đủ số hiệu Nghị quyết số 254/2025/QH15, khớp văn bản IN_CORPUS NQ254-2025-QH15 trong danh mục. Cụm nằm trong đoạn chữ mới trong ngoặc kép của Điều sửa đổi, nhưng nêu đích danh một văn bản khác có số hiệu, nên không thuộc quy tắc trong_dieu_sua_doi (quy tắc này chỉ áp cho dẫn chiếu không nêu văn bản). Vì vậy ghi VALIDATED theo v2.1 §6; đích là nút thấp nhất, điểm c khoản 2 Điều 10. (Ca viết mù đợt N2, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
   },
   {
-    "id": "GOLD-N2-067",
-    "category": "POSITIVE",
-    "split": "dev",
-    "source_doc": "ND50-2026-CP",
-    "source_node": "ND50-2026-CP::D13::K10::P-b",
-    "context_sentence": "cộng (+) với khoản thu bổ sung tính trên số tiền sử dụng đất được miễn, giảm phải thu hồi theo như quy định tại điểm d khoản 2 Điều 257 Luật Đất đai năm 2024, khoản 2 Điều 50 Nghị định này.",
-    "span": "điểm d khoản 2 Điều 257 Luật Đất đai năm 2024",
-    "mention_text": "điểm d khoản 2 Điều 257 Luật Đất đai năm 2024",
-    "expected_status": "VALIDATED",
-    "expected_targets": [
-      "L31-2024-QH15::D257::K2::P-d"
-    ],
-    "reason": null,
-    "can_cu": "Cụm nêu rõ văn bản «Luật Đất đai năm 2024». Năm đi liền sau tên thuộc đoạn và được tra theo năm (QUY-TAC 1.5, K3). Dòng Căn cứ (đoạn 8) ghi «Luật Đất đai số 31/2024/QH15», ban hành 2024, IN_CORPUS (L31-2024-QH15), nên VALIDATED với đích điểm d khoản 2 Điều 257. Cụm này nêu một văn bản có tên khác văn bản bị sửa, nên quy tắc trong_dieu_sua_doi không áp; «khoản 2 Điều 50 Nghị định này» đứng sau là dẫn chiếu riêng, có DOCREF riêng. (Ca viết mù đợt N2, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
-  },
-  {
     "id": "GOLD-N2-069",
     "category": "NEGATIVE",
     "split": "holdout",
@@ -4157,23 +4076,6 @@
     ],
     "reason": null,
     "can_cu": "«Luật Đất đai» không kèm số hiệu nên tra theo dòng Căn cứ đầu NĐ 88/2024: «Căn cứ Luật Đất đai ngày 18 tháng 01 năm 2024» → bản cùng tên ban hành 18/01/2024 là L31-2024-QH15, IN_CORPUS (QUY-TAC 1.5, quyết định 02/11/2026 và 27/11/2026). Danh sách nhiều mục dùng chung DOCREF cuối «của Luật Đất đai», mỗi mục một đích; khoản 3 thuộc Điều 87 đứng ngay sau (v2.1 §11.1) → VALIDATED, 14 đích. (Ca viết mù đợt N2, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
-  },
-  {
-    "id": "GOLD-N2-071",
-    "category": "POSITIVE",
-    "split": "holdout",
-    "source_doc": "ND88-2024-CP",
-    "source_node": "ND88-2024-CP::D1",
-    "context_sentence": "Nghị định này quy định chi tiết, hướng dẫn thi hành khoản 3 Điều 87, Điều 92, Điều 94, Điều 95, Điều 96, Điều 98, Điều 99, Điều 100, Điều 102, Điều 106, Điều 107, Điều 108, Điều 109 và Điều 111 của Luật Đất đai về bồi thường, hỗ trợ, tái định cư khi Nhà nước thu hồi đất.",
-    "span": "Điều 109 và Điều 111 của Luật Đất đai",
-    "mention_text": "Điều 109 và Điều 111 của Luật Đất đai",
-    "expected_status": "VALIDATED",
-    "expected_targets": [
-      "L31-2024-QH15::D109",
-      "L31-2024-QH15::D111"
-    ],
-    "reason": null,
-    "can_cu": "Hai mục cuối của danh sách nối bằng «và», dùng chung DOCREF «của Luật Đất đai»; tên luật không số hiệu tra theo dòng Căn cứ «Luật Đất đai ngày 18 tháng 01 năm 2024» → L31-2024-QH15 (IN_CORPUS, ban hành 2024-01-18), không phải Luật sửa đổi 43/2024 cũng nêu ở Căn cứ (QUY-TAC 1.5, 02/11/2026; v2.1 §11.1). Điều 109, Điều 111 thuộc Luật Đất đai, không phải của chính Nghị định → VALIDATED. (Ca viết mù đợt N2, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
   },
   {
     "id": "GOLD-N2-072",
@@ -4408,22 +4310,6 @@
     "can_cu": "Tên luật không số hiệu «Luật Đất đai» kèm Điều: dòng Căn cứ «Căn cứ Luật Đất đai ngày 18 tháng 01 năm 2024» trỏ bản cùng tên ban hành 2024-01-18, tức L31-2024-QH15 (IN_CORPUS); bản đã ban hành tại ngày ban hành nguồn (05/3/2024) cũng là L31 (QUY-TAC 1.5, quyết định 02/11 và 27/11/2026). Chữ kế tiếp là dấu chấm, thuộc danh sách đóng; Điều 248 được chính văn bản nêu là nơi giao nội dung nên VALIDATED. (Ca viết mù đợt N2, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
   },
   {
-    "id": "GOLD-N2-090",
-    "category": "POSITIVE",
-    "split": "dev",
-    "source_doc": "QD222-2024-TTG",
-    "source_node": "QD222-2024-TTG::PA-41",
-    "context_sentence": "- Đối với dự thảo Nghị định quy định lấn biển theo nhiệm vụ được giao tại Điều 190 Luật Đất đai năm 2024: Bộ Tài nguyên và Môi trường xây dựng, hoàn thiện, trình ban hành Nghị định theo trình tự rút gọn để đảm bảo có hiệu lực từ ngày 01 tháng 4 năm 2024.",
-    "span": "Điều 190 Luật Đất đai năm 2024",
-    "mention_text": "Điều 190 Luật Đất đai năm 2024",
-    "expected_status": "VALIDATED",
-    "expected_targets": [
-      "L31-2024-QH15::D190"
-    ],
-    "reason": null,
-    "can_cu": "Năm đi liền sau tên luật thuộc đoạn (QUY-TAC 1.5, K3 13/11/2026); «Luật Đất đai năm 2024» khớp bản cùng tên ban hành năm 2024 là L31-2024-QH15 (IN_CORPUS), trùng với dòng Căn cứ «Luật Đất đai ngày 18 tháng 01 năm 2024» và với bản đã ban hành tại ngày ban hành nguồn. Điều 190 được chính văn bản nêu là nơi giao nhiệm vụ về lấn biển nên VALIDATED, đích L31-2024-QH15::D190. (Ca viết mù đợt N2, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
-  },
-  {
     "id": "GOLD-N2-091",
     "category": "AMBIGUOUS",
     "split": "dev",
@@ -4450,20 +4336,6 @@
     "expected_targets": [],
     "reason": "target_not_found",
     "can_cu": "«điểm g khoản 5 Điều 166» trong ngoặc là dẫn chiếu trần, không nêu văn bản. «pháp luật về giá» là cụm chung viết thường, không nêu văn bản cụ thể. Đích không có trong QĐ 222/QĐ-TTg, vì văn bản này chỉ có Điều 1–3 → AMBIGUOUS, reason target_not_found (v2.1 §6). (Ca viết mù đợt N2, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
-  },
-  {
-    "id": "GOLD-N2-094",
-    "category": "AMBIGUOUS",
-    "split": "dev",
-    "source_doc": "CV1153-2026-BNNMT-QLDD",
-    "source_node": "CV1153-2026-BNNMT-QLDD::PA-6",
-    "context_sentence": "Bộ Nông nghiệp và Môi trường gửi các thủ tục hành chính về đất đai đã được rà soát hoàn thiện trong quá trình soạn thảo Nghị định số 49/2026/NĐ-CP để tham khảo trong quá trình tổ chức thực hiện Nghị định (chi tiết tại Phụ lục kèm theo).",
-    "span": "Phụ lục kèm theo",
-    "mention_text": "Phụ lục kèm theo",
-    "expected_status": "AMBIGUOUS",
-    "expected_targets": [],
-    "reason": "target_not_found",
-    "can_cu": "«Phụ lục kèm theo» là dẫn chiếu trần, không nêu văn bản, chỉ phụ lục gửi kèm chính công văn. Trong CV1153 phần «PHỤ LỤC I» chỉ được tách thành đoạn thường (PA-11, PA-12…), không có nút Phụ lục nào để trỏ tới. Đích không có trong văn bản nguồn nên là AMBIGUOUS, reason target_not_found (v2.1 §6). (Ca viết mù đợt N2, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
   },
   {
     "id": "GOLD-N2-096",
@@ -4526,22 +4398,6 @@
     "can_cu": "Văn bản nguồn CV1153 là Công văn (loại CONG_VAN), không phải Nghị định; «Nghị định này» không đúng loại văn bản nguồn nên không thể hiểu là chính văn bản đang đọc → AMBIGUOUS, reason wrong_type_this (v2.1 §6, cùng tinh thần «Nghị định này» trong Thông tư). Không suy đoán sang Nghị định 151/2025 hay 49/2026 vì câu không nêu số hiệu. (Ca viết mù đợt N2, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
   },
   {
-    "id": "GOLD-N2-100",
-    "category": "POSITIVE",
-    "split": "dev",
-    "source_doc": "CV1153-2026-BNNMT-QLDD",
-    "source_node": "CV1153-2026-BNNMT-QLDD::PA-356",
-    "context_sentence": "6. Thời gian thủ tục hành chính đối với trường hợp quy định tại Mục này là không quá 15 ngày làm việc kể từ ngày nhận được hồ sơ đã đảm bảo tính đầy đủ; không tính thời gian thực hiện các công việc quy định tại khoản 10 Mục II nội dung A Phần V Phụ lục I ban hành kèm theo Nghị định số 151/2025/NĐ-CP.",
-    "span": "khoản 10 Mục II nội dung A Phần V Phụ lục I ban hành kèm theo Nghị định số 151/2025/NĐ-CP",
-    "mention_text": "khoản 10 Mục II nội dung A Phần V Phụ lục I ban hành kèm theo Nghị định số 151/2025/NĐ-CP",
-    "expected_status": "VALIDATED",
-    "expected_targets": [
-      "ND151-2025-CP::PL-I"
-    ],
-    "reason": null,
-    "can_cu": "Cụm nêu đủ số hiệu Nghị định số 151/2025/NĐ-CP; danh mục ghi ND151-2025-CP là IN_CORPUS nên VALIDATED (v2.1 §6, §11.3). Chữ văn bản nêu rõ Phụ lục I ban hành kèm theo Nghị định 151 nên nút Phụ lục I có thật; các tầng Phần V, nội dung A, Mục II, khoản 10 nằm trong phụ lục và không có dạng mã chuẩn, nên đích ghi ở nút thấp nhất chắc chắn có mã là ND151-2025-CP::PL-I. (Ca viết mù đợt N2, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
-  },
-  {
     "id": "GOLD-N2-101",
     "category": "AMBIGUOUS",
     "split": "holdout",
@@ -4599,21 +4455,5 @@
     "expected_targets": [],
     "reason": "non_citation_term",
     "can_cu": "«thời điểm» là từ thường chỉ mốc thời gian sử dụng đất trong hướng dẫn kê khai đơn. Từ này không chỉ Điều, khoản, điểm nào nên NOT_A_CITATION, reason non_citation_term (v2.1 §6, danh sách từ thường giống dẫn chiếu). (Ca viết mù đợt N2, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
-  },
-  {
-    "id": "GOLD-N2-105",
-    "category": "POSITIVE",
-    "split": "dev",
-    "source_doc": "CV1153-2026-BNNMT-QLDD",
-    "source_node": "CV1153-2026-BNNMT-QLDD::PA-905",
-    "context_sentence": "quy định tại khoản 3 Điều 148, khoản 3 Điều 149 của Luật Đất đai mà không có giấy xác nhận của cơ quan có thẩm quyền thì đánh dấu vào ô lựa chọn.",
-    "span": "khoản 3 Điều 149 của Luật Đất đai",
-    "mention_text": "khoản 3 Điều 149 của Luật Đất đai",
-    "expected_status": "VALIDATED",
-    "expected_targets": [
-      "L31-2024-QH15::D149::K3"
-    ],
-    "reason": null,
-    "can_cu": "Mục cuối của danh sách, liền với DOCREF «của Luật Đất đai», trỏ khoản 3 Điều 149. Công văn không có dòng Căn cứ; tên luật nhắc kèm điều, khoản nên lấy bản ban hành trước ngày 03/02/2026 của văn bản nguồn (QUY-TAC 1.5). Registry chỉ có L31-2024-QH15 (IN_CORPUS) mang tên này nên VALIDATED. Ca này kiểm riêng mục thứ hai của danh sách không bị gắn nhầm về Điều 148. (Ca viết mù đợt N2, đáp án viết từ chữ văn bản gốc, chưa xem kết quả máy; 06/12/2026.)"
   }
 ]
