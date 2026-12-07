@@ -85,87 +85,91 @@
   // A query token never contains whitespace, so each of its occurrences in a text lies
   // inside a single word; counting occurrences word by word gives exactly the count a
   // left-to-right scan of the whole text gives, without rescanning every text per query.
-  let VOCAB_WORDS = [];
-  let VOCAB_START = [];
-  let VOCAB_TEXT = '';
-  let VOCAB_POSTINGS = [];
-  // Counts of a token over every text depend only on the token and the index: keep the last
+  // Two such indexes are built: TEXT_VOCAB over norm_text and TITLE_VOCAB over norm_title.
+  // The title index replaces `normTitle.includes(token)` for every document and token of a
+  // query (count > 0 exactly when the token is a substring of the title), which was most of
+  // the query time once the library passed a few thousand index entries.
+  // Counts of a token depend only on the token and the index: each index keeps the last
   // COUNT_CACHE_MAX of them so a token met again (typing, repeated words across queries) is
   // not rescanned. Cached arrays are only read by searchIndex, never written.
   const COUNT_CACHE_MAX = 256;
-  let COUNT_CACHE = new Map();
+  let TEXT_VOCAB = null;
+  let TITLE_VOCAB = null;
 
-  function buildWordIndex() {
-    COUNT_CACHE = new Map();
+  function buildWordIndex(field) {
     const wordId = new Map();
-    VOCAB_WORDS = [];
-    VOCAB_POSTINGS = [];
+    const words = [];
+    const postings = [];
     for (let d = 0; d < INDEX_DOCS.length; d++) {
       const freq = new Map();
       const wordRe = /\S+/g;
       let m;
-      while ((m = wordRe.exec(INDEX_DOCS[d].norm_text)) !== null) {
+      while ((m = wordRe.exec(INDEX_DOCS[d][field])) !== null) {
         freq.set(m[0], (freq.get(m[0]) || 0) + 1);
       }
       for (const [w, f] of freq) {
         let id = wordId.get(w);
         if (id === undefined) {
-          id = VOCAB_WORDS.length;
+          id = words.length;
           wordId.set(w, id);
-          VOCAB_WORDS.push(w);
-          VOCAB_POSTINGS.push([]);
+          words.push(w);
+          postings.push([]);
         }
-        VOCAB_POSTINGS[id].push(d, f);
+        postings[id].push(d, f);
       }
     }
-    VOCAB_START = new Array(VOCAB_WORDS.length);
+    const start = new Array(words.length);
     let offset = 0;
-    for (let id = 0; id < VOCAB_WORDS.length; id++) {
-      VOCAB_START[id] = offset;
-      offset += VOCAB_WORDS[id].length + 1;
+    for (let id = 0; id < words.length; id++) {
+      start[id] = offset;
+      offset += words[id].length + 1;
     }
-    VOCAB_TEXT = VOCAB_WORDS.join('\n');
+    return { words: words, start: start, text: words.join('\n'), postings: postings, cache: new Map() };
   }
 
-  // Id of the word that contains offset `pos` of VOCAB_TEXT (binary search on VOCAB_START).
-  function wordAt(pos) {
+  // Id of the word of `vocab` that contains offset `pos` of vocab.text (binary search).
+  function wordAt(vocab, pos) {
+    const start = vocab.start;
     let lo = 0;
-    let hi = VOCAB_START.length - 1;
+    let hi = start.length - 1;
     while (lo < hi) {
       const mid = (lo + hi + 1) >> 1;
-      if (VOCAB_START[mid] <= pos) lo = mid; else hi = mid - 1;
+      if (start[mid] <= pos) lo = mid; else hi = mid - 1;
     }
     return lo;
   }
 
-  // Number of non-overlapping occurrences of `tok` (no whitespace) in each document text,
+  // Number of non-overlapping occurrences of `tok` (no whitespace) in each document field,
   // as the left-to-right scan `text.indexOf(tok, previous + tok.length)` would count them.
-  function countInTexts(tok) {
-    const cached = COUNT_CACHE.get(tok);
+  function countIn(vocab, tok) {
+    const cached = vocab.cache.get(tok);
     if (cached !== undefined) return cached;
-    const counts = scanCounts(tok);
-    if (COUNT_CACHE.size >= COUNT_CACHE_MAX) COUNT_CACHE.delete(COUNT_CACHE.keys().next().value);
-    COUNT_CACHE.set(tok, counts);
+    const counts = scanCounts(vocab, tok);
+    if (vocab.cache.size >= COUNT_CACHE_MAX) vocab.cache.delete(vocab.cache.keys().next().value);
+    vocab.cache.set(tok, counts);
     return counts;
   }
 
-  function scanCounts(tok) {
+  function countInTexts(tok) { return countIn(TEXT_VOCAB, tok); }
+  function countInTitles(tok) { return countIn(TITLE_VOCAB, tok); }
+
+  function scanCounts(vocab, tok) {
     const counts = new Int32Array(INDEX_DOCS.length);
-    let pos = VOCAB_TEXT.indexOf(tok);
+    let pos = vocab.text.indexOf(tok);
     while (pos !== -1) {
-      const id = wordAt(pos);
-      const word = VOCAB_WORDS[id];
+      const id = wordAt(vocab, pos);
+      const word = vocab.words[id];
       let inWord = 0;
       let p = word.indexOf(tok);
       while (p !== -1) {
         inWord++;
         p = word.indexOf(tok, p + tok.length);
       }
-      const postings = VOCAB_POSTINGS[id];
+      const postings = vocab.postings[id];
       for (let k = 0; k < postings.length; k += 2) {
         counts[postings[k]] += inWord * postings[k + 1];
       }
-      pos = VOCAB_TEXT.indexOf(tok, VOCAB_START[id] + word.length + 1);
+      pos = vocab.text.indexOf(tok, vocab.start[id] + word.length + 1);
     }
     return counts;
   }
@@ -201,7 +205,8 @@
     DIEM_CONG = {};
     const bang = (window.__SEARCH_INDEX__ && window.__SEARCH_INDEX__.van_ban) || [];
     bang.forEach(v => { if (v && v.doc_id && v.diem_cong > 0) DIEM_CONG[v.doc_id] = v.diem_cong; });
-    buildWordIndex();
+    TEXT_VOCAB = buildWordIndex('norm_text');
+    TITLE_VOCAB = buildWordIndex('norm_title');
     LOC_RANK = new Map();
     const theoViTri = INDEX_DOCS.slice().sort((a, b) => a.location.localeCompare(b.location));
     for (let k = 0, hang = 0; k < theoViTri.length; k++) {
@@ -249,6 +254,7 @@
 
     // Occurrence count of each distinct token in every document text (word index lookup).
     const textCounts = uniqTokens.map(countInTexts);
+    const titleCounts = uniqTokens.map(countInTitles);
     const scored = [];
     const canPhrase = [];  // canPhrase[k]: scored[k] may still get the Tier 4 phrase bonus
     for (let i = 0; i < INDEX_DOCS.length; i++) {
@@ -282,7 +288,7 @@
       // Tier 3: Title token coverage (+1,500)
       let titleMatches = 0;
       for (let j = 0; j < nUniq; j++) {
-        if (normTitle.includes(uniqTokens[j])) titleMatches += tokenWeight[j];
+        if (titleCounts[j][i] > 0) titleMatches += tokenWeight[j];
       }
       // A keyword query only returns documents whose title or text contains every token
       // (checked before the phrase tiers: a dropped document needs no phrase scan).
