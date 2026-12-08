@@ -453,3 +453,124 @@ def du_dich_ngay(cau, ngay):
 
 def o_tim_du(cau, ngay):
     return {q["ma"]: {"cac_ma": list(q["dich"]), "chinh": []} for q in cau}
+
+
+# ------------------------------------------------------------------ bộ bảy (đợt B8-N2, 08/12/2026)
+# 58 câu viết mù qua lô API, khóa ở baa8674 trước lần đo đầu; đã dùng đo chốt C2 nên chỉ là bộ chống tụt (kiểm toán 18).
+# Sàn = số đo thật lần đầu qua node trên 7361e60: tim_dieu 59/73, ngữ cảnh AI 48/73, ô Tìm Điều 59/73.
+
+def test_that_bo_bay_khop_khoa_ngay_rieng_du_dich(kho_that):
+    b = dd.doc_bo_sau(ROOT, dd.BO_BAY)
+    assert len(b["cau"]) == 58 and sum(len(q["dich"]) for q in b["cau"]) == 73
+    assert b["nguoi_duyet"] == "Claude (theo ủy quyền anh Dũng 06/12/2026)" and b["ngay_duyet"] == "2026-12-08"
+    assert b["ngay"].isoformat() == "2026-12-07" and len(dd.nhom_theo_ngay(b["cau"], b["ngay"])) >= 3
+    co = {dd.ma_gach(m) for m in kho_that.don_vi}
+    assert [d for q in b["cau"] for d in q["dich"] if d not in co] == []
+    assert len({d.split("-D")[0] for q in b["cau"] for d in q["dich"]}) >= 20
+
+
+def test_that_bo_bay_ba_duong_dat_san_va_kiem_do_that_co_bo_bay(kho_that):
+    bay = dd.kiem_bo_bay(ROOT, kho_tim=kho_that)
+    assert bay["dat"] is True and bay["loi"] == [], bay["loi"]
+    assert bay["tim_dieu"]["tong"] == 73 and bay["tim_dieu"]["lot"] >= 59 and bay["o_tim_dieu"]["lot"] >= 59
+    assert bay["tro_ly"]["lot"] >= 48
+    bc = dd.kiem(ROOT)
+    assert bc["dat"] is True and bc["bo_bay"]["dat"] is True and "bay" not in bc["bo"]
+
+
+def test_san_bo_bay_la_so_do_lan_dau_va_khop_quy_tac():
+    assert dd.NGUONG_BO_BAY == {"tim_dieu": ("so", 59), "tro_ly": ("so", 48), "o_tim_dieu": ("so", 59)}
+    assert "bay" not in dd.NGUONG["tim_dieu"] and "bay" not in dd.NGUONG_O_TIM_DIEU
+    s = (ROOT / "QUY-TAC.md").read_text(encoding="utf-8")
+    dong = next(d for d in s.splitlines() if d.startswith("| B8 |"))
+    assert "bộ bảy ≥ 59/73" in dong and "bộ bảy ≥ 48/73" in dong
+
+
+def _du_bay(cau, ngay):
+    return {q["ma"]: list(q["dich"]) if ngay.isoformat() == q["ngay"] else [] for q in cau}
+
+
+def _o_bay(cau, ngay):
+    return {m: {"cac_ma": v, "chinh": v} for m, v in _du_bay(cau, ngay).items()}
+
+
+class KhoGhiNgayBay(KhoGhiNgay):
+    def tim(self, cau, ngay, hom_nay=None):
+        q = self.theo_cau[cau]
+        self.goi.append((q["ma"], ngay.isoformat()))
+        return {"ket_qua": list(q["dich"]) if ngay.isoformat() == q["ngay"] else []}
+
+
+def test_dot_bien_bo_bay_mat_mot_dieu_dich_tung_duong_la_khong_dat():
+    b = dd.doc_bo_sau(ROOT, dd.BO_BAY)
+    du = dd.kiem_bo_bay(ROOT, kho_tim=KhoGhiNgayBay(b["cau"]), tro_ly=_du_bay, o_tim=_o_bay)
+    assert du["dat"] is True, du["loi"]
+
+    def mat(f, n):
+        con = {"n": n}
+
+        def g(cau, ngay):
+            ra = f(cau, ngay)
+            for q in sorted(cau, key=lambda q: q["ma"]):
+                v = ra.get(q["ma"])
+                ds = v["cac_ma"] if isinstance(v, dict) else v
+                while ds and con["n"] > 0:
+                    ds.pop(0)
+                    con["n"] -= 1
+            return ra
+        return g
+
+    class KhoMat(KhoGhiNgayBay):
+        """tim_dieu giả bỏ n Điều đích đầu (theo mã câu) — tụt ngay dưới sàn."""
+
+        def __init__(self, cau, n):
+            super().__init__(cau)
+            self.bo = {q["ma"] for q in sorted(cau, key=lambda q: q["ma"])[:n]}
+
+        def tim(self, cau, ngay, hom_nay=None):
+            kq = super().tim(cau, ngay, hom_nay)
+            return {"ket_qua": [] if self.theo_cau[cau]["ma"] in self.bo else kq["ket_qua"]}
+
+    n_tim, n_ai, n_o = (73 - int(dd.NGUONG_BO_BAY[d][1]) + 1 for d in dd.DUONG_BO_BAY)
+    for duong, kw in (("tro_ly", {"kho_tim": KhoGhiNgayBay(b["cau"]), "tro_ly": mat(_du_bay, n_ai), "o_tim": _o_bay}),
+                      ("o_tim_dieu", {"kho_tim": KhoGhiNgayBay(b["cau"]), "tro_ly": _du_bay,
+                                      "o_tim": mat(_o_bay, n_o)}),
+                      ("tim_dieu", {"kho_tim": KhoMat(b["cau"], n_tim), "tro_ly": _du_bay, "o_tim": _o_bay})):
+        r = dd.kiem_bo_bay(ROOT, **kw)
+        assert r["dat"] is False and r[duong]["lot"] < int(dd.NGUONG_BO_BAY[duong][1]), duong
+        assert any(f"bộ bay, {duong}" in x for x in r["loi"]), duong
+        assert all(r[d]["dat"] for d in dd.DUONG_BO_BAY if d != duong), duong
+
+
+def test_dot_bien_bo_bay_do_sai_ngay_hoi_la_khong_dat(monkeypatch):
+    b = dd.doc_bo_sau(ROOT, dd.BO_BAY)
+    kho = KhoGhiNgayBay(b["cau"])
+    assert dd.kiem_bo_bay(ROOT, kho_tim=kho, tro_ly=_du_bay, o_tim=_o_bay,
+                          nguong={d: ("so", 73) for d in dd.DUONG_BO_BAY})["dat"] is True
+    assert sorted(kho.goi) == sorted((q["ma"], q["ngay"]) for q in b["cau"])
+    monkeypatch.setattr(dd, "nhom_theo_ngay", lambda cau, ngay_bo: {ngay_bo: list(cau)})
+    # công cụ giả chỉ trả Điều đích khi gọi đúng ngày của câu: sàn đủ 73/73 đạt khi đo theo ngày từng câu, trượt cả ba
+    # đường khi gom cả bộ về ngày chung (3 câu hỏi ở ngày khác mất Điều đích)
+    du = {d: ("so", 73) for d in dd.DUONG_BO_BAY}
+    sai = dd.kiem_bo_bay(ROOT, kho_tim=KhoGhiNgayBay(b["cau"]), tro_ly=_du_bay, o_tim=_o_bay, nguong=du)
+    assert sai["dat"] is False and all(any(f"bộ bay, {d}" in x for x in sai["loi"]) for d in dd.DUONG_BO_BAY)
+
+
+def test_dot_bien_bo_bay_sua_tep_sau_khi_khoa_hoac_bo_khoi_khoa_la_khong_dat(tmp_path):
+    goc = goc_tam(tmp_path)
+    for tep in ("bo-bay.json", "dap-an-bo-bay.md"):
+        p = goc / dd.THU_MUC_CAU / tep
+        goc_byte = p.read_bytes()
+        p.write_bytes(goc_byte + b" ")
+        r = dd.kiem_bo_bay(goc, kho_tim=KhoRong(), tro_ly=du_dich_ngay, o_tim=o_tim_du)
+        bc = dd.kiem(goc, kho_tim=KhoRong(), tro_ly=du_dich)
+        assert bc["dat"] is False and any(f"lệch mã băm {tep}" in x for x in bc["loi"]), tep
+        if tep == "bo-bay.json":
+            assert r["dat"] is False and r["khoa_khop"] is False and "lệch mã băm bo-bay.json" in r["loi"][0]
+        p.write_bytes(goc_byte)
+    tk = goc / dd.THU_MUC_CAU / dd.TEP_KHOA
+    k = json.loads(tk.read_text(encoding="utf-8"))
+    del k["bo"]["bay"]
+    tk.write_text(json.dumps(k, ensure_ascii=False), encoding="utf-8")
+    r = dd.kiem_bo_bay(goc, kho_tim=KhoRong(), tro_ly=du_dich_ngay, o_tim=o_tim_du)
+    assert r["dat"] is False and "khóa thiếu bộ bay" in r["loi"][0]

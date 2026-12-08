@@ -208,7 +208,7 @@ def kiem(goc: Path = ROOT, kho_vbpl: Path | None = None, *, kho_tim: Any = None,
          nguong: dict[str, dict[str, tuple[str, float]]] | None = None) -> dict[str, Any]:
     """Đo cả hai đường trên cả hai bộ. `kho_tim`, `tro_ly`, `nguong` để kiểm thử thay thế; mặc định đo thật.
     Đo thật (không thay công cụ nào) thì đo thêm bộ sáu (kiem_bo_sau, ba đường, ngày hỏi riêng từng câu) vào
-    bc["bo_sau"]: bộ sáu không đạt → kiem không đạt. Kiểm thử thay công cụ giả chỉ đo năm bộ có bảng NGUONG."""
+    bc["bo_sau"] và bộ bảy (kiem_bo_bay, cùng cách) vào bc["bo_bay"]: một trong hai không đạt → kiem không đạt. Kiểm thử thay công cụ giả chỉ đo năm bộ có bảng NGUONG."""
     do_that = kho_tim is None and tro_ly is None and nguong is None
     nguong = NGUONG if nguong is None else nguong
     bc: dict[str, Any] = {"thu_muc": THU_MUC_CAU, "khoa_khop": False, "loi": [], "bo": {}, "dat": False}
@@ -230,10 +230,13 @@ def kiem(goc: Path = ROOT, kho_vbpl: Path | None = None, *, kho_tim: Any = None,
         if do_that:
             bc["bo_sau"] = kiem_bo_sau(goc, kho_tim=kho_tim)
             bc["loi"] += bc["bo_sau"]["loi"]
+            bc["bo_bay"] = kiem_bo_bay(goc, kho_tim=kho_tim)
+            bc["loi"] += bc["bo_bay"]["loi"]
     except LoiDo as exc:
         bc["loi"].append(str(exc))
     bc["dat"] = (bc["khoa_khop"] and not bc["loi"] and len(bc["bo"]) == len(nguong["tim_dieu"])
-                 and (not do_that or bool(bc.get("bo_sau", {}).get("dat"))))
+                 and (not do_that or (bool(bc.get("bo_sau", {}).get("dat"))
+                                      and bool(bc.get("bo_bay", {}).get("dat")))))
     return bc
 
 
@@ -255,18 +258,27 @@ BO_SAU = "sau"
 # ngữ cảnh AI 17 → 16/22; tim_dieu, ô Tìm Điều giữ 19/22.
 NGUONG_BO_SAU: dict[str, tuple[str, float]] = {"tim_dieu": ("so", 19), "tro_ly": ("so", 16), "o_tim_dieu": ("so", 19)}
 DUONG_BO_SAU = ("tim_dieu", "tro_ly", "o_tim_dieu")
+# Bộ bảy (đợt B8-N2, 08/12/2026; kiểm toán 17–18 ở kiem-toan-ai/ket-qua/): 58 câu viết mù qua lô API (lo/cau-b8-lon),
+# rà độc lập, khóa và lưu Git (baa8674) trước lần đo đầu; đã dùng để đo chốt ứng viên C2 (không đạt) nên KHÔNG còn mù —
+# chỉ là bộ chống tụt. Đo như bộ sáu (ba đường, ngày hỏi riêng từng câu), kết quả ở bc["bo_bay"]. Sàn là số đo thật lần
+# đầu qua node trên 7361e60: tim_dieu 59/73, ngữ cảnh AI 48/73, ô Tìm Điều 59/73. Hạ sàn phải lập ngoại lệ QUY-TAC mục 4.
+BO_BAY = "bay"
+NGUONG_BO_BAY: dict[str, tuple[str, float]] = {"tim_dieu": ("so", 59), "tro_ly": ("so", 48), "o_tim_dieu": ("so", 59)}
+DUONG_BO_BAY = DUONG_BO_SAU
+NGUONG_BO_RIENG = {BO_SAU: NGUONG_BO_SAU, BO_BAY: NGUONG_BO_BAY}
 
 
-def doc_bo_sau(goc: Path = ROOT) -> dict[str, Any]:
-    """Đọc bộ sáu và khóa; tệp lệch mã băm, thiếu người duyệt hoặc sai số câu → LoiDo."""
+def doc_bo_sau(goc: Path = ROOT, ten: str = BO_SAU) -> dict[str, Any]:
+    """Đọc bộ sáu (hoặc bộ `ten` có ngày hỏi riêng, như bộ bảy) và khóa; tệp lệch mã băm, thiếu người duyệt hoặc sai
+    số câu → LoiDo."""
     tep_khoa = goc / THU_MUC_CAU / TEP_KHOA
     if not tep_khoa.is_file():
         raise LoiDo(f"không có {THU_MUC_CAU}/{TEP_KHOA}")
     khoa = json.loads(tep_khoa.read_text(encoding="utf-8"))
-    k = (khoa.get("bo") or {}).get(BO_SAU)
+    k = (khoa.get("bo") or {}).get(ten)
     bam = khoa.get("sha256") or {}
     if not k or not k.get("nguoi_duyet") or k.get("tep") not in bam:
-        raise LoiDo(f"khóa thiếu bộ {BO_SAU}, mã băm của bộ hoặc người duyệt")
+        raise LoiDo(f"khóa thiếu bộ {ten}, mã băm của bộ hoặc người duyệt")
     p = goc / THU_MUC_CAU / k["tep"]
     if not p.is_file():
         raise LoiDo(f"thiếu {k['tep']}")
@@ -274,7 +286,7 @@ def doc_bo_sau(goc: Path = ROOT) -> dict[str, Any]:
         raise LoiDo(f"bộ câu hỏi kiểm lệch khóa: lệch mã băm {k['tep']}")
     cau = json.loads(p.read_text(encoding="utf-8"))
     if len(cau) != k.get("so_cau"):
-        raise LoiDo(f"bộ {BO_SAU}: {len(cau)} câu, khóa ghi {k.get('so_cau')}")
+        raise LoiDo(f"bộ {ten}: {len(cau)} câu, khóa ghi {k.get('so_cau')}")
     return {"cau": cau, "ngay": date.fromisoformat(k["ngay_hoi_gia_dinh"]), "tep": k["tep"],
             "nguoi_duyet": k["nguoi_duyet"], "ngay_duyet": k.get("ngay_duyet")}
 
@@ -287,15 +299,21 @@ def nhom_theo_ngay(cau: list[dict[str, Any]], ngay_bo: date) -> dict[date, list[
     return ra
 
 
+def kiem_bo_bay(goc: Path = ROOT, kho_vbpl: Path | None = None, **kw: Any) -> dict[str, Any]:
+    """B8, bộ bảy (chống tụt, ngày hỏi riêng từng câu): như kiem_bo_sau với ten=BO_BAY."""
+    return kiem_bo_sau(goc, kho_vbpl, ten=BO_BAY, **kw)
+
+
 def kiem_bo_sau(goc: Path = ROOT, kho_vbpl: Path | None = None, *, kho_tim: Any = None,
                 tro_ly: Callable[[list[dict[str, Any]], date], dict[str, list[str]]] | None = None,
                 o_tim: Callable[[list[dict[str, Any]], date], dict[str, dict[str, list[str]]]] | None = None,
-                nguong: dict[str, tuple[str, float]] | None = None) -> dict[str, Any]:
-    """B8, bộ sáu: ba đường đo tại ngày hỏi của từng câu. `kho_tim`, `tro_ly`, `o_tim`, `nguong` để kiểm thử thay."""
-    nguong = NGUONG_BO_SAU if nguong is None else nguong
-    bc: dict[str, Any] = {"bo": BO_SAU, "khoa_khop": False, "loi": [], "dat": False}
+                nguong: dict[str, tuple[str, float]] | None = None, ten: str = BO_SAU) -> dict[str, Any]:
+    """B8, bộ sáu (hoặc bộ `ten`, như bộ bảy): ba đường đo tại ngày hỏi của từng câu. `kho_tim`, `tro_ly`, `o_tim`,
+    `nguong` để kiểm thử thay; sàn mặc định theo NGUONG_BO_RIENG[ten]."""
+    nguong = NGUONG_BO_RIENG[ten] if nguong is None else nguong
+    bc: dict[str, Any] = {"bo": ten, "khoa_khop": False, "loi": [], "dat": False}
     try:
-        b = doc_bo_sau(goc)
+        b = doc_bo_sau(goc, ten)
         bc["khoa_khop"] = True
         if kho_tim is None:
             kho_tim = tim_dieu.nap(goc, kho_vbpl)
@@ -314,7 +332,7 @@ def kiem_bo_sau(goc: Path = ROOT, kho_vbpl: Path | None = None, *, kho_tim: Any 
         for d in DUONG_BO_SAU:
             bc[d] = cham(b["cau"], co[d], nguong[d])
             if not bc[d]["dat"]:
-                bc["loi"].append(f"bộ {BO_SAU}, {d}: {bc[d]['lot']}/{bc[d]['tong']} Điều đích lọt, "
+                bc["loi"].append(f"bộ {ten}, {d}: {bc[d]['lot']}/{bc[d]['tong']} Điều đích lọt, "
                                  f"ngưỡng {bc[d]['nguong']}")
     except LoiDo as exc:
         bc["loi"].append(str(exc))
@@ -412,9 +430,11 @@ def main() -> int:
     bc = kiem(kho_vbpl=kho_vbpl)
     web = kiem_o_tim_dieu()
     sau = bc.get("bo_sau") or {"dat": False, "loi": ["bộ sáu chưa đo"]}
-    dat = bc["dat"] and web["dat"] and sau["dat"]
+    bay = bc.get("bo_bay") or {"dat": False, "loi": ["bộ bảy chưa đo"]}
+    dat = bc["dat"] and web["dat"] and sau["dat"] and bay["dat"]
     if a.json:
-        print(json.dumps({**bc, "o_tim_dieu": web, "bo_sau": sau, "dat": dat}, ensure_ascii=False, indent=2))
+        print(json.dumps({**bc, "o_tim_dieu": web, "bo_sau": sau, "bo_bay": bay, "dat": dat}, ensure_ascii=False,
+                         indent=2))
     else:
         print(in_chu(bc))
         print(f"Ô Tìm Điều — {'ĐẠT' if web['dat'] else 'KHÔNG ĐẠT'}")
@@ -423,14 +443,15 @@ def main() -> int:
             print(f"  bộ {ten}: {k['lot']}/{k['tong']} Điều đích (danh sách chính {k['lot_danh_sach_chinh']}) · "
                   f"ngưỡng {k['nguong']} · {'đạt' if k['dat'] else 'KHÔNG ĐẠT'}")
         print("\n".join(f"Lỗi: {x}" for x in web["loi"]))
-        print(f"Bộ sáu (ngày hỏi riêng từng câu) — {'ĐẠT' if sau['dat'] else 'KHÔNG ĐẠT'}")
-        for d in DUONG_BO_SAU:
-            if d in sau:
-                k = sau[d]
-                print(f"  {d:10} {k['lot']}/{k['tong']} Điều đích · ngưỡng {k['nguong']} · "
-                      f"{'đạt' if k['dat'] else 'KHÔNG ĐẠT'}" + "".join(f"\n            thiếu {m}: {', '.join(x)}"
-                                                                    for m, x in sorted(k["thieu"].items())))
-        print("\n".join(f"Lỗi: {x}" for x in sau["loi"]))
+        for nhan, r in (("Bộ sáu", sau), ("Bộ bảy", bay)):
+            print(f"{nhan} (ngày hỏi riêng từng câu) — {'ĐẠT' if r['dat'] else 'KHÔNG ĐẠT'}")
+            for d in DUONG_BO_SAU:
+                if d in r:
+                    k = r[d]
+                    print(f"  {d:10} {k['lot']}/{k['tong']} Điều đích · ngưỡng {k['nguong']} · "
+                          f"{'đạt' if k['dat'] else 'KHÔNG ĐẠT'}" + "".join(f"\n            thiếu {m}: {', '.join(x)}"
+                                                                        for m, x in sorted(k["thieu"].items())))
+            print("\n".join(f"Lỗi: {x}" for x in r["loi"]))
     return 0 if dat else 1
 
 

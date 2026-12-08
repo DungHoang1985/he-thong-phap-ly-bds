@@ -64,6 +64,15 @@
    "ngay_duyet": "2026-11-25",
    "ngay_hoi_gia_dinh": "2026-11-24",
    "ghi_chu": "Viết mù 25/11/2026 cho N1 (d) (ke-hoach-nap-kho-ngu-lieu.md mục 6, anh Dũng chọn 24/11/2026): phủ 9 văn bản nạp đợt N1. Tác tử mới chỉ đọc đặc tả _ra-soat/bo-6/dac-ta-cau-hoi.md, danh sách tiêu đề Điều và nguyên văn bằng tra_cuu.py --chu; không xem mã công cụ tìm, kiểm thử, kết quả, các bộ câu trước. Ngày hỏi từng câu ở trường «ngay» (hỗn hợp; mặc định 2026-11-24). Khóa băm và lưu Git trước lần chạy đầu của tim_dieu.py, ô Tìm Điều và ngữ cảnh AI trên các câu này."
+  },
+  "bay": {
+   "tep": "bo-bay.json",
+   "dap_an": "dap-an-bo-bay.md",
+   "so_cau": 58,
+   "nguoi_duyet": "Claude (theo ủy quyền anh Dũng 06/12/2026)",
+   "ngay_duyet": "2026-12-08",
+   "ngay_hoi_gia_dinh": "2026-12-07",
+   "ghi_chu": "Viết mù 07/12/2026 qua lô API (lo/cau-b8-lon, claude-opus-5-5, 67 việc, 60 đạt máy kiểm; rà độc lập bỏ v049, v033): người viết chỉ đọc danh sách tiêu đề Điều và nguyên văn, không xem mã công cụ tìm, kiểm thử, các bộ câu trước. Khóa băm và lưu Git (baa8674) trước lần đo đầu. Đã dùng để đo chốt ứng viên C2 của đợt B8-N2 (không đạt; kiểm toán 17–18 ở kiem-toan-ai/ket-qua/2026-12-07_1729_17-b8-dung-hay-tiep và 2026-12-08_0817_18-b8-dong-dot) nên không còn mù: chỉ là bộ chống tụt. 73 lượt Điều đích (71 mã), 25 văn bản; 7 Điều sửa đổi trùng bộ cũ/dev. Ngày hỏi từng câu ở trường «ngay» (mặc định 2026-12-07)."
   }
  },
  "sha256": {
@@ -78,6 +87,8 @@
   "bo-nam.json": "928fac9c3e57dacea9de203b6abe8d5b498f7fee9b22d4418da52956225d07f7",
   "dap-an-bo-nam.md": "634c26a2eb8c1c4887c1220d539afdc6ac6dc47ef589066075c7d7b6ae0cfaa9",
   "bo-sau.json": "a8da19cebda934a19c0c76f416a00ef92d8d24b27d790ed4365aeeffbcd882bf",
-  "dap-an-bo-sau.md": "09e827079f08f90c47268cb1786ebf415df555a14dbc262b076895877603445c"
+  "dap-an-bo-sau.md": "09e827079f08f90c47268cb1786ebf415df555a14dbc262b076895877603445c",
+  "bo-bay.json": "df41bdc8b9d7f4add227508d14ee7f05815420b9554e01da05dd5e2f5eade5be",
+  "dap-an-bo-bay.md": "ab1e35ebc6d282c785a2cf96d73937d5fbc7843224a2d25cd6e43821843613a9"
  }
 }
