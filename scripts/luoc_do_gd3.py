@@ -73,7 +73,9 @@ NHOM_PHAN_BIEN = ("Nguồn", "Phạm vi", "Điều kiện", "Ngoại lệ", "Cá
 MUC_DO_MANH_TAM = ("Mạnh", "Trung bình", "Yếu", "Chưa đánh giá")
 
 # Nguyên tắc 1: người quyết định chỉ người điền — tên máy không được điền vào ô này.
-TEN_MAY = ("ai", "claude", "gpt", "chatgpt", "gemini", "antigravity", "codex", "máy", "may", "bot", "llm")
+TEN_MAY = ("ai", "claude", "gpt", "chatgpt", "gemini", "antigravity", "codex", "máy", "may", "bot", "llm", "chatbot",
+           "copilot", "grok", "llama", "mistral", "deepseek", "qwen", "sonnet", "opus", "haiku", "fable", "gemma",
+           "openai", "anthropic", "model", "mô hình", "assistant", "trợ lý ảo", "agent", "tác tử")
 
 # Ba vùng dữ liệu (QD-HT-34 K7)
 VUNG = ("cong-khai", "gia-dinh", "that")

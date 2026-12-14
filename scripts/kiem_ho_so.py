@@ -390,9 +390,14 @@ NUT_LOI = ("CHƯA ĐỦ CƠ SỞ", "văn bản chưa hiệu lực", "văn bản 
            "điều khoản hết hiệu lực", "đã bãi bỏ")
 
 
+def _bo_dau(s: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn").replace("đ", "d")
+
+
 def la_ten_may(s: Any) -> bool:
-    t = _chuan(s)
-    return bool(t) and any(re.search(rf"(^|[^a-zà-ỹđ]){re.escape(x)}([^a-zà-ỹđ]|$)", t) for x in ld.TEN_MAY)
+    """Tên máy (AI, mô hình, trợ lý) — so khớp nguyên từ, không phân biệt hoa thường, có dấu hay không dấu."""
+    t = _bo_dau(_chuan(s))
+    return bool(t) and any(re.search(rf"(^|[^a-z0-9]){re.escape(_bo_dau(x))}([^a-z0-9]|$)", t) for x in ld.TEN_MAY)
 
 
 def ngay_kiem_can_cu(dk: dict[str, Any], ngay_lap: date | None) -> list[date]:
@@ -673,13 +678,15 @@ def kiem_tep(tep: Path, tra_nut=None, co_van_ban=None, goc: Path = ROOT) -> dict
 
 
 def _cac_ma_gd3(d: Any) -> list[str]:
-    """Mọi mã GĐ3 (toàn cục) khai ở khóa `ma` trong tệp — để bắt trùng mã giữa các tệp."""
+    """Mọi mã GĐ3 (toàn cục) KHAI ở khóa `ma` trong tệp — để bắt trùng mã giữa các tệp. Bỏ nhánh `dau_vet` (chỉ ghi
+    mã được dẫn, không khai mã)."""
     ra = []
     if isinstance(d, dict):
         if isinstance(d.get("ma"), str) and ids.la_ma_gd3(d["ma"]):
             ra.append(d["ma"])
-        for v in d.values():
-            ra += _cac_ma_gd3(v)
+        for k, v in d.items():
+            if k != "dau_vet":
+                ra += _cac_ma_gd3(v)
     elif isinstance(d, list):
         for v in d:
             ra += _cac_ma_gd3(v)

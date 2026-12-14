@@ -1,0 +1,57 @@
+# Phiếu MẪU GIẢ ĐỊNH (G3A, 14/12/2026) — kiểm khung máy kiem_phieu.py; không phải phân tích thật.
+ma: PT-20261214-005
+mau: 5
+vung: gia-dinh
+loai_tep: phieu
+ngay_hoi: '2026-12-14'
+ho_so: HS-GDM01
+nguoi_lap: Chuyên viên pháp lý A (giả định)
+nguoi_quyet_dinh: ''
+du_lieu_con_thieu:
+- 'R002: chưa đủ dữ liệu đánh giá khả năng — cần biết đã giao đất chưa'
+pham_vi: Rủi ro của thủ tục điều chỉnh dự án GDM01
+dong:
+- ma: R001
+  rui_ro: Sai số liệu diện tích trong hồ sơ
+  nguyen_nhan: Dữ liệu chưa đối soát
+  kha_nang: Cao
+  muc_anh_huong: Trung bình
+  uu_tien: Điều chỉnh
+  bien_phap_kiem_soat: Đối chiếu bản gốc
+  nguoi_xu_ly: Chuyên viên pháp lý A (giả định)
+  dieu_kien_dong: Diện tích thống nhất
+  trang_thai: Đang xử lý
+- ma: R002
+  rui_ro: Thủ tục bị trả lại do thiếu quyết định giao đất
+  nguyen_nhan: Chưa tìm thấy tài liệu
+  kha_nang: Chưa đánh giá
+  muc_anh_huong: Cao
+  uu_tien: Ưu tiên kiểm tra
+  bien_phap_kiem_soat: Tìm tài liệu
+  nguoi_xu_ly: Chuyên viên pháp lý A (giả định)
+  dieu_kien_dong: Có bản sao quyết định
+  trang_thai: Mở
+quyet_dinh:
+  tinh_trang_kha_thi: Cần chuyển cấp
+  hanh_dong_chinh: CHUYỂN CẤP
+  hanh_dong_kem_theo: []
+  muc_anh_huong: Cao
+  cap_kiem_chung: 3
+  kiem_chung_doc_lap: ''
+  nhom_1:
+    a_tham_quyen_cap_khac: false
+    b_anh_huong_nghiem_trong: false
+    c_tranh_luan_anh_huong_cao: false
+    d_vuot_chuyen_mon: false
+    tinh_huong_gap: false
+  nhom_2: true
+dau_vet:
+  ngay_hoi: '2026-12-14'
+  commit: 5d36b7349607cedebc536dc7d5e99b602303a188
+  cay_sach: false
+  so_tay: '1.3'
+  can_cu: []
+  ho_so:
+  - ma: HS-GDM01
+    sha256: f89fbd1793784ffd1a3e22cd6a581fcb679a0503f9214ab62995b57c51a56d27
+  ban_do: []

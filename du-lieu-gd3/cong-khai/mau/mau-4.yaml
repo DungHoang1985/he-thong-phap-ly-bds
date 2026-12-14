@@ -1,0 +1,50 @@
+# Khuôn Mẫu 4 (Sổ tay 8.4) — sinh từ scripts/luoc_do_gd3.py; tests/test_luoc_do_gd3.py giữ hai bên khớp.
+loai_tep: mau
+vung: cong-khai
+mau: 4
+dau_chung:
+- ma
+- mau
+- ngay_hoi
+- ho_so
+- nguoi_lap
+- nguoi_quyet_dinh
+- du_lieu_con_thieu
+- dau_vet
+- quyet_dinh
+dau:
+- muc_tieu
+dong:
+- ma
+- stt
+- cong_viec
+- can_cu
+- loai_can_cu
+- dieu_kien_dau_vao
+- dau_ra
+- phu_thuoc
+- chu_the
+- trang_thai_thuc_hien
+- tu_ho_so
+- rui_ro
+quyet_dinh:
+- tinh_trang_kha_thi
+- hanh_dong_chinh
+- hanh_dong_kem_theo
+- muc_anh_huong
+- cap_kiem_chung
+- kiem_chung_doc_lap
+- nhom_1
+- nhom_2
+thang:
+  loai_can_cu:
+  - Bắt buộc pháp lý
+  - Điều kiện thực tế
+  - Khuyến nghị quản trị
+  - Kinh nghiệm thực tiễn
+  trang_thai_thuc_hien:
+  - Chưa thực hiện
+  - Đang thực hiện
+  - Đã hoàn thành
+  - Tạm dừng
+  - Chưa xác định

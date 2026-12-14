@@ -37,11 +37,12 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hieu_luc_rieng
+import luoc_do_gd3
 import tra_cuu
 
 ROOT = Path(__file__).resolve().parent.parent
 THU_MUC_GD3 = ROOT / "du-lieu-gd3"
-SO_TAY_HIEN_HANH = "1.3"
+SO_TAY_HIEN_HANH = luoc_do_gd3.PHIEN_BAN_SO_TAY   # một nguồn: luoc_do_gd3
 KHOA_DAU_VET = "dau_vet"
 KHONG_CO_NUT = "KHONG_CO_NUT"
 KHONG_CO_TEP = "KHONG_CO_TEP"

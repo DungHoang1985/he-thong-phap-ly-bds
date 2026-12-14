@@ -1,0 +1,128 @@
+# Ma trận 12 nguyên tắc khóa của Sổ tay → vế máy của hệ thống (G3A, 14/12/2026; kế hoạch ke-hoach-G3A.md mục 3 K5, T6).
+# Bảng nguyên tắc: phương án 1.3 mục «Nguyên tắc thiết kế lấy từ Sổ tay AI». Mỗi dòng: vế máy chạy thật (mã kiểm,
+# kiểm thử có ca cố ý sai) và phần người. G3A khóa: cả 12 dòng phải trang_thai_ve_may: co.
+loai_tep: ma_tran
+vung: cong-khai
+nguyen_tac:
+  - so: 1
+    ten: AI hỗ trợ, người quyết định (Sổ tay 1.2)
+    kieu: Người
+    ve_may: người quyết định, người duyệt, người kiểm chứng không được là tên máy; phiếu đã quyết định phải ghi người quyết định
+    ma_kiem: [Q1, BD5, TH11]
+    kiem_thu:
+      - tests/test_kiem_phieu_gd3.py::test_dot_bien_nguoi_quyet_dinh_la_may
+      - tests/test_kiem_phieu_gd3.py::test_dot_bien_da_quyet_dinh_khong_ghi_nguoi
+      - tests/test_kiem_ho_so.py::test_ten_may
+    phan_nguoi: người có thẩm quyền tự điền ô người quyết định và chịu trách nhiệm quyết định
+    trang_thai_ve_may: co
+  - so: 2
+    ten: Thứ bậc nguồn (Sổ tay 3.3)
+    kieu: Máy
+    ve_may: loại tài liệu → bậc cố định; nguồn bậc 6–7 không làm căn cứ, không xác nhận dữ kiện
+    ma_kiem: [P4, HS2, HS3]
+    kiem_thu:
+      - tests/test_kiem_phieu_gd3.py::test_dot_bien_can_cu
+      - tests/test_kiem_ho_so.py::test_dot_bien_bac_ngoai_dai_cua_loai
+      - tests/test_kiem_ho_so.py::test_dot_bien_da_xac_nhan_nguon_chinh_bac_6
+    phan_nguoi: xếp loại tài liệu khi nhập hồ sơ
+    trang_thai_ve_may: co
+  - so: 3
+    ten: Thời điểm áp dụng (Sổ tay 3.4)
+    kieu: Máy và người
+    ve_may: căn cứ tra tại ngày hỏi; điều kiện bản đồ kiểm trong khoảng áp dụng và tại ngày lập
+    ma_kiem: [P3, BD2]
+    kiem_thu:
+      - tests/test_kiem_phieu_gd3.py::test_dot_bien_can_cu
+      - tests/test_kiem_ho_so.py::test_dot_bien_can_cu_bi_bai_bo_sau_ap_dung_tu_truoc_ngay_lap
+    phan_nguoi: chọn văn bản áp dụng khi quy định chuyển tiếp có nhiều cách hiểu
+    trang_thai_ve_may: co
+  - so: 4
+    ten: Truy nguyên (Sổ tay 1.4)
+    kieu: Máy
+    ve_may: mọi căn cứ là mã nút có thật, mã điều kiện bản đồ hoặc mã hồ sơ có thật; nút luật trong điều kiện cũng được kiểm
+    ma_kiem: [P2, BD2, TH8]
+    kiem_thu:
+      - tests/test_kiem_phieu_gd3.py::test_dot_bien_can_cu
+      - tests/test_kiem_phieu_gd3.py::test_nut_luat_trong_dieu_kien_ban_do_duoc_kiem
+      - tests/test_kiem_ho_so.py::test_dot_bien_can_cu_ma_nut_khong_co_that
+    phan_nguoi: đọc nguyên văn căn cứ trước khi dùng
+    trang_thai_ve_may: co
+  - so: 5
+    ten: Tách bạch (Sổ tay 1.5, 3.6)
+    kieu: Máy và người
+    ve_may: trạng thái xác nhận và tin cậy là hai trường; giá trị khẳng định chỉ dựa dữ kiện đã xác nhận
+    ma_kiem: [P5, HS4, HS5]
+    kiem_thu:
+      - tests/test_kiem_phieu_gd3.py::test_dot_bien_da_dap_ung_dua_du_kien_mau_thuan
+      - tests/test_kiem_ho_so.py::test_dot_bien_trang_thai_khang_dinh_tu_du_kien_chua_xac_nhan
+    phan_nguoi: phân định dữ kiện, giả định, suy luận khi viết phiếu
+    trang_thai_ve_may: co
+  - so: 6
+    ten: Không lấp khoảng trống (Sổ tay 1.7)
+    kieu: Máy
+    ve_may: giá trị chưa chốt phải nêu dữ liệu còn thiếu; thiếu dữ liệu phải ghi đã tìm ở đâu
+    ma_kiem: [P6, HS3]
+    kiem_thu:
+      - tests/test_kiem_phieu_gd3.py::test_dot_bien_khoang_trong_bang
+      - tests/test_kiem_ho_so.py::test_dot_bien_thieu_du_lieu_khong_ghi_ly_do
+    phan_nguoi: không suy đoán khi thiếu tài liệu
+    trang_thai_ve_may: co
+  - so: 7
+    ten: Kiểm chứng theo hậu quả (Sổ tay 7.6)
+    kieu: Người
+    ve_may: ảnh hưởng Cao/Nghiêm trọng, Nhóm 1, Nhóm 2 phải cấp 3; cấp 3 có ô kiểm chứng độc lập (người khác người lập, không là máy)
+    ma_kiem: [Q7, HS4]
+    kiem_thu:
+      - tests/test_kiem_phieu_gd3.py::test_dot_bien_kiem_chung
+      - tests/test_kiem_ho_so.py::test_dot_bien_nhan_dinh_ai_anh_huong_cao_khong_cap_3
+    phan_nguoi: người kiểm chứng độc lập thực hiện và điền ô
+    trang_thai_ve_may: co
+  - so: 8
+    ten: Chuyển cấp (Sổ tay 7.7)
+    kieu: Máy gắn cờ, người xử lý
+    ve_may: máy tự suy cờ Nhóm 1 (b, c, tình huống gấp) và Nhóm 2; Nhóm 1 chưa có ý kiến → CHUYỂN CẤP; Nhóm 2 → CHUYỂN CẤP hoặc không xin ý kiến đủ năm nội dung
+    ma_kiem: [Q8]
+    kiem_thu:
+      - tests/test_kiem_phieu_gd3.py::test_dot_bien_chuyen_cap
+      - tests/test_kiem_phieu_gd3.py::test_dot_bien_co_tranh_luan_anh_huong_cao_may_gan_co_c
+    phan_nguoi: gắn cờ a (thẩm quyền cấp khác), d (vượt chuyên môn); xin ý kiến
+    trang_thai_ve_may: co
+  - so: 9
+    ten: Điểm quyết định (Sổ tay 5.9)
+    kieu: Máy
+    ve_may: một hành động chính thận trọng nhất; kèm theo có người, hạn; không THỰC HIỆN khi còn khoảng trống
+    ma_kiem: [Q9]
+    kiem_thu:
+      - tests/test_kiem_phieu_gd3.py::test_dot_bien_diem_quyet_dinh
+    phan_nguoi: chọn hành động trong các hành động hợp lệ
+    trang_thai_ve_may: co
+  - so: 10
+    ten: Bảo mật (Sổ tay 4.2, C2)
+    kieu: Người
+    ve_may: dữ liệu vùng thật không được nằm trong mã nguồn hay kho; quét dữ liệu cá nhân (A5)
+    ma_kiem: [VG1, TH2, A5]
+    kiem_thu:
+      - tests/test_kiem_ho_so.py::test_dot_bien_vung_that_bi_tu_choi
+      - tests/test_kiem_tinh_huong.py::test_dot_bien_vung_that_o_tinh_huong
+    phan_nguoi: hồ sơ thật chỉ xử lý trong môi trường đã duyệt
+    trang_thai_ve_may: co
+  - so: 11
+    ten: Sửa nguyên nhân (Sổ tay 4.6, 8.6)
+    kieu: Người và máy
+    ve_may: phiếu sửa lỗi phải có nguyên nhân, biện pháp, ca kiểm thử hoặc quy tắc mới
+    ma_kiem: [Q11]
+    kiem_thu:
+      - tests/test_kiem_phieu_gd3.py::test_dot_bien_phieu_sua_loi_thieu_noi_dung
+    phan_nguoi: đánh giá đúng nguyên nhân gốc
+    trang_thai_ve_may: co
+  - so: 12
+    ten: Tiêu chí chấp nhận (Sổ tay 4.2, C5)
+    kieu: Máy và người
+    ve_may: kết luận dẫn dữ kiện, suy luận có thật; «Đủ cơ sở» không dựa dữ kiện chưa xác nhận, giả định, bản đồ nháp; phạm vi kết luận trong phạm vi dữ kiện
+    ma_kiem: [Q12, P2, P3, P6]
+    kiem_thu:
+      - tests/test_kiem_phieu_gd3.py::test_dot_bien_tieu_chi_c5
+      - tests/test_kiem_phieu_gd3.py::test_dot_bien_du_co_so_dua_ban_do_nhap
+      - tests/test_kiem_phieu_gd3.py::test_dot_bien_pham_vi_ket_luan_vuot_du_kien
+    phan_nguoi: đánh giá lập luận có hợp lý
+    trang_thai_ve_may: co

@@ -1,0 +1,42 @@
+# Khuôn Mẫu 2 (Sổ tay 8.4) — sinh từ scripts/luoc_do_gd3.py; tests/test_luoc_do_gd3.py giữ hai bên khớp.
+loai_tep: mau
+vung: cong-khai
+mau: 2
+dau_chung:
+- ma
+- mau
+- ngay_hoi
+- ho_so
+- nguoi_lap
+- nguoi_quyet_dinh
+- du_lieu_con_thieu
+- dau_vet
+- quyet_dinh
+dau:
+- muc_tieu
+dong:
+- ma
+- yeu_cau_phap_ly
+- dieu_kien
+- can_cu
+- bang_chung_can_co
+- hien_trang
+- tu_ho_so
+- ket_qua_doi_chieu
+- khoang_cach
+- hanh_dong
+quyet_dinh:
+- tinh_trang_kha_thi
+- hanh_dong_chinh
+- hanh_dong_kem_theo
+- muc_anh_huong
+- cap_kiem_chung
+- kiem_chung_doc_lap
+- nhom_1
+- nhom_2
+thang:
+  ket_qua_doi_chieu:
+  - Đã đáp ứng
+  - Chưa đáp ứng
+  - Chưa xác định
+  - Có mâu thuẫn

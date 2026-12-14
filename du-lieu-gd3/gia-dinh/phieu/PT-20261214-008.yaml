@@ -1,0 +1,65 @@
+# Phiếu MẪU GIẢ ĐỊNH (G3A, 14/12/2026) — kiểm khung máy kiem_phieu.py; không phải phân tích thật.
+ma: PT-20261214-008
+mau: 1
+vung: gia-dinh
+loai_tep: phieu
+ngay_hoi: '2026-12-14'
+ho_so: ''
+nguoi_lap: Chuyên viên pháp lý A (giả định)
+nguoi_quyet_dinh: ''
+du_lieu_con_thieu: []
+loai: sua_loi
+cau_hoi: Phiếu điều chỉnh dự án có được dẫn Luật Đầu tư 2020 cho sự kiện năm 2026 không?
+van_de: Phiếu mẫu cũ dẫn Luật Đầu tư 2020 cho sự kiện sau ngày luật mới có hiệu lực
+muc_tieu: Sửa căn cứ theo thời điểm áp dụng
+quy_dinh_lien_quan:
+- L143-2025-QH15::D33
+dieu_kien: []
+du_kien:
+- ma: DK001
+  noi_dung: Sự kiện điều chỉnh xảy ra năm 2026 (giả định)
+  nguon: Mô tả lỗi trong phiếu nháp (giả định)
+  trang_thai_xac_nhan: Đã xác nhận
+  muc_tin_cay: Trung bình
+gia_dinh: []
+suy_luan: []
+ket_luan:
+- ma: KL001
+  noi_dung: Dẫn Luật Đầu tư 143/2025/QH15 cho sự kiện năm 2026
+  can_cu:
+  - L143-2025-QH15::D33
+  muc_co_so: Đủ cơ sở
+  muc_tin_cay: Trung bình
+  tu_du_kien:
+  - DK001
+  tu_suy_luan: []
+diem_chua_xac_dinh: []
+rui_ro: []
+kien_nghi_kiem_tra: []
+nguyen_nhan: Không kiểm thời điểm áp dụng của căn cứ (Sổ tay 3.4)
+bien_phap_khac_phuc: Máy kiểm phiếu P3 từ chối căn cứ hết hiệu lực tại ngày hỏi
+ca_kiem_thu_hoac_quy_tac: tests/test_kiem_phieu.py — ca căn cứ hết hiệu lực bị P3 từ chối
+quyet_dinh:
+  tinh_trang_kha_thi: Có thể thực hiện
+  hanh_dong_chinh: THỰC HIỆN
+  hanh_dong_kem_theo: []
+  muc_anh_huong: Thấp
+  cap_kiem_chung: 1
+  kiem_chung_doc_lap: ''
+  nhom_1:
+    a_tham_quyen_cap_khac: false
+    b_anh_huong_nghiem_trong: false
+    c_tranh_luan_anh_huong_cao: false
+    d_vuot_chuyen_mon: false
+    tinh_huong_gap: false
+  nhom_2: false
+dau_vet:
+  ngay_hoi: '2026-12-14'
+  commit: 5d36b7349607cedebc536dc7d5e99b602303a188
+  cay_sach: false
+  so_tay: '1.3'
+  can_cu:
+  - nut: L143-2025-QH15::D33
+    sha256: 88f7fbcce949e7a7df09b1ecf633d1c9496a31044e6679675f91a1f16157f643
+  ho_so: []
+  ban_do: []
