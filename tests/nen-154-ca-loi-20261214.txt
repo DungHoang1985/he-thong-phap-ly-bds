@@ -1,0 +1,154 @@
+tests/test_anchor_stress.py::TestAnchorMismatchStress::test_injected_anchor_mismatch_article[L143-2025-QH15]
+tests/test_anchor_stress.py::TestAnchorMismatchStress::test_injected_anchor_mismatch_article[ND96-2026-CP]
+tests/test_anchor_stress.py::TestAnchorMismatchStress::test_injected_anchor_mismatch_article[TT55-2026-BTC]
+tests/test_anchor_stress.py::TestAnchorMismatchStress::test_injected_anchor_mismatch_clause[L143-2025-QH15]
+tests/test_anchor_stress.py::TestAnchorMismatchStress::test_injected_anchor_mismatch_clause[ND96-2026-CP]
+tests/test_anchor_stress.py::TestAnchorMismatchStress::test_injected_anchor_mismatch_point[L143-2025-QH15]
+tests/test_anchor_stress.py::TestAnchorMismatchStress::test_injected_anchor_mismatch_point[ND96-2026-CP]
+tests/test_anchor_stress.py::TestDuplicateAnchorStress::test_injected_duplicate_anchor_cross_type
+tests/test_anchor_stress.py::TestDuplicateAnchorStress::test_injected_duplicate_anchor_same_type[L143-2025-QH15]
+tests/test_anchor_stress.py::TestDuplicateAnchorStress::test_injected_duplicate_anchor_same_type[ND96-2026-CP]
+tests/test_anchor_stress.py::TestDuplicateAnchorStress::test_injected_duplicate_anchor_same_type[TT55-2026-BTC]
+tests/test_audit_k1.py::test_dong_lenh_dat_tren_du_lieu_that
+tests/test_audit_k1.py::test_dot_bien_ban_ghi_thua_va_cite_id_trung_bi_bat
+tests/test_audit_k1.py::test_dot_bien_dan_chieu_nguoc_mat_mot_dong_bi_bat
+tests/test_audit_k1.py::test_dot_bien_do_thi_mat_mot_canh_bi_bat
+tests/test_audit_k1.py::test_dot_bien_do_thi_them_canh_toi_nut_khong_co_bi_bat
+tests/test_audit_k1.py::test_dot_bien_hang_cho_lech_bi_bat
+tests/test_audit_k1.py::test_dot_bien_nut_dich_mo_coi_bi_bat
+tests/test_audit_k1.py::test_dot_bien_nut_nguon_mo_coi_bi_bat
+tests/test_audit_k1.py::test_dot_bien_quyet_dinh_nguoi_duyet_tro_nut_khong_co_thi_dong_lenh_thoat_1
+tests/test_audit_k1.py::test_dot_bien_roi_mot_doan_nhac_bi_bat_du_da_sua_tong
+tests/test_audit_k1.py::test_dot_bien_thieu_tep_bi_bat
+tests/test_audit_k1.py::test_dot_bien_tong_o_metadata_lech_bi_bat
+tests/test_audit_k1.py::test_dot_bien_trang_thai_la_bi_bat
+tests/test_audit_k1.py::test_dot_bien_validated_khong_dich_va_unresolved_co_dich_bi_bat
+tests/test_audit_k1.py::test_du_lieu_that_dat_va_co_so_lieu
+tests/test_bang_tinh_trang.py::test_b3_hai_muoi_sau_ca_qua_bang_tren_ban_chup
+tests/test_bang_tinh_trang.py::test_cho_ghi_tinh_trang_tai_ngay_xem_o_moi_trang_van_ban_va_trang_chu
+tests/test_bang_tinh_trang.py::test_dot_bien_bang_bo_mot_doan_bi_bat
+tests/test_bang_tinh_trang.py::test_dot_bien_bang_bot_hang_trong_pham_vi_bi_bat
+tests/test_bang_tinh_trang.py::test_dot_bien_bang_doi_tinh_trang_mot_doan_bi_bat
+tests/test_bang_tinh_trang.py::test_dot_bien_js_so_sanh_ngat_bi_bat
+tests/test_bang_tinh_trang.py::test_dot_bien_trang_thieu_dong_bao_bai_bo_bi_bat
+tests/test_bang_tinh_trang.py::test_js_tra_doan_nhu_python_moi_van_ban_moi_moc
+tests/test_bang_tinh_trang.py::test_moi_nut_nam_trong_nut_bi_bai_bo_co_dong_bao_tai_chinh_nut
+tests/test_bang_tinh_trang.py::test_ngang_hang_nut_co_doan_rieng_moi_moc
+tests/test_bang_tinh_trang.py::test_nut_khong_co_doan_rieng_khong_co_hang_trong_pham_vi_va_suy_dung_tu_van_ban
+tests/test_bang_tinh_trang.py::test_tep_da_ghi_khop_bang_tinh_lai
+tests/test_can_cu_ngay.py::test_can_cu_ghi_ngay_ban_cu_ngoai_danh_muc
+tests/test_can_cu_ngay.py::test_can_cu_ghi_ngay_chon_ban_dung_ngay
+tests/test_can_cu_ngay.py::test_dot_bien_bo_loc_ten_bi_bat
+tests/test_can_cu_ngay.py::test_loc_ten_chan_van_ban_anh_em_cung_ngay
+tests/test_can_cu_ngay.py::test_ten_trong_ten_luat_sua_doi_khong_lay_ngay_cua_luat_sua_doi
+tests/test_canh_bao_sua_doi.py::test_dieu_co_khoan_diem_bi_sua_co_dong_chi_dan
+tests/test_canh_bao_sua_doi.py::test_dong_canh_bao_ghi_hanh_dong_van_ban_sua_va_ngay_hieu_luc
+tests/test_canh_bao_sua_doi.py::test_dot_bien_bo_mot_hang_hoac_them_canh_bao_la_thi_lo
+tests/test_canh_bao_sua_doi.py::test_khong_con_khung_doan_theo_ten_van_ban
+tests/test_canh_bao_sua_doi.py::test_moi_hang_bang_sua_doi_co_canh_bao_va_moi_canh_bao_khop_mot_hang
+tests/test_canh_bao_sua_doi.py::test_moi_nut_bi_sua_co_dung_mot_khung_o_chinh_nut_do
+tests/test_canh_bao_sua_doi.py::test_trang_tinh_khong_ghi_ket_luan_phu_thuoc_ngay_mo_trang
+tests/test_canh_bao_sua_doi.py::test_vi_du_cua_bao_cao_khoan_1_dieu_252_luat_dat_dai
+tests/test_chay_cong_bat.py::test_cay_sach_va_khop_bundle_thi_dat_lai_va_thoat_0
+tests/test_chay_cong_bat.py::test_co_kho_git_thi_khong_can_bundle
+tests/test_chay_cong_bat.py::test_cong_nhanh_chay_duoc_khi_con_thay_doi_chua_luu
+tests/test_chay_cong_bat.py::test_da_luu_git_chua_tao_lai_bundle_van_chay_va_cay_giu_nguyen
+tests/test_chay_cong_bat.py::test_dot_bien_bundle_moi_hon_cay_thi_cay_van_giu_nguyen
+tests/test_chay_cong_bat.py::test_dot_bien_con_thay_doi_chua_luu_thi_dung_khong_dat_lai
+tests/test_chay_cong_bat.py::test_dot_bien_may_moi_khong_co_bundle_thi_bao_loi
+tests/test_chay_cong_bat.py::test_dot_bien_tep_cong_may_ban_thi_dung_ma_4_khong_chay_cong[0-0--True]
+tests/test_chay_cong_bat.py::test_dot_bien_tep_cong_may_ban_thi_dung_ma_4_khong_chay_cong[1-2-[LOI] Khong kiem duoc tai may-False]
+tests/test_chay_cong_bat.py::test_dot_bien_tep_cong_may_ban_thi_dung_ma_4_khong_chay_cong[4-4-[DUNG] May ban-False]
+tests/test_chay_cong_bat.py::test_dot_bien_tep_moi_chua_dua_vao_git_thi_dung
+tests/test_chay_cong_bat.py::test_tep_cong_bundle_chi_la_ban_sao_luu_sau_khi_phan_may_dat
+tests/test_chay_cong_bat.py::test_tep_cong_chi_tai_chromium_khi_may_chua_co
+tests/test_chay_cong_bat.py::test_tep_cong_doi_may_ranh_truoc_may_kiem_va_sau_buoc_git
+tests/test_chay_cong_bat.py::test_tep_cong_khong_ghi_cau_hinh_git_toan_may_va_tra_ma_thoat
+tests/test_chay_cong_bat.py::test_thu_muc_chua_co_kho_git_thi_lay_tu_bundle
+tests/test_citation_cases.py::TestCitationGraphBidirectionalIntegrity::test_graph_bidirectional_integrity_audit
+tests/test_citation_cases.py::TestCitationGraphBidirectionalIntegrity::test_graph_edges_valid_endpoints
+tests/test_citation_cases.py::TestCitationsStoreAndZeroOrphanAudit::test_zero_orphan_source_nodes
+tests/test_citation_cases.py::TestCitationsStoreAndZeroOrphanAudit::test_zero_orphan_target_nodes_for_validated
+tests/test_citation_cases.py::TestGate3ReportGeneration::test_gate3_report_file_emitted
+tests/test_citation_cases.py::TestGoldSetIntegrity::test_gold_set_positive_targets_exist_in_corpus
+tests/test_citation_cases.py::TestGoldSetIntegrity::test_gold_set_source_nodes_exist_in_corpus
+tests/test_citation_cases.py::TestGoldSetVerification::test_gold_set_ambiguous_citations_100_percent
+tests/test_citation_cases.py::TestGoldSetVerification::test_gold_set_positive_citations_100_percent
+tests/test_citation_cases.py::TestGoldSetVerification::test_gold_set_resolution_100_percent_pass
+tests/test_citation_cases.py::TestGoldSetVerification::test_gold_set_same_doc_default_citations_100_percent
+tests/test_citation_cases.py::TestGoldSetVerification::test_gold_set_unresolved_citations_100_percent
+tests/test_citation_cases.py::TestMutationSensitivity::test_mutation_cit_3_broken_backlink_symmetry
+tests/test_citation_cases.py::TestMutationSensitivity::test_mutation_cit_4_orphan_target_node
+tests/test_citation_cases.py::TestMutationSensitivity::test_mutation_cit_5_orphan_source_node
+tests/test_citation_cases.py::TestMutationSensitivity::test_mutation_cit_6_dropped_mention_in_coverage
+tests/test_citation_stress.py::TestAmbiguousMentions::test_ambiguous_phrase_in_context_of_valid_citation
+tests/test_citation_stress.py::TestFollowerBoundaryTraps::test_trap_dieu_nam
+tests/test_citation_stress.py::TestFollowerBoundaryTraps::test_trap_dieu_so
+tests/test_citation_stress.py::TestFollowerBoundaryTraps::test_trap_khoan_ngay
+tests/test_citation_stress.py::TestSameDocIsolation::test_relative_mention_compound_decomposition_integrity
+tests/test_citation_stress.py::TestSameDocIsolation::test_relative_mention_tai_khoan_1_dieu_nay
+tests/test_citation_stress.py::TestSupersededLawReferences::test_active_luat_dau_tu_2025
+tests/test_citation_stress.py::TestSupersededLawReferences::test_superseded_with_official_number_61_2020
+tests/test_dan_chieu_hieu_luc.py::TestBanDangCoHieuLuc::test_luat_143_dan_luat_xay_dung_moi_khi_da_co_hieu_luc
+tests/test_dan_chieu_hieu_luc.py::TestBanDangCoHieuLuc::test_luat_nha_o_dan_luat_dat_dai_dang_co_hieu_luc
+tests/test_dan_chieu_hieu_luc.py::TestBanDangCoHieuLuc::test_ten_ngan_tro_ban_cu_van_tim_ra_ban_moi
+tests/test_dan_chieu_hieu_luc.py::TestDanChieuTinh::test_dan_chieu_dong_khong_doi
+tests/test_dan_chieu_hieu_luc.py::TestDanChieuTinh::test_dieu_sua_doi_luat_dau_tu_tro_ban_bi_sua
+tests/test_dan_chieu_hieu_luc.py::TestDanChieuTinh::test_dieu_sua_doi_ten_ngan_tro_ban_cu_lan_xuoi
+tests/test_dan_chieu_hieu_luc.py::TestGiuCachCu::test_dan_dieu_khoan_khong_tro_so_dieu_ban_moi
+tests/test_dan_chieu_noi_bo.py::TestCapCoDauPhay::test_ca_that_mot_dich
+tests/test_dan_chieu_noi_bo.py::TestCapCoDauPhay::test_cap_tuong_doi_khong_mat_dich[theo \u0111i\u1ec3m a kho\u1ea3n n\xe0y, kho\u1ea3n 2 \u0110i\u1ec1u n\xe0y-L143-2025-QH15::D23::K1::P-b-dich2]
+tests/test_dan_chieu_noi_bo.py::TestCapCoDauPhay::test_cap_tuong_doi_khong_mat_dich[theo quy \u0111\u1ecbnh t\u1ea1i \u0111i\u1ec3m a kho\u1ea3n n\xe0y, kho\u1ea3n 2 \u0110i\u1ec1u 12 c\u1ee7a Lu\u1eadt n\xe0y-L143-2025-QH15::D23::K1::P-b-dich0]
+tests/test_dan_chieu_noi_bo.py::TestCapCoDauPhay::test_cap_tuong_doi_khong_mat_dich[theo quy \u0111\u1ecbnh t\u1ea1i \u0111i\u1ec3m a kho\u1ea3n n\xe0y, kho\u1ea3n 2-L143-2025-QH15::D23::K1::P-b-dich1]
+tests/test_dan_chieu_noi_bo.py::TestCapCoDauPhay::test_cap_tuong_doi_khong_mat_dich[theo quy \u0111\u1ecbnh t\u1ea1i \u0111i\u1ec3m a, kho\u1ea3n n\xe0y-L143-2025-QH15::D23::K1::P-b-dich3]
+tests/test_dan_chieu_noi_bo.py::TestCapCoDauPhay::test_cap_tuong_doi_khong_mat_dich[theo quy \u0111\u1ecbnh t\u1ea1i kho\u1ea3n 1, \u0110i\u1ec1u n\xe0y-L143-2025-QH15::D23::K2-dich4]
+tests/test_dan_chieu_noi_bo.py::TestChoTrongPhuLuc::test_mot_ban_ghi_toi_phu_luc
+tests/test_dan_chieu_noi_bo.py::TestDanhSachKhoanDieuNay::test_khoan_da_co_dieu_khong_bi_ghi_de
+tests/test_dan_chieu_noi_bo.py::TestDanhSachKhoanDieuNay::test_validated_du_dich[kho\u1ea3n 1, kho\u1ea3n 2 \u0110i\u1ec1u n\xe0y-dich0]
+tests/test_dan_chieu_noi_bo.py::TestDanhSachKhoanDieuNay::test_validated_du_dich[kho\u1ea3n 1, kho\u1ea3n 2 v\xe0 kho\u1ea3n 3 \u0110i\u1ec1u n\xe0y-dich2]
+tests/test_dan_chieu_noi_bo.py::TestDanhSachKhoanDieuNay::test_validated_du_dich[kho\u1ea3n 2 ho\u1eb7c kho\u1ea3n 3 \u0110i\u1ec1u n\xe0y-dich1]
+tests/test_dan_chieu_noi_bo.py::TestDayDiemTruocKhoan::test_hai_diem_cung_khoan_dieu_nay
+tests/test_dan_chieu_noi_bo.py::TestDiemKhoanNay::test_diem_a_cua_khoan_nay
+tests/test_dan_chieu_noi_bo.py::TestDiemKhoanNay::test_diem_a_khoan_nay_la_mot_dan_chieu_toi_diem_cung_khoan
+tests/test_dan_chieu_noi_bo.py::TestDiemKhoanNay::test_khoan_nay_dung_mot_minh_van_khong_lien_ket
+tests/test_dan_chieu_noi_bo.py::TestDieuSuaDoiVanBanKhac::test_dai_tu_dung_mot_minh_khong_lien_ket
+tests/test_dan_chieu_noi_bo.py::TestDieuSuaDoiVanBanKhac::test_dan_chieu_noi_bo_khong_tro_ve_luat_sua[\u0110\u1ed1i t\u01b0\u1ee3ng quy \u0111\u1ecbnh t\u1ea1i kho\u1ea3n 1 \u0110i\u1ec1u n\xe0y kh\xf4ng ph\u1ea3i th\u1ef1c hi\u1ec7n-kho\u1ea3n 1 \u0110i\u1ec1u n\xe0y-L146-2025-QH15::D1::K4]
+tests/test_dan_chieu_noi_bo.py::TestDieuSuaDoiVanBanKhac::test_dan_chieu_noi_bo_khong_tro_ve_luat_sua[S\u1eeda \u0111\u1ed5i, b\u1ed5 sung kho\u1ea3n 37 \u0110i\u1ec1u 3 nh\u01b0 sau:-kho\u1ea3n 37 \u0110i\u1ec1u 3-L146-2025-QH15::D1::K1]
+tests/test_dan_chieu_noi_bo.py::TestDieuSuaDoiVanBanKhac::test_dan_chieu_noi_bo_khong_tro_ve_luat_sua[theo \u0111i\u1ec3m a kho\u1ea3n n\xe0y;-\u0111i\u1ec3m a kho\u1ea3n n\xe0y-L146-2025-QH15::D1::K4]
+tests/test_dan_chieu_noi_bo.py::TestDieuSuaDoiVanBanKhac::test_dan_chieu_noi_bo_khong_tro_ve_luat_sua[thu\u1ed9c tr\u01b0\u1eddng h\u1ee3p quy \u0111\u1ecbnh t\u1ea1i kho\u1ea3n 3 \u0110i\u1ec1u 15 c\u1ee7a Lu\u1eadt n\xe0y;-kho\u1ea3n 3 \u0110i\u1ec1u 15 c\u1ee7a Lu\u1eadt n\xe0y-L146-2025-QH15::D1::K2]
+tests/test_dan_chieu_noi_bo.py::TestDieuSuaDoiVanBanKhac::test_dieu_thuong_khong_doi
+tests/test_dan_chieu_noi_bo.py::TestDieuSuaDoiVanBanKhac::test_nhan_dien_theo_tieu_de[L146-2025-QH15::D1-True]
+tests/test_dan_chieu_noi_bo.py::TestDieuSuaDoiVanBanKhac::test_nhan_dien_theo_tieu_de[L76-2025-QH15::D1-True]
+tests/test_dan_chieu_noi_bo.py::TestDieuSuaDoiVanBanKhac::test_nhan_dien_theo_tieu_de[ND96-2026-CP::D99-True]
+tests/test_dan_chieu_noi_bo.py::TestDieuSuaDoiVanBanKhac::test_ten_van_ban_ro_rang_van_lien_ket
+tests/test_dan_chieu_noi_bo.py::TestTenKemNamTheoCanCu::test_can_cu_ngay_thong_qua_cung_nam
+tests/test_dan_chieu_noi_bo.py::TestTenKemNamTheoCanCu::test_can_cu_so_hieu_cung_nam
+tests/test_dan_chieu_noi_bo.py::TestTenKemNamTheoCanCu::test_can_cu_van_ban_tach_doan
+tests/test_dan_chieu_noi_bo.py::TestTenLuatTheoCanCuVaThoiDiem::test_ca_luat_theo_ban_dang_co_hieu_luc
+tests/test_dan_chieu_noi_bo.py::TestTenLuatTheoCanCuVaThoiDiem::test_co_so_hieu_thi_theo_so_hieu
+tests/test_dan_chieu_noi_bo.py::TestTenLuatTheoCanCuVaThoiDiem::test_luat_ban_hanh_sau_giu_lien_ket
+tests/test_dan_chieu_noi_bo.py::TestTenLuatTheoCanCuVaThoiDiem::test_luat_ban_hanh_truoc_143_chi_luat_61[L27-2023-QH15::D5]
+tests/test_dan_chieu_noi_bo.py::TestTenLuatTheoCanCuVaThoiDiem::test_luat_ban_hanh_truoc_143_chi_luat_61[L31-2024-QH15::D5]
+tests/test_dan_chieu_noi_bo.py::TestTenLuatTheoCanCuVaThoiDiem::test_luat_ban_hanh_truoc_143_chi_luat_61[L59-2020-QH14::D5]
+tests/test_dan_chieu_noi_bo.py::TestTenLuatTheoCanCuVaThoiDiem::test_luat_ban_hanh_truoc_143_chi_luat_61[L67-2025-QH15::D5]
+tests/test_dan_chieu_noi_bo.py::TestTenLuatTheoCanCuVaThoiDiem::test_nghi_dinh_can_cu_luat_cu
+tests/test_dan_chieu_noi_bo.py::TestTenLuatTheoCanCuVaThoiDiem::test_nghi_dinh_can_cu_luat_moi_giu_lien_ket
+tests/test_dan_chieu_noi_bo.py::TestTenLuatTheoCanCuVaThoiDiem::test_ten_dai_hon_khong_nham_luat_khac
+tests/test_dau_ra_utf8.py::test_do_dieu_dich_in_chu_viet_khi_dau_ra_bi_dan_ong[bo-bien-utf8]
+tests/test_dau_ra_utf8.py::test_do_dieu_dich_in_chu_viet_khi_dau_ra_bi_dan_ong[ep-cp1252]
+tests/test_dau_ra_utf8.py::test_tim_dieu_in_chu_viet_khi_dau_ra_bi_dan_ong[bo-bien-utf8]
+tests/test_dau_ra_utf8.py::test_tim_dieu_in_chu_viet_khi_dau_ra_bi_dan_ong[ep-cp1252]
+tests/test_dau_ra_utf8.py::test_tra_cuu_in_chu_viet_khi_dau_ra_bi_dan_ong[bo-bien-utf8]
+tests/test_dau_ra_utf8.py::test_tra_cuu_in_chu_viet_khi_dau_ra_bi_dan_ong[ep-cp1252]
+tests/test_do_dieu_dich.py::test_dot_bien_node_hong_la_khong_dat
+tests/test_do_dieu_dich.py::test_dot_bien_tro_ly_mat_mot_dieu_dich_dang_co_la_khong_dat
+tests/test_do_dieu_dich.py::test_ngu_canh_ai_tuy_chon_lay_tu_loi_chung_khong_tut
+tests/test_do_dieu_dich.py::test_san_tro_ly_dung_bang_so_do_va_mat_them_mot_dieu_o_moi_bo_thi_truot
+tests/test_do_dieu_dich.py::test_that_bo_bay_ba_duong_dat_san_va_kiem_do_that_co_bo_bay
+tests/test_do_dieu_dich.py::test_that_bo_bay_khop_khoa_ngay_rieng_du_dich
+tests/test_do_dieu_dich.py::test_that_bo_sau_ba_duong_dat_san_va_kiem_do_that_co_bo_sau
+tests/test_do_dieu_dich.py::test_that_ca_hai_duong_dat_nguong_tren_ca_hai_bo
+tests/test_do_dieu_dich.py::test_that_chay_dong_lenh
+tests/test_do_dieu_dich.py::test_that_dieu_dich_la_ma_co_that_trong_kho_ngu_lieu
+tests/test_do_dieu_dich.py::test_that_o_tim_dieu_dat_cung_san_tim_dieu_va_bao_danh_sach_chinh
+tests/test_e2e_portal.py::TestPortalTier1CliExitCodes::test_tier1_9_all_four_gate_reports_exist_and_passed
