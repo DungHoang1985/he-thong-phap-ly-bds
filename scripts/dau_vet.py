@@ -49,7 +49,7 @@ KHONG_CO_TEP = "KHONG_CO_TEP"
 # Khóa của kết quả tra_cuu.tai_ngay phụ thuộc ngày chạy, không phụ thuộc căn cứ: nhac_kiem_tra tính theo hom_nay và
 # ngay_kiem_tra của thẻ (thẻ kiểm lại hay chạy muộn hơn 30 ngày là đổi chữ nhắc dù nội dung căn cứ không đổi).
 KHOA_PHU_THUOC_NGAY_CHAY = ("nhac_kiem_tra",)
-RE_MA_GD3 = re.compile(r"^(HS|BD)-[A-Z][A-Z0-9]{1,15}(-[A-Z]+\d{3,})?$")
+RE_MA_GD3 = re.compile(r"^(HS|BD)-[A-Z][A-Z0-9]{1,15}(-[A-Z]+[0-9]{3,})?$")
 PHAN = ("can_cu", "ho_so", "ban_do", "so_tay", "thieu", "them")
 
 
@@ -160,14 +160,6 @@ def nut_trong_dieu_kien(phieu: dict[str, Any], tep_theo_ma: dict[str, Path]) -> 
                     if isinstance(n, str) and "::" in n:
                         ra.add(n)
     return sorted(ra)
-
-
-def _cac_chuoi(d: Any) -> list[str]:
-    if isinstance(d, dict):
-        return [x for k, v in d.items() if k != KHOA_DAU_VET for x in _cac_chuoi(v)]
-    if isinstance(d, list):
-        return [x for v in d for x in _cac_chuoi(v)]
-    return [d] if isinstance(d, str) else []
 
 
 RE_DKN = re.compile(r"^BD-[A-Z][A-Z0-9]{1,15}-DKN[0-9]{3,}$")

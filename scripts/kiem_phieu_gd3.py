@@ -133,7 +133,7 @@ def kiem(phieu: dict[str, Any], L: Callable, C: Callable, kiem_can_cu: Callable[
     except ValueError as exc:
         L("P1", "ma", f"phiếu GĐ3: {exc}")
     mau = phieu.get("mau")
-    if mau not in ld.TRUONG_MAU:
+    if isinstance(mau, bool) or mau not in ld.TRUONG_MAU:
         L("P1", "mau", f"mẫu phải là 1–7 (Sổ tay 8.4): {mau!r}")
         return
     for k in ld.DAU_CHUNG + ld.TRUONG_MAU[mau]["dau"]:
@@ -145,6 +145,9 @@ def kiem(phieu: dict[str, Any], L: Callable, C: Callable, kiem_can_cu: Callable[
     if loai_phieu not in ld.LOAI_PHIEU:
         L("P1", "loai", f"loại phiếu ngoài {ld.LOAI_PHIEU}")
     con_thieu = " | ".join(str(x) for x in _ds(phieu.get("du_lieu_con_thieu")))
+    for k in ("quy_dinh_lien_quan", "dieu_kien", "can_cu_han", "thong_tin_con_thieu", "viec_lam_ngay"):
+        if k in phieu and k in ld.TRUONG_MAU[mau]["dau"] and not isinstance(phieu[k], list):
+            L("P1", k, "phải là danh sách")
     for k in ld.COT_KHONG_TRONG.get(mau, ()):
         if k in ld.TRUONG_MAU[mau]["dau"] and _trong(phieu.get(k)):
             L("P1", k, "trường nội dung cốt lõi không được để trống")
@@ -205,7 +208,8 @@ def kiem(phieu: dict[str, Any], L: Callable, C: Callable, kiem_can_cu: Callable[
     du_kien_phieu = {m.get("ma"): m for m in _ds(phieu.get("du_kien")) if isinstance(m, dict)}
     suy_luan_phieu = {m.get("ma") for m in _ds(phieu.get("suy_luan")) if isinstance(m, dict)}
     ket_luan = [m for m in _ds(phieu.get("ket_luan")) if isinstance(m, dict)]
-    pham_vi_hs = {str(x) for hs in (ho_so or {}).values() for x in _ds(hs.get("pham_vi"))}
+    hs_phieu = (ho_so or {}).get(str(ma_hs)) if not _trong(ma_hs) else None
+    pham_vi_hs = {str(x) for x in _ds((hs_phieu or {}).get("pham_vi"))}
     if mau == 1:
         for x in _ds(phieu.get("quy_dinh_lien_quan")):
             if isinstance(x, str) and "::" in x:
@@ -270,7 +274,8 @@ def kiem(phieu: dict[str, Any], L: Callable, C: Callable, kiem_can_cu: Callable[
                             pv_dk.append(pvd)
                             moi = set(pham_vi_hs) if pvd == PHAM_VI_TOAN_DU_AN else {pvd}
                             phu = moi if phu is None else phu & moi
-                    ngoai = [x for x in pv if str(x) not in (phu or set())]
+                    pham_vi_duoc = phu if phu is not None else pham_vi_hs   # chỉ dẫn suy luận: trong phạm vi hồ sơ
+                    ngoai = [x for x in pv if str(x) not in pham_vi_duoc]
                     if ngoai:
                         L("Q12", vt, f"phạm vi kết luận {ngoai} vượt phạm vi chung của dữ kiện dẫn {sorted(set(pv_dk))}")
 
@@ -297,6 +302,9 @@ def kiem(phieu: dict[str, Any], L: Callable, C: Callable, kiem_can_cu: Callable[
             for k, thang in ld.THANG_COT_MAU.get(mau, {}).items():
                 if k in m and m[k] not in thang:
                     L("P1", vt, f"{k} ngoài thang: {m[k]!r}")
+            for k in ("can_cu", "tu_ho_so", "phu_thuoc"):
+                if k in cot and k in m and not isinstance(m[k], list):
+                    L("P1", vt, f"cột {k} phải là danh sách")
             for k in ld.COT_KHONG_TRONG.get(mau, ()):
                 if k in cot and k in m and _trong(m.get(k)):
                     L("P1", vt, f"cột {k} không được để trống")
@@ -312,7 +320,7 @@ def kiem(phieu: dict[str, Any], L: Callable, C: Callable, kiem_can_cu: Callable[
                 L("P1", vt, "can_cu phải là danh sách")
             for x in _ds(m.get("can_cu")):
                 kiem_tham_chieu(x, vt, khang_dinh)
-        if mau == 2 and isinstance(m.get("dieu_kien"), str) and m["dieu_kien"].startswith("BD-"):
+        if mau == 2 and isinstance(m.get("dieu_kien"), str) and m["dieu_kien"].upper().startswith("BD-"):
             kiem_tham_chieu(m["dieu_kien"], vt, khang_dinh)
         if "tu_ho_so" in cot:
             if khang_dinh and not any(isinstance(x, str) and (ids.la_ma_gd3(x, "du_kien") or ids.la_ma_gd3(
@@ -336,7 +344,7 @@ def kiem(phieu: dict[str, Any], L: Callable, C: Callable, kiem_can_cu: Callable[
                 elif m.get("trang_thai_thuc_hien") in ld.TRANG_THAI_THUC_HIEN_KHANG_DINH and \
                         ma_dong[p].get("trang_thai_thuc_hien") not in ld.TRANG_THAI_THUC_HIEN_XONG:
                     L("P1", vt, f"«Hoàn thành» trong khi bước tiên quyết {p} chưa xong (trình tự, Sổ tay 5.8)")
-        if mau == 3 and isinstance(m.get("tai_lieu"), str) and m["tai_lieu"].startswith("HS-") \
+        if mau == 3 and isinstance(m.get("tai_lieu"), str) and m["tai_lieu"].upper().startswith("HS-") \
                 and m["tai_lieu"] not in idx_hs:
             L("P2", vt, f"tài liệu hồ sơ không có: {m['tai_lieu']}")
         if mau == 5 and m.get("kha_nang") == "Chưa đánh giá" and m.get("muc_anh_huong") in ld.ANH_HUONG_CAP_3 \
@@ -383,6 +391,8 @@ def kiem(phieu: dict[str, Any], L: Callable, C: Callable, kiem_can_cu: Callable[
     kha_thi = qd.get("tinh_trang_kha_thi")
     if kha_thi not in ld.TINH_TRANG_KHA_THI:
         L("Q9", "quyet_dinh.tinh_trang_kha_thi", f"ngoài {ld.TINH_TRANG_KHA_THI}")
+    if not isinstance(qd.get("hanh_dong_kem_theo", []), list):
+        L("Q9", "quyet_dinh.hanh_dong_kem_theo", "phải là danh sách")
     for i, h in enumerate(_ds(qd.get("hanh_dong_kem_theo"))):
         vt = f"quyet_dinh.hanh_dong_kem_theo[{i}]"
         if not isinstance(h, dict) or h.get("hanh_dong") not in ld.HANH_DONG or _trong(h.get("nguoi")) \
@@ -449,7 +459,7 @@ def kiem(phieu: dict[str, Any], L: Callable, C: Callable, kiem_can_cu: Callable[
 
     # Q7 cấp kiểm chứng
     cap = qd.get("cap_kiem_chung")
-    if cap not in ld.CAP_KIEM_CHUNG:
+    if isinstance(cap, bool) or cap not in ld.CAP_KIEM_CHUNG:
         L("Q7", "quyet_dinh.cap_kiem_chung", "cấp kiểm chứng phải là 1, 2 hoặc 3 (Sổ tay 7.6)")
     can_cap_3 = ah in ld.ANH_HUONG_CAP_3 or co_n1 or n2
     if can_cap_3 and cap != 3:
@@ -473,8 +483,9 @@ def kiem(phieu: dict[str, Any], L: Callable, C: Callable, kiem_can_cu: Callable[
             ly_do.append("còn dữ liệu thiếu")
         if any(m.get("muc_co_so") != "Đủ cơ sở" for m in ket_luan):
             ly_do.append("có kết luận chưa «Đủ cơ sở»")
-        if any(m.get("trang_thai_xac_nhan") == "Thiếu dữ liệu" for m in du_kien_phieu.values()):
-            ly_do.append("có dữ kiện «Thiếu dữ liệu»")
+        if any(m.get("trang_thai_xac_nhan") in ("Thiếu dữ liệu", "Có mâu thuẫn", "Cần kiểm tra nguồn")
+               for m in du_kien_phieu.values()):
+            ly_do.append("có dữ kiện thiếu, mâu thuẫn hoặc cần kiểm tra nguồn")
         if mau == 1 and not ket_luan:
             ly_do.append("không có kết luận")
         if any(isinstance(d, str) and (du_kien_phieu.get(d) or {}).get("trang_thai_xac_nhan") != "Đã xác nhận"
@@ -484,6 +495,11 @@ def kiem(phieu: dict[str, Any], L: Callable, C: Callable, kiem_can_cu: Callable[
             ly_do.append("còn yêu cầu chưa đáp ứng")
         if mau == 4 and any(m.get("trang_thai_thuc_hien") in ld.TRANG_THAI_THUC_HIEN_VUONG for m in dong):
             ly_do.append("còn bước đang vướng")
+        if ly_do == [] and cot:
+            # THỰC HIỆN: mọi căn cứ của bảng phải đủ để khẳng định (không tài liệu chưa tìm thấy, bản đồ nháp…)
+            for m in dong:
+                for x in _ds(m.get("can_cu")) + _ds(m.get("tu_ho_so")):
+                    kiem_tham_chieu(x, f"dong[{m.get('ma')}]", True)
         if kha_thi != "Có thể thực hiện":
             ly_do.append(f"tình trạng khả thi «{kha_thi}»")
         if ly_do:

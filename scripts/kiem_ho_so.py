@@ -322,14 +322,15 @@ def kiem_ho_so(hs: dict[str, Any]) -> dict[str, Any]:
                     ly_do.append("chưa đối chiếu với nguồn khác")
                 if m.get("la_nhan_dinh_ai") is True:
                     cap, can = m.get("cap_kiem_chung"), m.get("cap_yeu_cau")
-                    if not isinstance(can, int) or not isinstance(cap, int) or cap < can:
+                    if not isinstance(can, int) or not isinstance(cap, int) or isinstance(can, bool) \
+                            or isinstance(cap, bool) or cap < can:
                         ly_do.append("nhận định AI chưa kiểm chứng đủ cấp yêu cầu (Sổ tay 7.6)")
                 if ly_do:
                     g.L("HS4", vt, "«Cao» chưa đủ điều kiện Sổ tay 3.6: " + "; ".join(ly_do))
         # nhận định AI: cấp yêu cầu theo mức ảnh hưởng (7.6)
         if m.get("la_nhan_dinh_ai") is True:
             can = m.get("cap_yeu_cau")
-            if can not in ld.CAP_KIEM_CHUNG:
+            if isinstance(can, bool) or can not in ld.CAP_KIEM_CHUNG:
                 g.L("HS4", vt, "nhận định AI phải ghi cap_yeu_cau 1–3 (Sổ tay 7.6)")
             elif m.get("muc_anh_huong") in ld.ANH_HUONG_CAP_3 and can != 3:
                 g.L("HS4", vt, "ảnh hưởng Cao/Nghiêm trọng phải kiểm chứng cấp 3 (Sổ tay 7.6)")
@@ -527,6 +528,8 @@ def kiem_ban_do(bd: dict[str, Any], tra_nut=None) -> dict[str, Any]:
         for nut in _ds(m.get("tham_chieu")):
             if isinstance(nut, str) and "::" in nut:
                 kiem_nut(nut, "BD3")
+        if not isinstance(m.get("phu_thuoc"), list):
+            g.L("BD4", vt, "phu_thuoc phải là danh sách")
         for j, p in enumerate(_ds(m.get("phu_thuoc"))):
             if not isinstance(p, dict) or not isinstance(p.get("dieu_kien"), str) or p.get("dieu_kien") not in dks \
                     or p.get("dieu_kien") == ma:

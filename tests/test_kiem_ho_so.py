@@ -785,7 +785,9 @@ def test_dot_bien_thieu_nguon_chinh_bac_2_va_5_khong_duoc_cao():
     x = dk(d, "HS-GDM01-DK001")
     x["nguon"] = [{"tai_lieu": "HS-GDM01-TL001", "vi_tri": "Điều 1"}, {"tai_lieu": "HS-GDM01-TL004", "vi_tri": "mục 1"}]
     x["trang_thai_xac_nhan"] = "Chưa xác nhận"
-    assert "HS4" in ma_loi(khs.kiem_ho_so(d)), "thiếu nguồn chính → bậc yếu nhất (5) → tối đa «Trung bình»"
+    kq = khs.kiem_ho_so(d)
+    assert any(l["ma_kiem"] == "HS4" and "bậc 4–5" in l["noi_dung"] for l in kq["loi"]), \
+        "thiếu nguồn chính → bậc yếu nhất (5) → tối đa «Trung bình» (kiểm toán 20b: khẳng định đúng lý do)"
 
 
 def test_dot_bien_da_xac_nhan_hai_nguon_khac_gia_tri():
@@ -844,3 +846,17 @@ def test_dot_bien_vung_that_ngoai_du_lieu_gd3_cung_bi_tu_choi(tmp_path):
     d = hs(vung="that")
     p.write_bytes(yaml.safe_dump(d, allow_unicode=True).encode("utf-8"))
     assert any(l["ma_kiem"] == "VG1" for l in khs.kiem_tep(p)["loi"])
+
+
+@pytest.mark.parametrize("sua", [lambda x: x.update(la_nhan_dinh_ai=True, cap_yeu_cau=True),
+                                 lambda x: x.update(la_nhan_dinh_ai=True, cap_yeu_cau=4)])
+def test_dot_bien_cap_yeu_cau_sai_kieu(sua):
+    d = hs()
+    sua(dk(d, "HS-GDM01-DK004"))
+    assert "HS4" in ma_loi(khs.kiem_ho_so(d))
+
+
+def test_dot_bien_phu_thuoc_ban_do_khong_phai_danh_sach():
+    d = bd()
+    d["dieu_kien"][1]["phu_thuoc"] = "BD-MAU-DKN001"
+    assert "BD4" in ma_loi(khs.kiem_ban_do(d, tra_gia))

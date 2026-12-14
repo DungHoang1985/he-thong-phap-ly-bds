@@ -513,3 +513,42 @@ def test_dot_bien_dong_lenh_dau_vet_hong_ma_2(tmp_path):
     t.write_bytes(yaml.safe_dump(p, allow_unicode=True).encode("utf-8"))
     r = chay_lenh(t)
     assert r.returncode == 2 and b"Traceback" not in r.stderr, r.stderr.decode("utf-8", "replace")[-600:]
+
+
+# ------------------------------------------------------------------ bổ sung theo kiểm toán 20b
+
+@pytest.mark.parametrize("tt", ["Có mâu thuẫn", "Cần kiểm tra nguồn"])
+def test_dot_bien_thuc_hien_khi_con_du_kien_chua_chac(kho, tt):
+    p = doc("PT-20261214-008")
+    p["du_kien"].append({"ma": "DK002", "noi_dung": "Dữ kiện phụ", "nguon": "L143-2025-QH15::D51",
+                         "trang_thai_xac_nhan": tt, "muc_tin_cay": "Thấp"})
+    assert "Q9" in ma_loi(chay(kho, p, tinh_hien_trang=False))
+
+
+def test_dot_bien_thuc_hien_mau_4_dan_tai_lieu_chua_tim_thay(kho):
+    p = doc("PT-20261214-004")
+    p["quyet_dinh"].update(hanh_dong_chinh="THỰC HIỆN", tinh_trang_kha_thi="Có thể thực hiện")
+    assert "P5" in ma_loi(chay(kho, p, tinh_hien_trang=False)), "R001 dẫn HS-GDM01-TL003 «Chưa tìm thấy»"
+
+
+def test_ket_luan_chi_dan_suy_luan_khong_bi_chan_oan_pham_vi(kho):
+    p = doc("PT-20261214-001")
+    p["ket_luan"][0].update(tu_du_kien=[], tu_suy_luan=["SL001"], pham_vi=["phan-ky-1"])
+    assert "Q12" not in ma_loi(chay(kho, p, tinh_hien_trang=False))
+    p["ket_luan"][0]["pham_vi"] = ["phan-ky-9"]
+    assert "Q12" in ma_loi(chay(kho, p, tinh_hien_trang=False))
+
+
+@pytest.mark.parametrize("ma, sua, ma_kiem", [
+    ("PT-20261214-001", lambda p: p.update(mau=True), "P1"),
+    ("PT-20261214-002", lambda p: p["quyet_dinh"].update(cap_kiem_chung=True), "Q7"),
+    ("PT-20261214-001", lambda p: p.update(quy_dinh_lien_quan="L143-2025-QH15::D33"), "P1"),
+    ("PT-20261214-004", lambda p: p["dong"][1].update(phu_thuoc="R001"), "P1"),
+    ("PT-20261214-002", lambda p: p["quyet_dinh"].update(hanh_dong_kem_theo={"hanh_dong": "BỔ SUNG"}), "Q9"),
+    ("PT-20261214-002", lambda p: p["dong"][1].update(dieu_kien="bd-mau-dkn099"), "P2"),
+    ("PT-20261214-003", lambda p: p["dong"][0].update(tai_lieu="hs-gdm01-tl099"), "P2"),
+])
+def test_dot_bien_kieu_du_lieu_va_ma_go_thuong(kho, ma, sua, ma_kiem):
+    p = doc(ma)
+    sua(p)
+    assert ma_kiem in ma_loi(chay(kho, p, tinh_hien_trang=False))
