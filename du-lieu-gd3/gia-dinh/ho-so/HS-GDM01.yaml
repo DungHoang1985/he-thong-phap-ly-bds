@@ -1,0 +1,142 @@
+# Hồ sơ dự án GIẢ ĐỊNH dùng làm mẫu khép kín G3A (09/12/2026) — tự đặt, không lấy từ hồ sơ nền Dự án H.
+# Chỉ để kiểm khung máy (kiem_ho_so.py); không phải dữ liệu thật, không phải đáp án bộ tình huống.
+ma: HS-GDM01
+vung: gia-dinh
+ten: Dự án nhà ở mẫu GDM01 (giả định)
+ngay_cap_nhat: 2026-12-09
+pham_vi: [toàn dự án]
+tai_lieu:
+  - ma: HS-GDM01-TL001
+    ten: Quyết định chấp thuận chủ trương đầu tư (giả định)
+    loai: van_ban_hanh_chinh
+    bac_nguon: 2
+    tinh_trang_tai_lieu: Có trong hồ sơ
+    so_hieu: "01/QĐ-GĐ"
+    ngay_ban_hanh: 2024-05-10
+    co_quan: Ủy ban nhân dân tỉnh giả định
+    da_kiem_hieu_luc: true
+  - ma: HS-GDM01-TL002
+    ten: Phụ lục ranh giới kèm quyết định chủ trương (giả định)
+    loai: van_ban_hanh_chinh
+    bac_nguon: 2
+    tinh_trang_tai_lieu: Có trong hồ sơ
+    so_hieu: "01/QĐ-GĐ (phụ lục)"
+    ngay_ban_hanh: 2024-05-10
+    co_quan: Ủy ban nhân dân tỉnh giả định
+    da_kiem_hieu_luc: true
+  - ma: HS-GDM01-TL003
+    ten: Quyết định giao đất (giả định)
+    loai: van_ban_hanh_chinh
+    bac_nguon: 2
+    tinh_trang_tai_lieu: Chưa tìm thấy
+    so_hieu: ""
+    ngay_ban_hanh: ""
+    co_quan: ""
+    da_kiem_hieu_luc: false
+  - ma: HS-GDM01-TL004
+    ten: Báo cáo tiến độ bồi thường nội bộ tháng 11 (giả định)
+    loai: bao_cao_noi_bo
+    bac_nguon: 5
+    tinh_trang_tai_lieu: Có trong hồ sơ
+    so_hieu: "BC-11"
+    ngay_ban_hanh: 2026-11-30
+    co_quan: Ban quản lý dự án (giả định)
+    da_kiem_hieu_luc: false
+  - ma: HS-GDM01-TL005
+    ten: Ý kiến tư vấn về thời hạn điều chỉnh tiến độ (giả định)
+    loai: y_kien_tu_van
+    bac_nguon: 6
+    tinh_trang_tai_lieu: Có trong hồ sơ
+    so_hieu: ""
+    ngay_ban_hanh: 2026-11-15
+    co_quan: Đơn vị tư vấn (giả định)
+    da_kiem_hieu_luc: false
+du_kien:
+  - ma: HS-GDM01-DK001
+    noi_dung: Dự án đã được chấp thuận chủ trương đầu tư
+    gia_tri: có, ngày 10/5/2024
+    nguon:
+      - {tai_lieu: HS-GDM01-TL001, vi_tri: "Điều 1", la_nguon_chinh: true, doan_trich_goc: "Chấp thuận chủ trương đầu tư dự án"}
+    ngay_su_kien: 2024-05-10
+    ngay_ghi: 2026-12-09
+    trang_thai_xac_nhan: Đã xác nhận
+    muc_tin_cay: Cao
+    ly_do_tin_cay: bậc 2, có số hiệu, ngày, cơ quan; đã kiểm hiệu lực
+    muc_dich: xác định hiện trạng nhóm đầu tư
+  - ma: HS-GDM01-DK002
+    noi_dung: Diện tích dự án
+    gia_tri: chưa thống nhất
+    nguon:
+      - {tai_lieu: HS-GDM01-TL001, vi_tri: "Điều 1 khoản 3", gia_tri_theo_nguon: "8,5 ha"}
+      - {tai_lieu: HS-GDM01-TL002, vi_tri: "bảng tọa độ", gia_tri_theo_nguon: "9,0 ha"}
+    ngay_su_kien: 2024-05-10
+    ngay_ghi: 2026-12-09
+    trang_thai_xac_nhan: Có mâu thuẫn
+    muc_tin_cay: Thấp
+    ly_do_tin_cay: hai phần của cùng quyết định ghi khác nhau, chưa xử lý
+    muc_dich: xác định quy mô sử dụng đất
+  - ma: HS-GDM01-DK003
+    noi_dung: Dự án đã được giao đất
+    gia_tri: chưa xác định
+    nguon: []
+    ngay_su_kien: ""
+    ngay_ghi: 2026-12-09
+    trang_thai_xac_nhan: Thiếu dữ liệu
+    muc_tin_cay: Thấp
+    ly_do_tin_cay: không có tài liệu nguồn
+    ly_do_thieu: đã tìm trong danh mục hồ sơ bàn giao, chưa thấy quyết định giao đất; chưa được kết luận là chưa giao
+    muc_dich: xác định hiện trạng nhóm đất đai
+  - ma: HS-GDM01-DK004
+    noi_dung: Tỷ lệ hoàn thành bồi thường
+    gia_tri: 70%
+    nguon:
+      - {tai_lieu: HS-GDM01-TL004, vi_tri: "mục 2", la_nguon_chinh: true}
+    ngay_su_kien: 2026-11-30
+    ngay_ghi: 2026-12-09
+    trang_thai_xac_nhan: Chưa xác nhận
+    muc_tin_cay: Trung bình
+    ly_do_tin_cay: báo cáo nội bộ bậc 5, chưa được xác nhận
+    muc_dich: xác định hiện trạng nhóm giải phóng mặt bằng
+  - ma: HS-GDM01-DK005
+    noi_dung: Nhà đầu tư dự kiến xin điều chỉnh tiến độ
+    gia_tri: có
+    nguon: []
+    nguon_loi_noi: {nguoi: Cán bộ dự án (giả định), ngay: 2026-12-01}
+    ngay_su_kien: 2026-12-01
+    ngay_ghi: 2026-12-09
+    trang_thai_xac_nhan: Chưa xác nhận
+    muc_tin_cay: Thấp
+    ly_do_tin_cay: lời nói, chưa có tài liệu
+    muc_dich: xác định mục tiêu
+  - ma: HS-GDM01-DK006
+    noi_dung: Ý kiến về thời hạn điều chỉnh tiến độ
+    gia_tri: theo ý kiến tư vấn, cần nộp hồ sơ trước khi hết tiến độ
+    nguon:
+      - {tai_lieu: HS-GDM01-TL005, vi_tri: "trang 2", la_nguon_chinh: true}
+    ngay_su_kien: 2026-11-15
+    ngay_ghi: 2026-12-09
+    trang_thai_xac_nhan: Cần kiểm tra nguồn
+    muc_tin_cay: Thấp
+    ly_do_tin_cay: ý kiến tư vấn bậc 6, phải đối chiếu văn bản gốc
+    muc_dich: xác định điều kiện thủ tục
+trang_thai:
+  - ma: HS-GDM01-TT001
+    nhom: DAU_TU
+    gia_tri: Đã có
+    tu_du_kien: [HS-GDM01-DK001]
+    tai_ngay: 2026-12-09
+  - ma: HS-GDM01-TT002
+    nhom: DAT_DAI
+    gia_tri: Thiếu dữ liệu
+    tu_du_kien: [HS-GDM01-DK003]
+    tai_ngay: 2026-12-09
+  - ma: HS-GDM01-TT003
+    nhom: GPMB
+    gia_tri: Chưa xác định
+    tu_du_kien: [HS-GDM01-DK004]
+    tai_ngay: 2026-12-09
+  - ma: HS-GDM01-TT004
+    nhom: QUY_HOACH
+    gia_tri: Có mâu thuẫn
+    tu_du_kien: [HS-GDM01-DK002]
+    tai_ngay: 2026-12-09

@@ -1,0 +1,15 @@
+# Bản đồ điều hướng MẪU (A3 ý 4, 9; G3A 09/12/2026): bước ↔ chủ đề ↔ văn bản. Chỉ để điều hướng;
+# căn cứ áp dụng chỉ lấy từ bản đồ điều kiện đã duyệt.
+ma: DH-MAU
+vung: cong-khai
+lat_cat: mẫu khung — điều chỉnh dự án đầu tư
+chi_dieu_huong: true
+buoc:
+  - ma: DH-MAU-B001
+    ten: Xác định dự án có thuộc diện điều chỉnh không
+    chu_de: dau-tu
+    van_ban: [L143-2025-QH15, ND96-2026-CP]
+  - ma: DH-MAU-B002
+    ten: Kiểm tra tiến độ sử dụng đất liên quan
+    chu_de: dat-dai
+    van_ban: [L31-2024-QH15, ND102-2024-CP]
