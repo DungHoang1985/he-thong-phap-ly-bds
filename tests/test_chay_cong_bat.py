@@ -281,6 +281,8 @@ def test_mau_tep_goi_ascii_crlf_khong_ghi_cau_hinh_toan_may():
     assert "--global" not in chu, "tệp gọi không được ghi cấu hình Git toàn máy"
     assert goc.count(b"\n") == goc.count(b"\r\n") > 5, "tệp gọi .bat phải xuống dòng kiểu Windows (CRLF) ở mọi dòng"
     dong = [d.strip() for d in chu.splitlines()]
+    assert "setlocal" in dong, "tệp gọi phải có setlocal để không rò rỉ biến môi trường ra cửa sổ cmd"
+    assert dong.index("setlocal") < dong.index('set "GOC_DU_AN=%~dp0"')
     assert 'set "GOC_DU_AN=%~dp0"' in dong
     goi = dong.index('call "%GOC_DU_AN%ma-nguon\\scripts\\chay-cong.bat" %*')
     assert dong[goi + 1] == "exit /b %errorlevel%", "tệp gọi phải trả ngay mã thoát của bản chính"
@@ -344,3 +346,29 @@ def test_dot_bien_may_da_co_kho_git_nhung_thieu_ban_chinh_khong_dat_lai_cay(cay)
     assert r.returncode != 0 and "[LOI]" in r.stdout, r.stdout[-600:]
     assert (cay["kho"] / "tep.txt").read_bytes() == b"dang sua do, khong duoc mat\n"
     assert khong_ghi_cau_hinh_toan_may(cay)
+
+
+def test_dot_bien_tep_goi_khong_ro_ri_bien_goc_du_an_ra_cua_so_cmd(tmp_path: Path):
+    """Chạy tệp gọi trong cmd /c rồi in GOC_DU_AN trong cùng cửa sổ: biến không được còn lại (trượt nếu bỏ setlocal)."""
+    assert os.name == "nt", "tệp cổng là .bat — kiểm thử này chạy trên Windows"
+    shutil.copy2(TEP_GOI, tmp_path / "chay-cong.bat")
+    ban_chinh = tmp_path / "ma-nguon" / "scripts" / "chay-cong.bat"
+    ban_chinh.parent.mkdir(parents=True)
+    ban_chinh.write_bytes(b"@echo off\r\necho TRONG=[%GOC_DU_AN%]\r\nexit /b 3\r\n")
+    cua_so = tmp_path / "cua_so.bat"
+    cua_so.write_bytes(
+        b"@echo off\r\n"
+        b'call "%~dp0chay-cong.bat" thu tu-dong 2b\r\n'
+        b'set "MA=%errorlevel%"\r\n'
+        b"if defined GOC_DU_AN (echo SAU=CON:%GOC_DU_AN%) else (echo SAU=TRONG)\r\n"
+        b"echo MA=%MA%\r\n"
+        b"exit /b %MA%\r\n"
+    )
+    env = {**os.environ}
+    env.pop("GOC_DU_AN", None)
+    r = subprocess.run(["cmd", "/c", str(cua_so)], cwd=tmp_path, env=env, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=120, check=False)
+    assert r.returncode == 3, r.stdout + r.stderr
+    assert f"TRONG=[{tmp_path}\\]" in r.stdout, r.stdout + r.stderr
+    assert "MA=3" in r.stdout, r.stdout + r.stderr
+    assert "SAU=TRONG" in r.stdout, f"GOC_DU_AN bị rò rỉ ra cửa sổ cmd: {r.stdout!r}"

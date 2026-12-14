@@ -40,6 +40,7 @@ Lập: 15/10/2026 · Kỹ sư trưởng: Claude · Người giao việc: anh Dũ
 8. Mã gốc tại `D:\ANTIGRAVITY\project 7\legal-portal` chỉ đọc.
 9. Mỗi thay đổi một lần lưu Git. Thông điệp tiếng Việt nêu: sửa gì, vì sao, căn cứ (mục v2.1, tên kiểm thử).
 10. Số liệu báo cáo phải đo từ lần chạy thật, kèm lệnh tái tạo. Không chép số liệu từ báo cáo cũ.
+11. Sửa `scripts/chay-cong.bat` hoặc `scripts/chay-cong-goi.bat` phải có anh Dũng duyệt, ghi rõ trong thân PR.
 
 ## 3. Cổng giai đoạn 1 — máy kiểm bằng `python scripts/kiem_cong.py`
 

@@ -1,4 +1,5 @@
 @echo off
+setlocal
 rem Tep goi mong cho D:\he-thong-phap-ly-bds\chay-cong.bat (mau trong scripts\chay-cong-goi.bat).
 rem Ban chinh nam trong ma nguon: ma-nguon\scripts\chay-cong.bat.
 rem Dat GOC_DU_AN bang thu muc goc du an roi goi ban chinh va tra dung ma thoat.
