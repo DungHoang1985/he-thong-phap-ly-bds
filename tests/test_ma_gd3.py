@@ -14,8 +14,8 @@ import ids
 
 DUNG = {
     "HS-GDH01": "ho_so", "HS-GDH01-TL001": "tai_lieu", "HS-GDH01-DK001": "du_kien", "HS-GDH01-TT001": "trang_thai",
-    "BD-LC1": "ban_do", "BD-LC1-DK001": "dieu_kien", "DH-LC1": "dieu_huong", "DH-LC1-B001": "buoc",
-    "TH-G3-001": "tinh_huong", "PT-20261209-001": "phieu", "HS-GDM01-DK1000": "du_kien", "BD-MAU-DK12345": "dieu_kien",
+    "BD-LC1": "ban_do", "BD-LC1-DKN001": "dieu_kien", "DH-LC1": "dieu_huong", "DH-LC1-B001": "buoc",
+    "TH-G3-001": "tinh_huong", "PT-20261209-001": "phieu", "HS-GDM01-DK1000": "du_kien", "BD-MAU-DKN12345": "dieu_kien",
 }
 
 
@@ -37,6 +37,13 @@ def test_ma_dung_duoc_nhan_dung_loai(ma, loai):
     "PT-GDH01-20261209-01", # kiểu cũ của kế hoạch bản 1
     " HS-GDH01",            # khoảng trắng
     "L61-2020-QH14",        # mã văn bản
+    "HS-D1-TL001",          # mã gốc trùng phân đoạn Điều (parse_anchor cắt "-D1")
+    "HS-K12-DK001",         # trùng phân đoạn Khoản
+    "BD-T1",                # trùng phân đoạn Bảng
+    "BD-PRE-DKN001",        # trùng phần mở đầu
+    "HS-TRL",               # trùng phần cuối
+    "BD-D5A-DKN001",        # Điều có chữ cái
+    "HS-PL2",               # trùng Phụ lục
     "",
 ])
 def test_dot_bien_ma_sai_dang_bi_tu_choi(ma):
@@ -49,7 +56,9 @@ def test_dot_bien_sai_loai_bi_tu_choi():
     with pytest.raises(ValueError):
         ids.kiem_ma_gd3("HS-GDH01-TL001", "du_kien")
     with pytest.raises(ValueError):
-        ids.kiem_ma_gd3("BD-LC1-DK001", "du_kien")   # điều kiện của bản đồ ≠ dữ kiện của hồ sơ
+        ids.kiem_ma_gd3("BD-LC1-DKN001", "du_kien")   # điều kiện của bản đồ ≠ dữ kiện của hồ sơ
+    with pytest.raises(ValueError):
+        ids.kiem_ma_gd3("BD-LC1-DK001")   # điều kiện phải là DKN (19b 2.1), DK chỉ của dữ kiện hồ sơ
 
 
 def test_khu_hoi_tao_va_tach():
@@ -84,3 +93,37 @@ def test_ma_muc_phieu():
         assert ids.MAU_MA_MUC_PHIEU.fullmatch(m)
     for m in ("DK01", "dk001", "X001", "DK-001"):
         assert not ids.MAU_MA_MUC_PHIEU.fullmatch(m)
+
+
+@pytest.mark.parametrize("goc", ["GDH01", "LC1", "MAU", "K1X", "D1AB", "TRLX", "PREA"])
+def test_ma_goc_gan_phan_doan_nhung_khong_trung_van_duoc(goc):
+    assert ids.la_ma_gd3(f"HS-{goc}", "ho_so")
+
+
+@pytest.mark.parametrize("ma", sorted(DUNG))
+def test_ma_gd3_khong_bi_parse_canonical_id_hay_parse_anchor_tach_thanh_nut(ma):
+    """19b câu 2.3: mã GĐ3 đi qua bộ tách mã nút/neo không được ra Điều, Khoản, Bảng, Phụ lục."""
+    try:
+        r = ids.parse_canonical_id(ma)
+    except (ValueError, KeyError, IndexError):
+        r = {}
+    for k in ("chapter", "section", "article", "clause", "point", "table", "appendix", "form", "paragraph"):
+        assert not (r or {}).get(k), f"parse_canonical_id tách {ma} ra {k}={r.get(k)!r}"
+    try:
+        a = ids.parse_anchor(ma)
+    except (ValueError, KeyError, IndexError):
+        a = {}
+    for k in ("chapter", "section", "article", "clause", "point", "table", "appendix", "form", "paragraph"):
+        assert not (a or {}).get(k), f"parse_anchor tách {ma} ra {k}={a.get(k)!r}"
+
+
+def test_dot_bien_neo_co_doan_luat_thi_parse_anchor_tach_ra_dieu():
+    """Ca đối chứng: chứng minh phép kiểm trên đủ nhạy — mã gốc 'D1' (bị cấm) thì parse_anchor tách ra Điều."""
+    a = ids.parse_anchor("HS-D1")
+    assert any((a or {}).get(k) for k in ("article", "dieu")), a
+
+
+def test_dot_bien_tien_to_gd3_trung_ma_loai_bi_chan():
+    ids.kiem_tien_to_gd3(ids.MA_LOAI)
+    with pytest.raises(ImportError):
+        ids.kiem_tien_to_gd3({**ids.MA_LOAI, "Hồ sơ": "HS"})

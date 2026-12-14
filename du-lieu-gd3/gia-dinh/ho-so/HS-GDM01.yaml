@@ -4,7 +4,7 @@ ma: HS-GDM01
 vung: gia-dinh
 ten: Dự án nhà ở mẫu GDM01 (giả định)
 ngay_cap_nhat: 2026-12-09
-pham_vi: [toàn dự án]
+pham_vi: [toan-du-an, phan-ky-1]
 tai_lieu:
   - ma: HS-GDM01-TL001
     ten: Quyết định chấp thuận chủ trương đầu tư (giả định)
@@ -14,6 +14,9 @@ tai_lieu:
     so_hieu: "01/QĐ-GĐ"
     ngay_ban_hanh: 2024-05-10
     co_quan: Ủy ban nhân dân tỉnh giả định
+    ngay_hieu_luc: 2024-05-10
+    hinh_thuc_ban: Bản sao y
+    tinh_trang_hieu_luc_tai_lieu: Còn hiệu lực
     da_kiem_hieu_luc: true
   - ma: HS-GDM01-TL002
     ten: Phụ lục ranh giới kèm quyết định chủ trương (giả định)
@@ -23,6 +26,9 @@ tai_lieu:
     so_hieu: "01/QĐ-GĐ (phụ lục)"
     ngay_ban_hanh: 2024-05-10
     co_quan: Ủy ban nhân dân tỉnh giả định
+    ngay_hieu_luc: 2024-05-10
+    hinh_thuc_ban: Bản sao y
+    tinh_trang_hieu_luc_tai_lieu: Còn hiệu lực
     da_kiem_hieu_luc: true
   - ma: HS-GDM01-TL003
     ten: Quyết định giao đất (giả định)
@@ -32,6 +38,9 @@ tai_lieu:
     so_hieu: ""
     ngay_ban_hanh: ""
     co_quan: ""
+    ngay_hieu_luc: ""
+    hinh_thuc_ban: ""
+    tinh_trang_hieu_luc_tai_lieu: Chưa kiểm
     da_kiem_hieu_luc: false
   - ma: HS-GDM01-TL004
     ten: Báo cáo tiến độ bồi thường nội bộ tháng 11 (giả định)
@@ -41,7 +50,11 @@ tai_lieu:
     so_hieu: "BC-11"
     ngay_ban_hanh: 2026-11-30
     co_quan: Ban quản lý dự án (giả định)
+    ngay_hieu_luc: ""
+    hinh_thuc_ban: Bản gốc
+    tinh_trang_hieu_luc_tai_lieu: Chưa kiểm
     da_kiem_hieu_luc: false
+    da_xac_thuc: false
   - ma: HS-GDM01-TL005
     ten: Ý kiến tư vấn về thời hạn điều chỉnh tiến độ (giả định)
     loai: y_kien_tu_van
@@ -50,6 +63,9 @@ tai_lieu:
     so_hieu: ""
     ngay_ban_hanh: 2026-11-15
     co_quan: Đơn vị tư vấn (giả định)
+    ngay_hieu_luc: ""
+    hinh_thuc_ban: Bản gốc
+    tinh_trang_hieu_luc_tai_lieu: Chưa kiểm
     da_kiem_hieu_luc: false
 du_kien:
   - ma: HS-GDM01-DK001
@@ -59,9 +75,11 @@ du_kien:
       - {tai_lieu: HS-GDM01-TL001, vi_tri: "Điều 1", la_nguon_chinh: true, doan_trich_goc: "Chấp thuận chủ trương đầu tư dự án"}
     ngay_su_kien: 2024-05-10
     ngay_ghi: 2026-12-09
+    pham_vi: toan-du-an
     trang_thai_xac_nhan: Đã xác nhận
     muc_tin_cay: Cao
-    ly_do_tin_cay: bậc 2, có số hiệu, ngày, cơ quan; đã kiểm hiệu lực
+    ly_do_tin_cay: bậc 2, có số hiệu, ngày, cơ quan; đã kiểm hiệu lực; đã đối chiếu danh mục hồ sơ bàn giao
+    da_doi_chieu_nguon_khac: true
     muc_dich: xác định hiện trạng nhóm đầu tư
   - ma: HS-GDM01-DK002
     noi_dung: Diện tích dự án
@@ -71,6 +89,7 @@ du_kien:
       - {tai_lieu: HS-GDM01-TL002, vi_tri: "bảng tọa độ", gia_tri_theo_nguon: "9,0 ha"}
     ngay_su_kien: 2024-05-10
     ngay_ghi: 2026-12-09
+    pham_vi: toan-du-an
     trang_thai_xac_nhan: Có mâu thuẫn
     muc_tin_cay: Thấp
     ly_do_tin_cay: hai phần của cùng quyết định ghi khác nhau, chưa xử lý
@@ -81,6 +100,7 @@ du_kien:
     nguon: []
     ngay_su_kien: ""
     ngay_ghi: 2026-12-09
+    pham_vi: toan-du-an
     trang_thai_xac_nhan: Thiếu dữ liệu
     muc_tin_cay: Thấp
     ly_do_tin_cay: không có tài liệu nguồn
@@ -93,6 +113,7 @@ du_kien:
       - {tai_lieu: HS-GDM01-TL004, vi_tri: "mục 2", la_nguon_chinh: true}
     ngay_su_kien: 2026-11-30
     ngay_ghi: 2026-12-09
+    pham_vi: toan-du-an
     trang_thai_xac_nhan: Chưa xác nhận
     muc_tin_cay: Trung bình
     ly_do_tin_cay: báo cáo nội bộ bậc 5, chưa được xác nhận
@@ -104,6 +125,7 @@ du_kien:
     nguon_loi_noi: {nguoi: Cán bộ dự án (giả định), ngay: 2026-12-01}
     ngay_su_kien: 2026-12-01
     ngay_ghi: 2026-12-09
+    pham_vi: toan-du-an
     trang_thai_xac_nhan: Chưa xác nhận
     muc_tin_cay: Thấp
     ly_do_tin_cay: lời nói, chưa có tài liệu
@@ -115,6 +137,7 @@ du_kien:
       - {tai_lieu: HS-GDM01-TL005, vi_tri: "trang 2", la_nguon_chinh: true}
     ngay_su_kien: 2026-11-15
     ngay_ghi: 2026-12-09
+    pham_vi: toan-du-an
     trang_thai_xac_nhan: Cần kiểm tra nguồn
     muc_tin_cay: Thấp
     ly_do_tin_cay: ý kiến tư vấn bậc 6, phải đối chiếu văn bản gốc
@@ -125,18 +148,22 @@ trang_thai:
     gia_tri: Đã có
     tu_du_kien: [HS-GDM01-DK001]
     tai_ngay: 2026-12-09
+    pham_vi: toan-du-an
   - ma: HS-GDM01-TT002
     nhom: DAT_DAI
     gia_tri: Thiếu dữ liệu
     tu_du_kien: [HS-GDM01-DK003]
     tai_ngay: 2026-12-09
+    pham_vi: toan-du-an
   - ma: HS-GDM01-TT003
     nhom: GPMB
     gia_tri: Chưa xác định
     tu_du_kien: [HS-GDM01-DK004]
     tai_ngay: 2026-12-09
+    pham_vi: toan-du-an
   - ma: HS-GDM01-TT004
     nhom: QUY_HOACH
     gia_tri: Có mâu thuẫn
     tu_du_kien: [HS-GDM01-DK002]
     tai_ngay: 2026-12-09
+    pham_vi: toan-du-an

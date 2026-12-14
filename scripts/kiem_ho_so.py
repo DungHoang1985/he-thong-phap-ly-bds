@@ -39,6 +39,8 @@ THU_MUC_DU_LIEU = ROOT / "du-lieu-gd3"
 DU_AN_H_MAC_DINH = Path("D:/CLAUDE/phap-ly-du-an-bds/1-tri-thuc/tu-duy-nghe-nghiep/ho-so-nen-du-an-h.md")
 DUOI_HOP_LE = {".yaml", ".yml", ".md"}
 DO_DAI_DOAN_TRUNG = 12  # số từ liền nhau trùng với hồ sơ nền Dự án H thì báo
+DO_DAI_CHEP_LUAT = 30   # số từ liền nhau trùng nguyên văn một văn bản trong kho ngữ liệu thì báo (chống chép luật)
+TRAN_DOAN_TRICH_GOC = 60  # trường doan_trich_goc (trích tài liệu giả định) được miễn VG4 nhưng không quá 60 từ
 
 
 class LoiDoc(Exception):
@@ -136,12 +138,13 @@ def _kiem_thay_the(g: _Ghi, ma_kiem: str, nhom: str, theo_ma: dict[str, dict]) -
 
 # ------------------------------------------------------------------ hồ sơ dự án
 
-TRUONG_HO_SO = ("ma", "vung", "ten", "ngay_cap_nhat", "tai_lieu", "du_kien", "trang_thai")
+TRUONG_HO_SO = ("ma", "vung", "ten", "ngay_cap_nhat", "pham_vi", "tai_lieu", "du_kien", "trang_thai")
 TRUONG_TAI_LIEU = ("ma", "ten", "loai", "bac_nguon", "tinh_trang_tai_lieu", "so_hieu", "ngay_ban_hanh", "co_quan",
-                   "da_kiem_hieu_luc")
-TRUONG_DU_KIEN = ("ma", "noi_dung", "gia_tri", "nguon", "ngay_su_kien", "ngay_ghi", "trang_thai_xac_nhan",
+                   "ngay_hieu_luc", "hinh_thuc_ban", "tinh_trang_hieu_luc_tai_lieu", "da_kiem_hieu_luc")
+TRUONG_DU_KIEN = ("ma", "noi_dung", "gia_tri", "nguon", "ngay_su_kien", "ngay_ghi", "pham_vi", "trang_thai_xac_nhan",
                   "muc_tin_cay", "ly_do_tin_cay", "muc_dich")
-TRUONG_TRANG_THAI = ("ma", "nhom", "gia_tri", "tu_du_kien", "tai_ngay")
+TRUONG_TRANG_THAI = ("ma", "nhom", "gia_tri", "tu_du_kien", "tai_ngay", "pham_vi")
+PHAM_VI_TOAN_DU_AN = "toan-du-an"
 
 
 def _chuan(s: Any) -> str:
@@ -160,6 +163,14 @@ def kiem_ho_so(hs: dict[str, Any]) -> dict[str, Any]:
         g.L("HS1", "vung", f"vùng ngoài danh sách {ld.VUNG}")
     if "ngay_cap_nhat" in hs and _ngay(hs.get("ngay_cap_nhat")) is None:
         g.L("HS1", "ngay_cap_nhat", "ngày không hợp lệ (YYYY-MM-DD)")
+    # Phạm vi: danh sách mã đóng của hồ sơ (dự án con, phân kỳ); luôn có «toan-du-an» (19c điều kiện 5).
+    pham_vi_hs = {str(x) for x in _ds(hs.get("pham_vi"))}
+    if "pham_vi" in hs and PHAM_VI_TOAN_DU_AN not in pham_vi_hs:
+        g.L("HS1", "pham_vi", f"danh sách phạm vi phải có «{PHAM_VI_TOAN_DU_AN}»")
+
+    def kiem_pham_vi(vt: str, v: Any) -> None:
+        if "pham_vi" in hs and str(v) not in pham_vi_hs:
+            g.L("HS1", vt, f"phạm vi {v!r} không có trong danh sách phạm vi của hồ sơ")
 
     # HS2 tài liệu
     tl = _kiem_muc(g, "HS1", "tai_lieu", hs.get("tai_lieu"), "tai_lieu", ma_hs, TRUONG_TAI_LIEU)
@@ -169,26 +180,42 @@ def kiem_ho_so(hs: dict[str, Any]) -> dict[str, Any]:
         if loai not in ld.LOAI_TAI_LIEU:
             g.L("HS2", vt, f"loại tài liệu ngoài danh sách: {loai!r}")
         bac = m.get("bac_nguon")
-        if not isinstance(bac, int) or not 1 <= bac <= 7:
+        if not isinstance(bac, int) or isinstance(bac, bool) or not 1 <= bac <= 7:
             g.L("HS2", vt, f"bậc nguồn phải là số 1–7 (Sổ tay 3.3): {bac!r}")
-        elif loai in ld.LOAI_TAI_LIEU:
-            tu, den = ld.LOAI_TAI_LIEU[loai]
-            if not tu <= bac <= den:
-                g.L("HS2", vt, f"loại {loai} chỉ nhận bậc {tu}–{den}, khai {bac}")
+        elif loai in ld.LOAI_TAI_LIEU and bac != ld.LOAI_TAI_LIEU[loai]:
+            g.L("HS2", vt, f"loại {loai} là bậc {ld.LOAI_TAI_LIEU[loai]} (Sổ tay 3.3), khai {bac}")
         if m.get("tinh_trang_tai_lieu") not in ld.TINH_TRANG_TAI_LIEU:
             g.L("HS2", vt, f"tình trạng tài liệu ngoài danh sách {ld.TINH_TRANG_TAI_LIEU}")
+        if m.get("hinh_thuc_ban") not in ld.HINH_THUC_BAN and not (
+                m.get("tinh_trang_tai_lieu") == "Chưa tìm thấy" and _trong(m.get("hinh_thuc_ban"))):
+            g.L("HS2", vt, f"hình thức bản ngoài danh sách {ld.HINH_THUC_BAN} (Sổ tay 6.5)")
+        hl = m.get("tinh_trang_hieu_luc_tai_lieu")
+        if hl not in ld.TINH_TRANG_HIEU_LUC_TAI_LIEU:
+            g.L("HS2", vt, f"tình trạng hiệu lực tài liệu ngoài danh sách {ld.TINH_TRANG_HIEU_LUC_TAI_LIEU}")
         if not isinstance(m.get("da_kiem_hieu_luc"), bool):
             g.L("HS2", vt, "da_kiem_hieu_luc phải là true/false")
+        elif (m["da_kiem_hieu_luc"] is True) == (hl == "Chưa kiểm"):
+            g.L("HS2", vt, "da_kiem_hieu_luc mâu thuẫn với tình trạng hiệu lực «Chưa kiểm»")
+        for k in ("ngay_ban_hanh", "ngay_hieu_luc"):
+            if not _trong(m.get(k)) and _ngay(m.get(k)) is None:
+                g.L("HS2", vt, f"{k} không hợp lệ (YYYY-MM-DD)")
+        if bac in (4, 5) and not isinstance(m.get("da_xac_thuc"), bool):
+            g.L("HS2", vt, "tài liệu bậc 4–5 phải ghi da_xac_thuc true/false (Sổ tay 3.5)")
 
     def bac_cua(ma_tl: str) -> int | None:
         b = tl.get(ma_tl, {}).get("bac_nguon")
-        return b if isinstance(b, int) else None
+        return b if isinstance(b, int) and not isinstance(b, bool) else None
+
+    def ngay_hl(ma_tl: str) -> date | None:
+        t = tl.get(ma_tl, {})
+        return _ngay(t.get("ngay_hieu_luc")) or _ngay(t.get("ngay_ban_hanh"))
 
     # HS3 nguồn dữ kiện, HS4 tin cậy
     dk = _kiem_muc(g, "HS1", "du_kien", hs.get("du_kien"), "du_kien", ma_hs, TRUONG_DU_KIEN)
     dk_bi_thay = _kiem_thay_the(g, "HS6", "du_kien", dk)
     for ma, m in dk.items():
         vt = f"du_kien[{ma}]"
+        kiem_pham_vi(vt, m.get("pham_vi"))
         tt = m.get("trang_thai_xac_nhan")
         if tt not in ld.TRANG_THAI_XAC_NHAN:
             g.L("HS1", vt, f"trạng thái xác nhận ngoài thang Sổ tay 3.6: {tt!r}")
@@ -221,25 +248,32 @@ def kiem_ho_so(hs: dict[str, Any]) -> dict[str, Any]:
             if n.get("la_nguon_chinh") is True:
                 chinh.append(n["tai_lieu"])
         if len(chinh) > 1:
-            g.L("HS3", vt, "chỉ một nguồn chính (Sổ tay 3.7)")
+            g.L("HS3", vt, "chỉ đúng một nguồn chính (Sổ tay 3.7)")
         loi_noi = m.get("nguon_loi_noi")
         co_loi_noi = isinstance(loi_noi, dict) and not _trong(loi_noi.get("nguoi")) and _ngay(loi_noi.get("ngay"))
+        co_tl = [t for t in tl_nguon if tl[t].get("tinh_trang_tai_lieu") in ("Có trong hồ sơ", "Xác nhận không có")]
         if tt in ("Đã xác nhận", "Cần kiểm tra nguồn"):
             if not tl_nguon:
                 g.L("HS3", vt, f"«{tt}» phải có ít nhất một tài liệu nguồn")
             if tt == "Đã xác nhận":
-                if not chinh:
-                    g.L("HS3", vt, "«Đã xác nhận» phải chỉ rõ nguồn chính (la_nguon_chinh, Sổ tay 3.7)")
+                if len(chinh) != 1:
+                    g.L("HS3", vt, "«Đã xác nhận» phải chỉ rõ đúng một nguồn chính (la_nguon_chinh, Sổ tay 3.7)")
                 for t in tl_nguon:
                     if tl[t].get("tinh_trang_tai_lieu") != "Có trong hồ sơ":
-                        g.L("HS3", vt, f"«Đã xác nhận» dẫn tài liệu không có trong hồ sơ: {t}")
+                        g.L("HS3", vt, f"«Đã xác nhận» dẫn tài liệu không có trong hồ sơ: {t} (văn bản xác nhận "
+                            "«không có» cũng phải là tài liệu có trong hồ sơ)")
+                    if tl[t].get("hinh_thuc_ban") == "Bản nháp":
+                        g.L("HS3", vt, f"«Đã xác nhận» không dựa bản nháp: {t}")
                 for t in chinh:
-                    if (bac_cua(t) or 0) >= 6:
-                        g.L("HS3", vt, f"nguồn chính {t} bậc {bac_cua(t)} không đủ để xác nhận (Sổ tay 3.3, 3.7)")
+                    b = bac_cua(t) or 0
+                    if b >= 6:
+                        g.L("HS3", vt, f"nguồn chính {t} bậc {b} không đủ để xác nhận (Sổ tay 3.3, 3.7)")
+                    elif b in (4, 5) and tl[t].get("da_xac_thuc") is not True:
+                        g.L("HS3", vt, f"nguồn chính {t} bậc {b} chưa được xác thực (Sổ tay 3.5)")
                 if co_loi_noi:
                     g.L("HS3", vt, "lời nói không làm dữ kiện «Đã xác nhận» (Sổ tay 3.6)")
         elif tt == "Có mâu thuẫn":
-            khac = {(t, v, gt) for t, v, gt in vi_tri}
+            khac = set(vi_tri)
             if len(khac) < 2 or len({gt for _t, _v, gt in khac}) < 2:
                 g.L("HS3", vt, "«Có mâu thuẫn» phải dẫn ≥ 2 nguồn (hoặc 2 vị trí) có gia_tri_theo_nguon khác nhau")
         elif tt == "Thiếu dữ liệu":
@@ -248,28 +282,54 @@ def kiem_ho_so(hs: dict[str, Any]) -> dict[str, Any]:
         elif tt == "Chưa xác nhận":
             if not tl_nguon and not co_loi_noi:
                 g.L("HS3", vt, "«Chưa xác nhận» phải có tài liệu nguồn hoặc nguon_loi_noi (người, ngày)")
-        # HS4 tin cậy hai chiều (Sổ tay 3.6)
-        b_chinh = [bac_cua(t) for t in (chinh or tl_nguon) if bac_cua(t)]
-        b = min(b_chinh) if b_chinh else None
-        phai_thap = (b is None or b >= 6 or tt in ("Có mâu thuẫn", "Thiếu dữ liệu"))
+        # HS4 tin cậy (Sổ tay 3.6): điều kiện CẦN cho «Cao»; máy không ép phải ghi «Cao».
+        cac_bac = [bac_cua(t) for t in (chinh or tl_nguon) if bac_cua(t)]
+        b = cac_bac[0] if chinh and cac_bac else (max(cac_bac) if cac_bac else None)  # thiếu nguồn chính: bậc yếu nhất
+        chi_loi_noi = not co_tl and (co_loi_noi or not tl_nguon)
+        phai_thap = (b is None or b >= 6 or tt in ("Có mâu thuẫn", "Thiếu dữ liệu") or chi_loi_noi)
         if tc in ld.MUC_TIN_CAY:
             if phai_thap and tc != "Thấp":
-                g.L("HS4", vt, "nguồn bậc 6–7, không rõ nguồn, «Có mâu thuẫn» hoặc «Thiếu dữ liệu» chỉ được «Thấp»")
+                g.L("HS4", vt, "nguồn bậc 6–7, không rõ nguồn, chỉ có lời nói hoặc tài liệu chưa tìm thấy, «Có mâu thuẫn» "
+                    "hoặc «Thiếu dữ liệu» chỉ được «Thấp» (Sổ tay 3.6)")
+            elif b is not None and b in (4, 5) and tc == "Cao":
+                g.L("HS4", vt, "nguồn bậc 4–5 tối đa «Trung bình» (Sổ tay 3.6)")
             elif tc == "Cao":
                 t0 = tl.get((chinh or tl_nguon or [""])[0], {})
+                ly_do = []
+                if tt != "Đã xác nhận":
+                    ly_do.append(f"trạng thái «{tt}» chưa xác nhận")
                 thieu = [k for k in ("so_hieu", "ngay_ban_hanh", "co_quan") if _trong(t0.get(k))]
-                if b > 3:
-                    g.L("HS4", vt, "«Cao» chỉ khi nguồn chính bậc 1–3")
                 if thieu:
-                    g.L("HS4", vt, f"«Cao» cần tài liệu xác định được số hiệu, ngày, cơ quan (thiếu {thieu})")
-                if t0.get("da_kiem_hieu_luc") is not True:
-                    g.L("HS4", vt, "«Cao» cần đã kiểm tra hiệu lực tài liệu")
-        # dữ kiện đối chọi: cùng nội dung, giá trị khác, đều còn hiệu lực → không được «Đã xác nhận»
+                    ly_do.append(f"tài liệu thiếu {thieu}")
+                if t0.get("tinh_trang_tai_lieu") != "Có trong hồ sơ" or t0.get("hinh_thuc_ban") == "Bản nháp":
+                    ly_do.append("tài liệu không có trong hồ sơ hoặc là bản nháp")
+                if t0.get("da_kiem_hieu_luc") is not True or t0.get("tinh_trang_hieu_luc_tai_lieu") not in \
+                        ld.HIEU_LUC_CHO_CAO:
+                    ly_do.append("chưa kiểm hiệu lực hoặc tài liệu không còn hiệu lực")
+                nsk, nhl = _ngay(m.get("ngay_su_kien")), ngay_hl((chinh or tl_nguon or [""])[0])
+                if nsk and nhl and nhl > nsk:
+                    ly_do.append("tài liệu có hiệu lực sau ngày sự kiện (sai thời điểm áp dụng)")
+                if m.get("da_doi_chieu_nguon_khac") is not True:
+                    ly_do.append("chưa đối chiếu với nguồn khác")
+                if m.get("la_nhan_dinh_ai") is True:
+                    cap, can = m.get("cap_kiem_chung"), m.get("cap_yeu_cau")
+                    if not isinstance(can, int) or not isinstance(cap, int) or cap < can:
+                        ly_do.append("nhận định AI chưa kiểm chứng đủ cấp yêu cầu (Sổ tay 7.6)")
+                if ly_do:
+                    g.L("HS4", vt, "«Cao» chưa đủ điều kiện Sổ tay 3.6: " + "; ".join(ly_do))
+        # nhận định AI: cấp yêu cầu theo mức ảnh hưởng (7.6)
+        if m.get("la_nhan_dinh_ai") is True:
+            can = m.get("cap_yeu_cau")
+            if can not in ld.CAP_KIEM_CHUNG:
+                g.L("HS4", vt, "nhận định AI phải ghi cap_yeu_cau 1–3 (Sổ tay 7.6)")
+            elif m.get("muc_anh_huong") in ld.ANH_HUONG_CAP_3 and can != 3:
+                g.L("HS4", vt, "ảnh hưởng Cao/Nghiêm trọng phải kiểm chứng cấp 3 (Sổ tay 7.6)")
+    # dữ kiện đối chọi: cùng nội dung, cùng phạm vi, giá trị khác, đều còn hiệu lực → không được «Đã xác nhận»
     con = {ma: m for ma, m in dk.items() if ma not in dk_bi_thay}
-    theo_nd: dict[str, list[str]] = {}
+    theo_nd: dict[tuple[str, str], list[str]] = {}
     for ma, m in con.items():
-        theo_nd.setdefault(_chuan(m.get("noi_dung")), []).append(ma)
-    for nd, cac in theo_nd.items():
+        theo_nd.setdefault((_chuan(m.get("noi_dung")), _chuan(m.get("pham_vi"))), []).append(ma)
+    for _k, cac in theo_nd.items():
         gt = {_chuan(con[c].get("gia_tri")) for c in cac}
         if len(cac) > 1 and len(gt) > 1:
             for c in cac:
@@ -282,12 +342,14 @@ def kiem_ho_so(hs: dict[str, Any]) -> dict[str, Any]:
     _kiem_thay_the(g, "HS6", "trang_thai", tthai)
     for ma, m in tthai.items():
         vt = f"trang_thai[{ma}]"
+        kiem_pham_vi(vt, m.get("pham_vi"))
         if m.get("nhom") not in ld.NHOM_TRANG_THAI:
             g.L("HS1", vt, f"nhóm ngoài 13 nhóm Sổ tay 5.4: {m.get('nhom')!r}")
         gtri = m.get("gia_tri")
         if gtri not in ld.GIA_TRI_TRANG_THAI:
             g.L("HS1", vt, f"giá trị trạng thái ngoài danh sách: {gtri!r}")
-        if _ngay(m.get("tai_ngay")) is None:
+        tai_ngay = _ngay(m.get("tai_ngay"))
+        if tai_ngay is None:
             g.L("HS1", vt, "tai_ngay không hợp lệ")
         nguon_dk = _ds(m.get("tu_du_kien"))
         if not nguon_dk:
@@ -296,14 +358,25 @@ def kiem_ho_so(hs: dict[str, Any]) -> dict[str, Any]:
         for d in nguon_dk:
             if d not in dk:
                 g.L("HS5", vt, f"dữ kiện không có: {d!r}")
-            elif d in dk_bi_thay:
+                continue
+            if d in dk_bi_thay:
                 g.L("HS5", vt, f"dẫn dữ kiện đã bị thay: {d}")
-            else:
-                tt_dk.append(dk[d].get("trang_thai_xac_nhan"))
+                continue
+            tt_dk.append(dk[d].get("trang_thai_xac_nhan"))
+            nsk = _ngay(dk[d].get("ngay_su_kien"))
+            if tai_ngay and nsk and tai_ngay < nsk:
+                g.L("HS5", vt, f"trạng thái tại {tai_ngay} không dựa được sự kiện sau đó ({d}: {nsk})")
+            pv = dk[d].get("pham_vi")
+            if pv != PHAM_VI_TOAN_DU_AN and pv != m.get("pham_vi"):
+                g.L("HS5", vt, f"phạm vi trạng thái {m.get('pham_vi')!r} khác phạm vi dữ kiện {d} ({pv!r})")
         if gtri in ld.GIA_TRI_TRANG_THAI_KHANG_DINH and any(t != "Đã xác nhận" for t in tt_dk):
             g.L("HS5", vt, f"«{gtri}» chỉ khi mọi dữ kiện dẫn là «Đã xác nhận»; dữ kiện có: {sorted(set(tt_dk))}")
         if "Có mâu thuẫn" in tt_dk and gtri != "Có mâu thuẫn":
             g.L("HS5", vt, "dữ kiện dẫn «Có mâu thuẫn» thì trạng thái phải là «Có mâu thuẫn»")
+        elif any(t in ("Thiếu dữ liệu", "Cần kiểm tra nguồn") for t in tt_dk) and \
+                gtri not in ("Thiếu dữ liệu", "Chưa xác định"):
+            g.L("HS5", vt, "dữ kiện dẫn «Thiếu dữ liệu»/«Cần kiểm tra nguồn» thì trạng thái chỉ «Thiếu dữ liệu» hoặc "
+                "«Chưa xác định» (Sổ tay 3.6)")
     return g.ket_qua(ma_hs or None, "ho_so")
 
 
@@ -323,12 +396,19 @@ def la_ten_may(s: Any) -> bool:
 
 
 def ngay_kiem_can_cu(dk: dict[str, Any], ngay_lap: date | None) -> list[date]:
-    """Ngày kiểm hiệu lực của căn cứ: đầu và cuối khoảng áp dụng; không có khoảng thì ngày lập bản đồ."""
+    """Ngày kiểm hiệu lực của căn cứ (kế hoạch G3A mục 2, kiểm toán 19c điều kiện 1a): tại `ap_dung_tu` (nếu có) và
+    `ap_dung_den − 1 ngày` (nếu có); CHỈ thêm `ngay_lap` khi điều kiện `hieu_luc`, `ap_dung_den` trống và
+    (`ap_dung_tu` trống hoặc `ngay_lap ≥ ap_dung_tu`). Điều kiện chuyển tiếp đã hết khoảng không bị kiểm tại ngày lập."""
     tu, den = _ngay(dk.get("ap_dung_tu")), _ngay(dk.get("ap_dung_den"))
-    ra = [tu or ngay_lap] if (tu or ngay_lap) else []
+    ra: list[date] = []
+    if tu:
+        ra.append(tu)
     if den:
         ra.append(den - timedelta(days=1))
-    return [d for d in ra if d]
+    if (dk.get("trang_thai_dieu_kien") == "hieu_luc" and not den and ngay_lap
+            and (tu is None or ngay_lap >= tu)):
+        ra.append(ngay_lap)
+    return sorted(set(ra))
 
 
 def kiem_ban_do(bd: dict[str, Any], tra_nut=None) -> dict[str, Any]:
@@ -377,32 +457,60 @@ def kiem_ban_do(bd: dict[str, Any], tra_nut=None) -> dict[str, Any]:
         if not _ds(m.get("bang_chung_can_co")):
             g.L("BD1", vt, "phải nêu bằng chứng cần có (Sổ tay QT-04)")
         can_cu = m.get("can_cu")
+        if not _trong(can_cu) and not isinstance(can_cu, list):
+            g.L("BD1", vt, "can_cu phải là danh sách")
+        if not _trong(m.get("tham_chieu")) and not isinstance(m.get("tham_chieu"), list):
+            g.L("BD1", vt, "tham_chieu phải là danh sách")
+
+        def kiem_nut(nut: str, ma_kiem: str) -> None:
+            if tra_nut is None:
+                return
+            for ngay in ngay_kiem_can_cu(m, ngay_lap):
+                r = tra_nut(nut, ngay)
+                if not r or not r.get("co_nut", True):
+                    g.L(ma_kiem, vt, f"mã nút không có thật trong kho ngữ liệu: {nut}")
+                    return
+                if r.get("tinh_trang_nut") in NUT_LOI:
+                    g.L(ma_kiem, vt, f"{nut} tại {ngay.isoformat()}: {r['tinh_trang_nut']}")
+
         if loai == "Bắt buộc pháp lý":
-            if not _ds(can_cu):
-                g.L("BD2", vt, "điều kiện «Bắt buộc pháp lý» phải dẫn căn cứ mã nút")
+            nut_cc = [n for n in _ds(can_cu) if isinstance(n, str) and "::" in n]
+            if not nut_cc:
+                g.L("BD2", vt, "điều kiện «Bắt buộc pháp lý» phải dẫn ít nhất một căn cứ mã nút")
             for nut in _ds(can_cu):
                 if not isinstance(nut, str) or "::" not in nut:
-                    g.L("BD2", vt, f"căn cứ không phải mã nút: {nut!r}")
-                    continue
-                if tra_nut is None:
-                    continue
-                for ngay in ngay_kiem_can_cu(m, ngay_lap):
-                    r = tra_nut(nut, ngay)
-                    if not r or not r.get("co_nut", True):
-                        g.L("BD2", vt, f"mã nút không có thật trong kho ngữ liệu: {nut}")
-                        break
-                    if r.get("tinh_trang_nut") in NUT_LOI:
-                        g.L("BD2", vt, f"{nut} tại {ngay.isoformat()}: {r['tinh_trang_nut']}")
+                    g.L("BD2", vt, f"căn cứ của «Bắt buộc pháp lý» phải là mã nút văn bản: {nut!r}")
         elif loai in ld.LOAI_DIEU_KIEN:
+            # Sổ tay 5.5, 5.10: ba loại kia được dẫn căn cứ (kèm loại) nhưng phải ghi cơ sở, không là nghĩa vụ pháp lý.
             if _trong(m.get("co_so")):
-                g.L("BD3", vt, f"«{loai}» phải ghi cơ sở (nguồn, lý do) — Sổ tay 5.5")
-            if not _trong(can_cu):
-                g.L("BD3", vt, f"«{loai}» không mang can_cu (không trình bày như nghĩa vụ pháp lý); dùng tham_chieu")
+                g.L("BD3", vt, f"«{loai}» phải ghi cơ sở (lý do không phải nghĩa vụ pháp lý) — Sổ tay 5.5")
+            for x in _ds(can_cu):
+                if not (isinstance(x, str) and ("::" in x or ids.la_ma_gd3(x, "tai_lieu")
+                                                or ids.la_ma_gd3(x, "dieu_kien"))):
+                    g.L("BD3", vt, f"căn cứ phải là mã nút, mã tài liệu hồ sơ hoặc mã điều kiện: {x!r}")
+                elif ids.la_ma_gd3(x, "dieu_kien") and x not in dks:
+                    g.L("BD3", vt, f"căn cứ trỏ điều kiện không có trong bản đồ: {x}")
+        for nut in _ds(can_cu):
+            if isinstance(nut, str) and "::" in nut:
+                kiem_nut(nut, "BD2")
+        for nut in _ds(m.get("tham_chieu")):
+            if isinstance(nut, str) and "::" in nut:
+                kiem_nut(nut, "BD3")
         for j, p in enumerate(_ds(m.get("phu_thuoc"))):
             if not isinstance(p, dict) or p.get("dieu_kien") not in dks or p.get("dieu_kien") == ma:
                 g.L("BD4", f"{vt}.phu_thuoc[{j}]", f"phụ thuộc trỏ điều kiện không có hoặc tự trỏ: {p!r}")
             elif p.get("loai") not in ld.LOAI_PHU_THUOC:
                 g.L("BD4", f"{vt}.phu_thuoc[{j}]", f"loại phụ thuộc ngoài 4 quan hệ Sổ tay 5.6: {p.get('loai')!r}")
+    # BD4 một cặp không vừa «Song song» vừa có hướng (Sổ tay 5.6: song song là độc lập)
+    cap: dict[frozenset, set[str]] = {}
+    for ma, m in dks.items():
+        for p in _ds(m.get("phu_thuoc")):
+            if isinstance(p, dict) and p.get("dieu_kien") in dks:
+                cap.setdefault(frozenset((ma, p["dieu_kien"])), set()).add(
+                    "song_song" if p.get("loai") == "Song song" else "co_huong")
+    for c, kieu in cap.items():
+        if len(kieu) > 1:
+            g.L("BD4", "dieu_kien", f"cặp {sorted(c)} vừa «Song song» vừa phụ thuộc có hướng (Sổ tay 5.6)")
     # BD4 vòng phụ thuộc (bỏ quan hệ «Song song» — không có thứ tự)
     ke = {ma: [p["dieu_kien"] for p in _ds(m.get("phu_thuoc")) if isinstance(p, dict) and p.get("dieu_kien") in dks
                and p.get("loai") != "Song song"] for ma, m in dks.items()}
@@ -431,8 +539,9 @@ def kiem_ban_do(bd: dict[str, Any], tra_nut=None) -> dict[str, Any]:
 
 # ------------------------------------------------------------------ bản đồ điều hướng
 
-def kiem_dieu_huong(dh: dict[str, Any], co_van_ban=None) -> dict[str, Any]:
-    """co_van_ban(doc_id) -> bool (có thẻ trong thư viện); None = chỉ kiểm dạng mã văn bản."""
+def kiem_dieu_huong(dh: dict[str, Any], co_van_ban=None, chu_de_hop_le: set[str] | None = None) -> dict[str, Any]:
+    """co_van_ban(doc_id) -> bool (có thẻ trong thư viện); chu_de_hop_le: tập `chu_de_chinh` của registry.
+    None = chỉ kiểm dạng."""
     g = _Ghi()
     for k in ("ma", "vung", "lat_cat", "chi_dieu_huong", "buoc"):
         if k not in dh:
@@ -444,8 +553,13 @@ def kiem_dieu_huong(dh: dict[str, Any], co_van_ban=None) -> dict[str, Any]:
         g.L("DH1", "chi_dieu_huong", "phải ghi chi_dieu_huong: true — căn cứ áp dụng chỉ lấy từ bản đồ điều kiện đã duyệt")
     if dh.get("vung") not in ld.VUNG:
         g.L("DH1", "vung", f"vùng ngoài danh sách {ld.VUNG}")
-    buoc = _kiem_muc(g, "DH1", "buoc", dh.get("buoc"), "buoc", ma, ("ma", "ten", "chu_de", "van_ban"))
+    buoc = _kiem_muc(g, "DH1", "buoc", dh.get("buoc"), "buoc", ma, ("ma", "thu_tu", "ten", "chu_de", "van_ban"))
+    thu_tu = [b.get("thu_tu") for b in buoc.values()]
+    if any(not isinstance(t, int) or isinstance(t, bool) or t < 1 for t in thu_tu) or len(set(thu_tu)) != len(thu_tu):
+        g.L("DH1", "buoc", "thu_tu phải là số nguyên dương, không trùng (mã bước bất biến, thứ tự là trường riêng)")
     for mb, b in buoc.items():
+        if chu_de_hop_le is not None and b.get("chu_de") not in chu_de_hop_le:
+            g.L("DH1", f"buoc[{mb}]", f"chủ đề không có trong danh mục thư viện: {b.get('chu_de')!r}")
         vb = _ds(b.get("van_ban"))
         if not vb:
             g.L("DH1", f"buoc[{mb}]", "bước phải nêu ít nhất một văn bản")
@@ -469,6 +583,47 @@ def doan_trung(chu: str, nguon: str, n: int = DO_DAI_DOAN_TRUNG) -> list[str]:
     bo = {" ".join(tn[i:i + n]) for i in range(len(tn) - n + 1)}
     tc = _tu(chu)
     return sorted({" ".join(tc[i:i + n]) for i in range(len(tc) - n + 1)} & bo)
+
+
+def _chu_trong_tep(d: Any, khoa: str = "") -> tuple[list[str], list[str]]:
+    """(các chuỗi thường, các chuỗi doan_trich_goc) trong dữ liệu YAML (đệ quy)."""
+    thuong, trich = [], []
+    if isinstance(d, dict):
+        for k, v in d.items():
+            a, b = _chu_trong_tep(v, str(k))
+            thuong += a
+            trich += b
+    elif isinstance(d, list):
+        for v in d:
+            a, b = _chu_trong_tep(v, khoa)
+            thuong += a
+            trich += b
+    elif isinstance(d, str):
+        (trich if khoa == "doan_trich_goc" else thuong).append(d)
+    return thuong, trich
+
+
+def doan_chep_luat(cac_chu: list[str], van_ban_luat, n: int = DO_DAI_CHEP_LUAT) -> list[str]:
+    """Các đoạn ≥ n từ liền nhau (sau chuẩn hóa thành dãy từ: bỏ dấu câu, xuống dòng, hoa thường) của `cac_chu` có
+    nguyên văn trong một văn bản của `van_ban_luat` (dãy chuỗi). Dò bằng khóa 3 từ đầu rồi so đủ n từ."""
+    dich: dict[tuple[str, ...], list[tuple[str, ...]]] = {}
+    for c in cac_chu:
+        t = _tu(c)
+        for i in range(len(t) - n + 1):
+            w = tuple(t[i:i + n])
+            dich.setdefault(w[:3], []).append(w)
+    if not dich:
+        return []
+    thay: set[str] = set()
+    for vb in van_ban_luat:
+        t = _tu(vb)
+        for i in range(len(t) - n + 1):
+            k = (t[i], t[i + 1], t[i + 2])
+            if k in dich:
+                for w in dich[k]:
+                    if tuple(t[i:i + n]) == w:
+                        thay.add(" ".join(w))
+    return sorted(thay)
 
 
 def kiem_vung(tep: Path, d: dict[str, Any], goc: Path = ROOT) -> list[dict[str, str]]:
@@ -503,7 +658,7 @@ def kiem_tep(tep: Path, tra_nut=None, co_van_ban=None, goc: Path = ROOT) -> dict
     elif loai == "ban_do":
         kq = kiem_ban_do(d, tra_nut)
     elif loai == "dieu_huong":
-        kq = kiem_dieu_huong(d, co_van_ban)
+        kq = kiem_dieu_huong(d, co_van_ban, getattr(co_van_ban, "chu_de", None))
     else:
         kq = {"doi_tuong": d.get("ma"), "loai": loai, "hop_le": True, "so_loi": 0, "so_canh_bao": 0, "loi": [],
               "canh_bao": []}
@@ -517,17 +672,35 @@ def kiem_tep(tep: Path, tra_nut=None, co_van_ban=None, goc: Path = ROOT) -> dict
     return kq
 
 
+def _cac_ma_gd3(d: Any) -> list[str]:
+    """Mọi mã GĐ3 (toàn cục) khai ở khóa `ma` trong tệp — để bắt trùng mã giữa các tệp."""
+    ra = []
+    if isinstance(d, dict):
+        if isinstance(d.get("ma"), str) and ids.la_ma_gd3(d["ma"]):
+            ra.append(d["ma"])
+        for v in d.values():
+            ra += _cac_ma_gd3(v)
+    elif isinstance(d, list):
+        for v in d:
+            ra += _cac_ma_gd3(v)
+    return ra
+
+
 def quet_tat_ca(thu_muc: Path, tra_nut=None, co_van_ban=None, du_an_h: Path | None = None,
-                goc: Path = ROOT) -> dict[str, Any]:
-    """Quét toàn cây `du-lieu-gd3/`: mọi tệp phải là tệp dữ liệu nhận ra được, đúng vùng; không chép hồ sơ Dự án H."""
+                goc: Path = ROOT, van_ban_luat=None) -> dict[str, Any]:
+    """Quét toàn cây `du-lieu-gd3/`: mọi tệp phải là tệp dữ liệu nhận ra được, đúng vùng; không chép hồ sơ Dự án H
+    (VG3), không chép toàn văn luật của kho ngữ liệu (VG4, `van_ban_luat` = dãy chữ các văn bản; None = không kiểm),
+    không trùng mã giữa các tệp (VG5). Không đọc được hồ sơ nền Dự án H → LỖI (không im lặng)."""
     ket_qua, loi_chung, canh_bao = [], [], []
+    ma_o_tep: dict[str, str] = {}
+    luat = list(van_ban_luat) if van_ban_luat is not None else None
     nguon_h = ""
     if du_an_h is not None:
         if Path(du_an_h).is_file():
             nguon_h = Path(du_an_h).read_text(encoding="utf-8", errors="replace")
         else:
-            canh_bao.append({"ma_kiem": "VG3", "vi_tri": str(du_an_h), "noi_dung": "không đọc được hồ sơ nền Dự án H — "
-                             "chưa đối chiếu được"})
+            loi_chung.append({"ma_kiem": "VG3", "vi_tri": str(du_an_h), "noi_dung": "không đọc được hồ sơ nền Dự án H — "
+                              "chưa đối chiếu được (không bỏ qua)"})
     for tep in sorted(p for p in Path(thu_muc).rglob("*") if p.is_file()):
         if tep.suffix.lower() not in DUOI_HOP_LE:
             loi_chung.append({"ma_kiem": "VG2", "vi_tri": str(tep), "noi_dung": "tệp lạ trong vùng dữ liệu GĐ3"})
@@ -541,6 +714,25 @@ def quet_tat_ca(thu_muc: Path, tra_nut=None, co_van_ban=None, du_an_h: Path | No
         except LoiDoc as exc:
             loi_chung.append({"ma_kiem": "VG2", "vi_tri": str(tep), "noi_dung": str(exc)})
             continue
+        d = doc_tep(tep)
+        for ma in _cac_ma_gd3(d):
+            if ma in ma_o_tep and ma_o_tep[ma] != str(tep):
+                kq["loi"].append({"ma_kiem": "VG5", "vi_tri": str(tep), "noi_dung": f"mã {ma} trùng với {ma_o_tep[ma]}"})
+            elif ma in ma_o_tep:
+                pass  # trùng trong cùng tệp: máy kiểm từng loại đã báo
+            ma_o_tep.setdefault(ma, str(tep))
+        thuong, trich = _chu_trong_tep(d)
+        thuong += [x for x in tep.read_text(encoding="utf-8", errors="replace").splitlines() if x.lstrip().startswith("#")]
+        for x in trich:
+            if len(_tu(x)) > TRAN_DOAN_TRICH_GOC:
+                kq["loi"].append({"ma_kiem": "VG4", "vi_tri": str(tep), "noi_dung": f"doan_trich_goc dài {len(_tu(x))} "
+                                  f"từ, quá trần {TRAN_DOAN_TRICH_GOC}"})
+        if luat is not None:
+            chep = doan_chep_luat(thuong, luat)
+            if chep:
+                kq["loi"].append({"ma_kiem": "VG4", "vi_tri": str(tep), "noi_dung": f"{len(chep)} đoạn ≥ "
+                                  f"{DO_DAI_CHEP_LUAT} từ chép nguyên văn kho ngữ liệu — chỉ dẫn mã nút, vd «{chep[0]}»"})
+        kq["so_loi"], kq["hop_le"] = len(kq["loi"]), not kq["loi"]
         if nguon_h:
             trung = doan_trung(tep.read_text(encoding="utf-8", errors="replace"), nguon_h)
             if trung:
@@ -555,20 +747,39 @@ def quet_tat_ca(thu_muc: Path, tra_nut=None, co_van_ban=None, du_an_h: Path | No
 
 # ------------------------------------------------------------------ dòng lệnh
 
+class LoiNapTraCuu(Exception):
+    pass
+
+
 def nap_tra_cuu():
-    """(tra_nut, co_van_ban) trên kho ngữ liệu thật (THU_VIEN_VBPL)."""
+    """(tra_nut, co_van_ban) trên kho ngữ liệu thật (THU_VIEN_VBPL). Lỗi nạp → LoiNapTraCuu (mã thoát 2)."""
     import hieu_luc_rieng
     import tra_cuu
     goc = Path(os.environ["THU_VIEN_VBPL"]) if os.environ.get("THU_VIEN_VBPL") else None
-    cay, hang, cac_the = tra_cuu.nap_mac_dinh(goc)
-    rieng = hieu_luc_rieng.nap_mac_dinh(goc, cac_the)
+    try:
+        cay, hang, cac_the = tra_cuu.nap_mac_dinh(goc)
+        rieng = hieu_luc_rieng.nap_mac_dinh(goc, cac_the)
+    except (tra_cuu.LoiTraCuu, hieu_luc_rieng.LoiHieuLucRieng) as exc:
+        raise LoiNapTraCuu(str(exc)) from None
 
     def tra_nut(ma: str, ngay: date) -> dict[str, Any]:
         if not cay.co(ma):
             return {"co_nut": False}
         return {"co_nut": True, **tra_cuu.tai_ngay(ma, ngay, cay, hang, cac_the, rieng=rieng)}
 
-    return tra_nut, (lambda d: d in cac_the)
+    class _CoVanBan:
+        def __init__(self) -> None:
+            reg = json.loads((ROOT / "data/config/registry.json").read_text(encoding="utf-8"))
+            self.chu_de = {(d.get("the_van_ban") or {}).get("chu_de_chinh") for d in reg.get("documents", [])} - {None, ""}
+
+        def __call__(self, d: str) -> bool:
+            return d in cac_the
+
+        def van_ban_luat(self):
+            """Chữ từng văn bản trong kho ngữ liệu (cho VG4 chống chép)."""
+            return [cay.chu(ma) for ma, cha in cay.cha.items() if cha is None]
+
+    return tra_nut, _CoVanBan()
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -591,15 +802,13 @@ def main(argv: list[str] | None = None) -> int:
     try:
         tra_nut, co_vb = (None, None) if a.khong_tra_kho else nap_tra_cuu()
         if a.tat_ca:
-            kq = quet_tat_ca(a.thu_muc, tra_nut, co_vb, a.du_an_h)
+            kq = quet_tat_ca(a.thu_muc, tra_nut, co_vb, a.du_an_h,
+                             van_ban_luat=None if co_vb is None else co_vb.van_ban_luat())
         else:
             kq = {"tep": [kiem_tep(t, tra_nut, co_vb) for t in a.tep]}
             kq["so_loi"] = sum(k["so_loi"] for k in kq["tep"])
             kq["hop_le"] = kq["so_loi"] == 0
-    except (LoiDoc, OSError, ValueError, ImportError) as exc:
-        print(json.dumps({"loi": str(exc)}, ensure_ascii=False), file=sys.stderr)
-        return 2
-    except Exception as exc:  # lỗi nạp dữ liệu tra cứu (LoiTraCuu…) → mã 2, không im lặng
+    except (LoiDoc, OSError, ValueError, ImportError, LoiNapTraCuu) as exc:
         print(json.dumps({"loi": f"{type(exc).__name__}: {exc}"}, ensure_ascii=False), file=sys.stderr)
         return 2
     print(json.dumps(kq, ensure_ascii=False, indent=1))

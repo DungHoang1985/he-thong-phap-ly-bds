@@ -554,7 +554,9 @@ def nhan_nut(canonical_id: str) -> str:
 # tích. KHÔNG dùng "::" (chỉ dành cho mã nút văn bản pháp luật) để parse_canonical_id, to_anchor, kiem_phieu P2 không
 # bao giờ nhận nhầm. Tiền tố gốc HS, BD, DH, TH, PT cấm dùng làm mã loại văn bản (_RE_DOC_ID).
 TIEN_TO_GD3 = ("HS", "BD", "DH", "TH", "PT")
-_MA_GOC_GD3 = r"[A-Z][A-Z0-9]{1,15}"
+# Mã gốc không được trùng một phân đoạn của mã nút/neo văn bản pháp luật (_ANCHOR_TAG_PATTERN: D1, K1, T1, P, PRE,
+# TRL, PL…) — tránh parse_anchor cắt "-D1", "-K1" thành Điều, Khoản (kiểm toán 19b câu 2.3).
+_MA_GOC_GD3 = r"(?!(?:D\d+[A-Z]?|K\d+|T\d+|P|PA\d*|PL\d*|PRE|TRL|SEC\d*|CH[IVXLCDM]*|FM)(?![A-Z0-9]))[A-Z][A-Z0-9]{1,15}"
 _SO_GD3 = r"\d{3,}"
 # loại -> (mẫu đầy đủ, tiền tố gốc, mã con)
 MAU_MA_GD3: dict[str, tuple[re.Pattern[str], str, str | None]] = {
@@ -563,12 +565,21 @@ MAU_MA_GD3: dict[str, tuple[re.Pattern[str], str, str | None]] = {
     "du_kien": (re.compile(rf"^HS-({_MA_GOC_GD3})-DK({_SO_GD3})$"), "HS", "DK"),
     "trang_thai": (re.compile(rf"^HS-({_MA_GOC_GD3})-TT({_SO_GD3})$"), "HS", "TT"),
     "ban_do": (re.compile(rf"^BD-({_MA_GOC_GD3})$"), "BD", None),
-    "dieu_kien": (re.compile(rf"^BD-({_MA_GOC_GD3})-DK({_SO_GD3})$"), "BD", "DK"),
+    "dieu_kien": (re.compile(rf"^BD-({_MA_GOC_GD3})-DKN({_SO_GD3})$"), "BD", "DKN"),   # DKN ≠ DK dữ kiện (19b 2.1)
     "dieu_huong": (re.compile(rf"^DH-({_MA_GOC_GD3})$"), "DH", None),
     "buoc": (re.compile(rf"^DH-({_MA_GOC_GD3})-B({_SO_GD3})$"), "DH", "B"),
     "tinh_huong": (re.compile(rf"^TH-({_MA_GOC_GD3})-({_SO_GD3})$"), "TH", ""),
     "phieu": (re.compile(r"^PT-(\d{8})-(" + _SO_GD3 + r")$"), "PT", ""),
 }
+# Tiền tố gốc GĐ3 không được trùng mã loại văn bản (19b câu 2.5): kiểm ngay khi nạp mô-đun.
+def kiem_tien_to_gd3(ma_loai: dict[str, str]) -> None:
+    trung = sorted(set(TIEN_TO_GD3) & set(ma_loai.values()))
+    if trung:
+        raise ImportError(f"tiền tố mã GĐ3 trùng mã loại văn bản: {trung}")
+
+
+kiem_tien_to_gd3(MA_LOAI)
+
 # Mã mục cục bộ trong một phiếu (dữ kiện, giả định, suy luận, kết luận, dòng bảng Mẫu 2–6).
 MAU_MA_MUC_PHIEU = re.compile(r"^(DK|GD|SL|KL|R)(\d{3,})$")
 

@@ -9,7 +9,7 @@ trang_thai_duyet: nhap
 nguoi_duyet: ""
 ngay_duyet: ""
 dieu_kien:
-  - ma: BD-MAU-DK001
+  - ma: BD-MAU-DKN001
     noi_dung: Có văn bản chấp thuận chủ trương đầu tư hoặc giấy chứng nhận đăng ký đầu tư còn hiệu lực
     loai: Bắt buộc pháp lý
     muc_tieu: điều chỉnh dự án đầu tư
@@ -22,7 +22,7 @@ dieu_kien:
     phu_thuoc: []
     ap_dung_tu: 2026-03-01
     trang_thai_dieu_kien: hieu_luc
-  - ma: BD-MAU-DK002
+  - ma: BD-MAU-DKN002
     noi_dung: Hồ sơ đề nghị điều chỉnh theo trình tự của Nghị định hướng dẫn
     loai: Bắt buộc pháp lý
     muc_tieu: điều chỉnh dự án đầu tư
@@ -33,10 +33,10 @@ dieu_kien:
     bang_chung_can_co:
       - {mo_ta: hồ sơ đề nghị điều chỉnh, loai_tai_lieu: ho_so_phap_ly_du_an, nhom_trang_thai: DAU_TU}
     phu_thuoc:
-      - {dieu_kien: BD-MAU-DK001, loai: Phụ thuộc bắt buộc}
+      - {dieu_kien: BD-MAU-DKN001, loai: Phụ thuộc bắt buộc}
     ap_dung_tu: 2026-03-31
     trang_thai_dieu_kien: hieu_luc
-  - ma: BD-MAU-DK003
+  - ma: BD-MAU-DKN003
     noi_dung: Điều chỉnh dự án theo Luật Đầu tư 2020 (quy định cũ, chỉ cho sự kiện trước 01/3/2026)
     loai: Bắt buộc pháp lý
     muc_tieu: điều chỉnh dự án đầu tư
@@ -50,7 +50,7 @@ dieu_kien:
     ap_dung_tu: 2021-01-01
     ap_dung_den: 2026-03-01
     trang_thai_dieu_kien: hieu_luc
-  - ma: BD-MAU-DK004
+  - ma: BD-MAU-DKN004
     noi_dung: Thống nhất nội bộ phương án điều chỉnh trước khi nộp
     loai: Khuyến nghị quản trị
     muc_tieu: điều chỉnh dự án đầu tư
@@ -61,6 +61,6 @@ dieu_kien:
     bang_chung_can_co:
       - {mo_ta: biên bản thống nhất nội bộ, loai_tai_lieu: bao_cao_noi_bo, nhom_trang_thai: DOANH_NGHIEP}
     phu_thuoc:
-      - {dieu_kien: BD-MAU-DK002, loai: Phụ thuộc một phần}
-      - {dieu_kien: BD-MAU-DK001, loai: Song song}
+      - {dieu_kien: BD-MAU-DKN002, loai: Phụ thuộc một phần}
+      - {dieu_kien: BD-MAU-DKN001, loai: Song song}
     trang_thai_dieu_kien: hieu_luc
