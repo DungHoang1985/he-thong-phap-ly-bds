@@ -33,6 +33,10 @@ quyet_dinh:
 - nhom_1
 - nhom_2
 thang:
+  tinh_trang:
+  - Có trong hồ sơ
+  - Chưa tìm thấy
+  - Xác nhận không có
   loai_van_de:
   - Thiếu tài liệu
   - Sai dữ liệu
@@ -45,3 +49,6 @@ thang:
   - Trung bình
   - Cao
   - Nghiêm trọng
+khong_trong:
+- tai_lieu
+- noi_dung_can_kiem_tra

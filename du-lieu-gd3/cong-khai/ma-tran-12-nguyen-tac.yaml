@@ -104,6 +104,7 @@ nguyen_tac:
     kiem_thu:
       - tests/test_kiem_ho_so.py::test_dot_bien_vung_that_bi_tu_choi
       - tests/test_kiem_tinh_huong.py::test_dot_bien_vung_that_o_tinh_huong
+      - tests/test_kiem_cong_gd.py::test_dot_bien_a5_khoa_bi_mat_la_khong_dat
     phan_nguoi: hồ sơ thật chỉ xử lý trong môi trường đã duyệt
     trang_thai_ve_may: co
   - so: 11

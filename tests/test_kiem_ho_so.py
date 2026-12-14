@@ -336,7 +336,7 @@ def test_khuyen_nghi_duoc_dan_can_cu_kem_co_so():
 def test_dot_bien_khuyen_nghi_can_cu_sai(cc):
     d = bd()
     d["dieu_kien"][3]["can_cu"] = cc
-    assert {"BD2", "BD3"} & set(ma_loi(khs.kiem_ban_do(d, tra_gia)))
+    assert "BD3" in ma_loi(khs.kiem_ban_do(d, tra_gia)), "căn cứ sai của loại không bắt buộc báo BD3"
 
 
 def test_dot_bien_bat_buoc_phap_ly_can_cu_la_ma_tai_lieu():
@@ -439,6 +439,18 @@ def test_nguoi_duyet_la_nguoi_thi_dat():
 def test_ten_may():
     assert khs.la_ten_may("Claude") and khs.la_ten_may("AI tổng hợp") and khs.la_ten_may("gemini")
     assert not khs.la_ten_may("Dũng") and not khs.la_ten_may("Đào Mai") and not khs.la_ten_may("")
+
+
+@pytest.mark.parametrize("ten", ["GPT5", "Claude4", "Gemini3", "Opus4", "ClaudeCode", "AI", "máy", "Trợ lý ảo Z",
+                                 "tro ly ao", "bot 2"])
+def test_dot_bien_ten_may_dinh_so_hoac_chu_van_bi_bat(ten):
+    """Phản biện chỉ đọc 14/12: «GPT5», «Claude4» từng lọt vì ranh giới từ quá chặt."""
+    assert khs.la_ten_may(ten), ten
+
+
+@pytest.mark.parametrize("ten", ["Nguyễn Văn Ai", "Lê Thị May", "Trần Bảo", "Phạm Mai Anh"])
+def test_ten_nguoi_that_khong_bi_nham_la_may(ten):
+    assert not khs.la_ten_may(ten), ten
 
 
 # ------------------------------------------------------------------ bản đồ điều hướng
@@ -664,7 +676,6 @@ def test_dot_bien_hai_nguon_chinh():
 @pytest.mark.parametrize("sua, ly_do", [
     ({"da_doi_chieu_nguon_khac": False}, "chưa đối chiếu nguồn khác"),
     ({"trang_thai_xac_nhan": "Chưa xác nhận"}, "chưa xác nhận"),
-    ({"ngay_su_kien": "2024-05-01"}, "tài liệu hiệu lực sau ngày sự kiện"),
     ({"la_nhan_dinh_ai": True, "cap_yeu_cau": 2, "cap_kiem_chung": 1}, "nhận định AI chưa kiểm đủ cấp"),
 ])
 def test_dot_bien_cao_chua_du_dieu_kien_3_6(sua, ly_do):
@@ -723,12 +734,6 @@ def test_dot_bien_pham_vi_ngoai_danh_sach():
     assert "HS1" in ma_loi(khs.kiem_ho_so(d))
 
 
-def test_dot_bien_dang_thuc_hien_tu_du_kien_chua_xac_nhan():
-    d = hs()
-    d["trang_thai"][2]["gia_tri"] = "Đang thực hiện"   # từ DK004 «Chưa xác nhận»
-    assert "HS5" in ma_loi(khs.kiem_ho_so(d))
-
-
 def test_dot_bien_trang_thai_tu_can_kiem_tra_nguon_ghi_mau_thuan():
     d = hs()
     d["trang_thai"].append({"ma": "HS-GDM01-TT005", "nhom": "DAU_TU", "gia_tri": "Có mâu thuẫn",
@@ -752,3 +757,90 @@ def test_dot_bien_dieu_huong_thu_tu_trung():
     dh = copy.deepcopy(DH)
     dh["buoc"][1]["thu_tu"] = dh["buoc"][0]["thu_tu"]
     assert "DH1" in ma_loi(khs.kiem_dieu_huong(dh))
+
+
+def test_dot_bien_vbqppl_hieu_luc_sau_ngay_su_kien_khong_duoc_cao():
+    d = hs()
+    tl(d, "HS-GDM01-TL001").update({"loai": "vbqppl", "bac_nguon": 1, "ngay_hieu_luc": "2024-06-01"})
+    assert "HS4" in ma_loi(khs.kiem_ho_so(d))
+
+
+def test_chung_tu_du_an_ban_hanh_sau_su_kien_khong_chan_cao():
+    """Kiểm toán 20 câu 2.2: chứng từ dự án ban hành sau để xác nhận sự kiện trước — không chặn «Cao»."""
+    d = hs()
+    tl(d, "HS-GDM01-TL001").update({"ngay_ban_hanh": "2024-06-01", "ngay_hieu_luc": "2024-06-01"})
+    assert "HS4" not in ma_loi(khs.kiem_ho_so(d))
+
+
+def test_dot_bien_chi_tai_lieu_chua_tim_thay_ma_trung_binh():
+    d = hs()
+    dk(d, "HS-GDM01-DK004").update({"nguon": [{"tai_lieu": "HS-GDM01-TL003", "vi_tri": "toàn văn"}],
+                                    "muc_tin_cay": "Trung bình"})
+    assert "HS4" in ma_loi(khs.kiem_ho_so(d))
+
+
+def test_dot_bien_thieu_nguon_chinh_bac_2_va_5_khong_duoc_cao():
+    d = hs()
+    tl(d, "HS-GDM01-TL004")["da_xac_thuc"] = True
+    x = dk(d, "HS-GDM01-DK001")
+    x["nguon"] = [{"tai_lieu": "HS-GDM01-TL001", "vi_tri": "Điều 1"}, {"tai_lieu": "HS-GDM01-TL004", "vi_tri": "mục 1"}]
+    x["trang_thai_xac_nhan"] = "Chưa xác nhận"
+    assert "HS4" in ma_loi(khs.kiem_ho_so(d)), "thiếu nguồn chính → bậc yếu nhất (5) → tối đa «Trung bình»"
+
+
+def test_dot_bien_da_xac_nhan_hai_nguon_khac_gia_tri():
+    d = hs()
+    x = dk(d, "HS-GDM01-DK001")
+    x["nguon"][0]["gia_tri_theo_nguon"] = "10/5/2024"
+    x["nguon"].append({"tai_lieu": "HS-GDM01-TL002", "vi_tri": "phụ lục", "gia_tri_theo_nguon": "12/5/2024"})
+    assert "HS3" in ma_loi(khs.kiem_ho_so(d))
+
+
+def test_dot_bien_nguon_chinh_bi_huy():
+    d = hs()
+    tl(d, "HS-GDM01-TL001")["tinh_trang_hieu_luc_tai_lieu"] = "Bị hủy"
+    assert "HS3" in ma_loi(khs.kiem_ho_so(d))
+
+
+def test_du_kien_cung_noi_dung_khac_thoi_diem_la_lich_su_khong_doi_chon():
+    d = hs()
+    moi = copy.deepcopy(dk(d, "HS-GDM01-DK001"))
+    moi.update({"ma": "HS-GDM01-DK007", "gia_tri": "có, điều chỉnh ngày 01/6/2025", "ngay_su_kien": "2025-06-01"})
+    d["du_kien"].append(moi)
+    assert "HS3" not in ma_loi(khs.kiem_ho_so(d))
+
+
+def test_xac_nhan_khong_co_khong_can_hinh_thuc_ban():
+    d = hs()
+    tl(d, "HS-GDM01-TL003").update({"tinh_trang_tai_lieu": "Xác nhận không có", "hinh_thuc_ban": ""})
+    assert "HS2" not in ma_loi(khs.kiem_ho_so(d))
+
+
+def test_dot_bien_khuyen_nghi_tu_tro_chinh_minh():
+    d = bd()
+    d["dieu_kien"][3]["can_cu"] = ["BD-MAU-DKN004"]
+    kq = khs.kiem_ban_do(d, tra_gia)
+    assert any(l["ma_kiem"] == "BD3" and "tự trỏ" in l["noi_dung"] for l in kq["loi"])
+
+
+def test_khuyen_nghi_dan_du_kien_ho_so_duoc():
+    d = bd()
+    d["dieu_kien"][3]["can_cu"] = ["HS-GDM01-DK001"]
+    assert khs.kiem_ban_do(d, tra_gia)["loi"] == []
+
+
+def test_dot_bien_dieu_kien_bi_thay_van_hieu_luc():
+    d = bd()
+    moi = copy.deepcopy(d["dieu_kien"][3])
+    moi.update({"ma": "BD-MAU-DKN005", "thay_the": "BD-MAU-DKN004"})
+    d["dieu_kien"].append(moi)
+    assert "BD1" in ma_loi(khs.kiem_ban_do(d, tra_gia))
+    d["dieu_kien"][3]["trang_thai_dieu_kien"] = "ngung_ap_dung"
+    assert "BD1" not in ma_loi(khs.kiem_ban_do(d, tra_gia))
+
+
+def test_dot_bien_vung_that_ngoai_du_lieu_gd3_cung_bi_tu_choi(tmp_path):
+    p = tmp_path / "hs.yaml"
+    d = hs(vung="that")
+    p.write_bytes(yaml.safe_dump(d, allow_unicode=True).encode("utf-8"))
+    assert any(l["ma_kiem"] == "VG1" for l in khs.kiem_tep(p)["loi"])

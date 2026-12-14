@@ -8,6 +8,7 @@ ho_so: HS-GDM01
 nguoi_lap: Chuyên viên pháp lý A (giả định)
 nguoi_quyet_dinh: ''
 du_lieu_con_thieu:
+- 'R001: bản đồ điều kiện BD-MAU chưa duyệt — chưa đối chiếu khẳng định được'
 - 'R002: bản gốc quyết định chủ trương để xác định diện tích'
 muc_tieu: Đối chiếu hồ sơ GDM01 với các yêu cầu điều chỉnh dự án đầu tư
 dong:
@@ -20,9 +21,9 @@ dong:
   hien_trang: Đã có quyết định 01/QĐ-GĐ
   tu_ho_so:
   - HS-GDM01-DK001
-  ket_qua_doi_chieu: Đã đáp ứng
-  khoang_cach: ''
-  hanh_dong: ''
+  ket_qua_doi_chieu: Chưa xác định
+  khoang_cach: Bản đồ điều kiện mẫu chưa duyệt
+  hanh_dong: Chờ bản đồ được duyệt
 - ma: R002
   yeu_cau_phap_ly: Quy mô sử dụng đất xác định thống nhất
   dieu_kien: BD-MAU-DKN002
@@ -51,7 +52,7 @@ quyet_dinh:
   nhom_2: false
 dau_vet:
   ngay_hoi: '2026-12-14'
-  commit: 5d36b7349607cedebc536dc7d5e99b602303a188
+  commit: 7f63dd9e00a682cedd3a65b8d2f80017c00d8425
   cay_sach: false
   so_tay: '1.3'
   can_cu:

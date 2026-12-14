@@ -20,7 +20,7 @@ dong:
   xu_ly: Tìm tại lưu trữ, xin bản sao
 - ma: R002
   tai_lieu: HS-GDM01-TL002
-  tinh_trang: Có
+  tinh_trang: Có trong hồ sơ
   noi_dung_can_kiem_tra: Diện tích ghi tại phụ lục
   van_de: Khác diện tích tại quyết định
   loai_van_de: Mâu thuẫn tài liệu
@@ -45,7 +45,7 @@ quyet_dinh:
   nhom_2: true
 dau_vet:
   ngay_hoi: '2026-12-14'
-  commit: 5d36b7349607cedebc536dc7d5e99b602303a188
+  commit: 7f63dd9e00a682cedd3a65b8d2f80017c00d8425
   cay_sach: false
   so_tay: '1.3'
   can_cu: []

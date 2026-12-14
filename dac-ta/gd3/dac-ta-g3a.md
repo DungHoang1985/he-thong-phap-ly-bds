@@ -56,40 +56,48 @@ tiêu chí cổng GĐ3 (`--gd 3`) — lập và kiểm toán khi mở GĐ3.
 | `MUC_TIN_CAY` | Cao · Trung bình · Thấp |
 | `MUC_CO_SO` | Đủ cơ sở · Chưa đủ cơ sở · Có tranh luận |
 | `LOAI_TAI_LIEU` | vbqppl=1 · van_ban_hanh_chinh=2 · ho_so_phap_ly_du_an=3 · huong_dan_trao_doi=4 · bao_cao_noi_bo=5 · y_kien_tu_van=6 · nguon_thu_cap=7 |
-| `TINH_TRANG_TAI_LIEU` | Có trong hồ sơ · Chưa tìm thấy · Xác nhận không có |
-| `HINH_THUC_BAN` | Bản gốc · Bản sao y · Bản chụp · Bản nháp |
-| `TINH_TRANG_HIEU_LUC_TAI_LIEU` | Còn hiệu lực · Hết hiệu lực một phần · Bị sửa đổi · Bị thay thế · Bị hủy · Hết hiệu lực · Chưa kiểm |
-| `HIEU_LUC_CHO_CAO` | Còn hiệu lực · Hết hiệu lực một phần · Bị sửa đổi |
-| `NHOM_TRANG_THAI` | DAU_TU=đầu tư · DOANH_NGHIEP=doanh nghiệp, chủ thể · QUY_HOACH=quy hoạch · DAT_DAI=đất đai · GPMB=giải phóng mặt bằng · TAI_CHINH_DAT=tài chính đất đai · XAY_DUNG=xây dựng · KINH_DOANH=kinh doanh · NHA_O=nhà ở · MOI_TRUONG=môi trường · HA_TANG=hạ tầng · HOP_DONG=hợp đồng · NGHIA_VU_DAC_THU=nghĩa vụ đặc thù |
+| `ANH_HUONG_CAP_3` | Cao · Nghiêm trọng |
+| `CAP_KIEM_CHUNG` | 1 · 2 · 3 |
+| `COT_KHONG_TRONG` | 1=van_de/muc_tieu · 2=yeu_cau_phap_ly/hien_trang · 3=tai_lieu/noi_dung_can_kiem_tra · 4=cong_viec/chu_the · 5=rui_ro/nguoi_xu_ly · 6=ket_luan_hoac_phuong_an/lap_luan_phan_bac · 7=su_viec/viec_lam_ngay/nguoi_co_tham_quyen/de_xuat_tu_van |
+| `CO_NHOM_1` | a_tham_quyen_cap_khac · b_anh_huong_nghiem_trong · c_tranh_luan_anh_huong_cao · d_vuot_chuyen_mon · tinh_huong_gap |
+| `DAU_CHUNG` | ma · mau · ngay_hoi · ho_so · nguoi_lap · nguoi_quyet_dinh · du_lieu_con_thieu · dau_vet · quyet_dinh |
+| `GIA_TRI_CHUA_CHOT` | 2=ket_qua_doi_chieu:Chưa xác định/Có mâu thuẫn · 3=loai_van_de:Chưa phân loại · 5=kha_nang:Chưa đánh giá · 6=muc_do_manh:Chưa đánh giá |
 | `GIA_TRI_TRANG_THAI` | Đã có · Chưa có · Đang thực hiện · Thiếu dữ liệu · Có mâu thuẫn · Chưa xác định |
 | `GIA_TRI_TRANG_THAI_KHANG_DINH` | Đã có · Chưa có · Đang thực hiện |
-| `LOAI_DIEU_KIEN` | Bắt buộc pháp lý · Điều kiện thực tế · Khuyến nghị quản trị · Kinh nghiệm thực tiễn |
-| `LOAI_PHU_THUOC` | Phụ thuộc bắt buộc · Phụ thuộc điều kiện · Phụ thuộc một phần · Song song |
-| `TRANG_THAI_DUYET` | nhap · da_duyet |
-| `TRANG_THAI_DIEU_KIEN` | hieu_luc · ngung_ap_dung |
+| `HANH_DONG` | CHUYỂN CẤP · TẠM DỪNG · BỔ SUNG · THỰC HIỆN |
+| `HIEU_LUC_CHO_CAO` | Còn hiệu lực · Hết hiệu lực một phần · Bị sửa đổi |
+| `HINH_THUC_BAN` | Bản gốc · Bản sao y · Bản chụp · Bản nháp |
 | `KET_QUA_DOI_CHIEU` | Đã đáp ứng · Chưa đáp ứng · Chưa xác định · Có mâu thuẫn |
+| `KHA_NANG` | Thấp · Trung bình · Cao · Chưa đánh giá |
+| `LOAI_CA_TINH_HUONG` | thuong · am_chua_du_co_so · bay |
+| `LOAI_DIEU_KIEN` | Bắt buộc pháp lý · Điều kiện thực tế · Khuyến nghị quản trị · Kinh nghiệm thực tiễn |
+| `LOAI_PHIEU` | phan_tich · sua_loi |
+| `LOAI_PHU_THUOC` | Phụ thuộc bắt buộc · Phụ thuộc điều kiện · Phụ thuộc một phần · Song song |
 | `LOAI_VAN_DE` | Thiếu tài liệu · Sai dữ liệu · Mâu thuẫn tài liệu · Vấn đề pháp lý · Vấn đề trình tự, thực hiện · Chưa phân loại |
 | `MUC_ANH_HUONG` | Thấp · Trung bình · Cao · Nghiêm trọng |
-| `KHA_NANG` | Thấp · Trung bình · Cao · Chưa đánh giá |
-| `TINH_TRANG_KHA_THI` | Có thể thực hiện · Có thể thực hiện nhưng phải đáp ứng điều kiện · Chưa thể thực hiện · Cần chuyển cấp |
-| `HANH_DONG` | CHUYỂN CẤP · TẠM DỪNG · BỔ SUNG · THỰC HIỆN |
-| `CAP_KIEM_CHUNG` | 1 · 2 · 3 |
-| `ANH_HUONG_CAP_3` | Cao · Nghiêm trọng |
-| `NHOM_PHAN_BIEN` | Nguồn · Phạm vi · Điều kiện · Ngoại lệ · Cách hiểu · Phía đối lập |
 | `MUC_DO_MANH_TAM` | Mạnh · Trung bình · Yếu · Chưa đánh giá |
-| `VUNG` | cong-khai · gia-dinh · that |
-| `LOAI_CA_TINH_HUONG` | thuong · am_chua_du_co_so · bay |
-| `DAU_CHUNG` | ma · mau · ngay_hoi · ho_so · nguoi_lap · nguoi_quyet_dinh · du_lieu_con_thieu · dau_vet · quyet_dinh |
-| `TRUONG_QUYET_DINH` | tinh_trang_kha_thi · hanh_dong_chinh · hanh_dong_kem_theo · muc_anh_huong · cap_kiem_chung · kiem_chung_doc_lap · nhom_1 · nhom_2 |
-| `CO_NHOM_1` | a_tham_quyen_cap_khac · b_anh_huong_nghiem_trong · c_tranh_luan_anh_huong_cao · d_vuot_chuyen_mon · tinh_huong_gap |
+| `NHOM_PHAN_BIEN` | Nguồn · Phạm vi · Điều kiện · Ngoại lệ · Cách hiểu · Phía đối lập |
+| `NHOM_TRANG_THAI` | DAU_TU=đầu tư · DOANH_NGHIEP=doanh nghiệp, chủ thể · QUY_HOACH=quy hoạch · DAT_DAI=đất đai · GPMB=giải phóng mặt bằng · TAI_CHINH_DAT=tài chính đất đai · XAY_DUNG=xây dựng · KINH_DOANH=kinh doanh · NHA_O=nhà ở · MOI_TRUONG=môi trường · HA_TANG=hạ tầng · HOP_DONG=hợp đồng · NGHIA_VU_DAC_THU=nghĩa vụ đặc thù |
+| `TEN_MAY` | claude · gpt · chatgpt · gemini · antigravity · codex · llm · chatbot · copilot · grok · llama · mistral · deepseek · qwen · sonnet · opus · haiku · fable · gemma · openai · anthropic |
+| `TEN_MAY_CHUNG` | ai · máy · may · bot · model · assistant · agent · mô hình · trợ lý ảo · tác tử · trí tuệ nhân tạo |
+| `THANG_COT_MAU` | 2=ket_qua_doi_chieu:KET_QUA_DOI_CHIEU · 3=tinh_trang:TINH_TRANG_TAI_LIEU; loai_van_de:LOAI_VAN_DE; muc_anh_huong:MUC_ANH_HUONG · 4=loai_can_cu:LOAI_DIEU_KIEN; trang_thai_thuc_hien:TRANG_THAI_THUC_HIEN · 5=kha_nang:KHA_NANG; muc_anh_huong:MUC_ANH_HUONG; uu_tien:UU_TIEN · 6=nhom:NHOM_PHAN_BIEN; muc_do_manh:MUC_DO_MANH_TAM |
+| `THU_MUC_VUNG` | cong-khai=du-lieu-gd3/cong-khai · gia-dinh=du-lieu-gd3/gia-dinh |
+| `TINH_TRANG_HIEU_LUC_TAI_LIEU` | Còn hiệu lực · Hết hiệu lực một phần · Bị sửa đổi · Bị thay thế · Bị hủy · Hết hiệu lực · Chưa kiểm |
+| `TINH_TRANG_KHA_THI` | Có thể thực hiện · Có thể thực hiện nhưng phải đáp ứng điều kiện · Chưa thể thực hiện · Cần chuyển cấp |
+| `TINH_TRANG_TAI_LIEU` | Có trong hồ sơ · Chưa tìm thấy · Xác nhận không có |
+| `TRANG_THAI_DIEU_KIEN` | hieu_luc · ngung_ap_dung |
+| `TRANG_THAI_DUYET` | nhap · da_duyet |
+| `TRANG_THAI_THUC_HIEN` | Chưa bắt đầu · Đang chuẩn bị · Đang thực hiện · Chờ điều kiện · Chờ cơ quan xử lý · Hoàn thành · Có vấn đề · Không còn cần thực hiện |
+| `TRANG_THAI_THUC_HIEN_KHANG_DINH` | Hoàn thành |
+| `TRANG_THAI_THUC_HIEN_VUONG` | Chờ điều kiện · Có vấn đề |
+| `TRANG_THAI_THUC_HIEN_XONG` | Hoàn thành · Không còn cần thực hiện |
 | `TRUONG_KHONG_XIN_Y_KIEN` | ly_do · can_cu · nguoi_quyet_dinh · ngay · dieu_kien_xem_lai |
+| `TRUONG_MAU_1_CU` | cau_hoi · du_kien · gia_dinh · suy_luan · ket_luan |
+| `TRUONG_QUYET_DINH` | tinh_trang_kha_thi · hanh_dong_chinh · hanh_dong_kem_theo · muc_anh_huong · cap_kiem_chung · kiem_chung_doc_lap · nhom_1 · nhom_2 |
 | `TRUONG_SUA_LOI` | nguyen_nhan · bien_phap_khac_phuc · ca_kiem_thu_hoac_quy_tac |
-| `LOAI_PHIEU` | phan_tich · sua_loi |
-| `TRANG_THAI_THUC_HIEN` | Chưa thực hiện · Đang thực hiện · Đã hoàn thành · Tạm dừng · Chưa xác định |
-| `TRANG_THAI_THUC_HIEN_KHANG_DINH` | Đã hoàn thành |
 | `UU_TIEN` | Theo dõi · Điều chỉnh · Ưu tiên kiểm tra · Xử lý ngay |
 | `UU_TIEN_TOI_THIEU_KHI_CHUA_DANH_GIA` | Ưu tiên kiểm tra · Xử lý ngay |
-| `TEN_MAY` | ai · claude · gpt · chatgpt · gemini · antigravity · codex · máy · may · bot · llm · chatbot · copilot · grok · llama · mistral · deepseek · qwen · sonnet · opus · haiku · fable · gemma · openai · anthropic · model · mô hình · assistant · trợ lý ảo · agent · tác tử |
+| `VUNG` | cong-khai · gia-dinh · that |
 
 | Mẫu | Phần đầu riêng | Cột bảng |
 |---|---|---|

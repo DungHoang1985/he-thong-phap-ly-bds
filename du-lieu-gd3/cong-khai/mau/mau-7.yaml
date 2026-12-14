@@ -38,3 +38,8 @@ quyet_dinh:
 - nhom_1
 - nhom_2
 thang: {}
+khong_trong:
+- su_viec
+- viec_lam_ngay
+- nguoi_co_tham_quyen
+- de_xuat_tu_van

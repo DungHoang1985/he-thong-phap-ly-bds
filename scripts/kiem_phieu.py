@@ -218,12 +218,30 @@ def kiem(phieu: dict[str, Any], cay: tra_cuu.CayNut, hang: list[dict[str, Any]],
                        for r in tra.values() if r]}
 
 
-def nap_gd3(phieu: dict[str, Any], cay, hang, cac_the, rieng) -> dict[str, Any]:
-    """Phiếu GĐ3: đọc hồ sơ, bản đồ phiếu dẫn (tìm trong du-lieu-gd3/) và lập lại dấu vết hiện trạng để so (P8)."""
+class LoiDauVetGd3(Exception):
+    pass
+
+
+def nap_gd3(phieu: dict[str, Any], cay, hang, cac_the, rieng, tep_them: list[str] | None = None) -> dict[str, Any]:
+    """Phiếu GĐ3: đọc hồ sơ, bản đồ phiếu dẫn (tìm trong du-lieu-gd3/, hoặc --tep MA=đường dẫn) và lập lại dấu vết
+    hiện trạng để so (P8). Lỗi đọc/lập dấu vết → LoiDauVetGd3 (mã thoát 2, không vết lỗi Python)."""
     import dau_vet
-    ma = dau_vet.thu_ma_gd3(phieu)
-    tep = dau_vet.tim_tep(ma["ho_so"] + ma["ban_do"])
-    doc = {m: doc_phieu(t) for m, t in tep.items()}
+    try:
+        ma = dau_vet.thu_ma_gd3(phieu)
+        tep = dau_vet.tim_tep(ma["ho_so"] + ma["ban_do"])
+        for x in tep_them or []:
+            k, dau_bang, v = x.partition("=")
+            if not dau_bang or not k.strip() or not v.strip():
+                raise LoiDauVetGd3(f"--tep phải dạng MA=đường_dẫn: {x!r}")
+            tep[k.strip()] = Path(v.strip())
+        doc = {m: doc_phieu(t) for m, t in tep.items()}
+        return _nap_gd3_tiep(phieu, cay, hang, cac_the, rieng, tep, doc)
+    except dau_vet.LoiDauVet as exc:
+        raise LoiDauVetGd3(str(exc)) from None
+
+
+def _nap_gd3_tiep(phieu, cay, hang, cac_the, rieng, tep, doc) -> dict[str, Any]:
+    import dau_vet
     ho_so = {m: d for m, d in doc.items() if m.startswith("HS-")}
     ban_do = {m: d for m, d in doc.items() if m.startswith("BD-")}
     hien_trang = dau_vet.lap(phieu, cay, hang, cac_the, rieng, tep, dau_vet.hien_trang_git(Path(__file__).resolve()
@@ -235,6 +253,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Kiểm phiếu phân tích theo nguyên tắc Sổ tay (in JSON)")
     ap.add_argument("phieu")
     ap.add_argument("--hom-nay", help="ngày dùng để nhắc ngay_kiem_tra (mặc định hôm nay)")
+    ap.add_argument("--tep", action="append", default=[], metavar="MA=DUONG_DAN",
+                    help="phiếu GĐ3: tệp hồ sơ/bản đồ ngoài du-lieu-gd3/ (lặp được), vd HS-GDM01=D:/x/hs.yaml")
     a = ap.parse_args()
     for luong in (sys.stdout, sys.stderr):   # luồng ra có thể là cp1252: in tiếng Việt không được làm hỏng mã thoát
         if luong is not None and hasattr(luong, "reconfigure"):
@@ -249,9 +269,9 @@ def main() -> int:
         rieng = hieu_luc_rieng.nap_mac_dinh(goc, cac_the)
         them: dict[str, Any] = {}
         if kiem_phieu_gd3.la_phieu_gd3(phieu):
-            them = nap_gd3(phieu, cay, hang, cac_the, rieng)
+            them = nap_gd3(phieu, cay, hang, cac_the, rieng, a.tep)
         kq = kiem(phieu, cay, hang, cac_the, date.fromisoformat(a.hom_nay) if a.hom_nay else None, rieng, **them)
-    except (LoiPhieu, tra_cuu.LoiTraCuu, hieu_luc_rieng.LoiHieuLucRieng, ValueError) as exc:
+    except (LoiPhieu, tra_cuu.LoiTraCuu, hieu_luc_rieng.LoiHieuLucRieng, ValueError, LoiDauVetGd3) as exc:
         print(json.dumps({"loi": str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 2
     print(json.dumps(kq, ensure_ascii=False, indent=2))

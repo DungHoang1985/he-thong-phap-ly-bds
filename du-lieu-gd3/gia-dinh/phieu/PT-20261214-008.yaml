@@ -17,8 +17,8 @@ quy_dinh_lien_quan:
 dieu_kien: []
 du_kien:
 - ma: DK001
-  noi_dung: Sự kiện điều chỉnh xảy ra năm 2026 (giả định)
-  nguon: Mô tả lỗi trong phiếu nháp (giả định)
+  noi_dung: Luật Đầu tư 143/2025/QH15 có hiệu lực thi hành từ 01/3/2026
+  nguon: L143-2025-QH15::D51
   trang_thai_xac_nhan: Đã xác nhận
   muc_tin_cay: Trung bình
 gia_dinh: []
@@ -55,11 +55,13 @@ quyet_dinh:
   nhom_2: false
 dau_vet:
   ngay_hoi: '2026-12-14'
-  commit: 5d36b7349607cedebc536dc7d5e99b602303a188
+  commit: 7f63dd9e00a682cedd3a65b8d2f80017c00d8425
   cay_sach: false
   so_tay: '1.3'
   can_cu:
   - nut: L143-2025-QH15::D33
     sha256: 88f7fbcce949e7a7df09b1ecf633d1c9496a31044e6679675f91a1f16157f643
+  - nut: L143-2025-QH15::D51
+    sha256: 070601f4df0f15f70a5167f25ef5844a17ed694c4385a6463ea57eba454f9511
   ho_so: []
   ban_do: []

@@ -9,13 +9,14 @@ nguoi_lap: Chuyên viên pháp lý A (giả định)
 nguoi_quyet_dinh: ''
 du_lieu_con_thieu:
 - Phạm vi nội dung kiểm tra
+- Hạn phản hồi và căn cứ của hạn
 su_viec: Đoàn kiểm tra của cơ quan nhà nước (giả định) báo lịch làm việc về tiến độ dự án
 thoi_diem_nhan_biet: '2026-12-14'
 nguon_nhan_biet: Văn bản thông báo (giả định)
 moc_thoi_gian:
 - '2026-12-14: nhận thông báo'
 - '2026-12-18: buổi làm việc'
-han_phai_phan_hoi: '2026-12-17'
+han_phai_phan_hoi: ''
 can_cu_han: []
 viec_lam_ngay:
 - Giữ nguyên hiện trạng hồ sơ
@@ -28,6 +29,7 @@ muc_anh_huong: Cao
 de_xuat_tu_van: 'Đề xuất ngay: cơ quan nhà nước kiểm tra (Sổ tay 7.7)'
 thong_tin_con_thieu:
 - Phạm vi nội dung kiểm tra
+- Hạn phản hồi và căn cứ của hạn
 trang_thai: Mở
 quyet_dinh:
   tinh_trang_kha_thi: Cần chuyển cấp
@@ -45,7 +47,7 @@ quyet_dinh:
   nhom_2: false
 dau_vet:
   ngay_hoi: '2026-12-14'
-  commit: 5d36b7349607cedebc536dc7d5e99b602303a188
+  commit: 7f63dd9e00a682cedd3a65b8d2f80017c00d8425
   cay_sach: false
   so_tay: '1.3'
   can_cu: []

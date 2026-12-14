@@ -31,3 +31,12 @@ quyet_dinh:
 - nhom_1
 - nhom_2
 thang: {}
+khong_trong:
+- van_de
+- muc_tieu
+nhom_phieu_cu:
+- cau_hoi
+- du_kien
+- gia_dinh
+- suy_luan
+- ket_luan

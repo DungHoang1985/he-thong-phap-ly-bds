@@ -364,3 +364,13 @@ def test_bam_tep_khong_doi_theo_kieu_xuong_dong(tmp_path):
     c.write_bytes(b"ma: HS-X\nphien_ban: 2\n")
     assert dv._bam_tep(a) == dv._bam_tep(b)
     assert dv._bam_tep(a) != dv._bam_tep(c)
+
+
+def test_dau_vet_gom_nut_luat_trong_dieu_kien_ban_do_duoc_dan(tmp_path):
+    """Phản biện 14/12: phiếu dẫn BD-…-DKN… thì nút luật bên trong điều kiện cũng vào dấu vết."""
+    bd = tmp_path / "BD-XY.yaml"
+    bd.write_bytes("ma: BD-XY\ndieu_kien:\n  - ma: BD-XY-DKN001\n    can_cu: [L143-2025-QH15::D33]\n"
+                   "    tham_chieu: [ND96-2026-CP::D64]\n  - ma: BD-XY-DKN002\n    can_cu: [L31-2024-QH15::D1]\n"
+                   .encode("utf-8"))
+    nut = dv.nut_trong_dieu_kien({"dong": [{"can_cu": ["BD-XY-DKN001"]}]}, {"BD-XY": bd})
+    assert nut == ["L143-2025-QH15::D33", "ND96-2026-CP::D64"]

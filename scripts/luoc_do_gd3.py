@@ -73,9 +73,13 @@ NHOM_PHAN_BIEN = ("Nguồn", "Phạm vi", "Điều kiện", "Ngoại lệ", "Cá
 MUC_DO_MANH_TAM = ("Mạnh", "Trung bình", "Yếu", "Chưa đánh giá")
 
 # Nguyên tắc 1: người quyết định chỉ người điền — tên máy không được điền vào ô này.
-TEN_MAY = ("ai", "claude", "gpt", "chatgpt", "gemini", "antigravity", "codex", "máy", "may", "bot", "llm", "chatbot",
-           "copilot", "grok", "llama", "mistral", "deepseek", "qwen", "sonnet", "opus", "haiku", "fable", "gemma",
-           "openai", "anthropic", "model", "mô hình", "assistant", "trợ lý ảo", "agent", "tác tử")
+# Tên thương hiệu: khớp ở đầu một từ (bắt cả «GPT5», «Claude4», «ClaudeCode»).
+TEN_MAY = ("claude", "gpt", "chatgpt", "gemini", "antigravity", "codex", "llm", "chatbot", "copilot", "grok", "llama",
+           "mistral", "deepseek", "qwen", "sonnet", "opus", "haiku", "fable", "gemma", "openai", "anthropic")
+# Từ chung dễ trùng tên người («Ai», «May»): chỉ coi là máy khi đứng một mình cả ô (có thể kèm số); cụm nhiều từ
+# («trợ lý ảo», «mô hình») khớp ở bất kỳ đâu.
+TEN_MAY_CHUNG = ("ai", "máy", "may", "bot", "model", "assistant", "agent", "mô hình", "trợ lý ảo", "tác tử",
+                 "trí tuệ nhân tạo")
 
 # Ba vùng dữ liệu (QD-HT-34 K7)
 VUNG = ("cong-khai", "gia-dinh", "that")
@@ -119,14 +123,18 @@ TRUONG_MAU: dict[int, dict[str, tuple[str, ...]]] = {
                 "muc_anh_huong", "de_xuat_tu_van", "thong_tin_con_thieu", "trang_thai"), "dong": ()},
 }
 # Cột có thang đóng của từng mẫu.
-TRANG_THAI_THUC_HIEN = ("Chưa thực hiện", "Đang thực hiện", "Đã hoàn thành", "Tạm dừng", "Chưa xác định")
-TRANG_THAI_THUC_HIEN_KHANG_DINH = ("Đã hoàn thành",)
+# Sổ tay 5.8 — tám trạng thái thực hiện (kiểm toán 20: bản trước tự đặt 5 giá trị là sai)
+TRANG_THAI_THUC_HIEN = ("Chưa bắt đầu", "Đang chuẩn bị", "Đang thực hiện", "Chờ điều kiện", "Chờ cơ quan xử lý",
+                        "Hoàn thành", "Có vấn đề", "Không còn cần thực hiện")
+TRANG_THAI_THUC_HIEN_KHANG_DINH = ("Hoàn thành",)
+TRANG_THAI_THUC_HIEN_XONG = ("Hoàn thành", "Không còn cần thực hiện")
+TRANG_THAI_THUC_HIEN_VUONG = ("Chờ điều kiện", "Có vấn đề")   # còn vướng → không THỰC HIỆN
 # Sổ tay 7.8 — ưu tiên xử lý; «Chưa đánh giá» + ảnh hưởng Cao/Nghiêm trọng không được hạ dưới «Ưu tiên kiểm tra».
 UU_TIEN = ("Theo dõi", "Điều chỉnh", "Ưu tiên kiểm tra", "Xử lý ngay")
 UU_TIEN_TOI_THIEU_KHI_CHUA_DANH_GIA = ("Ưu tiên kiểm tra", "Xử lý ngay")
 THANG_COT_MAU: dict[int, dict[str, tuple]] = {
     2: {"ket_qua_doi_chieu": KET_QUA_DOI_CHIEU},
-    3: {"loai_van_de": LOAI_VAN_DE, "muc_anh_huong": MUC_ANH_HUONG},
+    3: {"tinh_trang": TINH_TRANG_TAI_LIEU, "loai_van_de": LOAI_VAN_DE, "muc_anh_huong": MUC_ANH_HUONG},
     4: {"loai_can_cu": LOAI_DIEU_KIEN, "trang_thai_thuc_hien": TRANG_THAI_THUC_HIEN},
     5: {"kha_nang": KHA_NANG, "muc_anh_huong": MUC_ANH_HUONG, "uu_tien": UU_TIEN},
     6: {"nhom": NHOM_PHAN_BIEN, "muc_do_manh": MUC_DO_MANH_TAM},
@@ -138,3 +146,16 @@ GIA_TRI_CHUA_CHOT: dict[int, dict[str, tuple]] = {
     5: {"kha_nang": ("Chưa đánh giá",)},
     6: {"muc_do_manh": ("Chưa đánh giá",)},
 }
+
+# Cột / trường nội dung cốt lõi không được để trống (kiểm toán 20 câu 2.6).
+COT_KHONG_TRONG: dict[int, tuple[str, ...]] = {
+    1: ("van_de", "muc_tieu"),
+    2: ("yeu_cau_phap_ly", "hien_trang"),
+    3: ("tai_lieu", "noi_dung_can_kiem_tra"),
+    4: ("cong_viec", "chu_the"),
+    5: ("rui_ro", "nguoi_xu_ly"),
+    6: ("ket_luan_hoac_phuong_an", "lap_luan_phan_bac"),
+    7: ("su_viec", "viec_lam_ngay", "nguoi_co_tham_quyen", "de_xuat_tu_van"),
+}
+# Mẫu 1 dùng thêm các nhóm của phiếu kiểu cũ (kiem_phieu.TRUONG_PHIEU) — khuôn mau-1.yaml ghi đủ.
+TRUONG_MAU_1_CU = ("cau_hoi", "du_kien", "gia_dinh", "suy_luan", "ket_luan")

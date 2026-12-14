@@ -44,7 +44,7 @@ quyet_dinh:
   nhom_2: false
 dau_vet:
   ngay_hoi: '2026-12-14'
-  commit: 5d36b7349607cedebc536dc7d5e99b602303a188
+  commit: 7f63dd9e00a682cedd3a65b8d2f80017c00d8425
   cay_sach: false
   so_tay: '1.3'
   can_cu:

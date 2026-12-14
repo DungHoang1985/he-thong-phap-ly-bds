@@ -43,8 +43,14 @@ thang:
   - Khuyến nghị quản trị
   - Kinh nghiệm thực tiễn
   trang_thai_thuc_hien:
-  - Chưa thực hiện
+  - Chưa bắt đầu
+  - Đang chuẩn bị
   - Đang thực hiện
-  - Đã hoàn thành
-  - Tạm dừng
-  - Chưa xác định
+  - Chờ điều kiện
+  - Chờ cơ quan xử lý
+  - Hoàn thành
+  - Có vấn đề
+  - Không còn cần thực hiện
+khong_trong:
+- cong_viec
+- chu_the

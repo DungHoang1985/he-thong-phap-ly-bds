@@ -556,8 +556,9 @@ def nhan_nut(canonical_id: str) -> str:
 TIEN_TO_GD3 = ("HS", "BD", "DH", "TH", "PT")
 # Mã gốc không được trùng một phân đoạn của mã nút/neo văn bản pháp luật (_ANCHOR_TAG_PATTERN: D1, K1, T1, P, PRE,
 # TRL, PL…) — tránh parse_anchor cắt "-D1", "-K1" thành Điều, Khoản (kiểm toán 19b câu 2.3).
-_MA_GOC_GD3 = r"(?!(?:D\d+[A-Z]?|K\d+|T\d+|P|PA\d*|PL\d*|PRE|TRL|SEC\d*|CH[IVXLCDM]*|FM)(?![A-Z0-9]))[A-Z][A-Z0-9]{1,15}"
-_SO_GD3 = r"\d{3,}"
+_MA_GOC_GD3 = (r"(?!(?:D[0-9]+[A-Z]?|DIEU[0-9]*[A-Z]?|DIEM[A-Z0-9]*|K[0-9]+|KHOAN[0-9]*|T[0-9]+|P|PA[0-9]*|PL[0-9]*"
+               r"|PRE|TRL|SEC[0-9]*|CH|FM)(?![A-Z0-9]))[A-Z][A-Z0-9]{1,15}")   # chỉ chữ số ASCII ([0-9], không \d)
+_SO_GD3 = r"[0-9]{3,}"
 # loại -> (mẫu đầy đủ, tiền tố gốc, mã con)
 MAU_MA_GD3: dict[str, tuple[re.Pattern[str], str, str | None]] = {
     "ho_so": (re.compile(rf"^HS-({_MA_GOC_GD3})$"), "HS", None),
@@ -569,7 +570,7 @@ MAU_MA_GD3: dict[str, tuple[re.Pattern[str], str, str | None]] = {
     "dieu_huong": (re.compile(rf"^DH-({_MA_GOC_GD3})$"), "DH", None),
     "buoc": (re.compile(rf"^DH-({_MA_GOC_GD3})-B({_SO_GD3})$"), "DH", "B"),
     "tinh_huong": (re.compile(rf"^TH-({_MA_GOC_GD3})-({_SO_GD3})$"), "TH", ""),
-    "phieu": (re.compile(r"^PT-(\d{8})-(" + _SO_GD3 + r")$"), "PT", ""),
+    "phieu": (re.compile(r"^PT-([0-9]{8})-(" + _SO_GD3 + r")$"), "PT", ""),
 }
 # Tiền tố gốc GĐ3 không được trùng mã loại văn bản (19b câu 2.5): kiểm ngay khi nạp mô-đun.
 def kiem_tien_to_gd3(ma_loai: dict[str, str]) -> None:
@@ -581,7 +582,7 @@ def kiem_tien_to_gd3(ma_loai: dict[str, str]) -> None:
 kiem_tien_to_gd3(MA_LOAI)
 
 # Mã mục cục bộ trong một phiếu (dữ kiện, giả định, suy luận, kết luận, dòng bảng Mẫu 2–6).
-MAU_MA_MUC_PHIEU = re.compile(r"^(DK|GD|SL|KL|R)(\d{3,})$")
+MAU_MA_MUC_PHIEU = re.compile(r"^(DK|GD|SL|KL|R)([0-9]{3,})$")
 
 
 def kiem_ma_gd3(ma: str, loai: str | None = None) -> dict[str, str]:

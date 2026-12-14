@@ -44,9 +44,23 @@ def tach_phu_luc(chu: str) -> tuple[dict[str, list[str]], dict[int, tuple[list[s
     return hang, mau
 
 
-def chu_cua(v) -> list[str]:
+def _ten_hang(v) -> str | None:
+    """Tên hằng số của luoc_do_gd3 có đúng đối tượng `v` (để bảng lồng ghi tên thay vì chép lại giá trị)."""
+    return next((t for t in dir(ld) if t.isupper() and getattr(ld, t) is v), None)
+
+
+def _o(v) -> str:
     if isinstance(v, dict):
-        return [f"{k}={x}" for k, x in v.items()]
+        return "; ".join(f"{k}:{_o(x)}" for k, x in v.items())
+    if isinstance(v, tuple):
+        return _ten_hang(v) or "/".join(str(x) for x in v)
+    return str(v)
+
+
+def chu_cua(v) -> list[str]:
+    """Cách viết một hằng số thành ô chữ của Phụ lục A (dùng chung khi sinh và khi đối chiếu)."""
+    if isinstance(v, dict):
+        return [f"{k}={_o(x)}" for k, x in v.items()]
     return [str(x) for x in v]
 
 
@@ -61,7 +75,7 @@ def doi_chieu(chu: str) -> list[str]:
             lech.append(f"{ten}: đặc tả {gia_tri} ≠ mã {chu_cua(getattr(ld, ten))}")
     for ten in dir(ld):
         if ten.isupper() and isinstance(getattr(ld, ten), (tuple, dict)) and ten not in hang \
-                and ten not in ("TRUONG_MAU", "THANG_COT_MAU", "GIA_TRI_CHUA_CHOT", "THU_MUC_VUNG"):
+                and ten != "TRUONG_MAU":   # TRUONG_MAU có bảng riêng (bảng Mẫu) ngay dưới
             lech.append(f"mã có {ten}, đặc tả không có")
     if set(mau) != set(ld.TRUONG_MAU):
         lech.append(f"mẫu trong đặc tả {sorted(mau)} ≠ mã {sorted(ld.TRUONG_MAU)}")
@@ -99,6 +113,17 @@ def test_khuon_mau_sinh_tu_hang_so():
         assert d["dau_chung"] == list(ld.DAU_CHUNG) and d["dau"] == list(ld.TRUONG_MAU[n]["dau"])
         assert d["dong"] == list(ld.TRUONG_MAU[n]["dong"]) and d["quyet_dinh"] == list(ld.TRUONG_QUYET_DINH)
         assert d["thang"] == {k: list(v) for k, v in ld.THANG_COT_MAU.get(n, {}).items()}
+        assert d["khong_trong"] == list(ld.COT_KHONG_TRONG.get(n, ()))
+    m1 = yaml.safe_load((THU_MUC_MAU / "mau-1.yaml").read_text(encoding="utf-8"))
+    assert m1["nhom_phieu_cu"] == list(ld.TRUONG_MAU_1_CU)
+
+
+def test_mau_1_ghi_du_nhom_cua_phieu_cu():
+    """Kiểm toán 20 câu 3.3: khuôn Mẫu 1 phải ghi các nhóm kiem_phieu.py đòi (cau_hoi, du_kien, …)."""
+    import kiem_phieu
+    assert set(ld.TRUONG_MAU_1_CU) <= set(kiem_phieu.TRUONG_PHIEU)
+    con = set(kiem_phieu.TRUONG_PHIEU) - set(ld.TRUONG_MAU_1_CU) - set(ld.DAU_CHUNG)
+    assert con == set(), f"nhóm phiếu cũ chưa có ở khuôn Mẫu 1 hoặc phần đầu chung: {con}"
 
 
 def test_loai_tai_lieu_dung_bac_so_tay_3_3():
@@ -108,10 +133,15 @@ def test_loai_tai_lieu_dung_bac_so_tay_3_3():
 
 # ------------------------------------------------------------------ T6 ma trận 12 nguyên tắc
 
-def ten_kiem_thu(ref: str) -> bool:
+def than_kiem_thu(ref: str) -> str | None:
+    """Thân hàm kiểm thử `tệp::tên` (None nếu không có)."""
     tep, _, ham = ref.partition("::")
     p = ROOT / tep
-    return p.is_file() and re.search(rf"^def {re.escape(ham)}\(", p.read_text(encoding="utf-8"), re.M) is not None
+    if not p.is_file():
+        return None
+    chu = p.read_text(encoding="utf-8")
+    m = re.search(rf"^def {re.escape(ham)}\(.*?(?=^(?:def |@|class )|\Z)", chu, re.M | re.S)
+    return m.group(0) if m else None
 
 
 def kiem_ma_tran(d: dict) -> list[str]:
@@ -129,14 +159,19 @@ def kiem_ma_tran(d: dict) -> list[str]:
         kt = x.get("kiem_thu") or []
         if not kt:
             loi.append(f"#{so}: không nêu kiểm thử")
-        for ref in kt:
-            if not ten_kiem_thu(ref):
+        than = {ref: than_kiem_thu(ref) for ref in kt}
+        for ref, t in than.items():
+            if t is None:
                 loi.append(f"#{so}: kiểm thử không có thật: {ref}")
         if not any(r.partition("::")[2].startswith("test_dot_bien") for r in kt):
             loi.append(f"#{so}: phải có ít nhất một ca cố ý sai (test_dot_bien_…)")
-        for mk in x.get("ma_kiem") or []:
-            if mk != "A5" and f'"{mk}"' not in ma_nguon:
+        mks = x.get("ma_kiem") or []
+        for mk in mks:
+            if f'"{mk}"' not in ma_nguon:
                 loi.append(f"#{so}: mã kiểm {mk} không có trong mã nguồn")
+        if not any(t and any(re.search(rf"(?<![A-Za-z0-9]){re.escape(mk)}(?![0-9])", t, re.I) for mk in mks)
+                   for r, t in than.items() if r.partition("::")[2].startswith("test_dot_bien")):
+            loi.append(f"#{so}: không ca cố ý sai nào khẳng định đúng mã kiểm của dòng {mks}")
     return loi
 
 
@@ -151,6 +186,8 @@ def test_ma_tran_12_nguyen_tac_deu_co_ve_may_chay_that():
     lambda d: d["nguyen_tac"][10].update(kiem_thu=["tests/test_kiem_phieu_gd3.py::test_phieu_mau_hop_le_va_dau_vet_khong_lech"]),
     lambda d: d["nguyen_tac"].pop(),
     lambda d: d["nguyen_tac"][7].update(ma_kiem=["Q99"]),
+    lambda d: d["nguyen_tac"][9].update(kiem_thu=["tests/test_kiem_ho_so.py::test_quet_toan_cay_that_hop_le"]),
+    lambda d: d["nguyen_tac"][2].update(ma_kiem=["Q11"]),   # ca cố ý sai của dòng không khẳng định mã này
 ])
 def test_dot_bien_ma_tran_hinh_thuc_bi_bat(sua):
     d = yaml.safe_load(MA_TRAN.read_text(encoding="utf-8"))

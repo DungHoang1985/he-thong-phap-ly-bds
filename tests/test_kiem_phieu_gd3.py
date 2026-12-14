@@ -93,6 +93,18 @@ def test_nhan_dien_phieu_gd3_khong_bat_tien_to_tran():
     assert kg.la_phieu_gd3({"ma": "PT-SAI", "dau_vet": {}}), "19c điều kiện 4: có dấu vết thì là phiếu GĐ3"
 
 
+@pytest.mark.parametrize("ma", ["PT-2026121-001", "pt-20261214-001", "PT-20261214-1"])
+def test_dot_bien_ma_phieu_go_sai_khong_ne_duoc_nhanh_gd3(kho, ma):
+    """Phản biện 14/12: mã gõ sai từng làm phiếu rơi về đường cũ, né mọi luật GĐ3."""
+    p = doc("PT-20261214-005")
+    p.pop("mau")
+    p.pop("dau_vet")
+    p["ma"] = ma
+    assert kg.la_phieu_gd3(p)
+    kq = chay(kho, p, tinh_hien_trang=False)
+    assert not kq["hop_le"] and "P1" in ma_loi(kq), "mã sai, thiếu mẫu: phải bị chặn, không rơi về đường cũ"
+
+
 # ------------------------------------------------------------------ P1 cấu trúc
 
 @pytest.mark.parametrize("ma, sua", [
@@ -119,7 +131,6 @@ def test_dot_bien_cau_truc(kho, ma, sua):
     ("PT-20261214-002", lambda p: p["dong"][1]["can_cu"].append("BD-MAU-DKN099"), "P2"),
     ("PT-20261214-002", lambda p: p["dong"][1]["tu_ho_so"].append("HS-GDM01-DK099"), "P2"),
     ("PT-20261214-004", lambda p: p["dong"][1].update(can_cu=["HS-GDM01-TL001"]), "P2"),   # «Bắt buộc pháp lý» không mã nút
-    ("PT-20261214-002", lambda p: p["dong"][1]["can_cu"].append("BD-MAU-DKN003"), "P3"),  # chuyển tiếp đã hết khoảng
     ("PT-20261214-002", lambda p: p["dong"][1]["can_cu"].append("L61-2020-QH14::D41"), "P3"),
     ("PT-20261214-004", lambda p: p["dong"][0].update(can_cu=["HS-GDM01-TL005"]), "P4"),   # ý kiến tư vấn bậc 6
     ("PT-20261214-003", lambda p: p["dong"][0].update(tai_lieu="HS-GDM01-TL099"), "P2"),
@@ -128,6 +139,17 @@ def test_dot_bien_can_cu(kho, ma, sua, ma_kiem):
     p = doc(ma)
     sua(p)
     assert ma_kiem in ma_loi(chay(kho, p, tinh_hien_trang=False))
+
+
+def test_dot_bien_dieu_kien_het_khoang_ap_dung(kho):
+    """Kiểm toán 20 câu 3.1: tách riêng — nút luật trong điều kiện CÒN hiệu lực, chỉ khoảng áp dụng đã hết."""
+    p = doc("PT-20261214-002")
+    p["dong"][1]["can_cu"].append("BD-MAU-DKN003")
+    _hs, bd, _t = du_lieu_cua(doc("PT-20261214-001"))
+    bd = copy.deepcopy(bd)
+    bd["BD-MAU"]["dieu_kien"][2]["can_cu"] = ["L143-2025-QH15::D33"]
+    kq = chay(kho, p, ban_do=bd, tinh_hien_trang=False)
+    assert any(x["ma_kiem"] == "P3" and "không áp dụng tại" in x["noi_dung"] for x in kq["loi"]), kq["loi"]
 
 
 def test_dot_bien_ho_so_khong_doc_duoc(kho):
@@ -152,8 +174,18 @@ def test_dot_bien_da_dap_ung_dua_du_kien_mau_thuan(kho):
     assert "P5" in ma_loi(chay(kho, p, tinh_hien_trang=False))
 
 
+def dong_khang_dinh(p: dict) -> dict:
+    """Dòng R001 Mẫu 2 thành «Đã đáp ứng», cột điều kiện là chữ (không dẫn bản đồ nháp) — tách riêng luật đang kiểm."""
+    p["dong"][0].update(ket_qua_doi_chieu="Đã đáp ứng", dieu_kien="Có chấp thuận chủ trương đầu tư")
+    return p
+
+
+def test_dong_khang_dinh_hop_le_khi_dua_du_kien_da_xac_nhan(kho):
+    assert ma_loi(chay(kho, dong_khang_dinh(doc("PT-20261214-002")), tinh_hien_trang=False)) == set()
+
+
 def test_dot_bien_da_dap_ung_khong_dan_ho_so(kho):
-    p = doc("PT-20261214-002")
+    p = dong_khang_dinh(doc("PT-20261214-002"))
     p["dong"][0]["tu_ho_so"] = []
     assert "P5" in ma_loi(chay(kho, p, tinh_hien_trang=False))
 
@@ -264,11 +296,34 @@ def test_dot_bien_chuyen_cap(kho, ma, sua):
     assert "Q8" in ma_loi(chay(kho, p, tinh_hien_trang=False))
 
 
+def vi_tri(kq: dict, ma: str) -> set[str]:
+    return {x["vi_tri"] for x in kq["loi"] if x["ma_kiem"] == ma}
+
+
 def test_dot_bien_co_tranh_luan_anh_huong_cao_may_gan_co_c(kho):
     p = doc("PT-20261214-001")
     p["ket_luan"][0]["muc_co_so"] = "Có tranh luận"
-    p["quyet_dinh"].update(muc_anh_huong="Cao", cap_kiem_chung=3)
-    assert "Q8" in ma_loi(chay(kho, p, tinh_hien_trang=False))
+    p["quyet_dinh"].update(muc_anh_huong="Cao", cap_kiem_chung=3, nhom_2=True)
+    assert "quyet_dinh.nhom_1.c_tranh_luan_anh_huong_cao" in vi_tri(chay(kho, p, tinh_hien_trang=False), "Q8")
+
+
+def test_dot_bien_anh_huong_nghiem_trong_may_gan_co_b(kho):
+    p = doc("PT-20261214-005")
+    p["dong"][0]["muc_anh_huong"] = "Nghiêm trọng"
+    p["quyet_dinh"]["muc_anh_huong"] = "Nghiêm trọng"
+    assert "quyet_dinh.nhom_1.b_anh_huong_nghiem_trong" in vi_tri(chay(kho, p, tinh_hien_trang=False), "Q8")
+
+
+@pytest.mark.parametrize("yk", [
+    {"nguoi": "Claude", "ngay": "2026-12-14", "noi_dung": "đồng ý"},
+    {"nguoi": "Chuyên viên pháp lý A (giả định)", "ngay": "2026-12-14", "noi_dung": "đồng ý"},
+    {"nguoi": "Tổng giám đốc (giả định)", "ngay": "ngày mai", "noi_dung": "đồng ý"},
+    {"nguoi": "Tổng giám đốc (giả định)", "ngay": "2026-12-20", "noi_dung": "đồng ý"},
+])
+def test_dot_bien_y_kien_cap_tren_khong_dung_duoc(kho, yk):
+    p = doc("PT-20261214-007")
+    p["quyet_dinh"].update(hanh_dong_chinh="TẠM DỪNG", tinh_trang_kha_thi="Chưa thể thực hiện", y_kien_cap_tren=yk)
+    assert "quyet_dinh.y_kien_cap_tren" in vi_tri(chay(kho, p, tinh_hien_trang=False), "Q8")
 
 
 def test_nhom_1_da_co_y_kien_cap_tren_thi_khong_buoc_chuyen_cap(kho):
@@ -340,7 +395,7 @@ def test_dot_bien_du_co_so_dua_ban_do_nhap(kho):
 
 
 def test_dot_bien_da_dap_ung_dua_ban_do_nhap(kho):
-    p = doc("PT-20261214-002")
+    p = dong_khang_dinh(doc("PT-20261214-002"))
     p["dong"][0]["can_cu"].append("BD-MAU-DKN001")
     assert "Q12" in ma_loi(chay(kho, p, tinh_hien_trang=False))
 
@@ -379,3 +434,82 @@ def test_dong_lenh_phieu_gd3(tmp_path):
     hong = tmp_path / "hong.yaml"
     hong.write_bytes(b"ma: [1, 2\n")
     assert chay_lenh(hong).returncode == 2
+
+
+# ------------------------------------------------------------------ bổ sung theo kiểm toán 20 và phản biện chỉ đọc
+
+def test_dot_bien_du_lieu_con_thieu_chi_nhac_ma_dai_hon(kho):
+    p = doc("PT-20261214-002")
+    p["du_lieu_con_thieu"] = ["R0020: dòng khác"]
+    assert "P6" in ma_loi(chay(kho, p, tinh_hien_trang=False)), "R0020 không phải R002"
+
+
+def test_dot_bien_dan_du_kien_da_bi_thay(kho):
+    p = doc("PT-20261214-002")
+    hs, _bd, _t = du_lieu_cua(p)
+    hs = copy.deepcopy(hs)
+    moi = copy.deepcopy(next(x for x in hs["HS-GDM01"]["du_kien"] if x["ma"] == "HS-GDM01-DK001"))
+    moi.update({"ma": "HS-GDM01-DK009", "thay_the": "HS-GDM01-DK001"})
+    hs["HS-GDM01"]["du_kien"].append(moi)
+    assert "P5" in ma_loi(chay(kho, p, ho_so=hs, tinh_hien_trang=False))
+
+
+@pytest.mark.parametrize("tu", [["HS-GDM01-TL001"], ["HS-GDM01-DK001", "HS-GDM01-TL003"]])
+def test_dot_bien_khang_dinh_chi_dua_tai_lieu_hoac_tai_lieu_chua_tim_thay(kho, tu):
+    p = dong_khang_dinh(doc("PT-20261214-002"))
+    p["dong"][0]["tu_ho_so"] = tu
+    assert "P5" in ma_loi(chay(kho, p, tinh_hien_trang=False))
+
+
+@pytest.mark.parametrize("ma, sua, ma_kiem", [
+    ("PT-20261214-002", lambda p: p["dong"][0].update(dieu_kien="BD-MAU-DKN099"), "P2"),
+    ("PT-20261214-001", lambda p: p["quy_dinh_lien_quan"].append("Luật Đầu tư"), "P2"),
+    ("PT-20261214-001", lambda p: p["dieu_kien"].append("điều kiện tự do"), "P2"),
+    ("PT-20261214-004", lambda p: p["dong"][1].update(can_cu=["BD-MAU-DKN004"]), "P2"),   # khuyến nghị làm căn cứ BB
+    ("PT-20261214-004", lambda p: p["dong"][1].update(trang_thai_thuc_hien="Hoàn thành"), "P1"),  # bước trước chưa xong
+    ("PT-20261214-007", lambda p: p.update(han_phai_phan_hoi="2026-12-17"), "P2"),       # hạn không kèm căn cứ
+    ("PT-20261214-005", lambda p: p["dong"][0].update(rui_ro=""), "P1"),
+    ("PT-20261214-007", lambda p: p.update(de_xuat_tu_van=""), "P1"),
+    ("PT-20261214-008", lambda p: p["du_kien"][0].update(nguon="Mô tả trong phiếu nháp"), "P5"),
+    ("PT-20261214-002", lambda p: p["quyet_dinh"].update(hanh_dong_chinh="THỰC HIỆN", tinh_trang_kha_thi=
+                                                        "Có thể thực hiện", du_lieu_con_thieu=[]), "Q9"),
+    ("PT-20261214-001", lambda p: p["dau_vet"].pop("can_cu"), "P8"),
+    ("PT-20261214-003", lambda p: p["quyet_dinh"].update(kiem_chung_doc_lap="chuyên viên pháp lý a (giả định)."), "Q7"),
+])
+def test_dot_bien_bo_sung_kiem_toan_20(kho, ma, sua, ma_kiem):
+    p = doc(ma)
+    sua(p)
+    assert ma_kiem in ma_loi(chay(kho, p, tinh_hien_trang=False))
+
+
+def test_bat_buoc_phap_ly_dan_dieu_kien_cung_loai_duoc(kho):
+    p = doc("PT-20261214-004")
+    p["dong"][1]["can_cu"] = ["BD-MAU-DKN002"]
+    assert "P2" not in ma_loi(chay(kho, p, tinh_hien_trang=False))
+
+
+def test_dot_bien_pham_vi_ket_luan_tron_toan_du_an_va_phan_ky(kho):
+    """Kiểm toán 20 câu 1.6: dữ kiện «toan-du-an» không nới phạm vi vượt dữ kiện hẹp cùng dẫn."""
+    p = doc("PT-20261214-001")
+    hs, _bd, _t = du_lieu_cua(p)
+    hs = copy.deepcopy(hs)
+    next(x for x in hs["HS-GDM01"]["du_kien"] if x["ma"] == "HS-GDM01-DK002")["pham_vi"] = "phan-ky-1"
+    p["ket_luan"][0]["pham_vi"] = ["toan-du-an"]
+    assert "Q12" in ma_loi(chay(kho, p, ho_so=hs, tinh_hien_trang=False))
+    p["ket_luan"][0]["pham_vi"] = ["phan-ky-1"]
+    assert "Q12" not in ma_loi(chay(kho, p, ho_so=hs, tinh_hien_trang=False))
+
+
+@pytest.mark.parametrize("ma", CAC_PHIEU)
+def test_dong_lenh_moi_phieu_mau_ma_0(ma):
+    r = chay_lenh(THU_MUC_PHIEU / f"{ma}.yaml")
+    assert r.returncode == 0, r.stderr.decode("utf-8", "replace")[-600:]
+
+
+def test_dot_bien_dong_lenh_dau_vet_hong_ma_2(tmp_path):
+    p = doc("PT-20261214-001")
+    p["ngay_hoi"] = "ngày hỏi sai"
+    t = tmp_path / "PT-20261214-001.yaml"
+    t.write_bytes(yaml.safe_dump(p, allow_unicode=True).encode("utf-8"))
+    r = chay_lenh(t)
+    assert r.returncode == 2 and b"Traceback" not in r.stderr, r.stderr.decode("utf-8", "replace")[-600:]

@@ -141,6 +141,38 @@ def _phien_ban(tep: Path | None) -> str:
     return str(d.get("phien_ban") or "") if isinstance(d, dict) else ""
 
 
+def nut_trong_dieu_kien(phieu: dict[str, Any], tep_theo_ma: dict[str, Path]) -> list[str]:
+    """Mã nút luật nằm trong các điều kiện bản đồ (BD-…-DKN…) mà phiếu dẫn (can_cu, tham_chieu của điều kiện) — để
+    luật sửa trong kho mà tệp bản đồ không đổi vẫn bị P8 báo «cần xem lại» (phản biện 14/12)."""
+    dan = {x for x in _cac_chuoi(phieu) if RE_DKN.fullmatch(x)}
+    ra: set[str] = set()
+    for goc in {x.rsplit("-", 1)[0] for x in dan}:
+        tep = tep_theo_ma.get(goc)
+        if tep is None or not Path(tep).is_file():
+            continue
+        try:
+            bd = yaml.safe_load(Path(tep).read_text(encoding="utf-8"))
+        except (OSError, yaml.YAMLError) as exc:
+            raise LoiDauVet(f"không đọc được bản đồ {tep}: {exc}") from None
+        for dk in (bd or {}).get("dieu_kien") or []:
+            if isinstance(dk, dict) and dk.get("ma") in dan:
+                for n in list(dk.get("can_cu") or []) + list(dk.get("tham_chieu") or []):
+                    if isinstance(n, str) and "::" in n:
+                        ra.add(n)
+    return sorted(ra)
+
+
+def _cac_chuoi(d: Any) -> list[str]:
+    if isinstance(d, dict):
+        return [x for k, v in d.items() if k != KHOA_DAU_VET for x in _cac_chuoi(v)]
+    if isinstance(d, list):
+        return [x for v in d for x in _cac_chuoi(v)]
+    return [d] if isinstance(d, str) else []
+
+
+RE_DKN = re.compile(r"^BD-[A-Z][A-Z0-9]{1,15}-DKN[0-9]{3,}$")
+
+
 def lap(phieu: dict[str, Any], cay: tra_cuu.CayNut, hang: list[dict[str, Any]], cac_the: dict[str, dict[str, Any]],
         rieng: dict[str, dict[str, Any]] | None, tep_theo_ma: dict[str, Path], hien_trang_git: dict[str, Any],
         phien_ban_so_tay: str) -> dict[str, Any]:
@@ -155,7 +187,7 @@ def lap(phieu: dict[str, Any], cay: tra_cuu.CayNut, hang: list[dict[str, Any]], 
         "cay_sach": bool(hien_trang_git.get("cay_sach")),
         "so_tay": str(phien_ban_so_tay),
         "can_cu": [{"nut": m, "sha256": bam_can_cu(m, ngay_hoi, cay, hang, cac_the, rieng)}
-                   for m in thu_can_cu(phieu)],
+                   for m in sorted(set(thu_can_cu(phieu)) | set(nut_trong_dieu_kien(phieu, tep_theo_ma)))],
         "ho_so": [{"ma": m, "sha256": _bam_tep(tep_theo_ma.get(m))} for m in ma_gd3["ho_so"]],
         "ban_do": [{"ma": m, "phien_ban": _phien_ban(tep_theo_ma.get(m)), "sha256": _bam_tep(tep_theo_ma.get(m))}
                    for m in ma_gd3["ban_do"]],
