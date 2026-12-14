@@ -21,15 +21,15 @@ Căn cứ: `D:\orca-migration\PHAN-VIEC-DIEU-PHOI-PHAP-LY.md`. Áp dụng cho m�
 - Claude: làm chính và điều phối. Giao việc, sửa theo nhận xét, gộp. Không tự duyệt việc của chính mình.
 - Codex: reviewer PR. Đọc diff, chạy kiểm thử, viết báo cáo review. Không sửa mã, không gộp.
 - Antigravity: việc vặt do Claude giao (dọn tài liệu, đối chiếu, sinh dữ liệu thử, sửa nhỏ). Không đụng việc chính, không gộp.
-- Claude Duet: Claude khác của anh Dũng, kiểm PR mù qua GitHub, ghi «duyệt» hoặc «chưa duyệt» lên PR. Mù nghĩa là chỉ nhận số PR và tiêu chí kiểm, không nhận lập luận hay tóm tắt của người làm.
+- Claude Duet: Claude khác của anh Dũng, kiểm PR mù qua GitHub, ghi «duyệt» hoặc «chưa duyệt» lên PR. Mù nghĩa là không nhận lập luận, tóm tắt hay lời biện hộ của người làm; được đọc diff, tiêu chí kiểm, kết quả cổng, review của Codex và quy tắc của repo.
 
 **Quy tắc chung**
 - Mỗi việc một worktree và một nhánh riêng. Không đổi nhánh của thư mục chính (anh Dũng đang dùng nhánh của thư mục đó). Hai tác tử không sửa cùng một tệp cùng lúc.
-- Giao việc và nhắn việc giữa các AI chỉ bằng Orca (`orca agent launch`, `orca orchestration send/dispatch/check`). Không gõ vào terminal của tác tử khác. Không gọi AI chạy ngầm (`claude -p`, `codex exec`, `agy -p`). Không đặt lịch cho AI tự chạy.
+- Giao việc và nhắn việc giữa các AI chỉ bằng Orca (`orca agent launch`, `orca orchestration send/dispatch/check`). Không gõ vào terminal của tác tử khác. Không gọi AI chạy ngầm (`claude -p`, `codex exec`, `agy -p`). Không đặt lịch cho AI tự chạy. Quy tắc này áp cho các tác tử sửa mã repo này; lịch quét PR của Duet do anh Dũng đặt là ngoại lệ. Bộ canh chỉ hỏi GitHub bằng `gh` (không phải AI) để Claude biết khi Duet đăng kết quả thì được dùng.
 - Không AI nào bấm duyệt quyền, trả lời câu hỏi xin quyền thay AI khác hay thay anh Dũng.
 - Tối đa 3 tab AI cùng lúc. Codex dùng gói Go, hạn mức thấp: hết hạn mức thì dừng, báo anh Dũng, không chuyển sang reviewer khác khi chưa hỏi.
 - Không chép khóa, token vào PR, bình luận, báo cáo.
-- 154 kiểm thử hỏng có sẵn (danh sách `D:\orca-migration\phap-ly-154-ca-loi-20261214.txt`) là nền. Kiểm thử chỉ tính là hỏng MỚI khi so với nền.
+- 154 kiểm thử hỏng có sẵn (danh sách `tests/nen-154-ca-loi-20261214.txt`, đo trên máy dựng Windows ngày 14/12/2026) là nền. Kiểm thử chỉ tính là hỏng MỚI khi so với nền.
 
 **Vòng việc chính**
 1. Claude tạo worktree và nhánh riêng, làm việc, chạy kiểm thử và cổng nhanh. Đẩy nhánh, mở PR nháp dùng mẫu `.github/pull_request_template.md`.
