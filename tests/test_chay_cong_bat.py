@@ -208,3 +208,59 @@ def test_dot_bien_may_moi_khong_co_bundle_thi_bao_loi(cay):
     shutil.copy2(cay["goc"] / "chay-cong.bat", moi / "chay-cong.bat")
     r = chay({**cay, "goc": moi})
     assert r.returncode != 0 and "[LOI]" in r.stdout and "bundle" in r.stdout, r.stdout[-600:]
+
+
+# ------------------------------------------------------------------ đợi máy rảnh (09/12/2026, lỗi lặp n3e, b8n2d)
+
+DONG_CHO_MAY = ".venv\\Scripts\\python scripts\\cho_may_ranh.py"
+
+
+def test_tep_cong_doi_may_ranh_truoc_may_kiem_va_sau_buoc_git():
+    dong = dong_tep_cong()
+    cho = [i for i, d in enumerate(dong) if d.startswith(DONG_CHO_MAY)]
+    assert len(cho) == 1, "tệp cổng phải gọi cho_may_ranh.py đúng một lần"
+    may_kiem = next(i for i, d in enumerate(dong) if d.startswith(DONG_MAY_KIEM))
+    nhay_git = dong.index("if defined CHAY_CONG_CHI_KIEM_GIT goto chi_kiem_git")
+    assert nhay_git < cho[0] < may_kiem, "đợi máy rảnh sau bước Git (kiểm thử tệp cổng không phải đợi), trước máy kiểm"
+    assert dong[cho[0] + 1] == "if errorlevel 4 goto loi_may_ban"
+    assert dong[cho[0] + 2] == "if errorlevel 1 goto loi_cho_may"
+    nhan = dong.index(":loi_may_ban")
+    assert 'set "MA_THOAT=4"' in dong[nhan:nhan + 5] and "goto het" in dong[nhan:nhan + 5]
+    assert "--nguong" not in dong[cho[0]] and "--cpu" not in dong[cho[0]], "không truyền tham số hạ ngưỡng"
+
+
+def _doan_cho_may(dong: list[str]) -> tuple[list[str], list[str]]:
+    """Trích đúng các dòng của tệp cổng: lời gọi đợi máy + hai dòng errorlevel; hai nhãn xử lý."""
+    i = next(i for i, d in enumerate(dong) if d.startswith(DONG_CHO_MAY))
+    goi = [dong[i]]
+    while dong[i + len(goi)].startswith("if errorlevel"):
+        goi.append(dong[i + len(goi)])
+    j = dong.index(":loi_may_ban")
+    k = dong.index(":loi_cho_may")
+    nhan = dong[j:k] + dong[k:dong.index("goto het", k) + 1]
+    return goi, nhan
+
+
+@pytest.mark.parametrize("ma_gia, ma_thoat, chu, chay_cong", [
+    (0, 0, "", True),
+    (4, 4, "[DUNG] May ban", False),
+    (1, 2, "[LOI] Khong kiem duoc tai may", False),
+])
+def test_dot_bien_tep_cong_may_ban_thi_dung_ma_4_khong_chay_cong(tmp_path: Path, ma_gia, ma_thoat, chu, chay_cong):
+    """Chạy thật các dòng đợi máy của tệp cổng với một cho_may_ranh.py giả trả mã cho trước."""
+    assert os.name == "nt", "tệp cổng là .bat — kiểm thử này chạy trên Windows"
+    venv = ROOT / ".venv"
+    (tmp_path / ".venv" / "Scripts").mkdir(parents=True)
+    shutil.copy2(venv / "pyvenv.cfg", tmp_path / ".venv" / "pyvenv.cfg")
+    shutil.copy2(venv / "Scripts" / "python.exe", tmp_path / ".venv" / "Scripts" / "python.exe")
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts" / "cho_may_ranh.py").write_bytes(b"import os, sys\nsys.exit(int(os.environ['MA_GIA']))\n")
+    goi, nhan = _doan_cho_may(dong_tep_cong())
+    bat = ["@echo off", 'set "MA_THOAT=2"', 'set "DOT=thu"', *goi, "echo DANG CHAY CONG", 'set "MA_THOAT=0"',
+           "goto het", *nhan, ":het", "exit /b %MA_THOAT%"]
+    (tmp_path / "thu.bat").write_bytes(("\r\n".join(bat) + "\r\n").encode("ascii"))
+    r = subprocess.run(["cmd", "/c", str(tmp_path / "thu.bat")], cwd=tmp_path, env={**os.environ, "MA_GIA": str(ma_gia)},
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120, check=False)
+    assert r.returncode == ma_thoat, r.stdout + r.stderr
+    assert ("DANG CHAY CONG" in r.stdout) == chay_cong, r.stdout
+    assert chu in r.stdout, r.stdout

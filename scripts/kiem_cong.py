@@ -652,6 +652,8 @@ CONG_CU_MOI = {
     "scripts/may_chu_mcp.py": "tests/test_may_chu_mcp.py",
     # L7: đọc, kiểm dạng hieu-luc-rieng.yaml (KHO-02 1.11.0 mục 14, QD-HT-66)
     "scripts/hieu_luc_rieng.py": "tests/test_hieu_luc_rieng.py",
+    # 09/12/2026 (lỗi lặp n3e, b8n2d): tệp cổng đợi máy rảnh trước khi chạy máy kiểm
+    "scripts/cho_may_ranh.py": "tests/test_cho_may_ranh.py",
 }
 TEP_CA_A4 = "tests/ca_tai_ngay_a4.json"
 TEP_KHOA_A4 = "tests/ca_tai_ngay_a4_khoa.json"
