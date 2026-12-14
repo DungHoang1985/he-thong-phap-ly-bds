@@ -23,3 +23,14 @@ _ban-giao-claude/
 pytest_err.txt
 # Quy tắc cho phép cục bộ của Claude Code (có thể chứa bí mật) — TK-1, 09/11/2026
 **/.claude/settings.local.json
+# Chuyển Orca 14/12/2026 (C3): khóa, bí mật, tạm ở mọi thư mục; tệp trên 50 MB không commit (kiểm trước khi commit)
+KEY.txt
+*-KEY.txt
+.env
+.env.*
+keys.json
+*cookie*
+*token*.json
+node_modules/
+.venv*/
+*.tmp
