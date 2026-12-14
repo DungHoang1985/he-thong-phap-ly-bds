@@ -179,8 +179,8 @@ def test_khong_co_tham_so_ha_nguong():
 
 # ------------------------------------------------------------------ đo thật trên máy
 
-@pytest.mark.skipif(os.name != "nt", reason="đo bằng API Windows")
 def test_do_that_tra_so_hop_le(monkeypatch):
+    assert os.name == "nt", "dự án chỉ chạy trên Windows (chay-cong.bat) — đo bằng API Windows, không bỏ qua (Sàn 2.1)"
     monkeypatch.setattr(cmr, "CUA_SO_CPU_GIAY", 0.5)
     m = cmr.lay_mau_that()
     assert 0.0 <= m.cpu <= 100.0
@@ -189,10 +189,10 @@ def test_do_that_tra_so_hop_le(monkeypatch):
     assert not any("test_cho_may_ranh" in x for x in m.kiem_thu_khac), "không được tự nhận chính lượt pytest này"
 
 
-@pytest.mark.skipif(os.name != "nt", reason="đo bằng API Windows")
 def test_dot_bien_dau_ra_khong_phai_utf8_khong_lam_hong(tmp_path: Path):
     """Lỗi gặp 09/12/2026 khi chạy thử: luồng ra cp1252 (tệp cổng chuyển vào tệp) làm print tiếng Việt hỏng, mã 1
     → tệp cổng dừng oan. Chạy công cụ thật với PYTHONIOENCODING=cp1252: phải không có Traceback, mã 0 hoặc 4."""
+    assert os.name == "nt", "dự án chỉ chạy trên Windows (chay-cong.bat)"
     import subprocess
     r = subprocess.run([sys.executable, str(Path(cmr.__file__)), "--tran-phut", "0.05", "--nhip-giay", "0"],
                        capture_output=True, env={**os.environ, "PYTHONIOENCODING": "cp1252"}, timeout=120, check=False)
