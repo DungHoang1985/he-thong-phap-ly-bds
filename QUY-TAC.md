@@ -40,6 +40,7 @@ Lập: 15/10/2026 · Kỹ sư trưởng: Claude · Người giao việc: anh Dũ
 8. Mã gốc tại `D:\ANTIGRAVITY\project 7\legal-portal` chỉ đọc.
 9. Mỗi thay đổi một lần lưu Git. Thông điệp tiếng Việt nêu: sửa gì, vì sao, căn cứ (mục v2.1, tên kiểm thử).
 10. Số liệu báo cáo phải đo từ lần chạy thật, kèm lệnh tái tạo. Không chép số liệu từ báo cáo cũ.
+11. Sửa `scripts/chay-cong.bat` hoặc `scripts/chay-cong-goi.bat` phải có anh Dũng duyệt, ghi rõ trong thân PR.
 
 ## 3. Cổng giai đoạn 1 — máy kiểm bằng `python scripts/kiem_cong.py`
 
@@ -215,6 +216,8 @@ python scripts/kiem_bundle.py <bundle> --cay .       (bundle khớp cây làm vi
 python scripts/kiem_bao_mat.py --tu-cam <tệp>        (bảo mật)
 python scripts/sinh_tinh_trang.py --kho D:\CLAUDE --so-theo-doi ..\SO-THEO-DOI.md --bundle ..\00-ban-giao\ma-nguon-git.bundle
 ```
+
+Tệp chạy cổng có bản chính trong mã nguồn ở `scripts/chay-cong.bat`; tệp `chay-cong.bat` ở gốc dự án (`D:\he-thong-phap-ly-bds\chay-cong.bat`, dựng từ mẫu `scripts/chay-cong-goi.bat`) chỉ đặt `GOC_DU_AN` và gọi sang bản chính.
 
 Đường ống đọc tệp gốc từ thư viện `D:\CLAUDE\van-ban-phap-luat` (khóa `thu_vien.duong_dan` trong `ingest_rules.json`); máy khác đặt biến môi trường `THU_VIEN_VBPL` trỏ tới bản sao thư viện. Thẻ bổ sung (bản xem trước phiếu chưa thực hiện) khai tạm ở `thu_vien.them`; hiện không dùng (bỏ ở L4b sau PĐX-2026-016).
 

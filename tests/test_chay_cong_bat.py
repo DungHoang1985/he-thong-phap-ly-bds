@@ -22,11 +22,13 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-TEP_CONG = ROOT.parent / "chay-cong.bat"
+TEP_CONG = ROOT / "scripts" / "chay-cong.bat"
+TEP_GOI = ROOT / "scripts" / "chay-cong-goi.bat"
 DONG_MAY_KIEM = ".venv\\Scripts\\python scripts\\kiem_cong.py"
 
 
@@ -39,12 +41,15 @@ def git(kho: Path, *tham_so: str, env: dict | None = None) -> str:
 
 @pytest.fixture()
 def cay(tmp_path: Path):
-    """<tmp>/chay-cong.bat, <tmp>/ma-nguon (kho Git có 1 lần lưu), <tmp>/00-ban-giao/ma-nguon-git.bundle khớp HEAD."""
+    """<tmp>/chay-cong.bat (tệp gọi từ mẫu), <tmp>/ma-nguon (kho Git có scripts/chay-cong.bat đã lưu),
+    <tmp>/00-ban-giao/ma-nguon-git.bundle khớp HEAD."""
     assert os.name == "nt", "tệp cổng là .bat — kiểm thử này chạy trên Windows"
     assert TEP_CONG.is_file(), f"không thấy tệp cổng {TEP_CONG}"
-    shutil.copy2(TEP_CONG, tmp_path / "chay-cong.bat")
+    assert TEP_GOI.is_file(), f"không thấy mẫu tệp gọi {TEP_GOI}"
+    shutil.copy2(TEP_GOI, tmp_path / "chay-cong.bat")
     kho = tmp_path / "ma-nguon"
-    kho.mkdir()
+    (kho / "scripts").mkdir(parents=True)
+    shutil.copy2(TEP_CONG, kho / "scripts" / "chay-cong.bat")
     (tmp_path / "00-ban-giao").mkdir()
     env = {**os.environ, "GIT_CONFIG_GLOBAL": str(tmp_path / "gitconfig-toan-may"), "GIT_CONFIG_NOSYSTEM": "1",
            "CHAY_CONG_CHI_KIEM_GIT": "1"}
@@ -113,11 +118,12 @@ def test_tep_cong_chi_tai_chromium_khi_may_chua_co():
 def test_tep_cong_bundle_chi_la_ban_sao_luu_sau_khi_phan_may_dat():
     dong = dong_tep_cong()
     may_kiem = next(i for i, d in enumerate(dong) if d.startswith(DONG_MAY_KIEM))
-    tao = [i for i, d in enumerate(dong) if d.startswith("git bundle create ..\\00-ban-giao\\ma-nguon-git.bundle")]
+    tao = [i for i, d in enumerate(dong)
+           if d.startswith('git bundle create "%GOC_DU_AN%00-ban-giao\\ma-nguon-git.bundle"')]
     assert len(tao) == 1 and tao[0] > may_kiem, "bundle tạo lại sau lượt cổng, không phải trước"
     giua = dong[may_kiem:tao[0]]
     assert "if defined NHANH goto sau_bundle" in giua and 'if not "%MA_THOAT%"=="0" goto sau_bundle' in giua
-    assert any(d.startswith(".venv\\Scripts\\python scripts\\kiem_bundle.py ..\\00-ban-giao\\ma-nguon-git.bundle --cay .")
+    assert any(d.startswith('.venv\\Scripts\\python scripts\\kiem_bundle.py "%GOC_DU_AN%00-ban-giao\\ma-nguon-git.bundle" --cay .')
                for d in dong[tao[0]:]), "bundle sao lưu phải được kiểm khớp cây"
     sinh = next(i for i, d in enumerate(dong) if "scripts\\sinh_tinh_trang.py" in d)
     assert sinh > may_kiem, "TINH-TRANG.md sinh lại sau lượt cổng"
@@ -249,7 +255,7 @@ def _doan_cho_may(dong: list[str]) -> tuple[list[str], list[str]]:
 def test_dot_bien_tep_cong_may_ban_thi_dung_ma_4_khong_chay_cong(tmp_path: Path, ma_gia, ma_thoat, chu, chay_cong):
     """Chạy thật các dòng đợi máy của tệp cổng với một cho_may_ranh.py giả trả mã cho trước."""
     assert os.name == "nt", "tệp cổng là .bat — kiểm thử này chạy trên Windows"
-    venv = ROOT / ".venv"
+    venv = ROOT / ".venv" if (ROOT / ".venv" / "pyvenv.cfg").is_file() else Path(sys.executable).parent.parent
     (tmp_path / ".venv" / "Scripts").mkdir(parents=True)
     shutil.copy2(venv / "pyvenv.cfg", tmp_path / ".venv" / "pyvenv.cfg")
     shutil.copy2(venv / "Scripts" / "python.exe", tmp_path / ".venv" / "Scripts" / "python.exe")
@@ -264,3 +270,105 @@ def test_dot_bien_tep_cong_may_ban_thi_dung_ma_4_khong_chay_cong(tmp_path: Path,
     assert r.returncode == ma_thoat, r.stdout + r.stderr
     assert ("DANG CHAY CONG" in r.stdout) == chay_cong, r.stdout
     assert chu in r.stdout, r.stdout
+
+
+# ------------------------------------------------------------------ tệp gọi mỏng và bản chính trong mã nguồn
+
+def test_mau_tep_goi_ascii_crlf_khong_ghi_cau_hinh_toan_may():
+    assert os.name == "nt", "tệp cổng là .bat — kiểm thử này chạy trên Windows"
+    goc = TEP_GOI.read_bytes()
+    chu = goc.decode("ascii")
+    assert "--global" not in chu, "tệp gọi không được ghi cấu hình Git toàn máy"
+    assert goc.count(b"\n") == goc.count(b"\r\n") > 5, "tệp gọi .bat phải xuống dòng kiểu Windows (CRLF) ở mọi dòng"
+    dong = [d.strip() for d in chu.splitlines()]
+    assert "setlocal" in dong, "tệp gọi phải có setlocal để không rò rỉ biến môi trường ra cửa sổ cmd"
+    assert dong.index("setlocal") < dong.index('set "GOC_DU_AN=%~dp0"')
+    assert 'set "GOC_DU_AN=%~dp0"' in dong
+    goi = dong.index('call "%GOC_DU_AN%ma-nguon\\scripts\\chay-cong.bat" %*')
+    assert dong[goi + 1] == "exit /b %errorlevel%", "tệp gọi phải trả ngay mã thoát của bản chính"
+
+
+@pytest.mark.parametrize("ma_thoat", [0, 1, 2, 3, 4, 7])
+def test_tep_goi_tra_dung_ma_thoat_va_truyen_goc_du_an(tmp_path: Path, ma_thoat: int):
+    assert os.name == "nt", "tệp cổng là .bat — kiểm thử này chạy trên Windows"
+    shutil.copy2(TEP_GOI, tmp_path / "chay-cong.bat")
+    ban_chinh = tmp_path / "ma-nguon" / "scripts" / "chay-cong.bat"
+    ban_chinh.parent.mkdir(parents=True)
+    ban_chinh.write_bytes(
+        f"@echo off\r\necho GOC=%GOC_DU_AN%\r\necho THAM=%*\r\nexit /b {ma_thoat}\r\n".encode("ascii")
+    )
+    r = subprocess.run(["cmd", "/c", str(tmp_path / "chay-cong.bat"), "dot-thu", "tu-dong", "2b", "nhanh"],
+                       cwd=tmp_path, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       timeout=120, check=False)
+    assert r.returncode == ma_thoat, r.stdout + r.stderr
+    assert f"GOC={tmp_path}\\" in r.stdout, r.stdout
+    assert "THAM=dot-thu tu-dong 2b nhanh" in r.stdout, r.stdout
+
+
+@pytest.mark.parametrize("ma_loi", [1, 2, 3, 4])
+def test_dot_bien_ban_chinh_tra_ma_khac_0_thi_tep_goi_khong_duoc_nuot_ma_thoat(tmp_path: Path, ma_loi: int):
+    """Ca cố ý sai: bản chính trả mã khác 0 thì tệp gọi cũng phải trả khác 0 (và đúng mã đó); trượt nếu tệp gọi nuốt mã thoát."""
+    assert os.name == "nt", "tệp cổng là .bat — kiểm thử này chạy trên Windows"
+    shutil.copy2(TEP_GOI, tmp_path / "chay-cong.bat")
+    ban_chinh = tmp_path / "ma-nguon" / "scripts" / "chay-cong.bat"
+    ban_chinh.parent.mkdir(parents=True)
+    ban_chinh.write_bytes(f"@echo off\r\nexit /b {ma_loi}\r\n".encode("ascii"))
+    r = subprocess.run(["cmd", "/c", str(tmp_path / "chay-cong.bat"), "thu", "tu-dong", "2b"],
+                       cwd=tmp_path, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       timeout=120, check=False)
+    assert r.returncode != 0, f"tệp gọi đã nuốt mã thoát {ma_loi} thành 0"
+    assert r.returncode == ma_loi, f"đợi mã thoát {ma_loi}, nhận {r.returncode}"
+
+
+def test_ban_chinh_tu_tinh_goc_du_an_khi_chua_dat_bien(cay):
+    env = {**cay["env"]}
+    env.pop("GOC_DU_AN", None)
+    r = subprocess.run(["cmd", "/c", str(cay["kho"] / "scripts" / "chay-cong.bat"), "thu", "tu-dong", "2b"],
+                       cwd=cay["kho"], env=env, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       timeout=600, check=False)
+    assert r.returncode == 0, r.stdout[-800:] + r.stderr[-400:]
+    assert "[DUNG]" not in r.stdout and "[LOI]" not in r.stdout
+    assert (cay["goc"] / "tam-cong").is_dir()
+
+    # Cũng nhận GOC_DU_AN không có dấu gạch chéo cuối
+    r2 = subprocess.run(["cmd", "/c", str(cay["kho"] / "scripts" / "chay-cong.bat"), "thu", "tu-dong", "2b"],
+                        cwd=cay["kho"], env={**env, "GOC_DU_AN": str(cay["goc"])},
+                        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600, check=False)
+    assert r2.returncode == 0, r2.stdout[-800:] + r2.stderr[-400:]
+    assert "[DUNG]" not in r2.stdout and "[LOI]" not in r2.stdout
+
+
+def test_dot_bien_may_da_co_kho_git_nhung_thieu_ban_chinh_khong_dat_lai_cay(cay):
+    """Nếu ma-nguon đã có kho Git nhưng thiếu scripts/chay-cong.bat, tệp gọi phải báo lỗi chứ không được reset từ bundle."""
+    (cay["kho"] / "scripts" / "chay-cong.bat").unlink()
+    (cay["kho"] / "tep.txt").write_bytes(b"dang sua do, khong duoc mat\n")
+    r = chay(cay)
+    assert r.returncode != 0 and "[LOI]" in r.stdout, r.stdout[-600:]
+    assert (cay["kho"] / "tep.txt").read_bytes() == b"dang sua do, khong duoc mat\n"
+    assert khong_ghi_cau_hinh_toan_may(cay)
+
+
+def test_dot_bien_tep_goi_khong_ro_ri_bien_goc_du_an_ra_cua_so_cmd(tmp_path: Path):
+    """Chạy tệp gọi trong cmd /c rồi in GOC_DU_AN trong cùng cửa sổ: biến không được còn lại (trượt nếu bỏ setlocal)."""
+    assert os.name == "nt", "tệp cổng là .bat — kiểm thử này chạy trên Windows"
+    shutil.copy2(TEP_GOI, tmp_path / "chay-cong.bat")
+    ban_chinh = tmp_path / "ma-nguon" / "scripts" / "chay-cong.bat"
+    ban_chinh.parent.mkdir(parents=True)
+    ban_chinh.write_bytes(b"@echo off\r\necho TRONG=[%GOC_DU_AN%]\r\nexit /b 3\r\n")
+    cua_so = tmp_path / "cua_so.bat"
+    cua_so.write_bytes(
+        b"@echo off\r\n"
+        b'call "%~dp0chay-cong.bat" thu tu-dong 2b\r\n'
+        b'set "MA=%errorlevel%"\r\n'
+        b"if defined GOC_DU_AN (echo SAU=CON:%GOC_DU_AN%) else (echo SAU=TRONG)\r\n"
+        b"echo MA=%MA%\r\n"
+        b"exit /b %MA%\r\n"
+    )
+    env = {**os.environ}
+    env.pop("GOC_DU_AN", None)
+    r = subprocess.run(["cmd", "/c", str(cua_so)], cwd=tmp_path, env=env, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=120, check=False)
+    assert r.returncode == 3, r.stdout + r.stderr
+    assert f"TRONG=[{tmp_path}\\]" in r.stdout, r.stdout + r.stderr
+    assert "MA=3" in r.stdout, r.stdout + r.stderr
+    assert "SAU=TRONG" in r.stdout, f"GOC_DU_AN bị rò rỉ ra cửa sổ cmd: {r.stdout!r}"
