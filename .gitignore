@@ -29,8 +29,14 @@ KEY.txt
 .env
 .env.*
 keys.json
-*cookie*
-*token*.json
+cookies.txt
+cookies*.txt
+*.cookies
+cookies.json
+token.json
+*_token.json
+*-token.json
+client_secret*.json
 node_modules/
 .venv*/
 *.tmp
