@@ -1,0 +1,116 @@
+"""
+tests/test_workflow_nhan_pr.py — kiểm tĩnh hai workflow Actions sau D1 (Duet PR #6 phát hiện 1, 2).
+
+- nhan-pr.yml: gắn nhãn bằng mã của main — chỉ sự kiện pull_request_target/workflow_run, không checkout mã PR,
+  không ghép chuỗi do PR kiểm soát vào lệnh bằng ${{ }}, quyền tối thiểu, dùng chon_nhan.py và so_ca_voi_main.py.
+- kiem-thu-windows.yml: không còn quyền ghi nhãn, luôn chạy phép «ca bỏ qua» với tệp nền bỏ qua.
+Mỗi phép có ca cố ý sai (đột biến nội dung YAML) phải trượt.
+"""
+import re
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+NHAN = ROOT / ".github" / "workflows" / "nhan-pr.yml"
+KIEM = ROOT / ".github" / "workflows" / "kiem-thu-windows.yml"
+
+# Trường do người mở PR kiểm soát: không được nằm trong ${{ }} của nhan-pr.yml.
+CHUOI_PR = re.compile(r"\$\{\{[^}]*(head_branch|head_ref|\.title|\.body|display_title|head_commit|\.label|"
+                      r"pull_request\.head\.(ref|sha)|workflow_run\.head_repository\.(name|description))[^}]*\}\}")
+
+
+def _su_kien(wf: dict) -> dict:
+    return wf.get("on", wf.get(True))  # PyYAML đọc khóa `on` thành True
+
+
+def loi_nhan_pr(chu: str) -> list[str]:
+    loi = []
+    wf = yaml.safe_load(chu)
+    sk = _su_kien(wf) or {}
+    if set(sk) - {"pull_request_target", "workflow_run"}:
+        loi.append(f"sự kiện ngoài pull_request_target/workflow_run: {sorted(set(sk))}")
+    if wf.get("permissions") != {}:
+        loi.append("permissions cấp workflow phải là {}")
+    for ten, job in (wf.get("jobs") or {}).items():
+        quyen = job.get("permissions") or {}
+        if any(v == "write" and k != "pull-requests" for k, v in quyen.items()):
+            loi.append(f"{ten}: quyền ghi ngoài pull-requests: {quyen}")
+        for b in job.get("steps") or []:
+            if "actions/checkout" in str(b.get("uses", "")):
+                w = b.get("with") or {}
+                if w.get("ref") != "${{ github.event.repository.default_branch }}" or w.get("repository"):
+                    loi.append(f"{ten}: checkout không phải nhánh mặc định của chính repo: {w}")
+                if w.get("persist-credentials") is not False:
+                    loi.append(f"{ten}: checkout phải persist-credentials: false")
+    for m in CHUOI_PR.finditer(chu):
+        loi.append(f"ghép chuỗi do PR kiểm soát: {m.group(0)}")
+    gan = (wf.get("jobs") or {}).get("gan-nhan") or {}
+    lenh = " ".join(str(b.get("run", "")) for b in gan.get("steps") or [])
+    for can in ("chon_nhan.py", "so_ca_voi_main.py", "previous_filename", "--so-tep-pr", ".head.sha == $s"):
+        if can not in lenh:
+            loi.append(f"gan-nhan thiếu {can}")
+    if "checkout" in str((wf.get("jobs") or {}).get("go-nhan")):
+        loi.append("go-nhan không được checkout")
+    return loi
+
+
+def loi_kiem_thu(chu: str) -> list[str]:
+    loi = []
+    wf = yaml.safe_load(chu)
+    if "pull-requests" in chu:
+        loi.append("kiem-thu-windows còn quyền pull-requests (nhãn phải do nhan-pr gắn)")
+    if wf.get("permissions") != {"contents": "read"}:
+        loi.append("permissions phải chỉ contents: read")
+    lenh = " ".join(str(b.get("run", "")) for j in wf["jobs"].values() for b in j.get("steps") or [])
+    for can in ("--bo-qua tests/nen/bo-qua-windows-ci.txt", "--bo-qua-goc", "HEAD^1:tests/nen/bo-qua-windows-ci.txt"):
+        if can not in lenh:
+            loi.append(f"thiếu {can}")
+    return loi
+
+
+def test_nhan_pr_that_dat():
+    assert loi_nhan_pr(NHAN.read_text(encoding="utf-8")) == []
+
+
+def test_kiem_thu_windows_that_dat():
+    assert loi_kiem_thu(KIEM.read_text(encoding="utf-8")) == []
+
+
+def test_ten_workflow_kiem_thu_khop_su_kien_workflow_run():
+    wf_nhan = yaml.safe_load(NHAN.read_text(encoding="utf-8"))
+    wf_kiem = yaml.safe_load(KIEM.read_text(encoding="utf-8"))
+    assert _su_kien(wf_nhan)["workflow_run"]["workflows"] == [wf_kiem["name"]]
+    tai = [b for j in wf_kiem["jobs"].values() for b in j["steps"] if "upload-artifact" in str(b.get("uses", ""))]
+    assert tai and tai[0]["with"]["name"] in str(wf_nhan["jobs"]["gan-nhan"])
+
+
+def test_dot_bien_nhan_pr():
+    goc = NHAN.read_text(encoding="utf-8")
+    dot_bien = {
+        "chạy trên pull_request (mã PR)": goc.replace("  pull_request_target:\n", "  pull_request:\n", 1),
+        "checkout mã PR": goc.replace("${{ github.event.repository.default_branch }}",
+                                      "${{ github.event.workflow_run.head_sha }}"),
+        "ghép tên nhánh PR": goc.replace("RUN_SHA: ${{ github.event.workflow_run.head_sha }}",
+                                         "RUN_SHA: ${{ github.event.workflow_run.head_branch }}"),
+        "quyền ghi mã": goc.replace("      contents: read\n      actions: read\n",
+                                    "      contents: write\n      actions: read\n"),
+        "bỏ tên cũ khi đổi tên": goc.replace(", p: .previous_filename", ""),
+        "bỏ kiểm đầu PR": goc.replace(".head.sha == $s", "true"),
+        "giữ credential": goc.replace("persist-credentials: false", "persist-credentials: true"),
+    }
+    for ten, chu in dot_bien.items():
+        assert chu != goc, f"đột biến không áp được: {ten}"
+        assert loi_nhan_pr(chu), f"đột biến không bị bắt: {ten}"
+
+
+def test_dot_bien_kiem_thu_windows():
+    goc = KIEM.read_text(encoding="utf-8")
+    dot_bien = {
+        "bỏ phép ca bỏ qua": goc.replace(" --bo-qua tests/nen/bo-qua-windows-ci.txt", ""),
+        "thêm quyền ghi nhãn": goc.replace("permissions:\n  contents: read\n",
+                                           "permissions:\n  contents: read\n  pull-requests: write\n"),
+    }
+    for ten, chu in dot_bien.items():
+        assert chu != goc, f"đột biến không áp được: {ten}"
+        assert loi_kiem_thu(chu), f"đột biến không bị bắt: {ten}"

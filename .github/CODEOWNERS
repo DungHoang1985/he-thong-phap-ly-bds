@@ -5,3 +5,12 @@
 /.github/CODEOWNERS @DungHoang1985
 /scripts/chay-cong.bat @DungHoang1985
 /scripts/chay-cong-goi.bat @DungHoang1985
+# Cấu hình và môi trường của pytest (Duet PR #6 phát hiện 2): đổi được kết quả kiểm thử mà không sửa ca nào.
+/requirements.lock @DungHoang1985
+conftest.py @DungHoang1985
+pytest.ini @DungHoang1985
+pyproject.toml @DungHoang1985
+setup.cfg @DungHoang1985
+tox.ini @DungHoang1985
+/scripts/nhom_trinh_duyet.py @DungHoang1985
+/tests/browser_helper.py @DungHoang1985

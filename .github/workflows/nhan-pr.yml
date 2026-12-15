@@ -1,0 +1,93 @@
+# Nhãn PR (QUY-TAC mục 2 điều 11, 12) — chạy bằng MÃ CỦA main, không chạy mã của PR.
+# - go-nhan (pull_request_target): PR có commit mới → gỡ cho-duet. Không checkout gì.
+# - gan-nhan (workflow_run, sau khi kiem-thu-windows xong): checkout main (chỉ .github/scripts), lấy danh sách tệp
+#   PR đổi qua API, so tập ca junit của lượt PR với lượt main gần nhất, chọn nhãn bằng chon_nhan.py CỦA main.
+# Chuỗi do PR kiểm soát (tên nhánh, tiêu đề, tên tệp) không bao giờ ghép vào lệnh bằng ${{ }}; chỉ qua tệp hoặc biến môi trường.
+# Hai sự kiện này chỉ dùng tệp workflow trên main: PR sửa tệp này không có hiệu lực cho chính nó.
+name: nhan-pr
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+  workflow_run:
+    workflows: [kiem-thu-windows]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  go-nhan:
+    if: github.event_name == 'pull_request_target'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Gỡ cho-duet khi có lượt mới (Duet chỉ kiểm commit đã qua Actions)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh api -X DELETE "repos/$GH_REPO/issues/$PR/labels/cho-duet" > /dev/null 2>&1 || echo "PR chưa có nhãn cho-duet."
+
+  gan-nhan:
+    if: >-
+      github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request'
+      && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    concurrency:
+      group: nhan-pr-${{ github.event.workflow_run.head_sha }}
+      cancel-in-progress: false
+    steps:
+      - name: Lấy mã chọn nhãn của main (không lấy mã PR)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Chọn và gắn nhãn
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          KQ: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          set -euo pipefail
+          T="$RUNNER_TEMP"
+          # PR mở, vào main, cùng repo, đầu PR đúng commit của lượt này (lượt cũ thì bỏ qua).
+          gh api "repos/$GH_REPO/commits/$RUN_SHA/pulls" \
+            | jq -r --arg r "$GH_REPO" --arg s "$RUN_SHA" \
+                '.[] | select(.state == "open" and .base.ref == "main" and .head.repo.full_name == $r and .head.sha == $s) | .number' \
+            > "$T/pr.txt"
+          if [ ! -s "$T/pr.txt" ]; then echo "Không có PR mở vào main có đầu = $RUN_SHA: lượt cũ, bỏ qua."; exit 0; fi
+
+          # junit lượt PR và lượt push main thành công gần nhất (để so tập ca).
+          gh run download "$RUN_ID" -R "$GH_REPO" -n junit-kiem-thu-windows -D "$T/junit-pr" || true
+          MAIN_RUN=$(gh api "repos/$GH_REPO/actions/workflows/kiem-thu-windows.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
+          if [ -n "$MAIN_RUN" ]; then gh run download "$MAIN_RUN" -R "$GH_REPO" -n junit-kiem-thu-windows -D "$T/junit-main" || true; fi
+          echo "Lượt main để so: ${MAIN_RUN:-không có}"
+          python3 .github/scripts/so_ca_voi_main.py --junit-pr "$T/junit-pr/kiem-thu.xml" --junit-main "$T/junit-main/kiem-thu.xml" --ra "$T/so-ca.json"
+
+          while read -r PR; do
+            SO_TEP=$(gh api "repos/$GH_REPO/pulls/$PR" --jq '.changed_files')
+            gh api --paginate "repos/$GH_REPO/pulls/$PR/files?per_page=100" | jq -c '.[] | {f: .filename, p: .previous_filename}' > "$T/tep-$PR.jsonl"
+            python3 .github/scripts/chon_nhan.py --ket-qua "$KQ" --so-tep-pr "$SO_TEP" --so-ca "$T/so-ca.json" < "$T/tep-$PR.jsonl" > "$T/nhan-$PR.json"
+            cat "$T/nhan-$PR.json"
+            for n in $(jq -r '.go[]' "$T/nhan-$PR.json"); do
+              gh api -X DELETE "repos/$GH_REPO/issues/$PR/labels/$n" > /dev/null 2>&1 || true
+            done
+            for n in $(jq -r '.them[]' "$T/nhan-$PR.json"); do
+              gh api -X POST "repos/$GH_REPO/issues/$PR/labels" -f "labels[]=$n" > /dev/null
+            done
+            # Có commit mới trong lúc gắn → gỡ cho-duet (go-nhan của commit mới có thể đã chạy trước).
+            DAU=$(gh api "repos/$GH_REPO/pulls/$PR" --jq '.head.sha')
+            if [ "$DAU" != "$RUN_SHA" ]; then
+              echo "PR #$PR đã có commit mới ($DAU): gỡ cho-duet."
+              gh api -X DELETE "repos/$GH_REPO/issues/$PR/labels/cho-duet" > /dev/null 2>&1 || true
+            fi
+          done < "$T/pr.txt"
