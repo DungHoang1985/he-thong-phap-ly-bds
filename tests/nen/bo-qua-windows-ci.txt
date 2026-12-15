@@ -1,0 +1,3 @@
+# Nền ca BỎ QUA (skip, xfail) của Actions kiem-thu-windows — QUY-TAC mục 2 điều 12.
+# Mỗi dòng một mã ca kiểu pytest; ca bỏ qua không có ở đây → KHÔNG ĐẠT. Tệp chỉ được BỚT (máy kiểm so với main).
+# Đo 15/12/2026 trên lượt main 49490730036 (08f3fa0): 2256 ca, 0 bỏ qua → tệp không có ca nào.

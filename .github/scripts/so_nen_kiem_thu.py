@@ -12,7 +12,11 @@ rồi công cụ này đếm đạt / hỏng / hỏng nền / hỏng MỚI, ghi 
 `--nen-goc`: tệp nền của bản gốc (PR: bản trên main; workflow lấy bằng `git show HEAD^1:<tệp>`). Tệp nền
 chỉ được BỚT dòng: có mã ca không có trong bản gốc → KHÔNG ĐẠT. Bản gốc chưa có tệp → bỏ qua phép này, ghi rõ.
 
-Mã thoát: 0 — không có ca hỏng mới và nền không thêm ca; 1 — có ca hỏng mới hoặc nền thêm ca; 2 — đầu vào
+`--bo-qua <tệp>` (Actions luôn truyền `tests/nen/bo-qua-windows-ci.txt`), `--bo-qua-goc <bản gốc>`: ca bỏ qua
+(skip, xfail; junit ghi là <skipped>) phải có trong tệp nền bỏ qua; tệp này chỉ được BỚT so với bản gốc. Lượt main
+đo 15/12/2026 (`49490730036`) có 0 ca bỏ qua nên tệp không có ca nào: PR thêm skip/xfail → KHÔNG ĐẠT.
+
+Mã thoát: 0 — không có ca hỏng mới, không có ca bỏ qua mới, nền không thêm ca; 1 — ngược lại; 2 — đầu vào
 hỏng (không đọc được junit, junit không có ca nào, không đọc được tệp nền).
 
 Tệp nền: mỗi dòng một mã ca kiểu pytest (`tests/test_x.py::Lop::ham[tham_so]`); dòng trống và dòng
@@ -128,29 +132,71 @@ def tom_tat_markdown(kq: dict, ten_nen: str, them: list[str] | None = None, go: 
     return "\n".join(dong) + "\n"
 
 
+def doc_bo_qua(duong_dan: Path) -> set[str]:
+    """Mã ca có phần tử <skipped> (skip, xfail) ở BẤT KỲ bản ghi nào — ca trùng mã không nuốt được ca bỏ qua."""
+    try:
+        goc = ET.parse(duong_dan).getroot()
+    except (OSError, ET.ParseError) as e:
+        raise DauVaoHong(f"không đọc được junit {duong_dan}: {e}") from e
+    return {ma_ca(tc.get("classname") or "", tc.get("name") or "")
+            for tc in goc.iter("testcase") if tc.find("skipped") is not None}
+
+
+def kiem_bo_qua(bo_qua: set[str], nen_bq: set[str], nen_bq_goc: set[str] | None) -> dict:
+    """Ca bỏ qua phải nằm trong tệp nền bỏ qua; tệp nền bỏ qua chỉ được bớt so với bản gốc."""
+    return {"so": len(bo_qua), "moi": sorted(bo_qua - nen_bq),
+            "them": None if nen_bq_goc is None else sorted(nen_bq - nen_bq_goc), "so_nen": len(nen_bq)}
+
+
+def tom_tat_bo_qua(bq: dict, ten_nen: str) -> str:
+    dong = ["", "## Ca bỏ qua (skip, xfail)", "",
+            f"Lượt này: {bq['so']} ca bỏ qua. Tệp nền bỏ qua `{ten_nen}`: {bq['so_nen']} ca.", ""]
+    if bq["them"] is None:
+        dong += ["Phép «nền bỏ qua chỉ được bớt»: bản gốc chưa có tệp, không so.", ""]
+    elif bq["them"]:
+        dong += [f"### KHÔNG ĐẠT — tệp nền bỏ qua THÊM {len(bq['them'])} ca so với bản gốc (cần anh Dũng duyệt)", ""]
+        dong += [f"- `{t}`" for t in bq["them"]] + [""]
+    if bq["moi"]:
+        dong += [f"### KHÔNG ĐẠT — {len(bq['moi'])} ca bỏ qua MỚI (không có trong tệp nền bỏ qua)", ""]
+        dong += [f"- `{t}`" for t in bq["moi"]]
+    else:
+        dong += ["### ĐẠT — không có ca bỏ qua mới"]
+    return "\n".join(dong) + "\n"
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--junit", required=True, type=Path)
     ap.add_argument("--nen", required=True, type=Path)
     ap.add_argument("--nen-goc", type=Path, default=None)
     ap.add_argument("--tom-tat", type=Path, default=None)
+    ap.add_argument("--bo-qua", type=Path, default=None)
+    ap.add_argument("--bo-qua-goc", type=Path, default=None)
     a = ap.parse_args(argv)
     try:
         nen = doc_nen(a.nen)
         kq = so_sanh(doc_junit(a.junit), nen)
         goc = doc_nen(a.nen_goc) if a.nen_goc is not None and a.nen_goc.is_file() and a.nen_goc.stat().st_size else None
+        bq = None
+        if a.bo_qua is not None:
+            bq_goc_tep = a.bo_qua_goc
+            bq = kiem_bo_qua(doc_bo_qua(a.junit), doc_nen(a.bo_qua),
+                             doc_nen(bq_goc_tep) if bq_goc_tep is not None and bq_goc_tep.is_file()
+                             and bq_goc_tep.stat().st_size else None)
     except DauVaoHong as e:
         print(f"[LOI] {e}", file=sys.stderr)
         return 2
     them = nen_them(nen, goc)
     md = tom_tat_markdown(kq, a.nen.as_posix(), them, nen_go(nen, goc))
+    if bq is not None:
+        md += tom_tat_bo_qua(bq, a.bo_qua.as_posix())
     dich = a.tom_tat or (Path(os.environ["GITHUB_STEP_SUMMARY"]) if os.environ.get("GITHUB_STEP_SUMMARY") else None)
     if dich is not None:
         with open(dich, "a", encoding="utf-8") as f:
             f.write(md)
     sys.stdout.reconfigure(encoding="utf-8")
     print(md)
-    return 1 if kq["hong_moi"] or them else 0
+    return 1 if kq["hong_moi"] or them or (bq is not None and (bq["moi"] or bq["them"])) else 0
 
 
 if __name__ == "__main__":

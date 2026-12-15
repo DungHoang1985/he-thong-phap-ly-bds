@@ -133,3 +133,52 @@ def test_nen_go_ca_so_voi_ban_goc_thi_dat_va_liet_ke_ca_go(tmp_path):
     ma, md = _chay_goc(tmp_path, NEN + "tests/test_d.py::test_da_sua_xong\n")
     assert ma == 0
     assert "Tệp nền GỠ 1 ca" in md and "`tests/test_d.py::test_da_sua_xong`" in md
+
+
+# --- D1 (Duet PR #6): ca bỏ qua (skip, xfail) phải có trong tệp nền bỏ qua; tệp đó chỉ được bớt ---
+
+def _chay_bq(tmp_path: Path, them: str = "", bo_qua: str = "", bo_qua_goc: str | None = None) -> tuple[int, str]:
+    j = tmp_path / "kq.xml"
+    j.write_text(JUNIT.format(them=them), encoding="utf-8")
+    n = tmp_path / "nen.txt"
+    n.write_text(NEN, encoding="utf-8")
+    b = tmp_path / "bq.txt"
+    b.write_text("# nền bỏ qua\n" + bo_qua, encoding="utf-8")
+    tt = tmp_path / "tom-tat.md"
+    args = ["--junit", str(j), "--nen", str(n), "--tom-tat", str(tt), "--bo-qua", str(b)]
+    if bo_qua_goc is not None:
+        g = tmp_path / "bq-goc.txt"
+        g.write_text("# nền bỏ qua gốc\n" + bo_qua_goc, encoding="utf-8")
+        args += ["--bo-qua-goc", str(g)]
+    return snkt.main(args), tt.read_text(encoding="utf-8")
+
+
+def test_ca_bo_qua_co_trong_nen_bo_qua_thi_dat(tmp_path):
+    ma, md = _chay_bq(tmp_path, bo_qua="tests/test_b.py::test_bo\n", bo_qua_goc="tests/test_b.py::test_bo\n")
+    assert ma == 0 and "ĐẠT — không có ca bỏ qua mới" in md
+
+
+def test_dot_bien_ca_bo_qua_ngoai_nen_bo_qua_thi_khong_dat(tmp_path):
+    ma, md = _chay_bq(tmp_path, bo_qua_goc="")
+    assert ma == 1 and "1 ca bỏ qua MỚI" in md and "`tests/test_b.py::test_bo`" in md
+
+
+def test_dot_bien_xfail_ghi_la_skipped_cung_bi_bat(tmp_path):
+    xf = '<testcase classname="tests.test_c" name="test_xf"><skipped type="pytest.xfail" message="x" /></testcase>'
+    ma, md = _chay_bq(tmp_path, them=xf, bo_qua="tests/test_b.py::test_bo\n")
+    assert ma == 1 and "`tests/test_c.py::test_xf`" in md
+
+
+def test_dot_bien_ca_trung_ma_dat_truoc_bo_qua_sau_khong_nuot_duoc(tmp_path):
+    trung = '<testcase classname="tests.test_a.TestLop" name="test_dat"><skipped message="s" /></testcase>'
+    ma, md = _chay_bq(tmp_path, them=trung, bo_qua="tests/test_b.py::test_bo\n")
+    assert ma == 1 and "`tests/test_a.py::TestLop::test_dat`" in md
+
+
+def test_dot_bien_nen_bo_qua_them_ca_so_voi_goc_thi_khong_dat(tmp_path):
+    ma, md = _chay_bq(tmp_path, bo_qua="tests/test_b.py::test_bo\n", bo_qua_goc="")
+    assert ma == 1 and "tệp nền bỏ qua THÊM 1 ca" in md
+
+
+def test_tep_nen_bo_qua_that_khong_co_ca_nao():
+    assert snkt.doc_nen(ROOT / "tests" / "nen" / "bo-qua-windows-ci.txt") == set()
