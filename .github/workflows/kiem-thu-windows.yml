@@ -33,16 +33,18 @@ jobs:
         with:
           python-version: "3.14"
 
-      - name: Cài phụ thuộc (requirements.lock, QUY-TAC mục 6)
-        run: python -m pip install -r requirements.lock
+      - name: Tạo .venv và cài phụ thuộc (requirements.lock, đúng QUY-TAC mục 6)
+        run: |
+          python -m venv .venv
+          .venv\Scripts\python -m pip install -r requirements.lock
 
       - name: Kiểm thử (lệnh cổng nhanh, không nhóm mở trình duyệt)
         id: pytest
         continue-on-error: true
-        run: python -m pytest tests -q -p no:cacheprovider -m "not trinh_duyet" --basetemp="${{ runner.temp }}\pt" --junitxml="${{ runner.temp }}\kiem-thu.xml"
+        run: .venv\Scripts\python -m pytest tests -q -p no:cacheprovider -m "not trinh_duyet" --basetemp="${{ runner.temp }}\pt" --junitxml="${{ runner.temp }}\kiem-thu.xml"
 
       - name: So với ca hỏng nền, ghi Job Summary
-        run: python .github/scripts/so_nen_kiem_thu.py --junit "${{ runner.temp }}\kiem-thu.xml" --nen tests/nen/kiem-thu-windows-ci.txt
+        run: .venv\Scripts\python .github/scripts/so_nen_kiem_thu.py --junit "${{ runner.temp }}\kiem-thu.xml" --nen tests/nen/kiem-thu-windows-ci.txt
 
       - name: Lưu junit làm bằng chứng
         if: always()
