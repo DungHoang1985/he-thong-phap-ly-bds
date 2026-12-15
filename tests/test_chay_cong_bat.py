@@ -432,6 +432,7 @@ def test_doan_tao_bundle_tren_main_hoac_head_tach_roi_chi_co_head_main(tmp_path,
     assert r.returncode == 0, r.stdout + r.stderr
     assert dau == {"HEAD", "refs/heads/main"}, dau
     assert "NHANH_GIT=main" in r.stdout
+    assert ("[CHU Y] HEAD tach roi" in r.stdout) == tach_roi, "HEAD tách rời phải được báo rõ (Duet PR #4 vòng 1)"
 
 
 def test_tao_hoac_kiem_bundle_hong_thi_ma_thoat_3():

@@ -217,7 +217,7 @@ python scripts/kiem_bao_mat.py --tu-cam <tệp>        (bảo mật)
 python scripts/sinh_tinh_trang.py --kho D:\CLAUDE --so-theo-doi ..\SO-THEO-DOI.md --bundle ..\00-ban-giao\ma-nguon-git.bundle
 ```
 
-Tệp chạy cổng có bản chính trong mã nguồn ở `scripts/chay-cong.bat`; tệp `chay-cong.bat` ở gốc dự án (`D:\he-thong-phap-ly-bds\chay-cong.bat`, dựng từ mẫu `scripts/chay-cong-goi.bat`) chỉ đặt `GOC_DU_AN` và gọi sang bản chính.
+Tệp chạy cổng có bản chính trong mã nguồn ở `scripts/chay-cong.bat`; tệp `chay-cong.bat` ở gốc dự án (`D:\he-thong-phap-ly-bds\chay-cong.bat`, dựng từ mẫu `scripts/chay-cong-goi.bat`) chỉ đặt `GOC_DU_AN` và gọi sang bản chính. Cổng đầy đủ tạo và kiểm bundle sao lưu theo nhánh Git đang chạy cổng (`git rev-parse --abbrev-ref HEAD`); chạy cổng đầy đủ trên một nhánh, không trên HEAD tách rời (HEAD tách rời thì kiểm với `main`, tệp cổng in `[CHU Y]`, commit khác `main` sẽ trả mã 3).
 
 Đường ống đọc tệp gốc từ thư viện `D:\CLAUDE\van-ban-phap-luat` (khóa `thu_vien.duong_dan` trong `ingest_rules.json`); máy khác đặt biến môi trường `THU_VIEN_VBPL` trỏ tới bản sao thư viện. Thẻ bổ sung (bản xem trước phiếu chưa thực hiện) khai tạm ở `thu_vien.them`; hiện không dùng (bỏ ở L4b sau PĐX-2026-016).
 

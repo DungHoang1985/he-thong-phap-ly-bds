@@ -149,6 +149,7 @@ echo Phan may dat: tao lai bundle sao luu va kiem...
 rem Nhanh Git dang chay cong (vd g3a-nhap): bundle chua ca nhanh do va kiem cay voi chinh nhanh do, khong co dinh main.
 set "NHANH_GIT=main"
 for /f "delims=" %%B in ('git rev-parse --abbrev-ref HEAD') do set "NHANH_GIT=%%B"
+if /i "%NHANH_GIT%"=="HEAD" echo [CHU Y] HEAD tach roi: bundle kiem voi main; cay o commit khac main se bao khong khop, ma thoat 3. Chay cong day du tren mot nhanh.
 if /i "%NHANH_GIT%"=="HEAD" set "NHANH_GIT=main"
 rem REF_THEM mang san dau nhay de ten nhanh co & ^ % khong tach lenh cmd.
 set REF_THEM="%NHANH_GIT%"
