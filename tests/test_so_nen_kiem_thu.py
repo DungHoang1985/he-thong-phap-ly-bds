@@ -232,3 +232,64 @@ def test_lay_dong_tong_ket_cuoi_va_doc_utf16(tmp_path):
     lg = tmp_path / "pytest.log"
     lg.write_bytes(("9 passed in 1.0s\n" + DONG_DUNG).encode("utf-16"))
     assert snkt.doc_tong_ket(lg) == {"failed": 1, "passed": 2, "skipped": 1, "deselected": 3, "error": 1}
+
+
+# --- D1b vòng 2 (Duet PR #11 phát hiện 1): lỗi teardown — pytest đếm một ca hai lần, junit phải đếm khớp ---
+
+MA_THU_TEARDOWN = '''
+import pytest
+
+@pytest.fixture
+def hong_don():
+    yield
+    raise RuntimeError("teardown")
+
+@pytest.fixture
+def hong_dung():
+    raise RuntimeError("setup")
+
+def test_dat_hong_don(hong_don):
+    pass
+
+def test_hong_ca_don(hong_don):
+    assert False
+
+def test_hong_dung(hong_dung):
+    pass
+
+def test_dat():
+    pass
+
+def test_xf(request):
+    request.node.add_marker(pytest.mark.xfail(reason="thu"))
+    assert False
+'''
+
+
+def _pytest_that(tmp_path: Path) -> tuple[Path, Path]:
+    import os
+    import subprocess
+    import sys
+    (tmp_path / "test_td.py").write_text(MA_THU_TEARDOWN, encoding="utf-8")
+    env = {k: v for k, v in os.environ.items() if k != "PYTEST_ADDOPTS"}
+    kq = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--rootdir", str(tmp_path),
+                         "test_td.py", f"--junitxml={tmp_path / 'kq.xml'}", "--basetemp", str(tmp_path / "bt")],
+                        cwd=tmp_path, capture_output=True, text=True, encoding="utf-8", env=env, timeout=120)
+    (tmp_path / "pytest.log").write_text(kq.stdout, encoding="utf-8")
+    return tmp_path / "kq.xml", tmp_path / "pytest.log"
+
+
+def test_loi_teardown_that_cua_pytest_van_khop(tmp_path):
+    junit, log = _pytest_that(tmp_path)
+    tk = snkt.doc_tong_ket(log)
+    assert tk.get("error") == 3 and tk.get("failed") == 1 and tk.get("passed") == 2, log.read_text(encoding="utf-8")
+    assert snkt.doi_chieu_tong_ket(tk, snkt.dem_junit(junit)) == []
+
+
+def test_dot_bien_junit_that_bi_bo_mot_phan_tu_thi_lech(tmp_path):
+    junit, log = _pytest_that(tmp_path)
+    chu = junit.read_text(encoding="utf-8")
+    dau = chu.index('<testcase classname="test_td" name="test_dat"')
+    cuoi = chu.index("/>", dau) + 2
+    junit.write_text(chu[:dau] + chu[cuoi:], encoding="utf-8")
+    assert snkt.doi_chieu_tong_ket(snkt.doc_tong_ket(log), snkt.dem_junit(junit))
