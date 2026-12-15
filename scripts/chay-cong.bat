@@ -146,9 +146,17 @@ rem --- Bundle chi con la ban sao luu: tao lai sau khi cong day du dat phan may,
 if defined NHANH goto sau_bundle
 if not "%MA_THOAT%"=="0" goto sau_bundle
 echo Phan may dat: tao lai bundle sao luu va kiem...
-git bundle create "%GOC_DU_AN%00-ban-giao\ma-nguon-git.bundle" HEAD main --tags
+rem Nhanh Git dang chay cong (vd g3a-nhap): bundle chua ca nhanh do va kiem cay voi chinh nhanh do, khong co dinh main.
+set "NHANH_GIT=main"
+for /f "delims=" %%B in ('git rev-parse --abbrev-ref HEAD') do set "NHANH_GIT=%%B"
+if /i "%NHANH_GIT%"=="HEAD" echo [CHU Y] HEAD tach roi: bundle kiem voi main; cay o commit khac main se bao khong khop, ma thoat 3. Chay cong day du tren mot nhanh.
+if /i "%NHANH_GIT%"=="HEAD" set "NHANH_GIT=main"
+rem REF_THEM mang san dau nhay de ten nhanh co & ^ % khong tach lenh cmd.
+set REF_THEM="%NHANH_GIT%"
+if /i "%NHANH_GIT%"=="main" set "REF_THEM="
+git bundle create "%GOC_DU_AN%00-ban-giao\ma-nguon-git.bundle" HEAD main %REF_THEM% --tags
 if errorlevel 1 goto loi_tao_bundle
-.venv\Scripts\python scripts\kiem_bundle.py "%GOC_DU_AN%00-ban-giao\ma-nguon-git.bundle" --cay . > "%GOC_DU_AN%ket-qua-%DOT%\bao-cao-may-anh\kiem-bundle.log" 2>&1
+.venv\Scripts\python scripts\kiem_bundle.py "%GOC_DU_AN%00-ban-giao\ma-nguon-git.bundle" --cay . --nhanh "%NHANH_GIT%" > "%GOC_DU_AN%ket-qua-%DOT%\bao-cao-may-anh\kiem-bundle.log" 2>&1
 if errorlevel 1 goto loi_tao_bundle
 echo Bundle sao luu khop cay lam viec (ket-qua-%DOT%\bao-cao-may-anh\kiem-bundle.log).
 :sau_bundle
