@@ -1,0 +1,53 @@
+# Kiểm thử Python trên Windows cho mỗi PR vào main và mỗi lần đẩy lên main.
+# Lệnh kiểm thử là lệnh của cổng nhanh (QUY-TAC mục 3c, scripts/kiem_cong.py: -m "not trinh_duyet");
+# kết quả so với tệp nền tests/nen/kiem-thu-windows-ci.txt: đạt khi KHÔNG có ca hỏng mới.
+# Không dùng khóa, mật khẩu hay bí mật nào; quyền chỉ đọc mã.
+name: kiem-thu-windows
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kiem-thu-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kiem-thu-windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Giữ nguyên xuống dòng như máy dựng (core.autocrlf false)
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Cài phụ thuộc (requirements.lock, QUY-TAC mục 6)
+        run: python -m pip install -r requirements.lock
+
+      - name: Kiểm thử (lệnh cổng nhanh, không nhóm mở trình duyệt)
+        id: pytest
+        continue-on-error: true
+        run: python -m pytest tests -q -p no:cacheprovider -m "not trinh_duyet" --basetemp="${{ runner.temp }}\pt" --junitxml="${{ runner.temp }}\kiem-thu.xml"
+
+      - name: So với ca hỏng nền, ghi Job Summary
+        run: python .github/scripts/so_nen_kiem_thu.py --junit "${{ runner.temp }}\kiem-thu.xml" --nen tests/nen/kiem-thu-windows-ci.txt
+
+      - name: Lưu junit làm bằng chứng
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-kiem-thu-windows
+          path: ${{ runner.temp }}\kiem-thu.xml
+          if-no-files-found: warn
