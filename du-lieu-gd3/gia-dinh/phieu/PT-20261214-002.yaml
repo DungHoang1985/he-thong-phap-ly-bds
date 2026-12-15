@@ -1,0 +1,69 @@
+# Phiếu MẪU GIẢ ĐỊNH (G3A, 14/12/2026) — kiểm khung máy kiem_phieu.py; không phải phân tích thật.
+ma: PT-20261214-002
+mau: 2
+vung: gia-dinh
+loai_tep: phieu
+ngay_hoi: '2026-12-14'
+ho_so: HS-GDM01
+nguoi_lap: Chuyên viên pháp lý A (giả định)
+nguoi_quyet_dinh: ''
+du_lieu_con_thieu:
+- 'R001: bản đồ điều kiện BD-MAU chưa duyệt — chưa đối chiếu khẳng định được'
+- 'R002: bản gốc quyết định chủ trương để xác định diện tích'
+muc_tieu: Đối chiếu hồ sơ GDM01 với các yêu cầu điều chỉnh dự án đầu tư
+dong:
+- ma: R001
+  yeu_cau_phap_ly: Có chấp thuận chủ trương đầu tư
+  dieu_kien: BD-MAU-DKN001
+  can_cu:
+  - L143-2025-QH15::D33
+  bang_chung_can_co: Quyết định chấp thuận chủ trương
+  hien_trang: Đã có quyết định 01/QĐ-GĐ
+  tu_ho_so:
+  - HS-GDM01-DK001
+  ket_qua_doi_chieu: Chưa xác định
+  khoang_cach: Bản đồ điều kiện mẫu chưa duyệt
+  hanh_dong: Chờ bản đồ được duyệt
+- ma: R002
+  yeu_cau_phap_ly: Quy mô sử dụng đất xác định thống nhất
+  dieu_kien: BD-MAU-DKN002
+  can_cu:
+  - ND96-2026-CP::D64
+  bang_chung_can_co: Quyết định chủ trương và phụ lục ranh giới
+  hien_trang: Hai phần quyết định ghi khác nhau
+  tu_ho_so:
+  - HS-GDM01-DK002
+  ket_qua_doi_chieu: Có mâu thuẫn
+  khoang_cach: Chưa thống nhất diện tích
+  hanh_dong: Đối chiếu bản gốc
+quyet_dinh:
+  tinh_trang_kha_thi: Có thể thực hiện nhưng phải đáp ứng điều kiện
+  hanh_dong_chinh: BỔ SUNG
+  hanh_dong_kem_theo: []
+  muc_anh_huong: Trung bình
+  cap_kiem_chung: 2
+  kiem_chung_doc_lap: ''
+  nhom_1:
+    a_tham_quyen_cap_khac: false
+    b_anh_huong_nghiem_trong: false
+    c_tranh_luan_anh_huong_cao: false
+    d_vuot_chuyen_mon: false
+    tinh_huong_gap: false
+  nhom_2: false
+dau_vet:
+  ngay_hoi: '2026-12-14'
+  commit: 9938b7bb913ac6931cefbf821965da26c613be1e
+  cay_sach: true
+  so_tay: '1.3'
+  can_cu:
+  - nut: L143-2025-QH15::D33
+    sha256: 88f7fbcce949e7a7df09b1ecf633d1c9496a31044e6679675f91a1f16157f643
+  - nut: ND96-2026-CP::D64
+    sha256: 5293d9b9ce387c02617a2f0fd67806040f08457351927356a5709b9bf4a0d0af
+  ho_so:
+  - ma: HS-GDM01
+    sha256: f89fbd1793784ffd1a3e22cd6a581fcb679a0503f9214ab62995b57c51a56d27
+  ban_do:
+  - ma: BD-MAU
+    phien_ban: '0.1'
+    sha256: f9d8b4613bfa3193f719e0a6a8278d429024a0e50af8e670ddfddbac61e9ca21

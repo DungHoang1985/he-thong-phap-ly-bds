@@ -1,0 +1,50 @@
+# Khuôn Mẫu 6 (Sổ tay 8.4) — sinh từ scripts/luoc_do_gd3.py; tests/test_luoc_do_gd3.py giữ hai bên khớp.
+loai_tep: mau
+vung: cong-khai
+mau: 6
+dau_chung:
+- ma
+- mau
+- ngay_hoi
+- ho_so
+- nguoi_lap
+- nguoi_quyet_dinh
+- du_lieu_con_thieu
+- dau_vet
+- quyet_dinh
+dau:
+- doi_tuong_phan_bien
+dong:
+- ma
+- ket_luan_hoac_phuong_an
+- nhom
+- lap_luan_phan_bac
+- can_cu
+- muc_do_manh
+- diem_can_kiem_tra
+- ket_qua_kiem_tra
+quyet_dinh:
+- tinh_trang_kha_thi
+- hanh_dong_chinh
+- hanh_dong_kem_theo
+- muc_anh_huong
+- cap_kiem_chung
+- kiem_chung_doc_lap
+- nhom_1
+- nhom_2
+thang:
+  nhom:
+  - Nguồn
+  - Phạm vi
+  - Điều kiện
+  - Ngoại lệ
+  - Cách hiểu
+  - Phía đối lập
+  muc_do_manh:
+  - Mạnh
+  - Trung bình
+  - Yếu
+  - Chưa đánh giá
+khong_trong:
+- ket_luan_hoac_phuong_an
+- lap_luan_phan_bac

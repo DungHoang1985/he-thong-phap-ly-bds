@@ -1,0 +1,101 @@
+# Phiếu MẪU GIẢ ĐỊNH (G3A, 14/12/2026) — kiểm khung máy kiem_phieu.py; không phải phân tích thật.
+ma: PT-20261214-001
+mau: 1
+vung: gia-dinh
+loai_tep: phieu
+ngay_hoi: '2026-12-14'
+ho_so: HS-GDM01
+nguoi_lap: Chuyên viên pháp lý A (giả định)
+nguoi_quyet_dinh: ''
+du_lieu_con_thieu:
+- Bản gốc quyết định chủ trương để xử lý mâu thuẫn diện tích (DK002)
+- Quyết định giao đất (DK003)
+cau_hoi: Dự án GDM01 đã đủ điều kiện nộp hồ sơ điều chỉnh dự án đầu tư chưa?
+van_de: Điều kiện nộp hồ sơ điều chỉnh dự án đầu tư của dự án GDM01
+muc_tieu: Xác định đã đủ điều kiện nộp hồ sơ điều chỉnh hay còn thiếu gì
+quy_dinh_lien_quan:
+- L143-2025-QH15::D33
+- ND96-2026-CP::D64
+dieu_kien:
+- BD-MAU-DKN001
+- BD-MAU-DKN002
+du_kien:
+- ma: DK001
+  noi_dung: Đã có chấp thuận chủ trương đầu tư
+  nguon: HS-GDM01-DK001
+  trang_thai_xac_nhan: Đã xác nhận
+  muc_tin_cay: Cao
+- ma: DK002
+  noi_dung: Diện tích dự án
+  nguon: HS-GDM01-DK002
+  trang_thai_xac_nhan: Có mâu thuẫn
+  muc_tin_cay: Thấp
+- ma: DK003
+  noi_dung: Đã được giao đất
+  nguon: HS-GDM01-DK003
+  trang_thai_xac_nhan: Thiếu dữ liệu
+  muc_tin_cay: Thấp
+gia_dinh: []
+suy_luan:
+- ma: SL001
+  noi_dung: Điều chỉnh dự án đòi hồ sơ thể hiện đúng quy mô sử dụng đất; quy mô đang mâu thuẫn giữa hai phần của
+    quyết định
+  can_cu:
+  - L143-2025-QH15::D33
+ket_luan:
+- ma: KL001
+  noi_dung: Chưa đủ cơ sở kết luận đủ điều kiện nộp hồ sơ điều chỉnh
+  can_cu:
+  - L143-2025-QH15::D33
+  muc_co_so: Chưa đủ cơ sở
+  muc_tin_cay: Trung bình
+  tu_du_kien:
+  - DK001
+  - DK002
+  - DK003
+  tu_suy_luan:
+  - SL001
+  pham_vi:
+  - toan-du-an
+diem_chua_xac_dinh:
+- Diện tích dự án (8,5 ha hay 9,0 ha)
+- Đã có quyết định giao đất chưa
+rui_ro:
+- Nộp hồ sơ với số liệu diện tích mâu thuẫn bị trả lại
+kien_nghi_kiem_tra:
+- Đối chiếu bản gốc quyết định chủ trương
+- Tìm quyết định giao đất
+quyet_dinh:
+  tinh_trang_kha_thi: Chưa thể thực hiện
+  hanh_dong_chinh: TẠM DỪNG
+  hanh_dong_kem_theo:
+  - hanh_dong: BỔ SUNG
+    nguoi: Chuyên viên pháp lý A (giả định)
+    han: '2026-12-31'
+  muc_anh_huong: Trung bình
+  cap_kiem_chung: 2
+  kiem_chung_doc_lap: ''
+  nhom_1:
+    a_tham_quyen_cap_khac: false
+    b_anh_huong_nghiem_trong: false
+    c_tranh_luan_anh_huong_cao: false
+    d_vuot_chuyen_mon: false
+    tinh_huong_gap: false
+  nhom_2: false
+dau_vet:
+  ngay_hoi: '2026-12-14'
+  commit: 9938b7bb913ac6931cefbf821965da26c613be1e
+  cay_sach: true
+  so_tay: '1.3'
+  can_cu:
+  - nut: L143-2025-QH15::D33
+    sha256: 88f7fbcce949e7a7df09b1ecf633d1c9496a31044e6679675f91a1f16157f643
+  - nut: ND96-2026-CP::D64
+    sha256: 5293d9b9ce387c02617a2f0fd67806040f08457351927356a5709b9bf4a0d0af
+  ho_so:
+  - ma: HS-GDM01
+    sha256: f89fbd1793784ffd1a3e22cd6a581fcb679a0503f9214ab62995b57c51a56d27
+  ban_do:
+  - ma: BD-MAU
+    phien_ban: '0.1'
+    sha256: f9d8b4613bfa3193f719e0a6a8278d429024a0e50af8e670ddfddbac61e9ca21

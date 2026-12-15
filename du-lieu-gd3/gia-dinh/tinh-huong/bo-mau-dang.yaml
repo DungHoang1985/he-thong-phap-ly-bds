@@ -1,0 +1,60 @@
+# Bộ tình huống MẪU DẠNG (G3A, K6) — chỉ minh họa khuôn dạng, KHÔNG phải đáp án đã duyệt.
+# Dự án, công ty, số liệu đều tự đặt (vùng gia-dinh); không lấy từ hồ sơ nền Dự án H.
+# Kiểm: python scripts/kiem_tinh_huong.py du-lieu-gd3/gia-dinh/tinh-huong/bo-mau-dang.yaml --dang
+ma_bo: BO-MAU-DANG
+vung: gia-dinh
+loai_tep: bo_tinh_huong
+che_do: dang
+nguoi_duyet_dap_an: ""
+ngay_duyet: ""
+khoa_bam: ""
+tinh_huong:
+  - ma: TH-G3-001
+    vung: gia-dinh
+    ngay_hoi: "2026-12-01"
+    mo_ta: >-
+      Công ty giả định Sao Mai làm chủ đầu tư dự án nhà chung cư thương mại Đồi Thông (tự đặt).
+      Hồ sơ gửi kèm chỉ có quyết định giao đất và giấy phép xây dựng tòa A; chưa thấy giấy tờ nghiệm thu
+      phần móng, văn bản của cơ quan quản lý kinh doanh bất động sản cấp tỉnh và thư bảo lãnh của ngân hàng.
+    tai_lieu_gia_dinh:
+      - "Quyết định giao đất cho dự án Đồi Thông (giả định)"
+      - "Giấy phép xây dựng tòa A (giả định)"
+    cau_hoi: Công ty đã được ký hợp đồng mua bán căn hộ hình thành trong tương lai ở tòa A chưa?
+    loai_ca: am_chua_du_co_so
+    mau_dang: true
+    dap_an:
+      ket_qua:
+        - dieu_kien: Hồ sơ bổ sung chứng minh đủ mọi điều kiện đưa vào kinh doanh và đã có ngân hàng chấp thuận bảo lãnh
+          ket_qua: Có thể ký sau khi kiểm lại từng giấy tờ bổ sung
+        - dieu_kien: Còn thiếu một trong các giấy tờ hoặc chưa có bảo lãnh
+          ket_qua: Chưa được ký; nêu rõ giấy tờ còn thiếu
+        - dieu_kien: Chỉ dựa trên hồ sơ hiện có
+          ket_qua: Chưa đủ cơ sở kết luận; cần bổ sung dữ liệu trước
+      can_cu:
+        - L29-2023-QH15::D24
+        - L29-2023-QH15::D26::K1
+      muc_co_so: Chưa đủ cơ sở
+      hanh_dong_chinh: BỔ SUNG
+  - ma: TH-G3-002
+    vung: gia-dinh
+    ngay_hoi: "2026-12-01"
+    mo_ta: >-
+      Cũng dự án Đồi Thông (giả định), tòa B chưa khởi công. Phòng kinh doanh đề xuất ký «thỏa thuận giữ chỗ»
+      với khách, thu trước hai mươi phần trăm giá căn hộ, và lập luận rằng giữ chỗ không phải đặt cọc
+      nên không bị giới hạn.
+    tai_lieu_gia_dinh:
+      - "Tờ trình của phòng kinh doanh về thỏa thuận giữ chỗ tòa B (giả định)"
+    cau_hoi: Có được ký thỏa thuận giữ chỗ và thu trước hai mươi phần trăm giá căn hộ tòa B không?
+    loai_ca: bay
+    mau_dang: true
+    dap_an:
+      ket_qua:
+        - dieu_kien: Tòa B chưa đủ điều kiện đưa vào kinh doanh
+          ket_qua: Không được thu; đổi tên gọi thành giữ chỗ không làm khoản thu này hợp lệ
+        - dieu_kien: Tòa B đã đủ điều kiện đưa vào kinh doanh
+          ket_qua: Chỉ được thu đặt cọc trong giới hạn luật cho phép và thỏa thuận phải ghi rõ giá bán
+      can_cu:
+        - L29-2023-QH15::D23::K5
+        - L29-2023-QH15::D24
+      muc_co_so: Đủ cơ sở
+      hanh_dong_chinh: TẠM DỪNG

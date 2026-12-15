@@ -545,3 +545,89 @@ def nhan_nut(canonical_id: str) -> str:
             loi.append(p)
     s = " ".join(loi).rstrip(",")
     return (s[:1].upper() + s[1:]) if s else "Cả văn bản"
+
+
+# ==============================================================================
+# 5. MÃ ĐỐI TƯỢNG GĐ3 (G3A, 09/12/2026 — bản nháp, khóa khi mở GĐ3; đặc tả dac-ta/gd3/dac-ta-g3a.md mục 1)
+# ==============================================================================
+# Hồ sơ dự án, tài liệu, dữ kiện, trạng thái, bản đồ điều kiện, điều kiện, bản đồ điều hướng, tình huống, phiếu phân
+# tích. KHÔNG dùng "::" (chỉ dành cho mã nút văn bản pháp luật) để parse_canonical_id, to_anchor, kiem_phieu P2 không
+# bao giờ nhận nhầm. Tiền tố gốc HS, BD, DH, TH, PT cấm dùng làm mã loại văn bản (_RE_DOC_ID).
+TIEN_TO_GD3 = ("HS", "BD", "DH", "TH", "PT")
+# Mã gốc không được trùng một phân đoạn của mã nút/neo văn bản pháp luật (_ANCHOR_TAG_PATTERN: D1, K1, T1, P, PRE,
+# TRL, PL…) — tránh parse_anchor cắt "-D1", "-K1" thành Điều, Khoản (kiểm toán 19b câu 2.3).
+_MA_GOC_GD3 = (r"(?!(?:D[0-9]+[A-Z]?|DIEU[0-9]*[A-Z]?|DIEM[A-Z0-9]*|K[0-9]+|KHOAN[0-9]*|T[0-9]+|P|PA[0-9]*|PL[0-9]*"
+               r"|PRE|TRL|SEC[0-9]*|CH|FM)(?![A-Z0-9]))[A-Z][A-Z0-9]{1,15}")   # chỉ chữ số ASCII ([0-9], không \d)
+_SO_GD3 = r"[0-9]{3,}"
+# loại -> (mẫu đầy đủ, tiền tố gốc, mã con)
+MAU_MA_GD3: dict[str, tuple[re.Pattern[str], str, str | None]] = {
+    "ho_so": (re.compile(rf"^HS-({_MA_GOC_GD3})$"), "HS", None),
+    "tai_lieu": (re.compile(rf"^HS-({_MA_GOC_GD3})-TL({_SO_GD3})$"), "HS", "TL"),
+    "du_kien": (re.compile(rf"^HS-({_MA_GOC_GD3})-DK({_SO_GD3})$"), "HS", "DK"),
+    "trang_thai": (re.compile(rf"^HS-({_MA_GOC_GD3})-TT({_SO_GD3})$"), "HS", "TT"),
+    "ban_do": (re.compile(rf"^BD-({_MA_GOC_GD3})$"), "BD", None),
+    "dieu_kien": (re.compile(rf"^BD-({_MA_GOC_GD3})-DKN({_SO_GD3})$"), "BD", "DKN"),   # DKN ≠ DK dữ kiện (19b 2.1)
+    "dieu_huong": (re.compile(rf"^DH-({_MA_GOC_GD3})$"), "DH", None),
+    "buoc": (re.compile(rf"^DH-({_MA_GOC_GD3})-B({_SO_GD3})$"), "DH", "B"),
+    "tinh_huong": (re.compile(rf"^TH-({_MA_GOC_GD3})-({_SO_GD3})$"), "TH", ""),
+    "phieu": (re.compile(r"^PT-([0-9]{8})-(" + _SO_GD3 + r")$"), "PT", ""),
+}
+# Tiền tố gốc GĐ3 không được trùng mã loại văn bản (19b câu 2.5): kiểm ngay khi nạp mô-đun.
+def kiem_tien_to_gd3(ma_loai: dict[str, str]) -> None:
+    trung = sorted(set(TIEN_TO_GD3) & set(ma_loai.values()))
+    if trung:
+        raise ImportError(f"tiền tố mã GĐ3 trùng mã loại văn bản: {trung}")
+
+
+kiem_tien_to_gd3(MA_LOAI)
+
+# Mã mục cục bộ trong một phiếu (dữ kiện, giả định, suy luận, kết luận, dòng bảng Mẫu 2–6).
+MAU_MA_MUC_PHIEU = re.compile(r"^(DK|GD|SL|KL|R)([0-9]{3,})$")
+
+
+def kiem_ma_gd3(ma: str, loai: str | None = None) -> dict[str, str]:
+    """Nơi DUY NHẤT kiểm và tách mã đối tượng GĐ3. Trả {loai, goc, ma_cha, so}; sai dạng → ValueError.
+    `loai` cho trước thì mã phải đúng loại đó."""
+    if not isinstance(ma, str) or ma != ma.strip() or "::" in ma:
+        raise ValueError(f"mã GĐ3 sai dạng: {ma!r}")
+    for ten, (mau, _goc, _con) in MAU_MA_GD3.items():
+        m = mau.fullmatch(ma)
+        if not m:
+            continue
+        if loai is not None and ten != loai:
+            raise ValueError(f"mã {ma!r} là {ten}, cần {loai}")
+        if ten == "phieu":
+            from datetime import date
+            try:
+                date(int(m.group(1)[:4]), int(m.group(1)[4:6]), int(m.group(1)[6:]))
+            except ValueError:
+                raise ValueError(f"mã phiếu có ngày không hợp lệ: {ma!r}") from None
+            return {"loai": ten, "goc": f"PT-{m.group(1)}", "ma_cha": "", "so": m.group(2)}
+        tien_to = ma.split("-", 1)[0]
+        goc = f"{tien_to}-{m.group(1)}"
+        so = m.group(2) if m.lastindex and m.lastindex >= 2 else ""
+        return {"loai": ten, "goc": goc, "ma_cha": goc if so else "", "so": so}
+    raise ValueError(f"mã GĐ3 sai dạng: {ma!r}" + (f" (cần {loai})" if loai else ""))
+
+
+def la_ma_gd3(ma: str, loai: str | None = None) -> bool:
+    try:
+        kiem_ma_gd3(ma, loai)
+        return True
+    except ValueError:
+        return False
+
+
+def tao_ma_gd3(loai: str, goc: str, so: int | None = None) -> str:
+    """Tạo mã từ loại, mã gốc (không tiền tố, vd 'GDH01'; phiếu: 'yyyymmdd') và số thứ tự (≥ 1, đệm 3 chữ số)."""
+    if loai not in MAU_MA_GD3:
+        raise ValueError(f"loại mã GĐ3 không có: {loai!r}")
+    _mau, tien_to, con = MAU_MA_GD3[loai]
+    if con is None:
+        ma = f"{tien_to}-{goc}"
+    else:
+        if not isinstance(so, int) or so < 1:
+            raise ValueError("số thứ tự phải là số nguyên ≥ 1")
+        ma = f"{tien_to}-{goc}-{con}{so:03d}"
+    kiem_ma_gd3(ma, loai)
+    return ma

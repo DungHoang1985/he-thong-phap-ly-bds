@@ -1,0 +1,54 @@
+# Khuôn Mẫu 3 (Sổ tay 8.4) — sinh từ scripts/luoc_do_gd3.py; tests/test_luoc_do_gd3.py giữ hai bên khớp.
+loai_tep: mau
+vung: cong-khai
+mau: 3
+dau_chung:
+- ma
+- mau
+- ngay_hoi
+- ho_so
+- nguoi_lap
+- nguoi_quyet_dinh
+- du_lieu_con_thieu
+- dau_vet
+- quyet_dinh
+dau:
+- pham_vi_ra_soat
+dong:
+- ma
+- tai_lieu
+- tinh_trang
+- noi_dung_can_kiem_tra
+- van_de
+- loai_van_de
+- muc_anh_huong
+- xu_ly
+quyet_dinh:
+- tinh_trang_kha_thi
+- hanh_dong_chinh
+- hanh_dong_kem_theo
+- muc_anh_huong
+- cap_kiem_chung
+- kiem_chung_doc_lap
+- nhom_1
+- nhom_2
+thang:
+  tinh_trang:
+  - Có trong hồ sơ
+  - Chưa tìm thấy
+  - Xác nhận không có
+  loai_van_de:
+  - Thiếu tài liệu
+  - Sai dữ liệu
+  - Mâu thuẫn tài liệu
+  - Vấn đề pháp lý
+  - Vấn đề trình tự, thực hiện
+  - Chưa phân loại
+  muc_anh_huong:
+  - Thấp
+  - Trung bình
+  - Cao
+  - Nghiêm trọng
+khong_trong:
+- tai_lieu
+- noi_dung_can_kiem_tra

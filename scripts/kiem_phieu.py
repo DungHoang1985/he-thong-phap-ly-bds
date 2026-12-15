@@ -13,6 +13,8 @@ các nguyên tắc Sổ tay AI v1.1.2 (bảng nguyên tắc của phương án 1
      chỉ được "Chưa đủ cơ sở"; có "Chưa đủ cơ sở" hoặc "Thiếu dữ liệu" thì phải liệt kê dữ liệu còn thiếu.
   P7 Người quyết định (nguyên tắc 1): phiếu có trường nguoi_quyet_dinh (chỉ người điền; máy không điền).
 Nhắc ngay_kiem_tra quá 30 ngày của thẻ văn bản căn cứ (câu mở 22) → cảnh báo.
+Phiếu GĐ3 (có `mau` hoặc `dau_vet`, hoặc mã `PT-<yyyymmdd>-<số>`; G3A 14/12/2026): thêm các luật của
+`kiem_phieu_gd3.py` (Mẫu 1–7, P8 dấu vết, Q1–Q12); phiếu kiểu cũ giữ nguyên hành vi.
 
 Dùng:
   python scripts/kiem_phieu.py phieu.yaml [--hom-nay 2026-11-03]
@@ -34,6 +36,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hieu_luc
 import hieu_luc_rieng
+import kiem_phieu_gd3
 import tra_cuu
 
 TRANG_THAI_XAC_NHAN = ("Đã xác nhận", "Chưa xác nhận", "Thiếu dữ liệu", "Có mâu thuẫn", "Cần kiểm tra nguồn")
@@ -81,7 +84,8 @@ def _ds(v: Any) -> list:
 
 def kiem(phieu: dict[str, Any], cay: tra_cuu.CayNut, hang: list[dict[str, Any]],
          cac_the: dict[str, dict[str, Any]], hom_nay: date | None = None,
-         rieng: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
+         rieng: dict[str, dict[str, Any]] | None = None, *, ho_so: dict[str, dict] | None = None,
+         ban_do: dict[str, dict] | None = None, hien_trang: dict[str, Any] | None = None) -> dict[str, Any]:
     loi: list[dict[str, str]] = []
     canh_bao: list[dict[str, str]] = []
 
@@ -91,8 +95,9 @@ def kiem(phieu: dict[str, Any], cay: tra_cuu.CayNut, hang: list[dict[str, Any]],
     def C(ma, vi_tri, nd):
         canh_bao.append({"ma_kiem": ma, "vi_tri": vi_tri, "noi_dung": nd})
 
-    # P1 cấu trúc
-    for k in TRUONG_PHIEU:
+    gd3 = kiem_phieu_gd3.la_phieu_gd3(phieu)
+    # P1 cấu trúc (phiếu GĐ3 Mẫu 2–7 có cấu trúc bảng riêng — kiểm ở kiem_phieu_gd3)
+    for k in (TRUONG_PHIEU if not gd3 or phieu.get("mau") == 1 else ()):
         if k not in phieu:
             L("P1", k, "thiếu trường bắt buộc")
     ngay_hoi = _ngay(phieu.get("ngay_hoi"))
@@ -201,6 +206,9 @@ def kiem(phieu: dict[str, Any], cay: tra_cuu.CayNut, hang: list[dict[str, Any]],
     if str(phieu.get("nguoi_quyet_dinh") or "").strip():
         C("P7", "nguoi_quyet_dinh", "đã điền — xác nhận đúng là người có thẩm quyền tự điền")
 
+    if gd3:
+        kiem_phieu_gd3.kiem(phieu, L, C, kiem_can_cu, ngay_hoi, ho_so=ho_so, ban_do=ban_do, hien_trang=hien_trang)
+
     nhac = sorted({n for r in tra.values() for n in r.get("nhac_kiem_tra", [])})
     for n in nhac:
         C("K22", "can_cu", n)
@@ -210,18 +218,60 @@ def kiem(phieu: dict[str, Any], cay: tra_cuu.CayNut, hang: list[dict[str, Any]],
                        for r in tra.values() if r]}
 
 
+class LoiDauVetGd3(Exception):
+    pass
+
+
+def nap_gd3(phieu: dict[str, Any], cay, hang, cac_the, rieng, tep_them: list[str] | None = None) -> dict[str, Any]:
+    """Phiếu GĐ3: đọc hồ sơ, bản đồ phiếu dẫn (tìm trong du-lieu-gd3/, hoặc --tep MA=đường dẫn) và lập lại dấu vết
+    hiện trạng để so (P8). Lỗi đọc/lập dấu vết → LoiDauVetGd3 (mã thoát 2, không vết lỗi Python)."""
+    import dau_vet
+    try:
+        ma = dau_vet.thu_ma_gd3(phieu)
+        tep = dau_vet.tim_tep(ma["ho_so"] + ma["ban_do"])
+        for x in tep_them or []:
+            k, dau_bang, v = x.partition("=")
+            if not dau_bang or not k.strip() or not v.strip():
+                raise LoiDauVetGd3(f"--tep phải dạng MA=đường_dẫn: {x!r}")
+            tep[k.strip()] = Path(v.strip())
+        doc = {m: doc_phieu(t) for m, t in tep.items()}
+        return _nap_gd3_tiep(phieu, cay, hang, cac_the, rieng, tep, doc)
+    except dau_vet.LoiDauVet as exc:
+        raise LoiDauVetGd3(str(exc)) from None
+
+
+def _nap_gd3_tiep(phieu, cay, hang, cac_the, rieng, tep, doc) -> dict[str, Any]:
+    import dau_vet
+    ho_so = {m: d for m, d in doc.items() if m.startswith("HS-")}
+    ban_do = {m: d for m, d in doc.items() if m.startswith("BD-")}
+    hien_trang = dau_vet.lap(phieu, cay, hang, cac_the, rieng, tep, dau_vet.hien_trang_git(Path(__file__).resolve()
+                             .parent.parent), dau_vet.SO_TAY_HIEN_HANH)   # phiên bản Sổ tay HIỆN HÀNH, để bắt Sổ tay đổi
+    return {"ho_so": ho_so, "ban_do": ban_do, "hien_trang": hien_trang}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Kiểm phiếu phân tích theo nguyên tắc Sổ tay (in JSON)")
     ap.add_argument("phieu")
     ap.add_argument("--hom-nay", help="ngày dùng để nhắc ngay_kiem_tra (mặc định hôm nay)")
+    ap.add_argument("--tep", action="append", default=[], metavar="MA=DUONG_DAN",
+                    help="phiếu GĐ3: tệp hồ sơ/bản đồ ngoài du-lieu-gd3/ (lặp được), vd HS-GDM01=D:/x/hs.yaml")
     a = ap.parse_args()
+    for luong in (sys.stdout, sys.stderr):   # luồng ra có thể là cp1252: in tiếng Việt không được làm hỏng mã thoát
+        if luong is not None and hasattr(luong, "reconfigure"):
+            try:
+                luong.reconfigure(encoding="utf-8", errors="replace")
+            except (ValueError, OSError):
+                pass
     try:
         phieu = doc_phieu(Path(a.phieu))
         goc = Path(os.environ["THU_VIEN_VBPL"]) if os.environ.get("THU_VIEN_VBPL") else None
         cay, hang, cac_the = tra_cuu.nap_mac_dinh(goc)
-        kq = kiem(phieu, cay, hang, cac_the, date.fromisoformat(a.hom_nay) if a.hom_nay else None,
-                  hieu_luc_rieng.nap_mac_dinh(goc, cac_the))
-    except (LoiPhieu, tra_cuu.LoiTraCuu, hieu_luc_rieng.LoiHieuLucRieng, ValueError) as exc:
+        rieng = hieu_luc_rieng.nap_mac_dinh(goc, cac_the)
+        them: dict[str, Any] = {}
+        if kiem_phieu_gd3.la_phieu_gd3(phieu):
+            them = nap_gd3(phieu, cay, hang, cac_the, rieng, a.tep)
+        kq = kiem(phieu, cay, hang, cac_the, date.fromisoformat(a.hom_nay) if a.hom_nay else None, rieng, **them)
+    except (LoiPhieu, tra_cuu.LoiTraCuu, hieu_luc_rieng.LoiHieuLucRieng, ValueError, LoiDauVetGd3) as exc:
         print(json.dumps({"loi": str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 2
     print(json.dumps(kq, ensure_ascii=False, indent=2))

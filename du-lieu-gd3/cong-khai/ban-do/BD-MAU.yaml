@@ -1,0 +1,66 @@
+# Bản đồ điều kiện MẪU (G3A, 09/12/2026) — chỉ để kiểm khung máy (kiem_ho_so.py). Bản NHÁP, chưa ai duyệt;
+# không phải bản đồ điều kiện lát cắt 1 (làm ở G3B, anh Dũng duyệt từng điều kiện). Mã nút là mã thật của kho ngữ liệu.
+ma: BD-MAU
+vung: cong-khai
+lat_cat: mẫu khung — điều chỉnh dự án đầu tư
+phien_ban: "0.1"
+ngay_lap: 2026-12-09
+trang_thai_duyet: nhap
+nguoi_duyet: ""
+ngay_duyet: ""
+dieu_kien:
+  - ma: BD-MAU-DKN001
+    noi_dung: Có văn bản chấp thuận chủ trương đầu tư hoặc giấy chứng nhận đăng ký đầu tư còn hiệu lực
+    loai: Bắt buộc pháp lý
+    muc_tieu: điều chỉnh dự án đầu tư
+    thu_tuc: điều chỉnh dự án đầu tư
+    pham_vi_ap_dung: dự án đã được chấp thuận chủ trương đầu tư
+    can_cu: [L143-2025-QH15::D33]
+    tham_chieu: []
+    bang_chung_can_co:
+      - {mo_ta: văn bản chấp thuận chủ trương đầu tư, loai_tai_lieu: van_ban_hanh_chinh, nhom_trang_thai: DAU_TU}
+    phu_thuoc: []
+    ap_dung_tu: 2026-03-01
+    trang_thai_dieu_kien: hieu_luc
+  - ma: BD-MAU-DKN002
+    noi_dung: Hồ sơ đề nghị điều chỉnh theo trình tự của Nghị định hướng dẫn
+    loai: Bắt buộc pháp lý
+    muc_tieu: điều chỉnh dự án đầu tư
+    thu_tuc: điều chỉnh, gia hạn thời hạn hoạt động
+    pham_vi_ap_dung: dự án đã được chấp thuận chủ trương đầu tư
+    can_cu: [ND96-2026-CP::D64]
+    tham_chieu: []
+    bang_chung_can_co:
+      - {mo_ta: hồ sơ đề nghị điều chỉnh, loai_tai_lieu: ho_so_phap_ly_du_an, nhom_trang_thai: DAU_TU}
+    phu_thuoc:
+      - {dieu_kien: BD-MAU-DKN001, loai: Phụ thuộc bắt buộc}
+    ap_dung_tu: 2026-03-31
+    trang_thai_dieu_kien: hieu_luc
+  - ma: BD-MAU-DKN003
+    noi_dung: Điều chỉnh dự án theo Luật Đầu tư 2020 (quy định cũ, chỉ cho sự kiện trước 01/3/2026)
+    loai: Bắt buộc pháp lý
+    muc_tieu: điều chỉnh dự án đầu tư
+    thu_tuc: điều chỉnh dự án đầu tư (quy định cũ)
+    pham_vi_ap_dung: sự kiện xảy ra trước ngày Luật Đầu tư 143/2025/QH15 có hiệu lực
+    can_cu: [L61-2020-QH14::D41]
+    tham_chieu: []
+    bang_chung_can_co:
+      - {mo_ta: văn bản chấp thuận điều chỉnh theo quy định cũ, loai_tai_lieu: van_ban_hanh_chinh, nhom_trang_thai: DAU_TU}
+    phu_thuoc: []
+    ap_dung_tu: 2021-01-01
+    ap_dung_den: 2026-03-01
+    trang_thai_dieu_kien: hieu_luc
+  - ma: BD-MAU-DKN004
+    noi_dung: Thống nhất nội bộ phương án điều chỉnh trước khi nộp
+    loai: Khuyến nghị quản trị
+    muc_tieu: điều chỉnh dự án đầu tư
+    thu_tuc: chuẩn bị nội bộ
+    pham_vi_ap_dung: mọi dự án
+    co_so: thực tiễn quản trị nội bộ giả định; không do pháp luật quy định trực tiếp
+    tham_chieu: [L143-2025-QH15::D33]
+    bang_chung_can_co:
+      - {mo_ta: biên bản thống nhất nội bộ, loai_tai_lieu: bao_cao_noi_bo, nhom_trang_thai: DOANH_NGHIEP}
+    phu_thuoc:
+      - {dieu_kien: BD-MAU-DKN002, loai: Phụ thuộc một phần}
+      - {dieu_kien: BD-MAU-DKN001, loai: Song song}
+    trang_thai_dieu_kien: hieu_luc

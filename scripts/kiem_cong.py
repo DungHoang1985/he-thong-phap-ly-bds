@@ -654,6 +654,12 @@ CONG_CU_MOI = {
     "scripts/hieu_luc_rieng.py": "tests/test_hieu_luc_rieng.py",
     # 09/12/2026 (lỗi lặp n3e, b8n2d): tệp cổng đợi máy rảnh trước khi chạy máy kiểm
     "scripts/cho_may_ranh.py": "tests/test_cho_may_ranh.py",
+    # G3A (14/12/2026, kế hoạch ke-hoach-G3A.md bản 3): khung máy GĐ3 — chưa mở GĐ3
+    "scripts/luoc_do_gd3.py": "tests/test_luoc_do_gd3.py",
+    "scripts/kiem_ho_so.py": "tests/test_kiem_ho_so.py",
+    "scripts/dau_vet.py": "tests/test_dau_vet.py",
+    "scripts/kiem_tinh_huong.py": "tests/test_kiem_tinh_huong.py",
+    "scripts/kiem_phieu_gd3.py": "tests/test_kiem_phieu_gd3.py",
 }
 TEP_CA_A4 = "tests/ca_tai_ngay_a4.json"
 TEP_KHOA_A4 = "tests/ca_tai_ngay_a4_khoa.json"
