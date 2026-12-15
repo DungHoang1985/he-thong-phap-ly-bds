@@ -10,7 +10,7 @@
 - Lệnh đã chạy:
 - Cổng nhanh (`2b nhanh`):
 - Cổng đầy đủ (`2b`), nếu việc này cần (chốt đợt, nhập thư viện, đóng giai đoạn):
-- Kiểm thử hỏng mới so với nền 154 ca (`tests/nen-154-ca-loi-20261214.txt`):
+- Actions `kiem-thu-windows` (link lượt chạy; hỏng mới so với `tests/nen/kiem-thu-windows-ci.txt`):
 
 ## Vòng review
 <!-- Claude cập nhật khi đổi vòng. Codex, Duet ghi kết quả bằng bình luận, không sửa ô này. -->

@@ -6,10 +6,14 @@ Dùng trong GitHub Actions `kiem-thu-windows`: kiểm thử chạy đúng lệnh
 rồi công cụ này đếm đạt / hỏng / hỏng nền / hỏng MỚI, ghi bảng Markdown (Job Summary) và trả mã thoát.
 
     python .github/scripts/so_nen_kiem_thu.py --junit ket-qua.xml --nen tests/nen/kiem-thu-windows-ci.txt
+                                              [--nen-goc <tệp nền bản gốc>]
                                               [--tom-tat <tệp Markdown>]   (mặc định: $GITHUB_STEP_SUMMARY)
 
-Mã thoát: 0 — không có ca hỏng mới; 1 — có ca hỏng mới; 2 — đầu vào hỏng (không đọc được junit,
-junit không có ca nào, không đọc được tệp nền).
+`--nen-goc`: tệp nền của bản gốc (PR: bản trên main; workflow lấy bằng `git show HEAD^1:<tệp>`). Tệp nền
+chỉ được BỚT dòng: có mã ca không có trong bản gốc → KHÔNG ĐẠT. Bản gốc chưa có tệp → bỏ qua phép này, ghi rõ.
+
+Mã thoát: 0 — không có ca hỏng mới và nền không thêm ca; 1 — có ca hỏng mới hoặc nền thêm ca; 2 — đầu vào
+hỏng (không đọc được junit, junit không có ca nào, không đọc được tệp nền).
 
 Tệp nền: mỗi dòng một mã ca kiểu pytest (`tests/test_x.py::Lop::ham[tham_so]`); dòng trống và dòng
 bắt đầu bằng `#` bỏ qua. "Hỏng" gồm failure và error. Chỉ đọc, không ghi gì ngoài tệp tóm tắt.
@@ -76,10 +80,21 @@ def so_sanh(ket_qua: dict[str, str], nen: set[str]) -> dict:
         "hong_moi": sorted(t for t in hong if t not in nen),
         "nen_nay_dat": sorted(t for t in nen if ket_qua.get(t) == "passed"),
         "nen_khong_chay": sorted(t for t in nen if t not in ket_qua),
+        "so_nen": len(nen),
     }
 
 
-def tom_tat_markdown(kq: dict, ten_nen: str) -> str:
+def nen_them(nen: set[str], nen_goc: set[str] | None) -> list[str] | None:
+    """Mã ca có trong nền mới mà bản gốc không có; None khi không có bản gốc để so."""
+    return None if nen_goc is None else sorted(nen - nen_goc)
+
+
+def nen_go(nen: set[str], nen_goc: set[str] | None) -> list[str]:
+    """Mã ca bản gốc có mà nền mới đã gỡ (ca đã sửa được)."""
+    return [] if nen_goc is None else sorted(nen_goc - nen)
+
+
+def tom_tat_markdown(kq: dict, ten_nen: str, them: list[str] | None = None, go: list[str] | None = None) -> str:
     dong = [
         "## Kiểm thử Windows (không tính nhóm mở trình duyệt)",
         "",
@@ -87,9 +102,19 @@ def tom_tat_markdown(kq: dict, ten_nen: str) -> str:
         "|---:|---:|---:|---:|---:|---:|",
         f"| {kq['tong']} | {kq['dat']} | {kq['hong']} | {len(kq['hong_nen'])} | {len(kq['hong_moi'])} | {kq['bo_qua']} |",
         "",
-        f"Tệp nền: `{ten_nen}`.",
+        f"Tệp nền: `{ten_nen}`. Không được Actions kiểm thật: {kq['so_nen']} ca nằm trong nền"
+        f" ({kq['so_nen'] * 100 // max(kq['tong'], 1)}% tổng) — Actions xanh không thay cổng nhanh, cổng đầy đủ trên máy dựng.",
         "",
     ]
+    if them is None:
+        dong += ["Phép «nền chỉ được bớt»: bản gốc chưa có tệp nền, không so.", ""]
+    elif them:
+        dong += [f"### KHÔNG ĐẠT — tệp nền THÊM {len(them)} ca so với bản gốc (nền chỉ được bớt; cần anh Dũng duyệt)", ""]
+        dong += [f"- `{t}`" for t in them] + [""]
+    else:
+        dong += ["Phép «nền chỉ được bớt»: đạt (không thêm ca so với bản gốc).", ""]
+    if go:
+        dong += [f"Tệp nền GỠ {len(go)} ca so với bản gốc (ca đã sửa được):", ""] + [f"- `{t}`" for t in go] + [""]
     if kq["hong_moi"]:
         dong += [f"### KHÔNG ĐẠT — {len(kq['hong_moi'])} ca hỏng MỚI (không có trong tệp nền)", ""]
         dong += [f"- `{t}`" for t in kq["hong_moi"]]
@@ -107,21 +132,25 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--junit", required=True, type=Path)
     ap.add_argument("--nen", required=True, type=Path)
+    ap.add_argument("--nen-goc", type=Path, default=None)
     ap.add_argument("--tom-tat", type=Path, default=None)
     a = ap.parse_args(argv)
     try:
-        kq = so_sanh(doc_junit(a.junit), doc_nen(a.nen))
+        nen = doc_nen(a.nen)
+        kq = so_sanh(doc_junit(a.junit), nen)
+        goc = doc_nen(a.nen_goc) if a.nen_goc is not None and a.nen_goc.is_file() and a.nen_goc.stat().st_size else None
     except DauVaoHong as e:
         print(f"[LOI] {e}", file=sys.stderr)
         return 2
-    md = tom_tat_markdown(kq, a.nen.as_posix())
+    them = nen_them(nen, goc)
+    md = tom_tat_markdown(kq, a.nen.as_posix(), them, nen_go(nen, goc))
     dich = a.tom_tat or (Path(os.environ["GITHUB_STEP_SUMMARY"]) if os.environ.get("GITHUB_STEP_SUMMARY") else None)
     if dich is not None:
         with open(dich, "a", encoding="utf-8") as f:
             f.write(md)
     sys.stdout.reconfigure(encoding="utf-8")
     print(md)
-    return 1 if kq["hong_moi"] else 0
+    return 1 if kq["hong_moi"] or them else 0
 
 
 if __name__ == "__main__":

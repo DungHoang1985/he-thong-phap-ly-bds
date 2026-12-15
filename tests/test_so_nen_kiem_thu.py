@@ -96,3 +96,40 @@ def test_dot_bien_junit_hong_hoac_thieu_tep_nen_thi_ma_2(tmp_path):
 def test_tep_nen_xuong_dong_crlf_va_bom_van_doc_dung(tmp_path):
     ma, _ = _chay(tmp_path, nen="﻿" + NEN.replace("\n", "\r\n"))
     assert ma == 0
+
+
+def test_khong_co_ban_goc_thi_bo_qua_phep_nen_chi_bot(tmp_path):
+    ma, md = _chay(tmp_path)
+    assert ma == 0 and "bản gốc chưa có tệp nền" in md
+    assert "Không được Actions kiểm thật: 4 ca" in md
+
+
+def _chay_goc(tmp_path: Path, nen_goc: str) -> tuple[int, str]:
+    j = tmp_path / "kq.xml"
+    j.write_text(JUNIT.format(them=""), encoding="utf-8")
+    n = tmp_path / "nen.txt"
+    n.write_text(NEN, encoding="utf-8")
+    g = tmp_path / "nen-goc.txt"
+    g.write_text(nen_goc, encoding="utf-8")
+    tt = tmp_path / "tom-tat.md"
+    ma = snkt.main(["--junit", str(j), "--nen", str(n), "--nen-goc", str(g), "--tom-tat", str(tt)])
+    return ma, tt.read_text(encoding="utf-8")
+
+
+def test_nen_bot_hoac_giu_nguyen_so_voi_ban_goc_thi_dat(tmp_path):
+    ma, md = _chay_goc(tmp_path, NEN + "tests/test_d.py::test_da_sua_xong\n")
+    assert ma == 0 and "đạt (không thêm ca so với bản gốc)" in md
+
+
+def test_dot_bien_nen_them_ca_so_voi_ban_goc_thi_khong_dat(tmp_path):
+    """Duet PR #5 vòng 1: PR tự thêm ca hỏng vào nền để có lượt xanh phải bị chặn."""
+    goc = NEN.replace("tests/test_b.py::test_loi_nen\n", "")
+    ma, md = _chay_goc(tmp_path, goc)
+    assert ma == 1
+    assert "tệp nền THÊM 1 ca" in md and "`tests/test_b.py::test_loi_nen`" in md
+
+
+def test_nen_go_ca_so_voi_ban_goc_thi_dat_va_liet_ke_ca_go(tmp_path):
+    ma, md = _chay_goc(tmp_path, NEN + "tests/test_d.py::test_da_sua_xong\n")
+    assert ma == 0
+    assert "Tệp nền GỠ 1 ca" in md and "`tests/test_d.py::test_da_sua_xong`" in md
