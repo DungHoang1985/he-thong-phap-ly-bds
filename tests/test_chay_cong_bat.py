@@ -125,6 +125,12 @@ def test_tep_cong_bundle_chi_la_ban_sao_luu_sau_khi_phan_may_dat():
     assert "if defined NHANH goto sau_bundle" in giua and 'if not "%MA_THOAT%"=="0" goto sau_bundle' in giua
     assert any(d.startswith('.venv\\Scripts\\python scripts\\kiem_bundle.py "%GOC_DU_AN%00-ban-giao\\ma-nguon-git.bundle" --cay .')
                for d in dong[tao[0]:]), "bundle sao lưu phải được kiểm khớp cây"
+    tao_dong = dong[tao[0]]
+    assert "%REF_THEM%" in tao_dong, "bundle phải chứa cả nhánh Git đang chạy cổng"
+    lay_nhanh = [d for d in dong[may_kiem:tao[0]] if "git rev-parse --abbrev-ref HEAD" in d and "NHANH_GIT" in d]
+    assert len(lay_nhanh) == 1, "tên nhánh Git lấy từ HEAD của cây đang chạy cổng"
+    assert any(d.startswith('.venv\\Scripts\\python scripts\\kiem_bundle.py') and '--nhanh "%NHANH_GIT%"' in d
+               for d in dong[tao[0]:]), "kiểm bundle với nhánh đang chạy, không cố định main (lỗi cổng g3a 15/12/2026)"
     sinh = next(i for i, d in enumerate(dong) if "scripts\\sinh_tinh_trang.py" in d)
     assert sinh > may_kiem, "TINH-TRANG.md sinh lại sau lượt cổng"
     assert not any("build_all.py" in d for d in dong), "tệp cổng không dựng riêng trước máy kiểm (máy kiểm dựng ở C1)"

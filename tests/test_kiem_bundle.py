@@ -166,3 +166,28 @@ def test_lenh_dong_lenh_ma_thoat(kho):
                           capture_output=True, text=True, encoding="utf-8")
     assert hong.returncode == 1
     assert "KHÔNG KHỚP" in hong.stdout
+
+def test_cay_o_nhanh_viec_kiem_dung_nhanh_do(kho):
+    """Cổng chạy trên nhánh việc (tên có «/»): bundle chứa nhánh đó, kiểm với nhánh đó thì khớp."""
+    _g(kho["repo"], "checkout", "-q", "-b", "g3a/nhap")
+    (kho["repo"] / "scripts" / "c.py").write_text("print('c')\n", encoding="utf-8")
+    _g(kho["repo"], "add", "-A")
+    _g(kho["repo"], "commit", "-q", "-m", "ba")
+    b2 = kho["tmp"] / "nhanh-viec.bundle"
+    _g(kho["repo"], "bundle", "create", str(b2), "HEAD", "main", "g3a/nhap", "--tags")
+    shutil.copy2(kho["repo"] / "scripts" / "c.py", kho["cay"] / "scripts" / "c.py")
+    bc = kiem_bundle.kiem(b2, kho["cay"], MOC, "g3a/nhap")
+    assert bc["khop"] is True, bc["loi"]
+
+
+def test_dot_bien_cay_o_nhanh_viec_ma_kiem_voi_main_thi_khong_khop(kho):
+    """Lỗi gặp ở cổng g3a 15/12/2026: cây ở nhánh việc mà kiểm cố định main → báo thừa tệp."""
+    _g(kho["repo"], "checkout", "-q", "-b", "g3a/nhap")
+    (kho["repo"] / "scripts" / "c.py").write_text("print('c')\n", encoding="utf-8")
+    _g(kho["repo"], "add", "-A")
+    _g(kho["repo"], "commit", "-q", "-m", "ba")
+    b2 = kho["tmp"] / "nhanh-viec.bundle"
+    _g(kho["repo"], "bundle", "create", str(b2), "HEAD", "main", "g3a/nhap", "--tags")
+    shutil.copy2(kho["repo"] / "scripts" / "c.py", kho["cay"] / "scripts" / "c.py")
+    bc = kiem_bundle.kiem(b2, kho["cay"], MOC, "main")
+    assert bc["khop"] is False and bc["tep_thua"] == ["scripts/c.py"]
