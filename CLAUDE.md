@@ -27,13 +27,13 @@ Căn cứ: `D:\orca-migration\PHAN-VIEC-DIEU-PHOI-PHAP-LY.md`. Áp dụng cho m�
 - Không AI nào bấm duyệt quyền, trả lời câu hỏi xin quyền thay AI khác hay thay anh Dũng.
 - Tối đa 3 tab AI cùng lúc. Codex dùng gói Go, hạn mức thấp: hết hạn mức thì dừng, báo anh Dũng, không chuyển sang reviewer khác khi chưa hỏi.
 - Không chép khóa, token vào PR, bình luận, báo cáo.
-- Nền kiểm thử: `tests/nen/kiem-thu-windows-ci.txt`. Nhóm 1 (139 ca) là nền của máy dựng (bản lấy sạch từ Git); cả tệp (609 ca, thêm nhóm 2 chỉ hỏng vì Actions không có thư viện văn bản) là nền của Actions. Kiểm thử chỉ tính là hỏng MỚI khi so với nền. Tệp `tests/nen-154-ca-loi-20261214.txt` là nền cũ đo 14/12/2026, chỉ để tra lại, không dùng để so.
+- Nền kiểm thử: `tests/nen/kiem-thu-windows-ci.txt`. Nhóm 1 (139 ca) là nền của máy dựng (bản lấy sạch từ Git); cả tệp (141 ca, thêm nhóm 3 cần hồ sơ nền Dự án H, cố ý không đưa lên GitHub) là nền của Actions; Actions lấy bản chụp thư viện văn bản ghim ở `tests/nen/thu-vien.lock`. Kiểm thử chỉ tính là hỏng MỚI khi so với nền. Tệp `tests/nen-154-ca-loi-20261214.txt` là nền cũ đo 14/12/2026, chỉ để tra lại, không dùng để so.
 
 **Vòng việc chính**
 1. Claude tạo worktree và nhánh riêng, làm việc, chạy kiểm thử và cổng nhanh. Đẩy nhánh, mở PR nháp dùng mẫu `.github/pull_request_template.md`.
 2. Claude giao Codex review bằng Orca, chỉ gửi số PR và tiêu chí. Codex đăng báo cáo lên PR, mở đầu `[CODEX-REVIEW vòng N]`. Nếu Codex không đăng được lên GitHub: Codex ghi tệp báo cáo, Claude đăng nguyên văn và ghi rõ «đăng hộ Codex».
 3. Claude sửa theo review của Codex, đẩy lại.
-4. PR sửa mã phải có Actions `kiem-thu-windows` xanh (không thêm ca hỏng mới so với `tests/nen/kiem-thu-windows-ci.txt`) trước khi gắn `cho-duet`. Actions xanh không thay cổng nhanh hay cổng đầy đủ trên máy dựng (609 ca trong nền không được Actions kiểm thật). Claude gắn nhãn `cho-duet` và báo anh Dũng một dòng: số PR và đường dẫn. Duet ghi kết quả lên PR, mở đầu `[DUET vòng N]`.
+4. PR sửa mã phải có Actions `kiem-thu-windows` xanh (không thêm ca hỏng mới so với `tests/nen/kiem-thu-windows-ci.txt`) trước khi gắn `cho-duet`. Actions xanh không thay cổng nhanh hay cổng đầy đủ trên máy dựng (các ca trong nền không được Actions kiểm thật). Claude gắn nhãn `cho-duet` và báo anh Dũng một dòng: số PR và đường dẫn. Duet ghi kết quả lên PR, mở đầu `[DUET vòng N]`.
 5. Claude đọc kết quả Duet qua GitHub (`gh pr view --comments`).
 6. Đúng một vòng nữa: sửa theo Duet → Codex review vòng 2 → Duet kiểm vòng 2.
 7. Duet duyệt ở vòng 2 → Claude chạy lại cổng theo QUY-TAC mục 3c, rồi gộp vào `main`, đẩy lên GitHub, cập nhật SO-THEO-DOI và bàn giao. Duet vẫn chưa duyệt sau vòng 2 → DỪNG, báo anh Dũng bằng phương án A/B, không tự chạy vòng 3.
