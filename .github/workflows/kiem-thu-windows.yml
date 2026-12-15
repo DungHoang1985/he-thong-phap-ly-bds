@@ -92,3 +92,47 @@ jobs:
           name: junit-kiem-thu-windows
           path: ${{ runner.temp }}\kiem-thu.xml
           if-no-files-found: warn
+
+  # Nhãn PR (QUY-TAC mục 2 điều 11, 12). Token của hai việc này chỉ có quyền ghi nhãn PR (pull-requests: write),
+  # không có contents: write. PR từ fork không chạy (token chỉ đọc).
+  go-nhan:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Gỡ cho-duet khi có lượt mới (Duet chỉ kiểm commit đã qua Actions)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh api -X DELETE "repos/$GH_REPO/issues/$PR/labels/cho-duet" > /dev/null 2>&1 || echo "PR chưa có nhãn cho-duet."
+
+  gan-nhan:
+    needs: [kiem-thu-windows, go-nhan]
+    if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Chọn nhãn theo kết quả kiểm thử và tệp PR đổi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          KQ: ${{ needs.kiem-thu-windows.result }}
+        run: |
+          gh api --paginate "repos/$GH_REPO/pulls/$PR/files" --jq '.[].filename' > "$RUNNER_TEMP/tep-pr.txt"
+          python3 .github/scripts/chon_nhan.py --ket-qua "$KQ" < "$RUNNER_TEMP/tep-pr.txt" > "$RUNNER_TEMP/nhan.json"
+          cat "$RUNNER_TEMP/nhan.json"
+          for n in $(jq -r '.go[]' "$RUNNER_TEMP/nhan.json"); do
+            gh api -X DELETE "repos/$GH_REPO/issues/$PR/labels/$n" > /dev/null 2>&1 || true
+          done
+          for n in $(jq -r '.them[]' "$RUNNER_TEMP/nhan.json"); do
+            gh api -X POST "repos/$GH_REPO/issues/$PR/labels" -f "labels[]=$n" > /dev/null
+          done

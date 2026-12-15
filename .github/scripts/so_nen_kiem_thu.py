@@ -89,7 +89,12 @@ def nen_them(nen: set[str], nen_goc: set[str] | None) -> list[str] | None:
     return None if nen_goc is None else sorted(nen - nen_goc)
 
 
-def tom_tat_markdown(kq: dict, ten_nen: str, them: list[str] | None = None) -> str:
+def nen_go(nen: set[str], nen_goc: set[str] | None) -> list[str]:
+    """Mã ca bản gốc có mà nền mới đã gỡ (ca đã sửa được)."""
+    return [] if nen_goc is None else sorted(nen_goc - nen)
+
+
+def tom_tat_markdown(kq: dict, ten_nen: str, them: list[str] | None = None, go: list[str] | None = None) -> str:
     dong = [
         "## Kiểm thử Windows (không tính nhóm mở trình duyệt)",
         "",
@@ -108,6 +113,8 @@ def tom_tat_markdown(kq: dict, ten_nen: str, them: list[str] | None = None) -> s
         dong += [f"- `{t}`" for t in them] + [""]
     else:
         dong += ["Phép «nền chỉ được bớt»: đạt (không thêm ca so với bản gốc).", ""]
+    if go:
+        dong += [f"Tệp nền GỠ {len(go)} ca so với bản gốc (ca đã sửa được):", ""] + [f"- `{t}`" for t in go] + [""]
     if kq["hong_moi"]:
         dong += [f"### KHÔNG ĐẠT — {len(kq['hong_moi'])} ca hỏng MỚI (không có trong tệp nền)", ""]
         dong += [f"- `{t}`" for t in kq["hong_moi"]]
@@ -136,7 +143,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[LOI] {e}", file=sys.stderr)
         return 2
     them = nen_them(nen, goc)
-    md = tom_tat_markdown(kq, a.nen.as_posix(), them)
+    md = tom_tat_markdown(kq, a.nen.as_posix(), them, nen_go(nen, goc))
     dich = a.tom_tat or (Path(os.environ["GITHUB_STEP_SUMMARY"]) if os.environ.get("GITHUB_STEP_SUMMARY") else None)
     if dich is not None:
         with open(dich, "a", encoding="utf-8") as f:

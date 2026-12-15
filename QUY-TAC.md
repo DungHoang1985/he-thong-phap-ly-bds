@@ -41,7 +41,7 @@ Lập: 15/10/2026 · Kỹ sư trưởng: Claude · Người giao việc: anh Dũ
 9. Mỗi thay đổi một lần lưu Git. Thông điệp tiếng Việt nêu: sửa gì, vì sao, căn cứ (mục v2.1, tên kiểm thử).
 10. Số liệu báo cáo phải đo từ lần chạy thật, kèm lệnh tái tạo. Không chép số liệu từ báo cáo cũ.
 11. Sửa `scripts/chay-cong.bat` hoặc `scripts/chay-cong-goi.bat` phải có anh Dũng duyệt, ghi rõ trong thân PR.
-12. Sửa `tests/nen/*`, `.github/workflows/*`, `.github/scripts/*` (Actions `kiem-thu-windows` và tệp nền của nó) phải có anh Dũng duyệt, ghi rõ trong thân PR. Tệp nền chỉ được bớt ca; Actions báo KHÔNG ĐẠT khi tệp nền thêm ca so với bản gốc.
+12. Sửa danh sách ca hỏng nền hoặc workflow kiểm thử là sửa tệp cổng: cần anh Dũng duyệt; PR làm danh sách nền dài thêm không được gộp. Phạm vi: `tests/nen/*`, `.github/workflows/*`, `.github/scripts/*`, `.github/CODEOWNERS` (chủ: anh Dũng). Actions báo KHÔNG ĐẠT khi tệp nền thêm ca so với bản gốc, liệt kê ca gỡ; PR sửa các tệp này (hoặc tệp cổng ở điều 11) được Actions gắn `can-anh-duyet`, không tự gắn `cho-duet`.
 
 ## 3. Cổng giai đoạn 1 — máy kiểm bằng `python scripts/kiem_cong.py`
 

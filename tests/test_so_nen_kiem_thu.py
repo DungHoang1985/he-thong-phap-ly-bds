@@ -127,3 +127,9 @@ def test_dot_bien_nen_them_ca_so_voi_ban_goc_thi_khong_dat(tmp_path):
     ma, md = _chay_goc(tmp_path, goc)
     assert ma == 1
     assert "tệp nền THÊM 1 ca" in md and "`tests/test_b.py::test_loi_nen`" in md
+
+
+def test_nen_go_ca_so_voi_ban_goc_thi_dat_va_liet_ke_ca_go(tmp_path):
+    ma, md = _chay_goc(tmp_path, NEN + "tests/test_d.py::test_da_sua_xong\n")
+    assert ma == 0
+    assert "Tệp nền GỠ 1 ca" in md and "`tests/test_d.py::test_da_sua_xong`" in md
