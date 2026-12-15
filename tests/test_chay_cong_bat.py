@@ -378,3 +378,69 @@ def test_dot_bien_tep_goi_khong_ro_ri_bien_goc_du_an_ra_cua_so_cmd(tmp_path: Pat
     assert f"TRONG=[{tmp_path}\\]" in r.stdout, r.stdout + r.stderr
     assert "MA=3" in r.stdout, r.stdout + r.stderr
     assert "SAU=TRONG" in r.stdout, f"GOC_DU_AN bị rò rỉ ra cửa sổ cmd: {r.stdout!r}"
+
+
+# ------------------------------------------------------------------ hành vi: bundle sao lưu theo nhánh đang chạy cổng
+
+def doan_tao_bundle() -> list[str]:
+    """Đoạn thật của tệp cổng: từ chỗ lấy tên nhánh tới lệnh tạo bundle (không chép tay)."""
+    dong = TEP_CONG.read_bytes().decode("ascii").split("\r\n")
+    dau = dong.index('set "NHANH_GIT=main"')
+    cuoi = next(i for i, d in enumerate(dong) if d.startswith('git bundle create "%GOC_DU_AN%00-ban-giao'))
+    return dong[dau:cuoi + 1]
+
+
+def chay_doan_tao_bundle(tmp_path: Path, kho: Path) -> tuple[subprocess.CompletedProcess, set[str]]:
+    (tmp_path / "00-ban-giao").mkdir(exist_ok=True)
+    bat = tmp_path / "doan.bat"
+    noi_dung = ["@echo off", f'set "GOC_DU_AN={tmp_path}\\"', *doan_tao_bundle(),
+                "if errorlevel 1 exit /b 3", "set NHANH_GIT", "exit /b 0"]
+    bat.write_bytes(("\r\n".join(noi_dung) + "\r\n").encode("ascii"))
+    r = subprocess.run(["cmd", "/c", str(bat)], cwd=kho, capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", timeout=120, check=False)
+    dau = set()
+    if r.returncode == 0:
+        ds = git(kho, "bundle", "list-heads", str(tmp_path / "00-ban-giao" / "ma-nguon-git.bundle"))
+        dau = {d.split(" ", 1)[1] for d in ds.splitlines() if " " in d}
+    return r, dau
+
+
+@pytest.mark.parametrize("ten_nhanh", ["dieu-phoi/thu", "nhanh&thu", "p%t%q"])
+def test_doan_tao_bundle_chua_nhanh_dang_chay_ke_ca_ky_tu_dac_biet_cmd(tmp_path, ten_nhanh):
+    assert os.name == "nt", "tệp cổng là .bat — kiểm thử này chạy trên Windows"
+    kho = tmp_path / "kho"
+    kho.mkdir()
+    git(kho, "init", "-q", "-b", "main")
+    git(kho, "commit", "-q", "--allow-empty", "-m", "mot")
+    git(kho, "checkout", "-q", "-b", ten_nhanh)
+    r, dau = chay_doan_tao_bundle(tmp_path, kho)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert dau == {"HEAD", "refs/heads/main", f"refs/heads/{ten_nhanh}"}, dau
+    assert f"NHANH_GIT={ten_nhanh}" in r.stdout
+
+
+@pytest.mark.parametrize("tach_roi", [False, True])
+def test_doan_tao_bundle_tren_main_hoac_head_tach_roi_chi_co_head_main(tmp_path, tach_roi):
+    assert os.name == "nt", "tệp cổng là .bat — kiểm thử này chạy trên Windows"
+    kho = tmp_path / "kho"
+    kho.mkdir()
+    git(kho, "init", "-q", "-b", "main")
+    git(kho, "commit", "-q", "--allow-empty", "-m", "mot")
+    if tach_roi:
+        git(kho, "checkout", "-q", "--detach")
+    r, dau = chay_doan_tao_bundle(tmp_path, kho)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert dau == {"HEAD", "refs/heads/main"}, dau
+    assert "NHANH_GIT=main" in r.stdout
+
+
+def test_tao_hoac_kiem_bundle_hong_thi_ma_thoat_3():
+    dong = dong_tep_cong()
+    nhan = dong.index(":loi_tao_bundle")
+    sau = dong[nhan:]
+    dat = next(i for i, d in enumerate(sau) if d.startswith("set "))
+    assert sau[dat] == 'set "MA_THOAT=3"', "lỗi tạo hoặc kiểm bundle sao lưu phải trả mã 3"
+    tao = next(i for i, d in enumerate(dong) if d.startswith('git bundle create "%GOC_DU_AN%00-ban-giao'))
+    assert dong[tao + 1] == "if errorlevel 1 goto loi_tao_bundle"
+    kiem = next(i for i, d in enumerate(dong) if d.startswith(".venv\\Scripts\\python scripts\\kiem_bundle.py"))
+    assert dong[kiem + 1] == "if errorlevel 1 goto loi_tao_bundle"

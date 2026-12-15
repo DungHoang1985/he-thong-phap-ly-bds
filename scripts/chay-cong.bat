@@ -150,7 +150,8 @@ rem Nhanh Git dang chay cong (vd g3a-nhap): bundle chua ca nhanh do va kiem cay 
 set "NHANH_GIT=main"
 for /f "delims=" %%B in ('git rev-parse --abbrev-ref HEAD') do set "NHANH_GIT=%%B"
 if /i "%NHANH_GIT%"=="HEAD" set "NHANH_GIT=main"
-set "REF_THEM=%NHANH_GIT%"
+rem REF_THEM mang san dau nhay de ten nhanh co & ^ % khong tach lenh cmd.
+set REF_THEM="%NHANH_GIT%"
 if /i "%NHANH_GIT%"=="main" set "REF_THEM="
 git bundle create "%GOC_DU_AN%00-ban-giao\ma-nguon-git.bundle" HEAD main %REF_THEM% --tags
 if errorlevel 1 goto loi_tao_bundle
