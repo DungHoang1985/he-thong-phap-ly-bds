@@ -182,3 +182,114 @@ def test_dot_bien_nen_bo_qua_them_ca_so_voi_goc_thi_khong_dat(tmp_path):
 
 def test_tep_nen_bo_qua_that_khong_co_ca_nao():
     assert snkt.doc_nen(ROOT / "tests" / "nen" / "bo-qua-windows-ci.txt") == set()
+
+
+# --- D1b (Duet PR #8 phát hiện 1): đối chiếu junit với dòng tổng kết pytest in ra ---
+
+def _chay_tk(tmp_path: Path, log: str, them: str = "") -> tuple[int, str]:
+    j = tmp_path / "kq.xml"
+    j.write_text(JUNIT.format(them=them), encoding="utf-8")
+    n = tmp_path / "nen.txt"
+    n.write_text(NEN, encoding="utf-8")
+    lg = tmp_path / "pytest.log"
+    lg.write_text(log, encoding="utf-8")
+    tt = tmp_path / "tom-tat.md"
+    ma = snkt.main(["--junit", str(j), "--nen", str(n), "--tom-tat", str(tt), "--log-pytest", str(lg)])
+    return ma, tt.read_text(encoding="utf-8") if tt.exists() else ""
+
+
+DONG_DUNG = "FAILED tests/test_a.py::TestLop::test_hong_nen[p1]\n1 failed, 2 passed, 1 skipped, 3 deselected, 1 error in 2.31s\n"
+
+
+def test_junit_khop_dong_tong_ket_thi_dat(tmp_path):
+    ma, md = _chay_tk(tmp_path, "....\n" + DONG_DUNG)
+    assert ma == 0 and "ĐẠT — số ca junit khớp dòng tổng kết pytest" in md
+
+
+def test_dot_bien_junit_bi_ghi_de_giau_ca_hong_thi_khong_dat(tmp_path):
+    ma, md = _chay_tk(tmp_path, "2 failed, 2 passed, 1 skipped, 1 error in 2.31s\n")
+    assert ma == 1 and "junit lệch dòng tổng kết pytest" in md and "hong: pytest in 3, junit có 2" in md
+
+
+def test_dot_bien_junit_bi_cat_mat_ca_thi_khong_dat(tmp_path):
+    ma, md = _chay_tk(tmp_path, "1 failed, 5 passed, 1 skipped, 1 error in 2.31s\n")
+    assert ma == 1 and "tong: pytest in 8, junit có 5" in md
+
+
+def test_xfail_xpass_tinh_dung_loai(tmp_path):
+    xf = ('<testcase classname="tests.test_c" name="test_xf"><skipped type="pytest.xfail" message="x" /></testcase>'
+          '<testcase classname="tests.test_c" name="test_xp" />')
+    ma, md = _chay_tk(tmp_path, "1 failed, 2 passed, 1 skipped, 1 xfailed, 1 xpassed, 1 error in 2.3s\n", xf)
+    assert ma == 0, md
+
+
+def test_dot_bien_log_khong_co_dong_tong_ket_thi_ma_2(tmp_path):
+    ma, _ = _chay_tk(tmp_path, "....\nkhông có tổng kết\n")
+    assert ma == 2
+
+
+def test_lay_dong_tong_ket_cuoi_va_doc_utf16(tmp_path):
+    lg = tmp_path / "pytest.log"
+    lg.write_bytes(("9 passed in 1.0s\n" + DONG_DUNG).encode("utf-16"))
+    assert snkt.doc_tong_ket(lg) == {"failed": 1, "passed": 2, "skipped": 1, "deselected": 3, "error": 1}
+
+
+# --- D1b vòng 2 (Duet PR #11 phát hiện 1): lỗi teardown — pytest đếm một ca hai lần, junit phải đếm khớp ---
+
+MA_THU_TEARDOWN = '''
+import pytest
+
+@pytest.fixture
+def hong_don():
+    yield
+    raise RuntimeError("teardown")
+
+@pytest.fixture
+def hong_dung():
+    raise RuntimeError("setup")
+
+def test_dat_hong_don(hong_don):
+    pass
+
+def test_hong_ca_don(hong_don):
+    assert False
+
+def test_hong_dung(hong_dung):
+    pass
+
+def test_dat():
+    pass
+
+def test_xf(request):
+    request.node.add_marker(pytest.mark.xfail(reason="thu"))
+    assert False
+'''
+
+
+def _pytest_that(tmp_path: Path) -> tuple[Path, Path]:
+    import os
+    import subprocess
+    import sys
+    (tmp_path / "test_td.py").write_text(MA_THU_TEARDOWN, encoding="utf-8")
+    env = {k: v for k, v in os.environ.items() if k != "PYTEST_ADDOPTS"}
+    kq = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--rootdir", str(tmp_path),
+                         "test_td.py", f"--junitxml={tmp_path / 'kq.xml'}", "--basetemp", str(tmp_path / "bt")],
+                        cwd=tmp_path, capture_output=True, text=True, encoding="utf-8", env=env, timeout=120)
+    (tmp_path / "pytest.log").write_text(kq.stdout, encoding="utf-8")
+    return tmp_path / "kq.xml", tmp_path / "pytest.log"
+
+
+def test_loi_teardown_that_cua_pytest_van_khop(tmp_path):
+    junit, log = _pytest_that(tmp_path)
+    tk = snkt.doc_tong_ket(log)
+    assert tk.get("error") == 3 and tk.get("failed") == 1 and tk.get("passed") == 2, log.read_text(encoding="utf-8")
+    assert snkt.doi_chieu_tong_ket(tk, snkt.dem_junit(junit)) == []
+
+
+def test_dot_bien_junit_that_bi_bo_mot_phan_tu_thi_lech(tmp_path):
+    junit, log = _pytest_that(tmp_path)
+    chu = junit.read_text(encoding="utf-8")
+    dau = chu.index('<testcase classname="test_td" name="test_dat"')
+    cuoi = chu.index("/>", dau) + 2
+    junit.write_text(chu[:dau] + chu[cuoi:], encoding="utf-8")
+    assert snkt.doi_chieu_tong_ket(snkt.doc_tong_ket(log), snkt.dem_junit(junit))

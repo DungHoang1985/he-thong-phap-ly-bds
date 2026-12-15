@@ -47,7 +47,7 @@ def loi_nhan_pr(chu: str) -> list[str]:
         loi.append(f"ghép chuỗi do PR kiểm soát: {m.group(0)}")
     gan = (wf.get("jobs") or {}).get("gan-nhan") or {}
     lenh = " ".join(str(b.get("run", "")) for b in gan.get("steps") or [])
-    for can in ("chon_nhan.py", "so_ca_voi_main.py", "previous_filename", "--so-tep-pr", ".head.sha == $s"):
+    for can in ("chon_nhan.py", "so_ca_voi_main.py", "previous_filename", "--so-tep-pr", ".head.sha == $s", "d: .patch"):
         if can not in lenh:
             loi.append(f"gan-nhan thiếu {can}")
     if "checkout" in str((wf.get("jobs") or {}).get("go-nhan")):
@@ -63,7 +63,7 @@ def loi_kiem_thu(chu: str) -> list[str]:
     if wf.get("permissions") != {"contents": "read"}:
         loi.append("permissions phải chỉ contents: read")
     lenh = " ".join(str(b.get("run", "")) for j in wf["jobs"].values() for b in j.get("steps") or [])
-    for can in ("--bo-qua tests/nen/bo-qua-windows-ci.txt", "--bo-qua-goc", "HEAD^1:tests/nen/bo-qua-windows-ci.txt"):
+    for can in ("--bo-qua tests/nen/bo-qua-windows-ci.txt", "--bo-qua-goc", "HEAD^1:tests/nen/bo-qua-windows-ci.txt", "--log-pytest", "Tee-Object -FilePath"):
         if can not in lenh:
             loi.append(f"thiếu {can}")
     return loi
@@ -98,6 +98,7 @@ def test_dot_bien_nhan_pr():
         "bỏ tên cũ khi đổi tên": goc.replace(", p: .previous_filename", ""),
         "bỏ kiểm đầu PR": goc.replace(".head.sha == $s", "true"),
         "giữ credential": goc.replace("persist-credentials: false", "persist-credentials: true"),
+        "bỏ diff khỏi đầu vào chọn nhãn": goc.replace(", s: .status, d: .patch", ""),
     }
     for ten, chu in dot_bien.items():
         assert chu != goc, f"đột biến không áp được: {ten}"
@@ -108,6 +109,7 @@ def test_dot_bien_kiem_thu_windows():
     goc = KIEM.read_text(encoding="utf-8")
     dot_bien = {
         "bỏ phép ca bỏ qua": goc.replace(" --bo-qua tests/nen/bo-qua-windows-ci.txt", ""),
+        "bỏ đối chiếu dòng tổng kết": goc.replace(' --log-pytest "${{ runner.temp }}\\pytest.log"', ""),
         "thêm quyền ghi nhãn": goc.replace("permissions:\n  contents: read\n",
                                            "permissions:\n  contents: read\n  pull-requests: write\n"),
     }

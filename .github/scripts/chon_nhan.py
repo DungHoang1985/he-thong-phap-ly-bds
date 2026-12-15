@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 
 # Thư mục thước đo (tiền tố, chữ thường).
@@ -64,8 +65,40 @@ def doc_tep(dong: list[str]) -> tuple[list[str], int]:
     return ten, so
 
 
+# Mã có thể ghi đè, cắt kết quả kiểm thử SAU khi pytest chạy xong (Duet PR #8 phát hiện 1): dò trên dòng PR THÊM.
+RE_GHI_DE = re.compile(r"\batexit\b|\bos\._exit\b|junit|kiem-thu\.xml|pytest\.log|\bdef\s+pytest_\w+|pytest_plugins"
+                       r"|sys\.exitfunc|\bTee-Object\b", re.I)
+DUOI_MA = (".py", ".pyw", ".pth", ".js", ".mjs", ".cjs", ".ps1", ".bat", ".cmd", ".sh")
+
+
+def dau_hieu_ghi_de(dong: list[str]) -> list[str]:
+    """Dòng stdin JSON {"f", "p", "s": trạng thái, "d": patch} → danh sách «tệp: dấu hiệu». Tệp mã (đuôi DUOI_MA)
+    không bị xóa mà GitHub không trả patch (diff quá lớn) cũng tính là dấu hiệu (không đọc được diff)."""
+    ra: list[str] = []
+    for d in dong:
+        try:
+            o = json.loads(d)
+        except ValueError:
+            continue
+        if not isinstance(o, dict) or not o.get("f"):
+            continue
+        ten = str(o["f"])
+        if o.get("s") == "removed" or not ten.lower().endswith(DUOI_MA):
+            continue
+        if "d" in o and o["d"] is None:
+            ra.append(f"{ten}: GitHub không trả diff (quá lớn), không dò được")
+            continue
+        for dong_vao in str(o.get("d") or "").splitlines():
+            if dong_vao.startswith("+") and not dong_vao.startswith("+++"):
+                m = RE_GHI_DE.search(dong_vao)
+                if m:
+                    ra.append(f"{ten}: thêm dòng chứa «{m.group(0)}»")
+                    break
+    return ra
+
+
 def chon(ket_qua: str, tep: list[str], so_tep: int | None = None, so_tep_pr: int | None = None,
-         so_ca: dict | None = None) -> dict:
+         so_ca: dict | None = None, dau_hieu: list[str] | None = None) -> dict:
     td = tep_thuoc_do(tep)
     if ket_qua != "success":
         return {"them": [], "go": ["cho-duet"], "thuoc_do": td,
@@ -82,6 +115,8 @@ def chon(ket_qua: str, tep: list[str], so_tep: int | None = None, so_tep_pr: int
     if so_ca is not None and (so_ca.get("mat") or so_ca.get("bo_qua_moi")):
         ly_do.append(f"so với lượt main: mất {len(so_ca.get('mat') or [])} ca, thêm "
                      f"{len(so_ca.get('bo_qua_moi') or [])} ca bỏ qua (skip/xfail)")
+    if dau_hieu:
+        ly_do.append(f"PR thêm mã có thể ghi đè kết quả kiểm thử sau khi pytest chạy ({len(dau_hieu)} tệp)")
     if ly_do:
         return {"them": ["can-anh-duyet"], "go": ["cho-duet"], "thuoc_do": td,
                 "ly_do": "; ".join(ly_do) + ": gắn can-anh-duyet, KHÔNG tự gắn cho-duet — cần anh Dũng duyệt "
@@ -98,7 +133,9 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     if hasattr(sys.stdin, "reconfigure"):
         sys.stdin.reconfigure(encoding="utf-8")
-    tep, so_tep = doc_tep(sys.stdin.read().splitlines())
+    dong = sys.stdin.read().splitlines()
+    tep, so_tep = doc_tep(dong)
+    dh = dau_hieu_ghi_de(dong)
     so_ca = None
     if a.so_ca is not None:
         try:
@@ -106,12 +143,17 @@ def main(argv: list[str] | None = None) -> int:
                 so_ca = json.load(f)
         except (OSError, ValueError) as e:
             so_ca = {"loi": f"không đọc được {a.so_ca}: {e}"}
-    kq = chon(a.ket_qua, tep, so_tep, a.so_tep_pr, so_ca)
+    kq = chon(a.ket_qua, tep, so_tep, a.so_tep_pr, so_ca, dh)
     md = ["## Nhãn PR", "", kq["ly_do"], ""] + [f"- `{t}`" for t in kq["thuoc_do"]]
+    if dh:
+        md += ["", "Dấu hiệu ghi đè kết quả kiểm thử (Codex, Duet soi diff):", ""] + [f"- `{t}`" for t in dh]
     if so_ca:
         for k, ten in (("mat", "Ca có ở lượt main mà lượt PR không có"), ("bo_qua_moi", "Ca bỏ qua mới")):
             if so_ca.get(k):
                 md += ["", f"{ten} ({len(so_ca[k])}):", ""] + [f"- `{t}`" for t in so_ca[k][:200]]
+        if so_ca.get("mat"):
+            md += ["", "Nếu PR tách từ bản main cũ (main đã thêm ca sau đó): cập nhật nhánh theo main rồi chạy lại "
+                       "lượt Actions; còn mất ca thì là PR làm mất."]
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
             f.write("\n".join(md) + "\n")
