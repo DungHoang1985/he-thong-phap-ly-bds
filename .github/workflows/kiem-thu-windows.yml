@@ -28,6 +28,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 2
 
       - uses: actions/setup-python@v5
         with:
@@ -43,8 +44,14 @@ jobs:
         continue-on-error: true
         run: .venv\Scripts\python -m pytest tests -q -p no:cacheprovider -m "not trinh_duyet" --basetemp="${{ runner.temp }}\pt" --junitxml="${{ runner.temp }}\kiem-thu.xml"
 
+      - name: Lấy tệp nền của bản gốc (PR → main; push → lần lưu trước) để kiểm «nền chỉ được bớt»
+        run: |
+          git show "HEAD^1:tests/nen/kiem-thu-windows-ci.txt" > "${{ runner.temp }}\nen-goc.txt" 2>$null
+          if ($LASTEXITCODE -ne 0) { Write-Output "Bản gốc chưa có tệp nền."; Set-Content -Path "${{ runner.temp }}\nen-goc.txt" -Value $null }
+          exit 0
+
       - name: So với ca hỏng nền, ghi Job Summary
-        run: .venv\Scripts\python .github/scripts/so_nen_kiem_thu.py --junit "${{ runner.temp }}\kiem-thu.xml" --nen tests/nen/kiem-thu-windows-ci.txt
+        run: .venv\Scripts\python .github/scripts/so_nen_kiem_thu.py --junit "${{ runner.temp }}\kiem-thu.xml" --nen tests/nen/kiem-thu-windows-ci.txt --nen-goc "${{ runner.temp }}\nen-goc.txt"
 
       - name: Lưu junit làm bằng chứng
         if: always()
