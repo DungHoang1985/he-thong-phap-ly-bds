@@ -97,3 +97,39 @@ def test_main_doc_stdin_json_va_tep_so_ca(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr("sys.stdin", io.TextIOWrapper(io.BytesIO(b'{"f": "scripts/a.py", "p": null}\n'), encoding="utf-8"))
     assert cn.main(["--ket-qua", "success", "--so-tep-pr", "1", "--so-ca", str(sc)]) == 0
     assert json.loads(capsys.readouterr().out.strip().splitlines()[-1])["them"] == ["can-anh-duyet"]
+
+
+# --- D1b (Duet PR #8 phát hiện 1): mã PR thêm có thể ghi đè junit sau khi pytest chạy → can-anh-duyet ---
+
+def _dong(ten, patch, trang_thai="modified"):
+    return json.dumps({"f": ten, "p": None, "s": trang_thai, "d": patch})
+
+
+def test_dot_bien_test_thuong_them_atexit_hoac_ghi_junit_thi_can_anh_duyet():
+    for them in ("+import atexit", "+    os._exit(0)", "+    p = sys.argv[sys.argv.index('--junitxml') + 1]",
+                 "+open(r'D:\\a\\_temp\\kiem-thu.xml', 'w')", "+def pytest_sessionfinish(session):",
+                 "+pytest_plugins = ['x']", "+ATEXIT.register(f)"):
+        dong = [_dong("tests/test_vo_hai.py", "@@ -1 +1,2 @@\n x = 1\n" + them)]
+        dh = cn.dau_hieu_ghi_de(dong)
+        assert dh and dh[0].startswith("tests/test_vo_hai.py"), them
+        kq = cn.chon("success", ["tests/test_vo_hai.py"], 1, 1, {"mat": [], "bo_qua_moi": [], "loi": None}, dh)
+        assert kq["them"] == ["can-anh-duyet"] and "cho-duet" in kq["go"], them
+
+
+def test_dong_xoa_hoac_tep_khong_phai_ma_khong_tinh():
+    assert cn.dau_hieu_ghi_de([_dong("tests/test_a.py", "@@ -1,2 +1 @@\n-import atexit\n x = 1")]) == []
+    assert cn.dau_hieu_ghi_de([_dong("docs/huong-dan.md", "@@ -0,0 +1 @@\n+atexit, junit")]) == []
+    assert cn.dau_hieu_ghi_de([_dong("tests/test_a.py", None, "removed")]) == []
+    assert cn.dau_hieu_ghi_de([_dong("tests/test_a.py", "@@ -1 +1 @@\n-x = 1\n+x = 2")]) == []
+
+
+def test_dot_bien_tep_ma_khong_co_diff_thi_tinh_la_dau_hieu():
+    dh = cn.dau_hieu_ghi_de([_dong("scripts/lon.py", None)])
+    assert dh and "không dò được" in dh[0]
+
+
+def test_pr_sach_van_cho_duet_khi_khong_co_dau_hieu():
+    dong = [_dong("scripts/ingest.py", "@@ -1 +1 @@\n-x = 1\n+x = 2")]
+    kq = cn.chon("success", ["scripts/ingest.py"], 1, 1, {"mat": [], "bo_qua_moi": [], "loi": None},
+                 cn.dau_hieu_ghi_de(dong))
+    assert kq["them"] == ["cho-duet"]

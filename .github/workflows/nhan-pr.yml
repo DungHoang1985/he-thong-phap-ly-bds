@@ -75,7 +75,7 @@ jobs:
 
           while read -r PR; do
             SO_TEP=$(gh api "repos/$GH_REPO/pulls/$PR" --jq '.changed_files')
-            gh api --paginate "repos/$GH_REPO/pulls/$PR/files?per_page=100" | jq -c '.[] | {f: .filename, p: .previous_filename}' > "$T/tep-$PR.jsonl"
+            gh api --paginate "repos/$GH_REPO/pulls/$PR/files?per_page=100" | jq -c '.[] | {f: .filename, p: .previous_filename, s: .status, d: .patch}' > "$T/tep-$PR.jsonl"
             python3 .github/scripts/chon_nhan.py --ket-qua "$KQ" --so-tep-pr "$SO_TEP" --so-ca "$T/so-ca.json" < "$T/tep-$PR.jsonl" > "$T/nhan-$PR.json"
             cat "$T/nhan-$PR.json"
             for n in $(jq -r '.go[]' "$T/nhan-$PR.json"); do

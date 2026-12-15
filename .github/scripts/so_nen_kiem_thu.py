@@ -25,6 +25,7 @@ bắt đầu bằng `#` bỏ qua. "Hỏng" gồm failure và error. Chỉ đọc
 from __future__ import annotations
 
 import argparse
+import re
 import os
 import sys
 import xml.etree.ElementTree as ET
@@ -164,6 +165,62 @@ def tom_tat_bo_qua(bq: dict, ten_nen: str) -> str:
     return "\n".join(dong) + "\n"
 
 
+RE_THOI_GIAN = re.compile(r"\bin \d+(?:\.\d+)?s\b")
+RE_SO_LOAI = re.compile(r"(\d+) (passed|failed|errors?|skipped|xfailed|xpassed|deselected|warnings?)\b")
+
+
+def doc_tong_ket(duong_dan: Path) -> dict[str, int]:
+    """Dòng tổng kết CUỐI CÙNG pytest in ra (`119 failed, 2143 passed, ... in 1829.34s`) → {loại: số}."""
+    try:
+        b = duong_dan.read_bytes()
+    except OSError as e:
+        raise DauVaoHong(f"không đọc được log pytest {duong_dan}: {e}") from e
+    chu = b.decode("utf-16") if b[:2] in (b"\xff\xfe", b"\xfe\xff") else b.decode("utf-8-sig", errors="replace")
+    for dong in reversed(chu.splitlines()):
+        if RE_THOI_GIAN.search(dong) and RE_SO_LOAI.search(dong):
+            dem: dict[str, int] = {}
+            for so, loai in RE_SO_LOAI.findall(dong):
+                loai = {"errors": "error", "warnings": "warning"}.get(loai, loai)
+                dem[loai] = dem.get(loai, 0) + int(so)
+            return dem
+    raise DauVaoHong(f"log pytest {duong_dan} không có dòng tổng kết")
+
+
+def dem_junit(duong_dan: Path) -> dict[str, int]:
+    """Đếm theo TỪNG phần tử testcase (không gộp mã trùng): hong, bo_qua, dat, tong."""
+    try:
+        goc = ET.parse(duong_dan).getroot()
+    except (OSError, ET.ParseError) as e:
+        raise DauVaoHong(f"không đọc được junit {duong_dan}: {e}") from e
+    dem = {"hong": 0, "bo_qua": 0, "dat": 0, "tong": 0}
+    for tc in goc.iter("testcase"):
+        dem["tong"] += 1
+        if tc.find("failure") is not None or tc.find("error") is not None:
+            dem["hong"] += 1
+        elif tc.find("skipped") is not None:
+            dem["bo_qua"] += 1
+        else:
+            dem["dat"] += 1
+    return dem
+
+
+def doi_chieu_tong_ket(tk: dict[str, int], dj: dict[str, int]) -> list[str]:
+    """Lệch giữa dòng tổng kết pytest và junit (junit bị ghi đè, bị cắt) → danh sách lệch; rỗng là khớp."""
+    mong = {"hong": tk.get("failed", 0) + tk.get("error", 0),
+            "bo_qua": tk.get("skipped", 0) + tk.get("xfailed", 0),
+            "dat": tk.get("passed", 0) + tk.get("xpassed", 0)}
+    mong["tong"] = sum(mong.values())
+    return [f"{k}: pytest in {mong[k]}, junit có {dj[k]}" for k in ("tong", "hong", "bo_qua", "dat") if mong[k] != dj[k]]
+
+
+def tom_tat_doi_chieu(lech: list[str]) -> str:
+    if not lech:
+        return "\n## Đối chiếu junit với dòng tổng kết pytest\n\n### ĐẠT — số ca junit khớp dòng tổng kết pytest\n"
+    return ("\n## Đối chiếu junit với dòng tổng kết pytest\n\n"
+            "### KHÔNG ĐẠT — junit lệch dòng tổng kết pytest (junit có thể bị ghi đè hoặc cắt)\n\n"
+            + "\n".join(f"- {d}" for d in lech) + "\n")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--junit", required=True, type=Path)
@@ -172,6 +229,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--tom-tat", type=Path, default=None)
     ap.add_argument("--bo-qua", type=Path, default=None)
     ap.add_argument("--bo-qua-goc", type=Path, default=None)
+    ap.add_argument("--log-pytest", type=Path, default=None)
     a = ap.parse_args(argv)
     try:
         nen = doc_nen(a.nen)
@@ -183,6 +241,7 @@ def main(argv: list[str] | None = None) -> int:
             bq = kiem_bo_qua(doc_bo_qua(a.junit), doc_nen(a.bo_qua),
                              doc_nen(bq_goc_tep) if bq_goc_tep is not None and bq_goc_tep.is_file()
                              and bq_goc_tep.stat().st_size else None)
+        lech = None if a.log_pytest is None else doi_chieu_tong_ket(doc_tong_ket(a.log_pytest), dem_junit(a.junit))
     except DauVaoHong as e:
         print(f"[LOI] {e}", file=sys.stderr)
         return 2
@@ -190,13 +249,15 @@ def main(argv: list[str] | None = None) -> int:
     md = tom_tat_markdown(kq, a.nen.as_posix(), them, nen_go(nen, goc))
     if bq is not None:
         md += tom_tat_bo_qua(bq, a.bo_qua.as_posix())
+    if lech is not None:
+        md += tom_tat_doi_chieu(lech)
     dich = a.tom_tat or (Path(os.environ["GITHUB_STEP_SUMMARY"]) if os.environ.get("GITHUB_STEP_SUMMARY") else None)
     if dich is not None:
         with open(dich, "a", encoding="utf-8") as f:
             f.write(md)
     sys.stdout.reconfigure(encoding="utf-8")
     print(md)
-    return 1 if kq["hong_moi"] or them or (bq is not None and (bq["moi"] or bq["them"])) else 0
+    return 1 if kq["hong_moi"] or them or (bq is not None and (bq["moi"] or bq["them"])) or lech else 0
 
 
 if __name__ == "__main__":

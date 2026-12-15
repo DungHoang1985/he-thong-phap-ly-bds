@@ -75,7 +75,7 @@ jobs:
         continue-on-error: true
         env:
           THU_VIEN_VBPL: ${{ runner.temp }}\thu-vien
-        run: .venv\Scripts\python -m pytest tests -q -p no:cacheprovider -m "not trinh_duyet" --basetemp="${{ runner.temp }}\pt" --junitxml="${{ runner.temp }}\kiem-thu.xml"
+        run: .venv\Scripts\python -m pytest tests -q -p no:cacheprovider -m "not trinh_duyet" --basetemp="${{ runner.temp }}\pt" --junitxml="${{ runner.temp }}\kiem-thu.xml" | Tee-Object -FilePath "${{ runner.temp }}\pytest.log"
 
       - name: Lấy tệp nền của bản gốc (PR → main; push → lần lưu trước) để kiểm «nền chỉ được bớt»
         run: |
@@ -86,7 +86,7 @@ jobs:
           exit 0
 
       - name: So với ca hỏng nền và nền bỏ qua (skip, xfail), ghi Job Summary
-        run: .venv\Scripts\python .github/scripts/so_nen_kiem_thu.py --junit "${{ runner.temp }}\kiem-thu.xml" --nen tests/nen/kiem-thu-windows-ci.txt --nen-goc "${{ runner.temp }}\nen-goc.txt" --bo-qua tests/nen/bo-qua-windows-ci.txt --bo-qua-goc "${{ runner.temp }}\bo-qua-goc.txt"
+        run: .venv\Scripts\python .github/scripts/so_nen_kiem_thu.py --junit "${{ runner.temp }}\kiem-thu.xml" --nen tests/nen/kiem-thu-windows-ci.txt --nen-goc "${{ runner.temp }}\nen-goc.txt" --bo-qua tests/nen/bo-qua-windows-ci.txt --bo-qua-goc "${{ runner.temp }}\bo-qua-goc.txt" --log-pytest "${{ runner.temp }}\pytest.log"
 
       - name: Lưu junit làm bằng chứng
         if: always()
