@@ -74,3 +74,8 @@ def test_main_ghi_json_va_luon_ma_0(tmp_path):
     ra = tmp_path / "so-ca.json"
     assert scm.main(["--junit-pr", str(tmp_path / "x.xml"), "--junit-main", str(tmp_path / "y.xml"), "--ra", str(ra)]) == 0
     assert json.loads(ra.read_text(encoding="utf-8"))["loi"]
+
+
+def test_thu_nghiem_thu_them_ca_bo_qua():
+    import pytest
+    pytest.skip("THỬ nghiệm thu PR #8: Actions phải đỏ vì ca bỏ qua mới")
