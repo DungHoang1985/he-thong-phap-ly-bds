@@ -266,11 +266,11 @@ def test_xf(request):
 '''
 
 
-def _pytest_that(tmp_path: Path, ma_thu: str = MA_THU_TEARDOWN) -> tuple[Path, Path]:
+def _pytest_that(tmp_path: Path) -> tuple[Path, Path]:
     import os
     import subprocess
     import sys
-    (tmp_path / "test_td.py").write_text(ma_thu, encoding="utf-8")
+    (tmp_path / "test_td.py").write_text(MA_THU_TEARDOWN, encoding="utf-8")
     env = {k: v for k, v in os.environ.items() if k != "PYTEST_ADDOPTS"}
     kq = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--rootdir", str(tmp_path),
                          "test_td.py", f"--junitxml={tmp_path / 'kq.xml'}", "--basetemp", str(tmp_path / "bt")],
@@ -295,55 +295,47 @@ def test_dot_bien_junit_that_bi_bo_mot_phan_tu_thi_lech(tmp_path):
     assert snkt.doi_chieu_tong_ket(snkt.doc_tong_ket(log), snkt.dem_junit(junit))
 
 
+
 # --- D7 (Duet PR #11 vòng 2 phát hiện 1): ca bỏ qua (skip, xfail) mà teardown hỏng — không được báo lệch nhầm ---
+# Junit và dòng tổng kết GHI LẠI từ một lượt pytest 9.1.1 thật (15/12/2026) trên tệp thử: fixture `yield` rồi
+# `raise` ở teardown, dùng cho ca gọi skip, ca mang dấu xfail, ca gọi xfail; thêm một ca đạt.
 
-MA_THU_BO_QUA_TEARDOWN = '''
-import pytest
-
-@pytest.fixture
-def hong_don():
-    yield
-    raise RuntimeError("teardown")
-
-def test_skip_td(hong_don):
-    pytest.skip("bo")
-
-@pytest.mark.xfail(reason="thu")
-def test_xf_dau_td(hong_don):
-    assert False
-
-def test_xf_goi_td(hong_don):
-    pytest.xfail("goi")
-
-def test_dat():
-    pass
-'''
+JUNIT_BO_QUA_TEARDOWN = """<?xml version="1.0" encoding="utf-8"?>
+<testsuites><testsuite name="pytest" errors="2" failures="0" skipped="4" tests="6">
+<testcase classname="test_td" name="test_skip_td"><skipped type="pytest.skip" message="bo">test_td.py:9: bo</skipped>\
+<error message="failed on teardown with &quot;RuntimeError: teardown&quot;">RuntimeError: teardown</error></testcase>
+<testcase classname="test_td" name="test_xf_dau_td"><skipped type="pytest.xfail" message="thu" />\
+<skipped type="pytest.xfail" message="thu" /></testcase>
+<testcase classname="test_td" name="test_xf_goi_td"><skipped type="pytest.xfail" message="goi" />\
+<error message="failed on teardown with &quot;RuntimeError: teardown&quot;">RuntimeError: teardown</error></testcase>
+<testcase classname="test_td" name="test_dat" />
+</testsuite></testsuites>
+"""
+TONG_KET_BO_QUA_TEARDOWN = "1 passed, 1 skipped, 3 xfailed, 2 errors in 0.21s\n"
 
 
-def test_bo_qua_kem_loi_teardown_that_cua_pytest_van_khop(tmp_path):
-    junit, log = _pytest_that(tmp_path, MA_THU_BO_QUA_TEARDOWN)
-    tk = snkt.doc_tong_ket(log)
-    # skip+teardown: «1 skipped, 1 error»; xfail dấu+teardown: «2 xfailed»; xfail gọi+teardown: «1 xfailed, 1 error».
-    assert tk.get("skipped") == 1 and tk.get("xfailed") == 3 and tk.get("error") == 2 and tk.get("passed") == 1, \
-        log.read_text(encoding="utf-8")
-    assert snkt.doi_chieu_tong_ket(tk, snkt.dem_junit(junit)) == []
+def _doi_chieu_bo_qua_teardown(tmp_path: Path, junit: str) -> list[str]:
+    j = tmp_path / "kq.xml"
+    j.write_text(junit, encoding="utf-8")
+    lg = tmp_path / "pytest.log"
+    lg.write_text(TONG_KET_BO_QUA_TEARDOWN, encoding="utf-8")
+    return snkt.doi_chieu_tong_ket(snkt.doc_tong_ket(lg), snkt.dem_junit(j))
 
 
-def test_dot_bien_bo_qua_teardown_bi_xoa_phan_tu_error_thi_lech(tmp_path):
-    junit, log = _pytest_that(tmp_path, MA_THU_BO_QUA_TEARDOWN)
-    chu = junit.read_text(encoding="utf-8")
-    dau = chu.index('<testcase classname="test_td" name="test_skip_td"')
-    loi = chu.index("<error", dau)
-    cuoi = chu.index("</error>", loi) + len("</error>")
-    junit.write_text(chu[:loi] + chu[cuoi:], encoding="utf-8")
-    assert snkt.doi_chieu_tong_ket(snkt.doc_tong_ket(log), snkt.dem_junit(junit))
+def test_bo_qua_kem_loi_teardown_van_khop(tmp_path):
+    # skip+teardown «1 skipped, 1 error»; xfail dấu+teardown «2 xfailed»; xfail gọi+teardown «1 xfailed, 1 error».
+    assert _doi_chieu_bo_qua_teardown(tmp_path, JUNIT_BO_QUA_TEARDOWN) == []
 
 
-def test_dot_bien_xfail_teardown_bi_xoa_mot_skipped_thi_lech(tmp_path):
-    junit, log = _pytest_that(tmp_path, MA_THU_BO_QUA_TEARDOWN)
-    chu = junit.read_text(encoding="utf-8")
-    dau = chu.index('<testcase classname="test_td" name="test_xf_dau_td"')
-    bq = chu.index("<skipped", dau)
-    cuoi = chu.index("/>", bq) + 2
-    junit.write_text(chu[:bq] + chu[cuoi:], encoding="utf-8")
-    assert snkt.doi_chieu_tong_ket(snkt.doc_tong_ket(log), snkt.dem_junit(junit))
+def test_dot_bien_bo_qua_teardown_mat_phan_tu_error_thi_lech(tmp_path):
+    chu = JUNIT_BO_QUA_TEARDOWN.replace(
+        '<error message="failed on teardown with &quot;RuntimeError: teardown&quot;">RuntimeError: teardown</error>',
+        "", 1)
+    assert chu != JUNIT_BO_QUA_TEARDOWN
+    assert _doi_chieu_bo_qua_teardown(tmp_path, chu)
+
+
+def test_dot_bien_xfail_teardown_mat_mot_skipped_thi_lech(tmp_path):
+    chu = JUNIT_BO_QUA_TEARDOWN.replace('<skipped type="pytest.xfail" message="thu" />', "", 1)
+    assert chu != JUNIT_BO_QUA_TEARDOWN
+    assert _doi_chieu_bo_qua_teardown(tmp_path, chu)
