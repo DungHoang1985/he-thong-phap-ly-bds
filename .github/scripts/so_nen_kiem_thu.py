@@ -1,0 +1,157 @@
+"""
+.github/scripts/so_nen_kiem_thu.py — so kết quả pytest (junit XML) với danh sách ca hỏng nền.
+
+Dùng trong GitHub Actions `kiem-thu-windows`: kiểm thử chạy đúng lệnh của cổng nhanh
+(`python -m pytest tests -q -p no:cacheprovider -m "not trinh_duyet" --junitxml=...`, QUY-TAC mục 3c),
+rồi công cụ này đếm đạt / hỏng / hỏng nền / hỏng MỚI, ghi bảng Markdown (Job Summary) và trả mã thoát.
+
+    python .github/scripts/so_nen_kiem_thu.py --junit ket-qua.xml --nen tests/nen/kiem-thu-windows-ci.txt
+                                              [--nen-goc <tệp nền bản gốc>]
+                                              [--tom-tat <tệp Markdown>]   (mặc định: $GITHUB_STEP_SUMMARY)
+
+`--nen-goc`: tệp nền của bản gốc (PR: bản trên main; workflow lấy bằng `git show HEAD^1:<tệp>`). Tệp nền
+chỉ được BỚT dòng: có mã ca không có trong bản gốc → KHÔNG ĐẠT. Bản gốc chưa có tệp → bỏ qua phép này, ghi rõ.
+
+Mã thoát: 0 — không có ca hỏng mới và nền không thêm ca; 1 — có ca hỏng mới hoặc nền thêm ca; 2 — đầu vào
+hỏng (không đọc được junit, junit không có ca nào, không đọc được tệp nền).
+
+Tệp nền: mỗi dòng một mã ca kiểu pytest (`tests/test_x.py::Lop::ham[tham_so]`); dòng trống và dòng
+bắt đầu bằng `#` bỏ qua. "Hỏng" gồm failure và error. Chỉ đọc, không ghi gì ngoài tệp tóm tắt.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+
+class DauVaoHong(Exception):
+    pass
+
+
+def ma_ca(classname: str, name: str) -> str:
+    """'tests.test_x.TestA', 'test_b[p]' → 'tests/test_x.py::TestA::test_b[p]' (thư mục tests/ không có tầng con)."""
+    phan = classname.split(".")
+    if len(phan) >= 2 and phan[0] == "tests":
+        return "::".join([f"tests/{phan[1]}.py", *phan[2:], name])
+    return f"{classname}::{name}"
+
+
+def doc_junit(duong_dan: Path) -> dict[str, str]:
+    """{mã ca: passed | failed | error | skipped}."""
+    try:
+        goc = ET.parse(duong_dan).getroot()
+    except (OSError, ET.ParseError) as e:
+        raise DauVaoHong(f"không đọc được junit {duong_dan}: {e}") from e
+    ket_qua: dict[str, str] = {}
+    for tc in goc.iter("testcase"):
+        ten = ma_ca(tc.get("classname") or "", tc.get("name") or "")
+        if tc.find("failure") is not None:
+            ket_qua[ten] = "failed"
+        elif tc.find("error") is not None:
+            ket_qua[ten] = "error" if ket_qua.get(ten) != "failed" else "failed"
+        elif tc.find("skipped") is not None:
+            ket_qua.setdefault(ten, "skipped")
+        else:
+            ket_qua.setdefault(ten, "passed")
+    if not ket_qua:
+        raise DauVaoHong(f"junit {duong_dan} không có ca kiểm thử nào")
+    return ket_qua
+
+
+def doc_nen(duong_dan: Path) -> set[str]:
+    try:
+        chu = duong_dan.read_text(encoding="utf-8-sig")
+    except OSError as e:
+        raise DauVaoHong(f"không đọc được tệp nền {duong_dan}: {e}") from e
+    return {d.strip() for d in chu.splitlines() if d.strip() and not d.strip().startswith("#")}
+
+
+def so_sanh(ket_qua: dict[str, str], nen: set[str]) -> dict:
+    hong = sorted(t for t, v in ket_qua.items() if v in ("failed", "error"))
+    return {
+        "tong": len(ket_qua),
+        "dat": sum(1 for v in ket_qua.values() if v == "passed"),
+        "bo_qua": sum(1 for v in ket_qua.values() if v == "skipped"),
+        "hong": len(hong),
+        "hong_nen": sorted(t for t in hong if t in nen),
+        "hong_moi": sorted(t for t in hong if t not in nen),
+        "nen_nay_dat": sorted(t for t in nen if ket_qua.get(t) == "passed"),
+        "nen_khong_chay": sorted(t for t in nen if t not in ket_qua),
+        "so_nen": len(nen),
+    }
+
+
+def nen_them(nen: set[str], nen_goc: set[str] | None) -> list[str] | None:
+    """Mã ca có trong nền mới mà bản gốc không có; None khi không có bản gốc để so."""
+    return None if nen_goc is None else sorted(nen - nen_goc)
+
+
+def nen_go(nen: set[str], nen_goc: set[str] | None) -> list[str]:
+    """Mã ca bản gốc có mà nền mới đã gỡ (ca đã sửa được)."""
+    return [] if nen_goc is None else sorted(nen_goc - nen)
+
+
+def tom_tat_markdown(kq: dict, ten_nen: str, them: list[str] | None = None, go: list[str] | None = None) -> str:
+    dong = [
+        "## Kiểm thử Windows (không tính nhóm mở trình duyệt)",
+        "",
+        "| Tổng | Đạt | Hỏng | trong đó hỏng nền | Hỏng MỚI | Bỏ qua |",
+        "|---:|---:|---:|---:|---:|---:|",
+        f"| {kq['tong']} | {kq['dat']} | {kq['hong']} | {len(kq['hong_nen'])} | {len(kq['hong_moi'])} | {kq['bo_qua']} |",
+        "",
+        f"Tệp nền: `{ten_nen}`. Không được Actions kiểm thật: {kq['so_nen']} ca nằm trong nền"
+        f" ({kq['so_nen'] * 100 // max(kq['tong'], 1)}% tổng) — Actions xanh không thay cổng nhanh, cổng đầy đủ trên máy dựng.",
+        "",
+    ]
+    if them is None:
+        dong += ["Phép «nền chỉ được bớt»: bản gốc chưa có tệp nền, không so.", ""]
+    elif them:
+        dong += [f"### KHÔNG ĐẠT — tệp nền THÊM {len(them)} ca so với bản gốc (nền chỉ được bớt; cần anh Dũng duyệt)", ""]
+        dong += [f"- `{t}`" for t in them] + [""]
+    else:
+        dong += ["Phép «nền chỉ được bớt»: đạt (không thêm ca so với bản gốc).", ""]
+    if go:
+        dong += [f"Tệp nền GỠ {len(go)} ca so với bản gốc (ca đã sửa được):", ""] + [f"- `{t}`" for t in go] + [""]
+    if kq["hong_moi"]:
+        dong += [f"### KHÔNG ĐẠT — {len(kq['hong_moi'])} ca hỏng MỚI (không có trong tệp nền)", ""]
+        dong += [f"- `{t}`" for t in kq["hong_moi"]]
+    else:
+        dong += ["### ĐẠT — không có ca hỏng mới so với nền"]
+    if kq["nen_nay_dat"]:
+        dong += ["", f"Ca nền nay đã đạt ({len(kq['nen_nay_dat'])}) — nên bỏ khỏi tệp nền:", ""]
+        dong += [f"- `{t}`" for t in kq["nen_nay_dat"]]
+    if kq["nen_khong_chay"]:
+        dong += ["", f"Ca nền không có trong lượt chạy này: {len(kq['nen_khong_chay'])}."]
+    return "\n".join(dong) + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--junit", required=True, type=Path)
+    ap.add_argument("--nen", required=True, type=Path)
+    ap.add_argument("--nen-goc", type=Path, default=None)
+    ap.add_argument("--tom-tat", type=Path, default=None)
+    a = ap.parse_args(argv)
+    try:
+        nen = doc_nen(a.nen)
+        kq = so_sanh(doc_junit(a.junit), nen)
+        goc = doc_nen(a.nen_goc) if a.nen_goc is not None and a.nen_goc.is_file() and a.nen_goc.stat().st_size else None
+    except DauVaoHong as e:
+        print(f"[LOI] {e}", file=sys.stderr)
+        return 2
+    them = nen_them(nen, goc)
+    md = tom_tat_markdown(kq, a.nen.as_posix(), them, nen_go(nen, goc))
+    dich = a.tom_tat or (Path(os.environ["GITHUB_STEP_SUMMARY"]) if os.environ.get("GITHUB_STEP_SUMMARY") else None)
+    if dich is not None:
+        with open(dich, "a", encoding="utf-8") as f:
+            f.write(md)
+    sys.stdout.reconfigure(encoding="utf-8")
+    print(md)
+    return 1 if kq["hong_moi"] or them else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,6 @@
+# Bản chụp thư viện cho Actions kiem-thu-windows (QUY-TAC mục 2 điều 12: sửa phải có anh Dũng duyệt).
+# Cập nhật sau mỗi đợt nhập thư viện: chụp lại, đẩy repo thư viện, ghi commit và SHA-256 mới ở đây.
+repo=DungHoang1985/he-thong-phap-ly-bds-thu-vien
+commit=784081db8051e5ede6253db83f117656e33d7df6
+danh_sach_sha256=3fdef9f9e21d9916e6f4dd8f8bc80616458a9f2ce791d6a45798c44830950223
+so_tep=204

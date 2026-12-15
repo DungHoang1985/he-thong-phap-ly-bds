@@ -1,0 +1,138 @@
+# Kiểm thử Python trên Windows cho mỗi PR vào main và mỗi lần đẩy lên main.
+# Lệnh kiểm thử là lệnh của cổng nhanh (QUY-TAC mục 3c, scripts/kiem_cong.py: -m "not trinh_duyet");
+# kết quả so với tệp nền tests/nen/kiem-thu-windows-ci.txt: đạt khi KHÔNG có ca hỏng mới.
+# Thư viện văn bản lấy từ repo riêng tư he-thong-phap-ly-bds-thu-vien, ghim commit ở tests/nen/thu-vien.lock,
+# bằng khóa triển khai CHỈ ĐỌC lưu ở secret THU_VIEN_DEPLOY_KEY (không ghi trong tệp này); quyền token chỉ đọc mã.
+name: kiem-thu-windows
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kiem-thu-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kiem-thu-windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Giữ nguyên xuống dòng như máy dựng (core.autocrlf false)
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Đọc tệp khóa bản chụp thư viện
+        id: khoa
+        run: |
+          $k = @{}
+          Get-Content tests/nen/thu-vien.lock | Where-Object { $_ -match '^[a-z_]+=' } | ForEach-Object { $a = $_.Split('=', 2); $k[$a[0]] = $a[1] }
+          "repo=$($k['repo'])" >> $env:GITHUB_OUTPUT
+          "commit=$($k['commit'])" >> $env:GITHUB_OUTPUT
+
+      - name: Kiểm có khóa đọc thư viện (PR từ fork, Dependabot không có)
+        env:
+          CO_KHOA: ${{ secrets.THU_VIEN_DEPLOY_KEY != '' }}
+        run: |
+          if ($env:CO_KHOA -ne 'true') { Write-Output "::error::Không có secret THU_VIEN_DEPLOY_KEY: không lấy được thư viện, lượt này không hợp lệ (không phải lỗi hồi quy)."; exit 1 }
+
+      - name: Lấy bản chụp thư viện (đúng commit ghim)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.khoa.outputs.repo }}
+          ref: ${{ steps.khoa.outputs.commit }}
+          ssh-key: ${{ secrets.THU_VIEN_DEPLOY_KEY }}
+          persist-credentials: false
+          path: _thu-vien
+
+      - name: Chuyển thư viện ra ngoài cây Git của mã
+        run: Move-Item -Path _thu-vien -Destination "${{ runner.temp }}\thu-vien"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Tạo .venv và cài phụ thuộc (requirements.lock, đúng QUY-TAC mục 6)
+        run: |
+          python -m venv .venv
+          .venv\Scripts\python -m pip install -r requirements.lock
+
+      - name: Kiểm bản chụp thư viện (SHA-256 từng tệp, khớp tệp khóa)
+        run: .venv\Scripts\python .github/scripts/kiem_ban_chup.py --goc "${{ runner.temp }}\thu-vien" --khoa tests/nen/thu-vien.lock
+
+      - name: Kiểm thử (lệnh cổng nhanh, không nhóm mở trình duyệt)
+        id: pytest
+        continue-on-error: true
+        env:
+          THU_VIEN_VBPL: ${{ runner.temp }}\thu-vien
+        run: .venv\Scripts\python -m pytest tests -q -p no:cacheprovider -m "not trinh_duyet" --basetemp="${{ runner.temp }}\pt" --junitxml="${{ runner.temp }}\kiem-thu.xml"
+
+      - name: Lấy tệp nền của bản gốc (PR → main; push → lần lưu trước) để kiểm «nền chỉ được bớt»
+        run: |
+          git show "HEAD^1:tests/nen/kiem-thu-windows-ci.txt" > "${{ runner.temp }}\nen-goc.txt" 2>$null
+          if ($LASTEXITCODE -ne 0) { Write-Output "Bản gốc chưa có tệp nền."; Set-Content -Path "${{ runner.temp }}\nen-goc.txt" -Value $null }
+          exit 0
+
+      - name: So với ca hỏng nền, ghi Job Summary
+        run: .venv\Scripts\python .github/scripts/so_nen_kiem_thu.py --junit "${{ runner.temp }}\kiem-thu.xml" --nen tests/nen/kiem-thu-windows-ci.txt --nen-goc "${{ runner.temp }}\nen-goc.txt"
+
+      - name: Lưu junit làm bằng chứng
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-kiem-thu-windows
+          path: ${{ runner.temp }}\kiem-thu.xml
+          if-no-files-found: warn
+
+  # Nhãn PR (QUY-TAC mục 2 điều 11, 12). Token của hai việc này chỉ có quyền ghi nhãn PR (pull-requests: write),
+  # không có contents: write. PR từ fork không chạy (token chỉ đọc).
+  go-nhan:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Gỡ cho-duet khi có lượt mới (Duet chỉ kiểm commit đã qua Actions)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh api -X DELETE "repos/$GH_REPO/issues/$PR/labels/cho-duet" > /dev/null 2>&1 || echo "PR chưa có nhãn cho-duet."
+
+  gan-nhan:
+    needs: [kiem-thu-windows, go-nhan]
+    if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Chọn nhãn theo kết quả kiểm thử và tệp PR đổi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          KQ: ${{ needs.kiem-thu-windows.result }}
+        run: |
+          gh api --paginate "repos/$GH_REPO/pulls/$PR/files" --jq '.[].filename' > "$RUNNER_TEMP/tep-pr.txt"
+          python3 .github/scripts/chon_nhan.py --ket-qua "$KQ" < "$RUNNER_TEMP/tep-pr.txt" > "$RUNNER_TEMP/nhan.json"
+          cat "$RUNNER_TEMP/nhan.json"
+          for n in $(jq -r '.go[]' "$RUNNER_TEMP/nhan.json"); do
+            gh api -X DELETE "repos/$GH_REPO/issues/$PR/labels/$n" > /dev/null 2>&1 || true
+          done
+          for n in $(jq -r '.them[]' "$RUNNER_TEMP/nhan.json"); do
+            gh api -X POST "repos/$GH_REPO/issues/$PR/labels" -f "labels[]=$n" > /dev/null
+          done
