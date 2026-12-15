@@ -146,3 +146,4 @@ tests/test_e2e_portal.py::TestPortalTier1CliExitCodes::test_tier1_9_all_four_gat
 # Nhóm 3 — chỉ hỏng trên Actions (2 ca): cần hồ sơ nền Dự án H (D:\CLAUDE\phap-ly-du-an-bds\...), cố ý KHÔNG đưa lên GitHub (CLAUDE.md: chỉ tham khảo).
 tests/test_kiem_ho_so.py::test_quet_toan_cay_that_hop_le
 tests/test_kiem_tinh_huong.py::test_bo_mau_khong_trung_du_an_h_that
+tests/test_chon_nhan.py::test_pr_ma_thuong_xanh_thi_gan_cho_duet
