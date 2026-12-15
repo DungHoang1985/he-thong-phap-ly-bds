@@ -1,7 +1,8 @@
 # Kiểm thử Python trên Windows cho mỗi PR vào main và mỗi lần đẩy lên main.
 # Lệnh kiểm thử là lệnh của cổng nhanh (QUY-TAC mục 3c, scripts/kiem_cong.py: -m "not trinh_duyet");
 # kết quả so với tệp nền tests/nen/kiem-thu-windows-ci.txt: đạt khi KHÔNG có ca hỏng mới.
-# Không dùng khóa, mật khẩu hay bí mật nào; quyền chỉ đọc mã.
+# Thư viện văn bản lấy từ repo riêng tư he-thong-phap-ly-bds-thu-vien, ghim commit ở tests/nen/thu-vien.lock,
+# bằng khóa triển khai CHỈ ĐỌC lưu ở secret THU_VIEN_DEPLOY_KEY (không ghi trong tệp này); quyền token chỉ đọc mã.
 name: kiem-thu-windows
 
 on:
@@ -30,6 +31,32 @@ jobs:
           persist-credentials: false
           fetch-depth: 2
 
+      - name: Đọc tệp khóa bản chụp thư viện
+        id: khoa
+        run: |
+          $k = @{}
+          Get-Content tests/nen/thu-vien.lock | Where-Object { $_ -match '^[a-z_]+=' } | ForEach-Object { $a = $_.Split('=', 2); $k[$a[0]] = $a[1] }
+          "repo=$($k['repo'])" >> $env:GITHUB_OUTPUT
+          "commit=$($k['commit'])" >> $env:GITHUB_OUTPUT
+
+      - name: Kiểm có khóa đọc thư viện (PR từ fork, Dependabot không có)
+        env:
+          CO_KHOA: ${{ secrets.THU_VIEN_DEPLOY_KEY != '' }}
+        run: |
+          if ($env:CO_KHOA -ne 'true') { Write-Output "::error::Không có secret THU_VIEN_DEPLOY_KEY: không lấy được thư viện, lượt này không hợp lệ (không phải lỗi hồi quy)."; exit 1 }
+
+      - name: Lấy bản chụp thư viện (đúng commit ghim)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.khoa.outputs.repo }}
+          ref: ${{ steps.khoa.outputs.commit }}
+          ssh-key: ${{ secrets.THU_VIEN_DEPLOY_KEY }}
+          persist-credentials: false
+          path: _thu-vien
+
+      - name: Chuyển thư viện ra ngoài cây Git của mã
+        run: Move-Item -Path _thu-vien -Destination "${{ runner.temp }}\thu-vien"
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"
@@ -39,9 +66,14 @@ jobs:
           python -m venv .venv
           .venv\Scripts\python -m pip install -r requirements.lock
 
+      - name: Kiểm bản chụp thư viện (SHA-256 từng tệp, khớp tệp khóa)
+        run: .venv\Scripts\python .github/scripts/kiem_ban_chup.py --goc "${{ runner.temp }}\thu-vien" --khoa tests/nen/thu-vien.lock
+
       - name: Kiểm thử (lệnh cổng nhanh, không nhóm mở trình duyệt)
         id: pytest
         continue-on-error: true
+        env:
+          THU_VIEN_VBPL: ${{ runner.temp }}\thu-vien
         run: .venv\Scripts\python -m pytest tests -q -p no:cacheprovider -m "not trinh_duyet" --basetemp="${{ runner.temp }}\pt" --junitxml="${{ runner.temp }}\kiem-thu.xml"
 
       - name: Lấy tệp nền của bản gốc (PR → main; push → lần lưu trước) để kiểm «nền chỉ được bớt»
