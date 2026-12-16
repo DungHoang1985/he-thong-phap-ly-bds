@@ -125,6 +125,8 @@ Bộ nạp theo nhóm thư viện (L6a): nhóm 1 dựng Chương/Điều/Khoản
 | Nhanh — `kiem_cong.py --gd <gd> --nhanh`; `chay-cong.bat <đợt> tu-dong <gd> nhanh` | dựng 1 lần (C1–C5); pytest 1 lần trừ nhóm trình duyệt (C6 một phần); JS (C7); C8, C9, C11; A1–A6; B1–B3, B7, B8. Không chạy: C10 (dựng lần hai), B5 (đo mở trang). Báo cáo `cong_gd<gd>_nhanh.json`; được chạy khi còn thay đổi chưa lưu Git (báo cáo ghi rõ) | sau mỗi lần sửa mã, trước khi lưu Git hay chạy cổng đầy đủ | chốt đợt, nhập thư viện, đóng giai đoạn — máy không in kết luận phần máy hay kết luận giai đoạn, chỉ "kết quả cổng nhanh" |
 | Đầy đủ — `kiem_cong.py --gd <gd>`; `chay-cong.bat <đợt> tu-dong <gd>` | mọi tiêu chí của giai đoạn; chỉ trên cây đã lưu Git sạch | bắt buộc khi chốt đợt, sau mỗi đợt nhập thư viện, khi đóng giai đoạn | — |
 
+**C12 — kiểu xuống dòng, chỉ ở cổng nhanh (D8 phần B, 16/12/2026, anh Dũng duyệt — siết quy tắc):** mỗi tệp đã sửa so với `HEAD` phải giữ kiểu xuống dòng (LF, CRLF) của bản trong Git; khác thì KHÔNG ĐẠT, báo cáo liệt kê tệp. Miễn tệp có thuộc tính `eol` mà bản trong Git là LF (Git tự đưa về LF lúc lưu); tệp lưu CRLF trong Git không được miễn kể cả khi có `eol`. Cổng đầy đủ chạy trên cây sạch nên không có tiêu chí này. Kiểm thử: `tests/test_kiem_cong_xuong_dong.py`.
+
 ## 4. Ngoại lệ đã duyệt
 
 Mỗi dòng: kiểm thử hoặc quy tắc bị nới, lý do, điều kiện thay thế (phải chặt bằng hoặc hơn về nội dung), người duyệt.

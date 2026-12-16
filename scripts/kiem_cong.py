@@ -610,6 +610,53 @@ def hang_tieu_chi(s: str, mau: str) -> dict[str, str]:
     return {m.group(1): m.group(0) for m in re.finditer(rf"^\| ({mau}) \|.*$", s, re.M)}
 
 
+# ------------------------------------------------------------------ C12 (D8 phần B, chỉ cổng nhanh)
+
+def kieu_xuong_dong(b: bytes) -> str | None:
+    """'LF', 'CRLF' hoặc 'trộn'; None khi tệp nhị phân hay không có dòng nào kết thúc."""
+    if b"\0" in b[:8000]:
+        return None
+    crlf = b.count(b"\r\n")
+    lf = b.count(b"\n") - crlf
+    if crlf and lf:
+        return "trộn"
+    return "CRLF" if crlf else "LF" if lf else None
+
+
+def git_byte(goc: Path, *args: str) -> bytes:
+    """Như git() nhưng trả byte: chế độ chữ của subprocess đổi CRLF thành LF."""
+    p = subprocess.run(["git", *args], cwd=str(goc), capture_output=True, timeout=120)
+    if p.returncode != 0:
+        raise KhongChayDuoc(f"git {' '.join(args)} lỗi: {p.stderr.decode('utf-8', 'replace').strip()[:300]}")
+    return p.stdout
+
+
+def kiem_xuong_dong(goc: Path = ROOT) -> dict:
+    """C12 (D8): tệp đã sửa so với HEAD phải giữ kiểu xuống dòng của bản trong Git. Miễn tệp có thuộc tính `eol` mà bản
+    trong Git là LF: Git tự đưa về LF lúc lưu. Bản trong Git là CRLF thì không miễn dù có `eol` — với
+    `* text=auto eol=lf` Git không chuẩn hóa tệp đã lưu CRLF, ghi lại thành LF vẫn ra diff cả tệp."""
+    sua = [t.decode("utf-8") for t in
+           git_byte(goc, "diff", "--name-only", "-z", "--no-renames", "--diff-filter=M", "HEAD").split(b"\0") if t]
+    lech, mien = [], []
+    for t in sua:
+        p = goc / t
+        if p.is_symlink() or not p.is_file():
+            continue
+        cu, moi = kieu_xuong_dong(git_byte(goc, "cat-file", "blob", f"HEAD:{t}")), kieu_xuong_dong(p.read_bytes())
+        if cu is None or moi is None or cu == moi:
+            continue
+        eol = git_byte(goc, "check-attr", "-z", "eol", "--", t).split(b"\0")[2].decode("utf-8")
+        (mien if cu == "LF" and eol in ("lf", "crlf") else lech).append(
+            {"tep": t, "trong_git": cu, "tren_dia": moi, "eol": eol})
+    bc: dict = {"so_tep_da_sua": len(sua), "tep_lech": lech, "tep_mien_theo_eol": mien}
+    if lech:
+        bc["ly_do"] = "kiểu xuống dòng khác bản trong Git: " + "; ".join(
+            f"{x['tep']} (Git {x['trong_git']}, trên đĩa {x['tren_dia']})" for x in lech)
+    return tieu_chi("C12", "Kiểu xuống dòng của tệp đã sửa giữ như bản trong Git",
+                    "0 tệp đã sửa khác kiểu xuống dòng (trừ tệp có thuộc tính eol, bản trong Git là LF)",
+                    KHONG_DAT if lech else DAT, bc)
+
+
 # ------------------------------------------------------------------ H1
 
 def kiem_tay() -> dict:
@@ -1640,6 +1687,12 @@ def main() -> int:
                        DAT if san.pop("ok") else KHONG_DAT, san))
     print(f"C11 sàn: {len(san['vi_pham'])} vi phạm, {len(san['duoc_mien_theo_ngoai_le'])} được miễn, "
           f"{len(san['canh_bao'])} cảnh báo", flush=True)
+
+    if a.nhanh:  # cổng đầy đủ chạy trên cây sạch: không có tệp đã sửa để xét
+        c12 = kiem_xuong_dong()
+        tc.append(c12)
+        print(f"C12 xuống dòng: {len(c12['bang_chung']['tep_lech'])} tệp lệch / "
+              f"{c12['bang_chung']['so_tep_da_sua']} tệp đã sửa", flush=True)
 
     h1 = kiem_tay()
     tc.append(tieu_chi("H1", "Anh Dũng kiểm tay 30 liên kết", "0 sai", h1.pop("ket_qua"), h1))
