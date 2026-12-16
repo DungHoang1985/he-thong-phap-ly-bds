@@ -32,6 +32,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
@@ -56,28 +57,62 @@ class KhongChayDuoc(Exception):
 
 # ------------------------------------------------------------------ tiện ích
 
-def giet_cay(p: subprocess.Popen) -> None:
+CHO_ONG_SAU_KHI_DIET_GIAY = 30  # quá giờ, đã diệt cây: chờ ống ra đóng tối đa chừng này rồi lấy phần đã đọc
+
+
+def _chay_taskkill(pid: int) -> int:
+    return subprocess.run(["taskkill", "/T", "/F", "/PID", str(pid)], stdout=subprocess.DEVNULL,
+                          stderr=subprocess.DEVNULL, timeout=120).returncode
+
+
+def giet_cay(p: subprocess.Popen) -> str:
     """Diệt tiến trình `p` cùng mọi tiến trình con cháu của nó (D10b, Duet PR #15 vòng 1).
-    Windows: `taskkill /T /F` theo cây cha–con; nơi khác: diệt cả nhóm phiên (start_new_session)."""
-    if os.name == "nt":
-        subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], stdout=subprocess.DEVNULL,
-                       stderr=subprocess.DEVNULL, timeout=120)
-    else:
-        import signal
-        try:
-            os.killpg(p.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
+    Windows: `taskkill /T /F` theo cây cha–con; nơi khác: diệt cả nhóm phiên (start_new_session).
+    Không ném lỗi (Codex PR #17 vòng 1): lệnh diệt cây lỗi, quá hạn hay trả mã khác 0 thì vẫn diệt tiến trình gốc
+    (`p.kill()`) và trả một dòng ghi chú «dọn cây chưa hết» để gắn vào phần ra; dọn được thì trả ""."""
+    ghi_chu = ""
     try:
-        p.kill()  # phòng khi taskkill không diệt được tiến trình gốc
+        if os.name == "nt":
+            rc = _chay_taskkill(p.pid)
+            if rc != 0:
+                ghi_chu = f"taskkill trả mã {rc}"
+        else:
+            import signal
+            os.killpg(p.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    except (OSError, subprocess.SubprocessError) as exc:
+        ghi_chu = f"không chạy được lệnh diệt cây: {type(exc).__name__}: {exc}"
+    try:
+        p.kill()
     except OSError:
         pass
+    return f"[kiem_cong] dọn cây tiến trình chưa hết ({ghi_chu}); tiến trình cháu có thể còn chạy\n" if ghi_chu else ""
 
 
-def _doc_ra(f) -> str:
-    """Đọc tệp ra như `text=True` của subprocess: utf-8 thay ký tự lỗi, đổi \\r\\n, \\r thành \\n."""
-    f.seek(0)
-    return f.read().decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
+def _doc_ong(ong, khoi: list) -> None:
+    """Luồng đọc một ống ra tới khi ống đóng (mọi tiến trình giữ đầu ghi đã thoát)."""
+    try:
+        while True:
+            k = ong.read1(65536)
+            if not k:
+                return
+            khoi.append(k)
+    except (OSError, ValueError):
+        return
+
+
+def _cho_luong(luong: list, han_giay: float) -> bool:
+    """Chờ các luồng đọc xong trong tối đa `han_giay` giây. Trả True nếu còn luồng chưa xong (ống còn mở)."""
+    het = time.monotonic() + max(0.0, han_giay)
+    for t in luong:
+        t.join(max(0.0, het - time.monotonic()))
+    return any(t.is_alive() for t in luong)
+
+
+def _giai_ma(b: bytes) -> str:
+    """Như `text=True` của subprocess: utf-8 thay ký tự lỗi, đổi \\r\\n, \\r thành \\n."""
+    return b.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
 
 
 def chay(cmd: list[str], timeout: int = 1800, env: dict | None = None, cwd: Path | None = None):
@@ -85,25 +120,50 @@ def chay(cmd: list[str], timeout: int = 1800, env: dict | None = None, cwd: Path
     `subprocess.TimeoutExpired` (kèm phần ra đã có).
 
     D10b (Duet PR #15 vòng 1): không dùng `subprocess.run(capture_output=True, timeout=…)` — trên Windows khi quá
-    giờ, run() chỉ diệt tiến trình con rồi chờ ống ra đóng; tiến trình cháu (trình điều khiển trình duyệt do kiểm
-    thử mở) còn giữ ống thì máy kiểm treo, không ra báo cáo «quá giờ». Nay phần ra ghi vào tệp tạm (cháu giữ tệp
-    không làm ai phải chờ) và quá giờ thì diệt cả cây trước khi đọc. Kiểm thử: tests/test_kiem_cong_qua_gio.py."""
+    giờ, run() chỉ diệt tiến trình con rồi chờ ống ra đóng không hạn; tiến trình cháu (trình điều khiển trình duyệt
+    do kiểm thử mở) còn giữ ống thì máy kiểm treo, không ra báo cáo «quá giờ». Nay ống ra đọc bằng luồng riêng;
+    quá giờ thì diệt cả cây rồi chờ ống đóng tối đa CHO_ONG_SAU_KHI_DIET_GIAY giây. Lệnh thoát trong hạn thì vẫn
+    chờ ống đóng như run() cũ (cháu in sau khi con thoát vẫn được lấy, Codex PR #17 vòng 1) nhưng không quá hạn
+    `timeout` tính từ lúc bắt đầu. Hết hạn mà ống còn mở thì trả phần đã đọc kèm một dòng ghi chú.
+    Kiểm thử: tests/test_kiem_cong_qua_gio.py."""
     e = {**os.environ, "PYTHONUTF8": "1", **(env or {})}
     kw: dict = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt"
                 else {"start_new_session": True})
     t0 = time.time()
-    with tempfile.TemporaryFile() as fo, tempfile.TemporaryFile() as fe:
-        p = subprocess.Popen(cmd, cwd=str(cwd or ROOT), env=e, stdin=subprocess.DEVNULL, stdout=fo, stderr=fe, **kw)
+    bat_dau = time.monotonic()
+    p = subprocess.Popen(cmd, cwd=str(cwd or ROOT), env=e, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                         stderr=subprocess.PIPE, **kw)
+    ra: list[bytes] = []
+    loi: list[bytes] = []
+    luong = [threading.Thread(target=_doc_ong, args=(p.stdout, ra), daemon=True),
+             threading.Thread(target=_doc_ong, args=(p.stderr, loi), daemon=True)]
+    for t in luong:
+        t.start()
+
+    def phan_ra() -> str:
+        return _giai_ma(b"".join(list(ra))) + _giai_ma(b"".join(list(loi)))
+
+    try:
+        rc = p.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        ghi_chu = giet_cay(p) or ""
         try:
-            rc = p.wait(timeout=timeout)
+            p.wait(timeout=60)
         except subprocess.TimeoutExpired:
-            giet_cay(p)
-            p.wait(timeout=120)
-            raise subprocess.TimeoutExpired(cmd, timeout, output=_doc_ra(fo) + _doc_ra(fe)) from None
-        except BaseException:  # Ctrl+C, lỗi khác: không để cây tiến trình mồ côi chạy tiếp
-            giet_cay(p)
-            raise
-        return rc, _doc_ra(fo) + _doc_ra(fe), round(time.time() - t0, 2)
+            ghi_chu += "[kiem_cong] tiến trình gốc chưa thoát sau khi diệt\n"
+        if _cho_luong(luong, CHO_ONG_SAU_KHI_DIET_GIAY):
+            ghi_chu += (f"[kiem_cong] ống ra vẫn mở {CHO_ONG_SAU_KHI_DIET_GIAY} giây sau khi diệt cây; "
+                        "bỏ phần ra sau đó\n")
+        raise subprocess.TimeoutExpired(cmd, timeout, output=phan_ra() + ghi_chu) from None
+    except BaseException:  # Ctrl+C, lỗi khác: không để cây tiến trình mồ côi chạy tiếp
+        giet_cay(p)
+        raise
+    con_mo = _cho_luong(luong, timeout - (time.monotonic() - bat_dau))
+    out = phan_ra()
+    if con_mo:
+        out += ("[kiem_cong] lệnh đã thoát nhưng ống ra vẫn mở tới hết trần (tiến trình cháu còn giữ); "
+                "bỏ phần ra sau đó\n")
+    return rc, out, round(time.time() - t0, 2)
 
 
 def doc_json(p: Path):

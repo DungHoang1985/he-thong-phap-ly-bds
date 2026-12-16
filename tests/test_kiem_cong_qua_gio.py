@@ -214,5 +214,90 @@ def test_dot_bien_chay_cu_bang_run_capture_output_bi_bat(tmp_path):
 def test_dot_bien_khong_diet_cay_bi_bat(monkeypatch, tmp_path):
     """Ca cố ý sai: bỏ diệt cây (chỉ diệt tiến trình con) thì cháu còn sống — phép kiểm phải bắt."""
     monkeypatch.setattr(kc, "giet_cay", lambda p: p.kill())
+    monkeypatch.setattr(kc, "CHO_ONG_SAU_KHI_DIET_GIAY", 2)
     kq = _thu_qua_gio(kc.chay, tmp_path)
     assert kq["chau_con_song"]
+
+
+# ------------------------------------------------------------------ Codex PR #17 vòng 1
+# (1) lệnh diệt cây lỗi (không chạy được, quá hạn, trả mã khác 0): vẫn ra TimeoutExpired, ghi «dọn cây chưa hết»,
+#     tiến trình gốc vẫn bị diệt, máy kiểm không treo; (2) cháu in sau khi con thoát trong hạn: vẫn lấy đủ phần ra,
+#     nhưng cháu giữ ống quá lâu thì chỉ chờ tới hết trần.
+
+def _taskkill_tu_choi(pid):
+    raise PermissionError(5, "Access is denied")
+
+
+def _taskkill_qua_han(pid):
+    raise subprocess.TimeoutExpired(["taskkill"], 120)
+
+
+@pytest.mark.parametrize("taskkill", [_taskkill_tu_choi, _taskkill_qua_han, lambda pid: 1],
+                         ids=["tu_choi", "qua_han", "ma_1"])
+def test_diet_cay_loi_van_bao_qua_gio_va_ghi_chua_don_het(monkeypatch, tmp_path, taskkill):
+    monkeypatch.setattr(kc, "_chay_taskkill", taskkill)
+    monkeypatch.setattr(kc, "CHO_ONG_SAU_KHI_DIET_GIAY", 2)
+    if os.name != "nt":  # nơi khác: giả lỗi ở killpg
+        monkeypatch.setattr(kc.os, "killpg", lambda *a: _taskkill_tu_choi(0), raising=False)
+    kq = _thu_qua_gio(kc.chay, tmp_path)
+    assert not kq["treo"]
+    assert "qua_gio" in kq, kq
+    assert "dọn cây tiến trình chưa hết" in kq["qua_gio"].output
+    assert "con-da-mo-chau" in kq["qua_gio"].output
+
+
+def _giet_cay_cu(p):
+    """Bản `giet_cay` đầu tiên của PR #17 (8d512dc): lỗi taskkill thoát ra ngoài, giữ để làm ca cố ý sai."""
+    kc._chay_taskkill(p.pid)
+    p.kill()
+
+
+def test_dot_bien_giet_cay_de_loi_thoat_ra_bi_bat(monkeypatch, tmp_path):
+    """Ca cố ý sai: lỗi taskkill thoát khỏi giet_cay thì TimeoutExpired bị thay bằng lỗi khác — phép kiểm trên trượt."""
+    monkeypatch.setattr(kc, "_chay_taskkill", _taskkill_tu_choi)
+    monkeypatch.setattr(kc, "giet_cay", _giet_cay_cu)
+    monkeypatch.setattr(kc, "CHO_ONG_SAU_KHI_DIET_GIAY", 2)
+    with pytest.raises(PermissionError):
+        kc.chay([sys.executable, "-c", "import time; time.sleep(30)"], timeout=2)
+
+
+CON_THOAT_CHAU_IN_SAU = """
+import subprocess, sys
+g = subprocess.Popen([sys.executable, "-c", "import time; time.sleep({ngu}); print('chau-in-sau', flush=True)"],
+                     stdout=sys.stdout, stderr=sys.stderr)
+open(sys.argv[1], "w").write(str(g.pid))
+print("con-xong", flush=True)
+"""
+
+
+def _chay_con_thoat_som(tmp_path, ngu, tran):
+    con = tmp_path / "con2.py"
+    con.write_text(CON_THOAT_CHAU_IN_SAU.format(ngu=ngu), encoding="utf-8")
+    pid_file = tmp_path / "chau2.pid"
+    t0 = time.monotonic()
+    try:
+        rc, out, _ = kc.chay([sys.executable, str(con), str(pid_file)], timeout=tran)
+    finally:
+        if pid_file.exists():
+            _diet(int(pid_file.read_text()))
+    return rc, out, time.monotonic() - t0
+
+
+def test_chau_in_sau_khi_con_thoat_van_lay_du_phan_ra(tmp_path):
+    rc, out, giay = _chay_con_thoat_som(tmp_path, ngu=1, tran=30)
+    assert rc == 0 and "con-xong" in out and "chau-in-sau" in out, out
+    assert giay < 20 and "ống ra vẫn mở" not in out
+
+
+def test_chau_giu_ong_qua_lau_thi_chi_cho_toi_het_tran(tmp_path):
+    rc, out, giay = _chay_con_thoat_som(tmp_path, ngu=CHAU_NGU_GIAY, tran=4)
+    assert rc == 0 and "con-xong" in out and "chau-in-sau" not in out
+    assert "ống ra vẫn mở tới hết trần" in out
+    assert giay < 15
+
+
+def test_dot_bien_khong_cho_ong_sau_khi_con_thoat_bi_bat(monkeypatch, tmp_path):
+    """Ca cố ý sai: không chờ ống sau khi con thoát (như bản tệp tạm 8d512dc) thì mất dòng cháu in sau."""
+    monkeypatch.setattr(kc, "_cho_luong", lambda luong, han: any(t.is_alive() for t in luong))
+    rc, out, _ = _chay_con_thoat_som(tmp_path, ngu=1, tran=30)
+    assert "chau-in-sau" not in out
