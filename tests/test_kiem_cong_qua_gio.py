@@ -107,3 +107,257 @@ def test_main_qua_gio_van_ghi_bao_cao_va_thoat_ma_1(monkeypatch, tmp_path, capsy
     assert c6["ket_qua"] == kc.KHONG_DAT and "quá giờ" in c6["bang_chung"]["ly_do"]
     assert bc["ket_luan_may"] == kc.KHONG_DAT
     assert "không đạt – quá giờ" in capsys.readouterr().out
+
+
+# ------------------------------------------------------------------ D10b: quá giờ đi qua đường diệt thật
+# Duet PR #15 vòng 1: các ca trên chỉ giả `kc.chay` ném TimeoutExpired. Các ca dưới chạy `kc.chay` thật trên một
+# tiến trình con có tiến trình cháu ngủ lâu, cháu giữ ống/tệp ra của con, với trần nhỏ.
+
+import os
+import threading
+import time
+
+CHAU_NGU_GIAY = 60
+TRAN_NHO_GIAY = 3
+CHO_TOI_DA_GIAY = 25  # cháu ngủ 60 giây: hàm quá giờ nào phải chờ cháu thì không xong trong 25 giây
+
+CON = f"""
+import subprocess, sys, time
+g = subprocess.Popen([sys.executable, "-c", "import time; time.sleep({CHAU_NGU_GIAY})"],
+                     stdout=sys.stdout, stderr=sys.stderr)  # cháu giữ ống/tệp ra của con
+open(sys.argv[1], "w").write(str(g.pid))
+print("con-da-mo-chau", flush=True)
+time.sleep({CHAU_NGU_GIAY})
+"""
+
+
+def _con_song(pid: int) -> bool:
+    if os.name == "nt":
+        out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH", "/FO", "CSV"],
+                             capture_output=True, text=True, errors="replace").stdout
+        return f'"{pid}"' in out
+    try:
+        os.kill(pid, 0)
+    except OSError:
+        return False
+    try:  # Linux: tiến trình đã chết chờ thu dọn (zombie) vẫn trả lời os.kill — coi là đã chết (Duet PR #17 vòng 1)
+        return Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0] != "Z"
+    except (OSError, IndexError):
+        return True
+
+
+def _diet(pid: int) -> None:
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture_output=True)
+    else:
+        try:
+            os.kill(pid, 9)
+        except OSError:
+            pass
+
+
+def _thu_qua_gio(ham, tmp_path) -> dict:
+    """Gọi `ham(cmd, timeout=TRAN_NHO_GIAY)` trong luồng riêng, chờ tối đa CHO_TOI_DA_GIAY. Luôn diệt cháu khi xong."""
+    pid_file = tmp_path / "chau.pid"
+    con = tmp_path / "con.py"
+    con.write_text(CON, encoding="utf-8")
+    kq: dict = {}
+
+    def chay_ham():
+        t0 = time.time()
+        try:
+            kq["tra_ve"] = ham([sys.executable, str(con), str(pid_file)], timeout=TRAN_NHO_GIAY)
+        except subprocess.TimeoutExpired as exc:
+            kq["qua_gio"] = exc
+        kq["giay"] = time.time() - t0
+
+    t = threading.Thread(target=chay_ham, daemon=True)
+    t.start()
+    t.join(CHO_TOI_DA_GIAY)
+    kq["treo"] = t.is_alive()
+    chau = int(pid_file.read_text()) if pid_file.exists() else None
+    kq["chau_con_song"] = chau is not None and _con_song(chau)
+    if chau is not None:
+        _diet(chau)
+    t.join(CHAU_NGU_GIAY + 30)  # luồng hàm treo được giải khi cháu chết
+    return kq
+
+
+def test_chay_that_qua_gio_diet_ca_cay_va_khong_treo(tmp_path):
+    kq = _thu_qua_gio(kc.chay, tmp_path)
+    assert not kq["treo"], "kc.chay treo khi tiến trình cháu giữ ống ra"
+    assert "qua_gio" in kq and "tra_ve" not in kq
+    assert kq["giay"] < CHO_TOI_DA_GIAY
+    assert "con-da-mo-chau" in (kq["qua_gio"].output or "")
+    assert not kq["chau_con_song"], "quá giờ mà tiến trình cháu còn sống"
+
+
+def test_chay_that_khong_qua_gio_tra_ma_thoat_va_phan_ra():
+    # ghi byte thẳng: cùng kết quả trên Windows và Linux (Duet PR #17 vòng 1)
+    rc, out, giay = kc.chay([sys.executable, "-c", "import sys; sys.stdout.buffer.write(b'ra-a\\r\\nra-b\\rra-c\\n'); "
+                                                   "sys.stdout.flush(); sys.stderr.buffer.write(b'loi-d\\r\\n'); "
+                                                   "sys.exit(3)"], timeout=60)
+    assert rc == 3 and out == "ra-a\nra-b\nra-c\nloi-d\n" and giay >= 0
+
+
+def _chay_cu(cmd, timeout=1800, env=None, cwd=None):
+    """Bản `chay` trước D10b (main 3252af8), giữ nguyên để làm ca cố ý sai."""
+    e = {**os.environ, "PYTHONUTF8": "1", **(env or {})}
+    t0 = time.time()
+    p = subprocess.run(cmd, cwd=str(cwd or ROOT), env=e, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=timeout)
+    return p.returncode, (p.stdout or "") + (p.stderr or ""), round(time.time() - t0, 2)
+
+
+def test_dot_bien_chay_cu_bang_run_capture_output_bi_bat(tmp_path):
+    """Ca cố ý sai: bản cũ (run + capture_output) phải trượt phép kiểm trên — treo, hoặc (nơi run không chờ ống)
+    để cháu sống."""
+    kq = _thu_qua_gio(_chay_cu, tmp_path)
+    assert kq["treo"] or kq["chau_con_song"]
+
+
+def test_dot_bien_khong_diet_cay_bi_bat(monkeypatch, tmp_path):
+    """Ca cố ý sai: bỏ diệt cây (chỉ diệt tiến trình con) thì cháu còn sống — phép kiểm phải bắt."""
+    monkeypatch.setattr(kc, "giet_cay", lambda p: p.kill())
+    monkeypatch.setattr(kc, "CHO_ONG_SAU_KHI_DIET_GIAY", 2)
+    kq = _thu_qua_gio(kc.chay, tmp_path)
+    assert kq["chau_con_song"]
+
+
+# ------------------------------------------------------------------ Codex PR #17 vòng 1
+# (1) lệnh diệt cây lỗi (không chạy được, quá hạn, trả mã khác 0): vẫn ra TimeoutExpired, ghi «dọn cây chưa hết»,
+#     tiến trình gốc vẫn bị diệt, máy kiểm không treo; (2) cháu in sau khi con thoát trong hạn: vẫn lấy đủ phần ra,
+#     nhưng cháu giữ ống quá lâu thì chỉ chờ tới hết trần.
+
+def _taskkill_tu_choi(pid):
+    raise PermissionError(5, "Access is denied")
+
+
+def _taskkill_qua_han(pid):
+    raise subprocess.TimeoutExpired(["taskkill"], 120)
+
+
+@pytest.mark.parametrize("taskkill", [_taskkill_tu_choi, _taskkill_qua_han, lambda pid: 1],
+                         ids=["tu_choi", "qua_han", "ma_1"])
+def test_taskkill_loi_van_bao_qua_gio_va_dua_phong_diet_ca_cay(monkeypatch, tmp_path, taskkill):
+    """Codex PR #17 vòng 2: taskkill lỗi thì bước dự phòng (Toolhelp32 + TerminateProcess) vẫn diệt cháu."""
+    monkeypatch.setattr(kc, "_chay_taskkill", taskkill)
+    monkeypatch.setattr(kc, "CHO_ONG_SAU_KHI_DIET_GIAY", 2)
+    if os.name != "nt":  # nơi khác không có taskkill: giả lỗi ở killpg, không có dự phòng nên phải có ghi chú
+        monkeypatch.setattr(kc.os, "killpg", lambda *a: _taskkill_tu_choi(0), raising=False)
+    kq = _thu_qua_gio(kc.chay, tmp_path)
+    assert not kq["treo"]
+    assert "qua_gio" in kq, kq
+    assert "con-da-mo-chau" in kq["qua_gio"].output
+    if os.name == "nt":
+        assert not kq["chau_con_song"], "taskkill lỗi mà bước dự phòng không diệt được cháu"
+        assert "dọn cây tiến trình chưa hết" not in kq["qua_gio"].output
+    else:
+        assert "dọn cây tiến trình chưa hết" in kq["qua_gio"].output
+
+
+def test_dot_bien_bo_du_phong_diet_cay_thi_chau_song_va_co_ghi_chu(monkeypatch, tmp_path):
+    """Ca cố ý sai: taskkill lỗi và bỏ bước dự phòng (diệt từng PID) thì cháu còn sống — ca trên trượt; khi đó ghi chú
+    «dọn cây chưa hết» phải có, nêu PID còn sống."""
+    monkeypatch.setattr(kc, "_chay_taskkill", _taskkill_tu_choi)
+    monkeypatch.setattr(kc, "_diet_pid", lambda pid: None)
+    monkeypatch.setattr(kc, "CHO_ONG_SAU_KHI_DIET_GIAY", 2)
+    if os.name != "nt":
+        monkeypatch.setattr(kc.os, "killpg", lambda *a: _taskkill_tu_choi(0), raising=False)
+    kq = _thu_qua_gio(kc.chay, tmp_path)
+    assert not kq["treo"] and "qua_gio" in kq, kq
+    assert kq["chau_con_song"]
+    assert "dọn cây tiến trình chưa hết" in kq["qua_gio"].output
+    if os.name == "nt":
+        assert "còn sống PID" in kq["qua_gio"].output
+
+
+def test_khong_liet_ke_duoc_cay_thi_ghi_chu_du_taskkill_dat(monkeypatch, tmp_path):
+    """Không chụp được danh sách con cháu thì không kiểm được cả cây: phải có ghi chú dù taskkill báo đạt."""
+    if os.name != "nt":
+        return  # chỉ Windows có bước chụp danh sách; nơi khác killpg diệt cả nhóm
+    def loi(goc):
+        raise OSError(5, "giả lỗi chụp danh sách")
+    monkeypatch.setattr(kc, "_hau_due_windows", loi)
+    monkeypatch.setattr(kc, "CHO_ONG_SAU_KHI_DIET_GIAY", 2)
+    kq = _thu_qua_gio(kc.chay, tmp_path)
+    assert "qua_gio" in kq and "không liệt kê được cây" in kq["qua_gio"].output
+    assert not kq["chau_con_song"]  # taskkill vẫn diệt cả cây
+
+
+def test_chay_pytest_dua_ghi_chu_don_cay_vao_bao_cao_c6(monkeypatch, tmp_path):
+    """Codex PR #17 vòng 2: ghi chú «dọn cây chưa hết» trong phần ra của TimeoutExpired phải vào lý do C6."""
+    ghi_chu = "[kiem_cong] dọn cây tiến trình chưa hết (còn sống PID [123]; taskkill trả mã 1)"
+
+    def gia(cmd, timeout=1800, env=None, cwd=None):
+        raise subprocess.TimeoutExpired(cmd, timeout, output="dòng pytest\n" + ghi_chu + "\n")
+
+    monkeypatch.setattr(kc, "chay", gia)
+    r = kc.chay_pytest(1, tmp_path)
+    assert ghi_chu in r["qua_gio"]
+    tc = kc.danh_gia_c6(r, [], ["test_td.py"], nhanh=True)
+    assert tc["ket_qua"] == kc.KHONG_DAT and ghi_chu in tc["bang_chung"]["ly_do"]
+
+
+def test_chay_pytest_qua_gio_khong_ghi_chu_khi_don_het(monkeypatch, tmp_path):
+    monkeypatch.setattr(kc, "chay", lambda cmd, timeout=1800, env=None, cwd=None:
+                        (_ for _ in ()).throw(subprocess.TimeoutExpired(cmd, timeout, output="dòng pytest\n")))
+    r = kc.chay_pytest(1, tmp_path)
+    assert r["qua_gio"] == f"pytest lần 1 (ca_bo) vượt trần {kc.TRAN_PYTEST_GIAY} giây, bị cắt"
+
+
+def _giet_cay_cu(p):
+    """Bản `giet_cay` đầu tiên của PR #17 (8d512dc): lỗi taskkill thoát ra ngoài, giữ để làm ca cố ý sai."""
+    kc._chay_taskkill(p.pid)
+    p.kill()
+
+
+def test_dot_bien_giet_cay_de_loi_thoat_ra_bi_bat(monkeypatch, tmp_path):
+    """Ca cố ý sai: lỗi taskkill thoát khỏi giet_cay thì TimeoutExpired bị thay bằng lỗi khác — phép kiểm trên trượt."""
+    monkeypatch.setattr(kc, "_chay_taskkill", _taskkill_tu_choi)
+    monkeypatch.setattr(kc, "giet_cay", _giet_cay_cu)
+    monkeypatch.setattr(kc, "CHO_ONG_SAU_KHI_DIET_GIAY", 2)
+    with pytest.raises(PermissionError):
+        kc.chay([sys.executable, "-c", "import time; time.sleep(30)"], timeout=2)
+
+
+CON_THOAT_CHAU_IN_SAU = """
+import subprocess, sys
+g = subprocess.Popen([sys.executable, "-c", "import time; time.sleep({ngu}); print('chau-in-sau', flush=True)"],
+                     stdout=sys.stdout, stderr=sys.stderr)
+open(sys.argv[1], "w").write(str(g.pid))
+print("con-xong", flush=True)
+"""
+
+
+def _chay_con_thoat_som(tmp_path, ngu, tran):
+    con = tmp_path / "con2.py"
+    con.write_text(CON_THOAT_CHAU_IN_SAU.format(ngu=ngu), encoding="utf-8")
+    pid_file = tmp_path / "chau2.pid"
+    t0 = time.monotonic()
+    try:
+        rc, out, _ = kc.chay([sys.executable, str(con), str(pid_file)], timeout=tran)
+    finally:
+        if pid_file.exists():
+            _diet(int(pid_file.read_text()))
+    return rc, out, time.monotonic() - t0
+
+
+def test_chau_in_sau_khi_con_thoat_van_lay_du_phan_ra(tmp_path):
+    rc, out, giay = _chay_con_thoat_som(tmp_path, ngu=1, tran=30)
+    assert rc == 0 and "con-xong" in out and "chau-in-sau" in out, out
+    assert giay < 20 and "ống ra vẫn mở" not in out
+
+
+def test_chau_giu_ong_qua_lau_thi_chi_cho_toi_het_tran(tmp_path):
+    rc, out, giay = _chay_con_thoat_som(tmp_path, ngu=CHAU_NGU_GIAY, tran=4)
+    assert rc == 0 and "con-xong" in out and "chau-in-sau" not in out
+    assert "ống ra vẫn mở tới hết trần" in out
+    assert giay < 15
+
+
+def test_dot_bien_khong_cho_ong_sau_khi_con_thoat_bi_bat(monkeypatch, tmp_path):
+    """Ca cố ý sai: không chờ ống sau khi con thoát (như bản tệp tạm 8d512dc) thì mất dòng cháu in sau."""
+    monkeypatch.setattr(kc, "_cho_luong", lambda luong, han: any(t.is_alive() for t in luong))
+    rc, out, _ = _chay_con_thoat_som(tmp_path, ngu=1, tran=30)
+    assert "chau-in-sau" not in out
