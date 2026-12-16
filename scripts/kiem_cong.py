@@ -209,6 +209,7 @@ def anh_san_pham() -> dict[str, str]:
 # ------------------------------------------------------------------ C6, C7
 
 SO_LAN_TRINH_DUYET = 3  # C6 (E-K2-01): nhóm mở trình duyệt chạy đủ 3 lần liền, kể cả lượt cả bộ
+TRAN_PYTEST_GIAY = 5400  # C6 (E-D10-01): trần thời gian của một lượt pytest
 LOC_PYTEST = {"ca_bo": [], "trinh_duyet": ["-m", "trinh_duyet"], "khong_trinh_duyet": ["-m", "not trinh_duyet"]}
 
 
@@ -217,8 +218,16 @@ def chay_pytest(lan: int, thu_muc_tam: Path, giu_lai: Path | None = None, loc: s
     `loc`: ca_bo (cả bộ), trinh_duyet (chỉ nhóm mở trình duyệt), khong_trinh_duyet (cổng nhanh).
     --basetemp riêng mỗi lần: pytest không dọn thư mục chung pytest-current (WinError 5 trên máy anh)."""
     xml = thu_muc_tam / f"junit-{lan}.xml"
-    rc, out, giay = chay([PY, "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider", *LOC_PYTEST[loc],
-                          f"--basetemp={thu_muc_tam / f'pt-{lan}'}", f"--junitxml={xml}"], timeout=3600)
+    t0 = time.time()
+    try:
+        rc, out, giay = chay([PY, "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider", *LOC_PYTEST[loc],
+                              f"--basetemp={thu_muc_tam / f'pt-{lan}'}", f"--junitxml={xml}"], timeout=TRAN_PYTEST_GIAY)
+    except subprocess.TimeoutExpired:
+        # D10 (E-D10-01): quá trần là C6 không đạt, có báo cáo — không để máy kiểm ngã. Lượt bị cắt không có kết quả ca nào.
+        return {"lan": lan, "loc": loc, "ma_thoat": None, "giay": round(time.time() - t0, 2),
+                "qua_gio": f"pytest lần {lan} ({loc}) vượt trần {TRAN_PYTEST_GIAY} giây, bị cắt",
+                "tests": 0, "failures": 0, "errors": 0, "skipped": 0,
+                "khong_dat": [], "bo_qua": {}, "chi_tiet_loi": {}, "_ket_qua": {}}
     if not xml.exists():
         raise KhongChayDuoc(f"pytest không sinh {xml.name}: {out[-800:]}")
     if giu_lai is not None:
@@ -261,6 +270,12 @@ def danh_gia_c6(ca_bo: dict, cac_lan_td: list[dict], tep_td: list[str], nhanh: b
     bằng máy) chạy đủ `so_lan_td` lượt liền — lượt cả bộ là lượt 1, `cac_lan_td` là các lượt chỉ nhóm đó — mỗi lượt
     đúng tập ca của nhóm, 0 hỏng, 0 bỏ qua, cùng kết quả. Cổng nhanh: lượt cả bộ không có ca nào của nhóm trình duyệt
     (chạy -m "not trinh_duyet") và 0 hỏng, 0 lỗi, 0 bỏ qua; tiêu chí ghi rõ chỉ là một phần của C6."""
+    qua_gio = [r["qua_gio"] for r in [ca_bo, *cac_lan_td] if r.get("qua_gio")]
+    if qua_gio:
+        bo = lambda r: {k: v for k, v in r.items() if k != "_ket_qua"}
+        return tieu_chi("C6", "Kiểm thử Python", "0 lỗi, 0 bỏ qua, xong trong trần thời gian", KHONG_DAT,
+                        {"ly_do": "không đạt – quá giờ: " + "; ".join(qua_gio), "loi": qua_gio,
+                         "luot_ca_bo": bo(ca_bo), "cac_luot_trinh_duyet": [bo(r) for r in cac_lan_td]})
     mod_td = {Path(t).stem for t in tep_td}
     kq_ca_bo = ca_bo.get("_ket_qua", {})
     loi: list[str] = []
@@ -1577,14 +1592,19 @@ def main() -> int:
     # Cổng nhanh: chỉ phần không mở trình duyệt, 1 lần.
     tep_td = nap_cong_cu("nhom_trinh_duyet").cac_tep_trinh_duyet(ROOT / "tests")
     giu_lai = Path(a.ra).resolve().parent
-    with tempfile.TemporaryDirectory(prefix="kiem-cong-") as tmp:
+    # ignore_cleanup_errors: sau một lượt quá giờ, tiến trình con còn sót có thể giữ tệp trong thư mục tạm
+    with tempfile.TemporaryDirectory(prefix="kiem-cong-", ignore_cleanup_errors=True) as tmp:
         ca_bo = chay_pytest(1, Path(tmp), giu_lai, "khong_trinh_duyet" if a.nhanh else "ca_bo")
-        print(f"C6 pytest lần 1 ({ca_bo['loc']}): {ca_bo['tests']} kiểm thử, {ca_bo['failures']} hỏng, "
+        print(f"C6 {ca_bo['qua_gio']}" if ca_bo.get("qua_gio") else
+              f"C6 pytest lần 1 ({ca_bo['loc']}): {ca_bo['tests']} kiểm thử, {ca_bo['failures']} hỏng, "
               f"{ca_bo['errors']} lỗi, {ca_bo['skipped']} bỏ qua ({ca_bo['giay']} giây)", flush=True)
         cac_lan_td = []
         for i in range(2, (1 if a.nhanh else SO_LAN_TRINH_DUYET) + 1):
+            if any(x.get("qua_gio") for x in [ca_bo, *cac_lan_td]):
+                break  # C6 đã không đạt vì quá giờ: không chạy thêm lượt, đi tiếp để ghi báo cáo
             r = chay_pytest(i, Path(tmp), giu_lai, "trinh_duyet")
-            print(f"C6 pytest lần {i} (nhóm trình duyệt): {r['tests']} kiểm thử, {r['failures']} hỏng, "
+            print(f"C6 {r['qua_gio']}" if r.get("qua_gio") else
+                  f"C6 pytest lần {i} (nhóm trình duyệt): {r['tests']} kiểm thử, {r['failures']} hỏng, "
                   f"{r['errors']} lỗi, {r['skipped']} bỏ qua ({r['giay']} giây)", flush=True)
             cac_lan_td.append(r)
     tc.append(danh_gia_c6(ca_bo, cac_lan_td, tep_td, nhanh=a.nhanh))
