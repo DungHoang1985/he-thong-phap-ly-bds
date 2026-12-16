@@ -44,9 +44,26 @@ def test_dot_bien_khong_co_gitattributes_thi_diff_ca_tep(tmp_path):
     assert _luu_roi_ghi_crlf(tmp_path, "QUY-TAC.md", None).split()[:2] == [b"201", b"200"]
 
 
-def test_tep_bat_lay_ra_van_la_crlf(tmp_path):
-    _git(tmp_path, "init", "-q")
-    (tmp_path / ".gitattributes").write_bytes(THUOC_TINH)
-    assert b"eol: crlf" in _git(tmp_path, "check-attr", "eol", "--", "scripts/chay-cong.bat")
-    assert b"eol: crlf" in _git(tmp_path, "check-attr", "eol", "--", "khac.bat")
-    assert b"eol: lf" in _git(tmp_path, "check-attr", "eol", "--", "QUY-TAC.md")
+def _lay_ra_tu_ban_clone(tmp: Path, ten: str, thuoc_tinh: bytes) -> bytes:
+    """Lưu một tệp LF vào kho gốc, clone sang thư mục mới, trả về byte của tệp trên đĩa bản clone."""
+    goc, ban = tmp / "goc", tmp / "ban"
+    (goc / ten).parent.mkdir(parents=True)
+    _git(goc, "init", "-q")
+    (goc / ".gitattributes").write_bytes(thuoc_tinh)
+    (goc / ten).write_bytes(b"@echo off\necho mot\necho hai\n")
+    _git(goc, "add", "-A")
+    _git(goc, "commit", "-q", "-m", "goc")
+    assert _git(goc, "cat-file", "blob", f"HEAD:{ten}") == b"@echo off\necho mot\necho hai\n"
+    _git(tmp, "clone", "-q", "--no-local", str(goc), str(ban))
+    return (ban / ten).read_bytes()
+
+
+@pytest.mark.parametrize("ten", ["scripts/chay-cong.bat", "scripts/chay-cong-goi.bat", "khac.bat"])
+def test_tep_bat_lay_ra_van_la_crlf(tmp_path, ten):
+    assert _lay_ra_tu_ban_clone(tmp_path, ten, THUOC_TINH) == b"@echo off\r\necho mot\r\necho hai\r\n"
+
+
+def test_dot_bien_bo_luat_bat_thi_lay_ra_la_lf(tmp_path):
+    khong_luat_bat = b"".join(d for d in THUOC_TINH.splitlines(keepends=True) if b".bat" not in d)
+    assert khong_luat_bat != THUOC_TINH
+    assert _lay_ra_tu_ban_clone(tmp_path, "khac.bat", khong_luat_bat) == b"@echo off\necho mot\necho hai\n"
