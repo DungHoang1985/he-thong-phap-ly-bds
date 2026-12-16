@@ -56,12 +56,54 @@ class KhongChayDuoc(Exception):
 
 # ------------------------------------------------------------------ tiện ích
 
+def giet_cay(p: subprocess.Popen) -> None:
+    """Diệt tiến trình `p` cùng mọi tiến trình con cháu của nó (D10b, Duet PR #15 vòng 1).
+    Windows: `taskkill /T /F` theo cây cha–con; nơi khác: diệt cả nhóm phiên (start_new_session)."""
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL, timeout=120)
+    else:
+        import signal
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    try:
+        p.kill()  # phòng khi taskkill không diệt được tiến trình gốc
+    except OSError:
+        pass
+
+
+def _doc_ra(f) -> str:
+    """Đọc tệp ra như `text=True` của subprocess: utf-8 thay ký tự lỗi, đổi \\r\\n, \\r thành \\n."""
+    f.seek(0)
+    return f.read().decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
+
+
 def chay(cmd: list[str], timeout: int = 1800, env: dict | None = None, cwd: Path | None = None):
+    """Chạy lệnh, trả (mã thoát, stdout + stderr, giây). Quá `timeout` giây: diệt cả cây tiến trình rồi ném
+    `subprocess.TimeoutExpired` (kèm phần ra đã có).
+
+    D10b (Duet PR #15 vòng 1): không dùng `subprocess.run(capture_output=True, timeout=…)` — trên Windows khi quá
+    giờ, run() chỉ diệt tiến trình con rồi chờ ống ra đóng; tiến trình cháu (trình điều khiển trình duyệt do kiểm
+    thử mở) còn giữ ống thì máy kiểm treo, không ra báo cáo «quá giờ». Nay phần ra ghi vào tệp tạm (cháu giữ tệp
+    không làm ai phải chờ) và quá giờ thì diệt cả cây trước khi đọc. Kiểm thử: tests/test_kiem_cong_qua_gio.py."""
     e = {**os.environ, "PYTHONUTF8": "1", **(env or {})}
+    kw: dict = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt"
+                else {"start_new_session": True})
     t0 = time.time()
-    p = subprocess.run(cmd, cwd=str(cwd or ROOT), env=e, capture_output=True, text=True,
-                       encoding="utf-8", errors="replace", timeout=timeout)
-    return p.returncode, (p.stdout or "") + (p.stderr or ""), round(time.time() - t0, 2)
+    with tempfile.TemporaryFile() as fo, tempfile.TemporaryFile() as fe:
+        p = subprocess.Popen(cmd, cwd=str(cwd or ROOT), env=e, stdin=subprocess.DEVNULL, stdout=fo, stderr=fe, **kw)
+        try:
+            rc = p.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            giet_cay(p)
+            p.wait(timeout=120)
+            raise subprocess.TimeoutExpired(cmd, timeout, output=_doc_ra(fo) + _doc_ra(fe)) from None
+        except BaseException:  # Ctrl+C, lỗi khác: không để cây tiến trình mồ côi chạy tiếp
+            giet_cay(p)
+            raise
+        return rc, _doc_ra(fo) + _doc_ra(fe), round(time.time() - t0, 2)
 
 
 def doc_json(p: Path):
