@@ -140,7 +140,10 @@ def _con_song(pid: int) -> bool:
         os.kill(pid, 0)
     except OSError:
         return False
-    return True
+    try:  # Linux: tiến trình đã chết chờ thu dọn (zombie) vẫn trả lời os.kill — coi là đã chết (Duet PR #17 vòng 1)
+        return Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0] != "Z"
+    except (OSError, IndexError):
+        return True
 
 
 def _diet(pid: int) -> None:
@@ -190,9 +193,11 @@ def test_chay_that_qua_gio_diet_ca_cay_va_khong_treo(tmp_path):
 
 
 def test_chay_that_khong_qua_gio_tra_ma_thoat_va_phan_ra():
-    rc, out, giay = kc.chay([sys.executable, "-c", "import sys; print('ra-a\\r'); print('loi-b', file=sys.stderr); "
+    # ghi byte thẳng: cùng kết quả trên Windows và Linux (Duet PR #17 vòng 1)
+    rc, out, giay = kc.chay([sys.executable, "-c", "import sys; sys.stdout.buffer.write(b'ra-a\\r\\nra-b\\rra-c\\n'); "
+                                                   "sys.stdout.flush(); sys.stderr.buffer.write(b'loi-d\\r\\n'); "
                                                    "sys.exit(3)"], timeout=60)
-    assert rc == 3 and out == "ra-a\n\nloi-b\n" and giay >= 0
+    assert rc == 3 and out == "ra-a\nra-b\nra-c\nloi-d\n" and giay >= 0
 
 
 def _chay_cu(cmd, timeout=1800, env=None, cwd=None):
