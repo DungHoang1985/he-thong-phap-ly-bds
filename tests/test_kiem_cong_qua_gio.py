@@ -239,16 +239,71 @@ def _taskkill_qua_han(pid):
 
 @pytest.mark.parametrize("taskkill", [_taskkill_tu_choi, _taskkill_qua_han, lambda pid: 1],
                          ids=["tu_choi", "qua_han", "ma_1"])
-def test_diet_cay_loi_van_bao_qua_gio_va_ghi_chua_don_het(monkeypatch, tmp_path, taskkill):
+def test_taskkill_loi_van_bao_qua_gio_va_dua_phong_diet_ca_cay(monkeypatch, tmp_path, taskkill):
+    """Codex PR #17 vòng 2: taskkill lỗi thì bước dự phòng (Toolhelp32 + TerminateProcess) vẫn diệt cháu."""
     monkeypatch.setattr(kc, "_chay_taskkill", taskkill)
     monkeypatch.setattr(kc, "CHO_ONG_SAU_KHI_DIET_GIAY", 2)
-    if os.name != "nt":  # nơi khác: giả lỗi ở killpg
+    if os.name != "nt":  # nơi khác không có taskkill: giả lỗi ở killpg, không có dự phòng nên phải có ghi chú
         monkeypatch.setattr(kc.os, "killpg", lambda *a: _taskkill_tu_choi(0), raising=False)
     kq = _thu_qua_gio(kc.chay, tmp_path)
     assert not kq["treo"]
     assert "qua_gio" in kq, kq
-    assert "dọn cây tiến trình chưa hết" in kq["qua_gio"].output
     assert "con-da-mo-chau" in kq["qua_gio"].output
+    if os.name == "nt":
+        assert not kq["chau_con_song"], "taskkill lỗi mà bước dự phòng không diệt được cháu"
+        assert "dọn cây tiến trình chưa hết" not in kq["qua_gio"].output
+    else:
+        assert "dọn cây tiến trình chưa hết" in kq["qua_gio"].output
+
+
+def test_dot_bien_bo_du_phong_diet_cay_thi_chau_song_va_co_ghi_chu(monkeypatch, tmp_path):
+    """Ca cố ý sai: taskkill lỗi và bỏ bước dự phòng (diệt từng PID) thì cháu còn sống — ca trên trượt; khi đó ghi chú
+    «dọn cây chưa hết» phải có, nêu PID còn sống."""
+    monkeypatch.setattr(kc, "_chay_taskkill", _taskkill_tu_choi)
+    monkeypatch.setattr(kc, "_diet_pid", lambda pid: None)
+    monkeypatch.setattr(kc, "CHO_ONG_SAU_KHI_DIET_GIAY", 2)
+    if os.name != "nt":
+        monkeypatch.setattr(kc.os, "killpg", lambda *a: _taskkill_tu_choi(0), raising=False)
+    kq = _thu_qua_gio(kc.chay, tmp_path)
+    assert not kq["treo"] and "qua_gio" in kq, kq
+    assert kq["chau_con_song"]
+    assert "dọn cây tiến trình chưa hết" in kq["qua_gio"].output
+    if os.name == "nt":
+        assert "còn sống PID" in kq["qua_gio"].output
+
+
+def test_khong_liet_ke_duoc_cay_thi_ghi_chu_du_taskkill_dat(monkeypatch, tmp_path):
+    """Không chụp được danh sách con cháu thì không kiểm được cả cây: phải có ghi chú dù taskkill báo đạt."""
+    if os.name != "nt":
+        return  # chỉ Windows có bước chụp danh sách; nơi khác killpg diệt cả nhóm
+    def loi(goc):
+        raise OSError(5, "giả lỗi chụp danh sách")
+    monkeypatch.setattr(kc, "_hau_due_windows", loi)
+    monkeypatch.setattr(kc, "CHO_ONG_SAU_KHI_DIET_GIAY", 2)
+    kq = _thu_qua_gio(kc.chay, tmp_path)
+    assert "qua_gio" in kq and "không liệt kê được cây" in kq["qua_gio"].output
+    assert not kq["chau_con_song"]  # taskkill vẫn diệt cả cây
+
+
+def test_chay_pytest_dua_ghi_chu_don_cay_vao_bao_cao_c6(monkeypatch, tmp_path):
+    """Codex PR #17 vòng 2: ghi chú «dọn cây chưa hết» trong phần ra của TimeoutExpired phải vào lý do C6."""
+    ghi_chu = "[kiem_cong] dọn cây tiến trình chưa hết (còn sống PID [123]; taskkill trả mã 1)"
+
+    def gia(cmd, timeout=1800, env=None, cwd=None):
+        raise subprocess.TimeoutExpired(cmd, timeout, output="dòng pytest\n" + ghi_chu + "\n")
+
+    monkeypatch.setattr(kc, "chay", gia)
+    r = kc.chay_pytest(1, tmp_path)
+    assert ghi_chu in r["qua_gio"]
+    tc = kc.danh_gia_c6(r, [], ["test_td.py"], nhanh=True)
+    assert tc["ket_qua"] == kc.KHONG_DAT and ghi_chu in tc["bang_chung"]["ly_do"]
+
+
+def test_chay_pytest_qua_gio_khong_ghi_chu_khi_don_het(monkeypatch, tmp_path):
+    monkeypatch.setattr(kc, "chay", lambda cmd, timeout=1800, env=None, cwd=None:
+                        (_ for _ in ()).throw(subprocess.TimeoutExpired(cmd, timeout, output="dòng pytest\n")))
+    r = kc.chay_pytest(1, tmp_path)
+    assert r["qua_gio"] == f"pytest lần 1 (ca_bo) vượt trần {kc.TRAN_PYTEST_GIAY} giây, bị cắt"
 
 
 def _giet_cay_cu(p):
