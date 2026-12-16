@@ -58,12 +58,18 @@ def _lay_ra_tu_ban_clone(tmp: Path, ten: str, thuoc_tinh: bytes) -> bytes:
     return (ban / ten).read_bytes()
 
 
+def _kiem_lay_ra_la_crlf(tmp: Path, ten: str, thuoc_tinh: bytes) -> None:
+    ra = _lay_ra_tu_ban_clone(tmp, ten, thuoc_tinh)
+    assert ra == b"@echo off\r\necho mot\r\necho hai\r\n", f"{ten} lay ra khong phai CRLF: {ra!r}"
+
+
 @pytest.mark.parametrize("ten", ["scripts/chay-cong.bat", "scripts/chay-cong-goi.bat", "khac.bat"])
 def test_tep_bat_lay_ra_van_la_crlf(tmp_path, ten):
-    assert _lay_ra_tu_ban_clone(tmp_path, ten, THUOC_TINH) == b"@echo off\r\necho mot\r\necho hai\r\n"
+    _kiem_lay_ra_la_crlf(tmp_path, ten, THUOC_TINH)
 
 
-def test_dot_bien_bo_luat_bat_thi_lay_ra_la_lf(tmp_path):
+def test_dot_bien_bo_luat_bat_thi_phep_kiem_crlf_truot(tmp_path):
     khong_luat_bat = b"".join(d for d in THUOC_TINH.splitlines(keepends=True) if b".bat" not in d)
     assert khong_luat_bat != THUOC_TINH
-    assert _lay_ra_tu_ban_clone(tmp_path, "khac.bat", khong_luat_bat) == b"@echo off\necho mot\necho hai\n"
+    with pytest.raises(AssertionError, match="khac.bat lay ra khong phai CRLF"):
+        _kiem_lay_ra_la_crlf(tmp_path, "khac.bat", khong_luat_bat)
