@@ -192,7 +192,12 @@ def dem_junit(duong_dan: Path) -> dict[str, int]:
     Lỗi teardown (đo 15/12/2026, pytest 9.1.1, Duet PR #11 phát hiện 1): pytest tính MỘT ca hai lần («1 passed,
     1 error» hoặc «1 failed, 1 error»). Junit ghi phần tử <error message="failed on teardown…">; ca hỏng ở bước
     chạy thì có thêm một phần tử cùng mã mang <failure>. Vì vậy phần tử lỗi teardown mà KHÔNG có phần tử cùng mã
-    mang <failure>/<skipped> được tính thêm một ca đạt (bước chạy đã đạt)."""
+    mang <failure>/<skipped> được tính thêm một ca đạt (bước chạy đã đạt).
+
+    Bỏ qua cộng lỗi teardown (D7, Duet PR #11 vòng 2 phát hiện 1; đo 15/12/2026, pytest 9.1.1): ca skip hoặc
+    `pytest.xfail()` mà teardown hỏng → pytest in «1 skipped, 1 error» / «1 xfailed, 1 error», junit ghi MỘT phần
+    tử có cả <skipped> lẫn <error> → tính 1 bỏ qua + 1 hỏng. Ca mang dấu `xfail` mà teardown hỏng → pytest in
+    «2 xfailed», junit ghi MỘT phần tử có hai <skipped> → bỏ qua đếm theo số phần tử <skipped>, không theo testcase."""
     try:
         goc = ET.parse(duong_dan).getroot()
     except (OSError, ET.ParseError) as e:
@@ -202,18 +207,18 @@ def dem_junit(duong_dan: Path) -> dict[str, int]:
     loi_teardown: list[str] = []
     for tc in goc.iter("testcase"):
         ma = ma_ca(tc.get("classname") or "", tc.get("name") or "")
-        if tc.find("failure") is not None or tc.find("error") is not None:
+        co_failure = tc.find("failure") is not None
+        loi = tc.find("error")
+        so_bo_qua = len(tc.findall("skipped"))
+        dem["bo_qua"] += so_bo_qua
+        if co_failure or so_bo_qua:
+            hong_chay.add(ma)
+        if co_failure or loi is not None:
             dem["hong"] += 1
-            if tc.find("failure") is not None:
-                hong_chay.add(ma)
-            loi = tc.find("error")
-            if loi is not None and tc.find("failure") is None \
+            if loi is not None and not co_failure and not so_bo_qua \
                     and (loi.get("message") or "").startswith("failed on teardown"):
                 loi_teardown.append(ma)
-        elif tc.find("skipped") is not None:
-            dem["bo_qua"] += 1
-            hong_chay.add(ma)
-        else:
+        elif not so_bo_qua:
             dem["dat"] += 1
     dem["dat"] += sum(1 for ma in loi_teardown if ma not in hong_chay)
     dem["tong"] = dem["hong"] + dem["bo_qua"] + dem["dat"]
