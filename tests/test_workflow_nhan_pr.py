@@ -121,7 +121,7 @@ def test_dot_bien_kiem_thu_windows():
                                            "permissions:\n  contents: read\n  pull-requests: write\n"),
         "bỏ bước dựng (O1)": goc.replace("scripts/build_all.py --clean", "scripts/build_all.py"),
         "dựng hỏng vẫn chạy tiếp (O1)": goc.replace(
-            '          if ($LASTEXITCODE -ne 0) { Write-Output "::error::build_all.py --clean trả mã $LASTEXITCODE: dựng hỏng (C1)."; exit 1 }\n', ""),
+            '          if ($LASTEXITCODE -ne 0) { Write-Output "::error::build_all.py --clean trả mã $($LASTEXITCODE): dựng hỏng (C1)."; exit 1 }\n', ""),
     }
     for ten, chu in dot_bien.items():
         assert chu != goc, f"đột biến không áp được: {ten}"

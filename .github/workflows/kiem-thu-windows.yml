@@ -75,7 +75,7 @@ jobs:
           THU_VIEN_VBPL: ${{ runner.temp }}\thu-vien
         run: |
           .venv\Scripts\python scripts/build_all.py --clean | Tee-Object -FilePath "${{ runner.temp }}\dung.log"
-          if ($LASTEXITCODE -ne 0) { Write-Output "::error::build_all.py --clean trả mã $LASTEXITCODE: dựng hỏng (C1)."; exit 1 }
+          if ($LASTEXITCODE -ne 0) { Write-Output "::error::build_all.py --clean trả mã $($LASTEXITCODE): dựng hỏng (C1)."; exit 1 }
 
       - name: Kiểm thử (lệnh cổng nhanh, không nhóm mở trình duyệt)
         id: pytest
