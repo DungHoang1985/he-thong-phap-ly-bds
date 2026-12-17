@@ -22,7 +22,8 @@ concurrency:
 jobs:
   kiem-thu-windows:
     runs-on: windows-latest
-    timeout-minutes: 60
+    # 60 → 90 (O2, 18/12/2026): pytest trên Actions đã 37 phút ở main c10544f, lượt 50122001382 quá 60 phút; chỉ nới thời gian.
+    timeout-minutes: 90
     steps:
       - name: Giữ nguyên xuống dòng như máy dựng (core.autocrlf false)
         run: git config --global core.autocrlf false
@@ -101,4 +102,85 @@ jobs:
         with:
           name: junit-kiem-thu-windows
           path: ${{ runner.temp }}\kiem-thu.xml
+          if-no-files-found: warn
+
+  # O2 (anh Dũng duyệt 17/12/2026): phần còn lại của cổng nhanh 2b chạy trên Actions — C7 (JS), C8, C9, C11, C12, A1–A4, A6,
+  # B1–B3, B7, B8 — bằng chính scripts/kiem_cong.py --gd 2b --nhanh. Xét bằng .github/scripts/xet_cong_nhanh_ci.py:
+  # mọi tiêu chí máy phải ĐẠT, trừ A5 (danh sách từ cấm D:\BAO-MAT cố ý không có ở đây — KHÔNG truyền --tu-cam hay
+  # LEGAL_TU_CAM; A5 kiểm ở cổng đầy đủ trên máy dựng), C10, B5 (không thuộc cổng nhanh) và C6 (job trên so với nền).
+  cong-nhanh-2b:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - name: Giữ nguyên xuống dòng như máy dựng (core.autocrlf false)
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Lấy mốc Git cho C11 (goc-project7, cong-k1-dat, cong-gd1-dat)
+        run: git fetch --tags --force origin
+
+      - name: Đọc tệp khóa bản chụp thư viện
+        id: khoa
+        run: |
+          $k = @{}
+          Get-Content tests/nen/thu-vien.lock | Where-Object { $_ -match '^[a-z_]+=' } | ForEach-Object { $a = $_.Split('=', 2); $k[$a[0]] = $a[1] }
+          "repo=$($k['repo'])" >> $env:GITHUB_OUTPUT
+          "commit=$($k['commit'])" >> $env:GITHUB_OUTPUT
+
+      - name: Kiểm có khóa đọc thư viện (PR từ fork, Dependabot không có)
+        env:
+          CO_KHOA: ${{ secrets.THU_VIEN_DEPLOY_KEY != '' }}
+        run: |
+          if ($env:CO_KHOA -ne 'true') { Write-Output "::error::Không có secret THU_VIEN_DEPLOY_KEY: không lấy được thư viện, lượt này không hợp lệ (không phải lỗi hồi quy)."; exit 1 }
+
+      - name: Lấy bản chụp thư viện (đúng commit ghim)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.khoa.outputs.repo }}
+          ref: ${{ steps.khoa.outputs.commit }}
+          ssh-key: ${{ secrets.THU_VIEN_DEPLOY_KEY }}
+          persist-credentials: false
+          path: _thu-vien
+
+      - name: Đặt thư viện thành <kho>\van-ban-phap-luat ngoài cây Git của mã (B2, B8 cần --kho)
+        run: |
+          New-Item -ItemType Directory -Path "${{ runner.temp }}\kho" | Out-Null
+          Move-Item -Path _thu-vien -Destination "${{ runner.temp }}\kho\van-ban-phap-luat"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Tạo .venv và cài phụ thuộc (requirements.lock, đúng QUY-TAC mục 6)
+        run: |
+          python -m venv .venv
+          .venv\Scripts\python -m pip install -r requirements.lock
+
+      - name: Kiểm bản chụp thư viện (SHA-256 từng tệp, khớp tệp khóa)
+        run: .venv\Scripts\python .github/scripts/kiem_ban_chup.py --goc "${{ runner.temp }}\kho\van-ban-phap-luat" --khoa tests/nen/thu-vien.lock
+
+      - name: Cổng nhanh 2b (scripts/kiem_cong.py --gd 2b --nhanh, không danh sách từ cấm)
+        continue-on-error: true
+        env:
+          THU_VIEN_VBPL: ${{ runner.temp }}\kho\van-ban-phap-luat
+          PYTHONIOENCODING: utf-8
+        run: .venv\Scripts\python -X utf8 scripts/kiem_cong.py --gd 2b --nhanh --kho "${{ runner.temp }}\kho" --ra "${{ runner.temp }}\cong_gd2b_nhanh.json" | Tee-Object -FilePath "${{ runner.temp }}\cong_gd2b_nhanh.log"
+
+      - name: Xét cổng nhanh (mọi tiêu chí máy ĐẠT trừ A5, C10, B5 chưa kiểm và C6 xét ở job trên), ghi Job Summary
+        run: .venv\Scripts\python -X utf8 .github/scripts/xet_cong_nhanh_ci.py --bao-cao "${{ runner.temp }}\cong_gd2b_nhanh.json" --nen tests/nen/kiem-thu-windows-ci.txt
+
+      - name: Lưu báo cáo cổng nhanh làm bằng chứng
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cong-nhanh-2b
+          path: ${{ runner.temp }}\cong_gd2b_nhanh.json
           if-no-files-found: warn
