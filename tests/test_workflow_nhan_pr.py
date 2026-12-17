@@ -101,15 +101,15 @@ def loi_cong_nhanh(wf: dict) -> list[str]:
         loi.append("cong-nhanh-2b không xét báo cáo bằng xet_cong_nhanh_ci.py")
     elif "--nen tests/nen/kiem-thu-windows-ci.txt" not in str(xet[0].get("run")):
         loi.append("bước xét cổng nhanh phải so A6 với tệp nền tests/nen/kiem-thu-windows-ci.txt")
-    elif xet[0].get("continue-on-error"):
-        loi.append("bước xét cổng nhanh không được continue-on-error")
+    elif xet[0].get("continue-on-error") or job.get("continue-on-error"):
+        loi.append("bước xét cổng nhanh (và job) không được continue-on-error")
+    elif "if" in xet[0]:
+        loi.append("bước xét cổng nhanh không được có điều kiện if (phải luôn chạy khi bước trước đạt)")
     elif chay_cong and buoc.index(xet[0]) < buoc.index(chay_cong[0]):
         loi.append("bước xét phải chạy sau bước cổng nhanh")
-    for j in (wf.get("jobs") or {}).values():
-        for b in j.get("steps") or []:
-            chu = str(b.get("run", "")) + " " + " ".join(str(k) for k in (b.get("env") or {}))
-            if "--tu-cam" in chu or "LEGAL_TU_CAM" in chu or "tu-cam.txt" in chu:
-                loi.append("workflow không được truyền danh sách từ cấm (A5 chỉ kiểm trên máy dựng)")
+    # Quét mọi chỗ của workflow (env cấp workflow, job, bước — cả tên khóa lẫn giá trị; with:; run:), trừ chú thích.
+    if any(m in yaml.safe_dump(wf, allow_unicode=True) for m in ("--tu-cam", "LEGAL_TU_CAM", "tu-cam.txt", "TU_CAM")):
+        loi.append("workflow không được truyền danh sách từ cấm (A5 chỉ kiểm trên máy dựng)")
     return loi
 
 
@@ -171,6 +171,13 @@ def test_dot_bien_kiem_thu_windows():
             "      - name: Xét cổng nhanh", "      - continue-on-error: true\n        name: Xét cổng nhanh"),
         "bước xét không so tệp nền (O2)": goc.replace(" --nen tests/nen/kiem-thu-windows-ci.txt", " --nen tests/nen/khac.txt"),
         "truyền danh sách từ cấm (O2)": goc.replace(" --nhanh --kho", " --nhanh --tu-cam tu.txt --kho"),
+        "từ cấm qua env cấp job (O2)": goc.replace("    timeout-minutes: 120\n",
+                                                   "    timeout-minutes: 120\n    env:\n      LEGAL_TU_CAM: x.txt\n"),
+        "từ cấm qua giá trị env của bước (O2)": goc.replace("          PYTHONIOENCODING: utf-8\n",
+                                                            "          PYTHONIOENCODING: utf-8\n          X: ${{ secrets.TU_CAM }}\n"),
+        "bước xét có if (O2)": goc.replace("      - name: Xét cổng nhanh", "      - if: false\n        name: Xét cổng nhanh"),
+        "job cổng nhanh bỏ qua lỗi (O2)": goc.replace("    timeout-minutes: 120\n",
+                                                      "    timeout-minutes: 120\n    continue-on-error: true\n"),
     }
     for ten, chu in dot_bien.items():
         assert chu != goc, f"đột biến không áp được: {ten}"

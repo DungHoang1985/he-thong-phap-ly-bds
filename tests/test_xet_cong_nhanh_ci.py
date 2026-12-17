@@ -45,7 +45,7 @@ def _bao_cao() -> dict:
     tc = []
     for ma in MA_MAY + ("H1", "B4"):
         kq = {"C10": "CHƯA KIỂM", "B5": "CHƯA KIỂM", "A5": "CHƯA KIỂM", "C6": "KHÔNG ĐẠT", "B4": "KHÔNG ĐẠT"}.get(ma, "ĐẠT")
-        bc = {"tu_cam_da_nap": False, "so_vi_pham": 0} if ma == "A5" else {}
+        bc = {"tu_cam_da_nap": False, "so_vi_pham": 0, "so_tep_da_quet": 457} if ma == "A5" else {}
         tc.append({"ma": ma, "ten": ma, "nguong": "", "ket_qua": kq, "bang_chung": bc, "nhom": "may"})
     return {"che_do": "nhanh", "ket_luan_nhanh": "KHÔNG ĐẠT", "tieu_chi": tc}
 
@@ -98,8 +98,12 @@ def test_a5_dat_cung_chap_nhan(tmp_path, monkeypatch):
     ("B8 chưa kiểm vì thiếu kho", lambda b: _dat(b, "B8", ket_qua="CHƯA KIỂM")),
     ("B2 chưa kiểm vì thiếu kho", lambda b: _dat(b, "B2", ket_qua="CHƯA KIỂM")),
     ("A5 không đạt", lambda b: _dat(b, "A5", ket_qua="KHÔNG ĐẠT")),
-    ("A5 chưa kiểm mà có vi phạm", lambda b: _dat(b, "A5", bang_chung={"tu_cam_da_nap": False, "so_vi_pham": 2})),
-    ("A5 chưa kiểm mà đã nạp từ cấm", lambda b: _dat(b, "A5", bang_chung={"tu_cam_da_nap": True, "so_vi_pham": 0})),
+    ("A5 chưa kiểm mà có vi phạm", lambda b: _dat(b, "A5", bang_chung={"tu_cam_da_nap": False, "so_vi_pham": 2,
+                                                                       "so_tep_da_quet": 457})),
+    ("A5 chưa kiểm mà đã nạp từ cấm", lambda b: _dat(b, "A5", bang_chung={"tu_cam_da_nap": True, "so_vi_pham": 0,
+                                                                          "so_tep_da_quet": 457})),
+    ("A5 chưa kiểm mà quét 0 tệp", lambda b: _dat(b, "A5", bang_chung={"tu_cam_da_nap": False, "so_vi_pham": 0,
+                                                                       "so_tep_da_quet": 0})),
     ("A5 chưa kiểm không bằng chứng", lambda b: _dat(b, "A5", bang_chung={})),
     ("C10 không đạt", lambda b: _dat(b, "C10", ket_qua="KHÔNG ĐẠT")),
     ("thiếu C12", lambda b: {**b, "tieu_chi": [x for x in b["tieu_chi"] if x["ma"] != "C12"]}),

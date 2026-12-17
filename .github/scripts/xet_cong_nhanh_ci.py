@@ -100,8 +100,10 @@ def xet(bao_cao: dict, nen: set[str] | None = None) -> tuple[list[str], list[tup
                 loi.append(f"{ma} {kq}")
             elif ma == "A5" and kq == CHUA_KIEM:
                 bc = x.get("bang_chung") or {}
-                if bc.get("tu_cam_da_nap") is not False or bc.get("so_vi_pham") != 0:
-                    loi.append("A5 CHƯA KIỂM nhưng bằng chứng không ghi «chưa nạp danh sách từ cấm, 0 vi phạm»")
+                so_tep = bc.get("so_tep_da_quet")
+                if bc.get("tu_cam_da_nap") is not False or bc.get("so_vi_pham") != 0 \
+                        or not isinstance(so_tep, int) or so_tep <= 0:
+                    loi.append("A5 CHƯA KIỂM nhưng bằng chứng không ghi «chưa nạp danh sách từ cấm, đã quét > 0 tệp, 0 vi phạm»")
             bang.append((ma, str(kq), ghi))
             continue
         if ma == "A6" and kq == KHONG_DAT:
