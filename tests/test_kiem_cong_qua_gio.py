@@ -273,17 +273,16 @@ def test_dot_bien_bo_du_phong_diet_cay_thi_chau_song_va_co_ghi_chu(monkeypatch, 
         assert "còn sống PID" in kq["qua_gio"].output
 
 
-def test_khong_liet_ke_duoc_cay_thi_ghi_chu_du_taskkill_dat(monkeypatch, tmp_path):
-    """Không chụp được danh sách con cháu thì không kiểm được cả cây: phải có ghi chú dù taskkill báo đạt."""
-    if os.name != "nt":
-        return  # chỉ Windows có bước chụp danh sách; nơi khác killpg diệt cả nhóm
-    def loi(goc, them=()):
-        raise OSError(5, "giả lỗi chụp danh sách")
-    monkeypatch.setattr(kc, "_hau_due_windows", loi)
-    monkeypatch.setattr(kc, "CHO_ONG_SAU_KHI_DIET_GIAY", 2)
-    kq = _thu_qua_gio(kc.chay, tmp_path)
-    assert "qua_gio" in kq and "không liệt kê được cây" in kq["qua_gio"].output
-    assert not kq["chau_con_song"]  # taskkill vẫn diệt cả cây
+if os.name == "nt":  # chỉ Windows có bước chụp danh sách; nơi khác killpg diệt cả nhóm (không «return» sớm — đạt giả)
+    def test_khong_liet_ke_duoc_cay_thi_ghi_chu_du_taskkill_dat(monkeypatch, tmp_path):
+        """Không chụp được danh sách con cháu thì không kiểm được cả cây: phải có ghi chú dù taskkill báo đạt."""
+        def loi(goc, them=()):
+            raise OSError(5, "giả lỗi chụp danh sách")
+        monkeypatch.setattr(kc, "_hau_due_windows", loi)
+        monkeypatch.setattr(kc, "CHO_ONG_SAU_KHI_DIET_GIAY", 2)
+        kq = _thu_qua_gio(kc.chay, tmp_path)
+        assert "qua_gio" in kq and "không liệt kê được cây" in kq["qua_gio"].output
+        assert not kq["chau_con_song"]  # taskkill vẫn diệt cả cây
 
 
 def test_chay_pytest_dua_ghi_chu_don_cay_vao_bao_cao_c6(monkeypatch, tmp_path):
