@@ -11,16 +11,25 @@ Luật xét (chặt, không suy diễn):
     báo cáo ghi chưa nạp danh sách từ cấm và 0 vi phạm.
   - XET_O_JOB_KHAC (C6): kiểm thử Python do job kiem-thu-windows so với tệp nền (2 ca nhóm 3 cần hồ sơ Dự án H);
     ở đây chỉ ghi lại, không xét.
+  - A6 KHÔNG ĐẠT chỉ được chấp nhận khi MỌI lỗi là «<tệp kiểm thử> có kiểm thử không đạt» và mọi ca không đạt
+    (đọc đủ ở bang_chung.cong_cu[*].khong_dat) nằm trong tệp nền tests/nen/kiem-thu-windows-ci.txt (--nen) — cùng
+    2 ca nhóm 3 làm C6 hỏng ở Actions. Lỗi khác của A6 (thiếu ca đột biến, công cụ chưa đăng ký…) vẫn KHÔNG ĐẠT.
 - H1, B4 là phần người kiểm: chỉ ghi lại, không xét.
 Ra mã 0 khi đạt, 1 khi không đạt hoặc báo cáo hỏng; ghi bảng vào GITHUB_STEP_SUMMARY nếu có.
 """
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import os
+import re
 import sys
 from pathlib import Path
+
+_spec = importlib.util.spec_from_file_location("so_nen_kiem_thu", Path(__file__).resolve().parent / "so_nen_kiem_thu.py")
+_snkt = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_snkt)
 
 DAT, KHONG_DAT, CHUA_KIEM = "ĐẠT", "KHÔNG ĐẠT", "CHƯA KIỂM"
 
@@ -33,10 +42,31 @@ CHO_PHEP_CHUA_KIEM = {
 }
 XET_O_JOB_KHAC = {"C6": "job kiem-thu-windows xét kiểm thử Python so với tệp nền tests/nen/kiem-thu-windows-ci.txt"}
 NGUOI_KIEM = ("H1", "B4")
+RE_A6_CA_HONG = re.compile(r"^tests/[\w.-]+\.py có kiểm thử không đạt: ")
 
 
-def xet(bao_cao: dict) -> tuple[list[str], list[tuple[str, str, str]]]:
-    """Trả (lỗi, bảng); bảng: (mã, kết quả, ghi chú). Không có lỗi = đạt."""
+def ma_ca_nen(ten: str) -> str:
+    """Mã ca của kiem_cong.py ('tests.test_x.TestA::test_b[p]') → mã ca tệp nền ('tests/test_x.py::TestA::test_b[p]')."""
+    lop, _, ham = ten.rpartition("::")
+    return _snkt.ma_ca(lop, ham) if lop else ten
+
+
+def a6_chi_ca_nen(x: dict, nen: set[str]) -> tuple[bool, list[str]]:
+    """(chấp nhận, các ca ngoài nền) cho A6 KHÔNG ĐẠT: chỉ khi mọi lỗi là ca không đạt và mọi ca đó nằm trong nền."""
+    bc = x.get("bang_chung") or {}
+    loi = bc.get("loi")
+    if not isinstance(loi, list) or not loi or not all(isinstance(l, str) and RE_A6_CA_HONG.match(l) for l in loi):
+        return False, []
+    hong = [t for d in (bc.get("cong_cu") or {}).values() if isinstance(d, dict) for t in d.get("khong_dat") or []]
+    if not hong:
+        return False, []
+    ngoai = sorted(t for t in hong if ma_ca_nen(t) not in nen)
+    return not ngoai, ngoai
+
+
+def xet(bao_cao: dict, nen: set[str] | None = None) -> tuple[list[str], list[tuple[str, str, str]]]:
+    """Trả (lỗi, bảng); bảng: (mã, kết quả, ghi chú). Không có lỗi = đạt. `nen`: tập mã ca của tệp nền (cho A6)."""
+    nen = nen or set()
     loi: list[str] = []
     bang: list[tuple[str, str, str]] = []
     if bao_cao.get("che_do") != "nhanh":
@@ -74,6 +104,13 @@ def xet(bao_cao: dict) -> tuple[list[str], list[tuple[str, str, str]]]:
                     loi.append("A5 CHƯA KIỂM nhưng bằng chứng không ghi «chưa nạp danh sách từ cấm, 0 vi phạm»")
             bang.append((ma, str(kq), ghi))
             continue
+        if ma == "A6" and kq == KHONG_DAT:
+            chap_nhan, ngoai = a6_chi_ca_nen(x, nen)
+            if chap_nhan:
+                bang.append((ma, str(kq), "chỉ hỏng ca trong tệp nền (nhóm 3, hồ sơ Dự án H không có ở Actions) — chấp nhận"))
+                continue
+            if ngoai:
+                loi.append(f"A6 có ca không đạt ngoài tệp nền: {ngoai[:10]}")
         if kq != DAT:
             loi.append(f"{ma} {kq}")
         bang.append((ma, str(kq), ""))
@@ -93,7 +130,13 @@ def bang_markdown(loi: list[str], bang: list[tuple[str, str, str]]) -> str:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     ap.add_argument("--bao-cao", required=True, help="tệp cong_gd2b_nhanh.json do kiem_cong.py ghi")
+    ap.add_argument("--nen", required=True, help="tệp nền ca hỏng tests/nen/kiem-thu-windows-ci.txt (cho A6)")
     a = ap.parse_args(argv)
+    try:
+        nen = _snkt.doc_nen(Path(a.nen))
+    except _snkt.DauVaoHong as e:
+        print(f"::error::{e}")
+        return 1
     try:
         bao_cao = json.loads(Path(a.bao_cao).read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
@@ -102,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
     if not isinstance(bao_cao, dict):
         print("::error::Báo cáo cổng nhanh không phải đối tượng JSON")
         return 1
-    loi, bang = xet(bao_cao)
+    loi, bang = xet(bao_cao, nen)
     md = bang_markdown(loi, bang)
     tom_tat = os.environ.get("GITHUB_STEP_SUMMARY")
     if tom_tat:

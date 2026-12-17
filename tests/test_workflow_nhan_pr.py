@@ -99,6 +99,8 @@ def loi_cong_nhanh(wf: dict) -> list[str]:
         loi.append("cong-nhanh-2b thiếu --kho (B2, B8 sẽ CHƯA KIỂM)")
     if not xet:
         loi.append("cong-nhanh-2b không xét báo cáo bằng xet_cong_nhanh_ci.py")
+    elif "--nen tests/nen/kiem-thu-windows-ci.txt" not in str(xet[0].get("run")):
+        loi.append("bước xét cổng nhanh phải so A6 với tệp nền tests/nen/kiem-thu-windows-ci.txt")
     elif xet[0].get("continue-on-error"):
         loi.append("bước xét cổng nhanh không được continue-on-error")
     elif chay_cong and buoc.index(xet[0]) < buoc.index(chay_cong[0]):
@@ -167,6 +169,7 @@ def test_dot_bien_kiem_thu_windows():
         "bỏ bước xét (O2)": goc.replace("xet_cong_nhanh_ci.py --bao-cao", "xet_cong_nhanh_ci.py --help --bao-cao-cu"),
         "bước xét bỏ qua lỗi (O2)": goc.replace(
             "      - name: Xét cổng nhanh", "      - continue-on-error: true\n        name: Xét cổng nhanh"),
+        "bước xét không so tệp nền (O2)": goc.replace(" --nen tests/nen/kiem-thu-windows-ci.txt", " --nen tests/nen/khac.txt"),
         "truyền danh sách từ cấm (O2)": goc.replace(" --nhanh --kho", " --nhanh --tu-cam tu.txt --kho"),
     }
     for ten, chu in dot_bien.items():
