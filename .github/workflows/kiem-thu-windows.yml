@@ -1,5 +1,5 @@
 # Kiểm thử Python trên Windows cho mỗi PR vào main và mỗi lần đẩy lên main.
-# Lệnh kiểm thử là lệnh của cổng nhanh (QUY-TAC mục 3c, scripts/kiem_cong.py: -m "not trinh_duyet");
+# Trình tự như cổng nhanh (QUY-TAC mục 3c, scripts/kiem_cong.py): dựng dữ liệu (C1, build_all.py --clean) rồi pytest -m "not trinh_duyet";
 # kết quả so với tệp nền tests/nen/kiem-thu-windows-ci.txt: đạt khi KHÔNG có ca hỏng mới.
 # Thư viện văn bản lấy từ repo riêng tư he-thong-phap-ly-bds-thu-vien, ghim commit ở tests/nen/thu-vien.lock,
 # bằng khóa triển khai CHỈ ĐỌC lưu ở secret THU_VIEN_DEPLOY_KEY (không ghi trong tệp này); quyền token chỉ đọc mã.
@@ -69,6 +69,13 @@ jobs:
 
       - name: Kiểm bản chụp thư viện (SHA-256 từng tệp, khớp tệp khóa)
         run: .venv\Scripts\python .github/scripts/kiem_ban_chup.py --goc "${{ runner.temp }}\thu-vien" --khoa tests/nen/thu-vien.lock
+
+      - name: Dựng dữ liệu như C1 của cổng (build_all.py --clean) — O1, kiểm thử đọc dữ liệu dựng ra bị .gitignore loại
+        env:
+          THU_VIEN_VBPL: ${{ runner.temp }}\thu-vien
+        run: |
+          .venv\Scripts\python scripts/build_all.py --clean | Tee-Object -FilePath "${{ runner.temp }}\dung.log"
+          if ($LASTEXITCODE -ne 0) { Write-Output "::error::build_all.py --clean trả mã $LASTEXITCODE: dựng hỏng (C1)."; exit 1 }
 
       - name: Kiểm thử (lệnh cổng nhanh, không nhóm mở trình duyệt)
         id: pytest

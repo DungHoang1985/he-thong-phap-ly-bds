@@ -66,6 +66,13 @@ def loi_kiem_thu(chu: str) -> list[str]:
     for can in ("--bo-qua tests/nen/bo-qua-windows-ci.txt", "--bo-qua-goc", "HEAD^1:tests/nen/bo-qua-windows-ci.txt", "--log-pytest", "Tee-Object -FilePath"):
         if can not in lenh:
             loi.append(f"thiếu {can}")
+    # O1: dựng dữ liệu (như C1 của cổng) TRƯỚC pytest, dựng hỏng thì dừng
+    if "scripts/build_all.py --clean" not in lenh:
+        loi.append("thiếu bước dựng scripts/build_all.py --clean")
+    elif lenh.index("scripts/build_all.py --clean") > lenh.index("-m pytest tests"):
+        loi.append("bước dựng phải chạy trước pytest")
+    elif "$LASTEXITCODE -ne 0" not in lenh[:lenh.index("-m pytest tests")]:
+        loi.append("bước dựng phải dừng khi build_all.py trả mã khác 0")
     return loi
 
 
@@ -112,6 +119,9 @@ def test_dot_bien_kiem_thu_windows():
         "bỏ đối chiếu dòng tổng kết": goc.replace(' --log-pytest "${{ runner.temp }}\\pytest.log"', ""),
         "thêm quyền ghi nhãn": goc.replace("permissions:\n  contents: read\n",
                                            "permissions:\n  contents: read\n  pull-requests: write\n"),
+        "bỏ bước dựng (O1)": goc.replace("scripts/build_all.py --clean", "scripts/build_all.py"),
+        "dựng hỏng vẫn chạy tiếp (O1)": goc.replace(
+            '          if ($LASTEXITCODE -ne 0) { Write-Output "::error::build_all.py --clean trả mã $LASTEXITCODE: dựng hỏng (C1)."; exit 1 }\n', ""),
     }
     for ten, chu in dot_bien.items():
         assert chu != goc, f"đột biến không áp được: {ten}"
