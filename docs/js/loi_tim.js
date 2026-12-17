@@ -136,12 +136,33 @@
   /** tim_dieu.la_so_hieu: mục nhận tên là số hiệu («143/2025», bí danh «143 2025 qh15») (câu 57, kiểm toán 16b). */
   function laSoHieu(chu) { return chu.indexOf('/') !== -1 || /^\p{Nd}{1,4} \p{Nd}{4}(?: |$)/u.test(chu); }
 
-  function coSoHieu(cm, so) { return cm.van_ban.some(function (v) { return v.so_bo_0.indexOf(so) === 0; }); }
+  /** KhoTim._co_so_hieu_du: số hiệu đầy đủ có trong danh mục (so cả ký hiệu; bỏ số 0 đầu, chữ thường, «đ» = «d»). */
+  function khoaSoHieu(cm, x) {
+    return chuan(cm, x).replace(/ð/g, 'đ').trim().replace(/^0+(?=\d)/, '').replace(/đ/g, 'd');
+  }
+  function coSoHieuDu(cm, soDu) {
+    var k = khoaSoHieu(cm, soDu);
+    return cm.van_ban.some(function (v) { return khoaSoHieu(cm, v.so_bo_0) === k; });
+  }
 
-  /** KhoTim._nhan_van_ban: thêm soNgoai — số hiệu nêu trong câu mà không có trong danh mục (câu 57). */
+  /** KhoTim._nhan_van_ban: thêm soNgoai (số hiệu nêu trong câu mà không có trong danh mục) và chan (vị trí các lần
+   *  nêu đó, chặn «Điều N» ghép sang văn bản nêu sau) — câu 57. */
   function nhanVanBan(cm, cau) {
-    var s = ' ' + tachTu(cm, cau).join(' ') + ' ';
+    var tu = tachTu(cm, cau);
+    var s = ' ' + tu.join(' ') + ' ';
     var dung = new Array(s.length).fill(false);
+    var c3 = chuan(cm, cau), dauTu = new Map(), pTu = 1, iTu = 0, mt;
+    var reTu = new RegExp(RE_TU.source, 'gu');
+    while ((mt = reTu.exec(c3)) !== null) { dauTu.set(mt.index, pTu); pTu += tu[iTu].length + 1; iTu++; }
+    var soDu = new Map();  // vị trí trong s → [«N/YYYY», có trong danh mục cả ký hiệu không]
+    var reDu = /(?<![\p{L}\p{N}_\/])(\p{Nd}{1,4})\/(\p{Nd}{4})\/(\p{L}[^\s,;:()“”"]*)/gu, m3;
+    while ((m3 = reDu.exec(c3)) !== null) {
+      if (dauTu.has(m3.index)) {
+        var kyHieu = m3[3].replace(/\.+$/, '');
+        soDu.set(dauTu.get(m3.index), [String(parseInt(m3[1], 10)) + '/' + m3[2],
+          coSoHieuDu(cm, m3[1] + '/' + m3[2] + '/' + kyHieu)]);
+      }
+    }
     var ra = [];
     function trong(a, b) { for (var i = a; i < b; i++) if (dung[i]) return true; return false; }
     function danh(a, b) { for (var i = a; i < b; i++) dung[i] = true; }
@@ -155,32 +176,35 @@
         ra.push({ ids: ids.slice().sort(), vi_tri: a, chu: k });
       }
     });
-    var ngoai = new Map();  // số hiệu ngoài danh mục «N/YYYY» → vị trí trong s
+    var ngoai = [];  // mọi lần nêu số hiệu ngoài danh mục: [«N/YYYY», vị trí trong s]
     var re = /(?<= )(\p{Nd}{1,4}) (\p{Nd}{4})(?= )/gu, m;
     while ((m = re.exec(s)) !== null) {
       var a2 = m.index, b2 = m.index + m[0].length;
       var so = String(parseInt(m[1], 10)) + '/' + m[2] + '/';
       var ids2 = cm.van_ban.filter(function (v) { return v.so_bo_0.indexOf(so) === 0; })
         .map(function (v) { return v.doc_id; }).sort();
+      if (soDu.has(a2) && !soDu.get(a2)[1]) ids2 = [];  // số hiệu đầy đủ sai ký hiệu: không nhận theo số/năm
       if (ids2.length && !trong(a2, b2)) {
         danh(a2, b2);
         ra.push({ ids: ids2, vi_tri: a2, chu: m[0].replace(' ', '/') });
       } else if (!ids2.length && !trong(a2, b2)) {
-        var k0 = so.slice(0, -1);
-        if (!ngoai.has(k0)) ngoai.set(k0, a2);
+        ngoai.push([so.slice(0, -1), a2]);
       }
     }
     // Tên chung nhiều bản đi liền số hiệu («… 143/2025», «… số 143/2025») → tên chỉ còn bản có số hiệu đó
     // (như tim_dieu.py, N3 kiểm toán 13); số hiệu của văn bản khác thì giữ nguyên cả hai.
     // Số hiệu nhận qua bí danh không có «/» cũng là số hiệu; tên đi liền số hiệu ngoài danh mục thì bỏ tên (câu 57).
-    var soNgoai = new Set();
+    var soNgoai = new Set(), chan = new Set();
+    ngoai.forEach(function (x) { if (soDu.has(x[1]) && !soDu.get(x[1])[1]) { soNgoai.add(x[0]); chan.add(x[1]); } });
     ra.forEach(function (r) {
       if (laSoHieu(r.chu)) return;
       var sau = r.vi_tri + r.chu.length + 1;
       if (s.slice(sau - 1, sau) !== ' ') return;
-      ngoai.forEach(function (vt, so0) {
+      ngoai.forEach(function (x) {
+        var vt = x[1];
         if ((vt === sau || vt === sau + 'số '.length) && ['', 'số '].indexOf(s.slice(sau, vt)) !== -1) {
-          soNgoai.add(so0);
+          soNgoai.add(x[0]);
+          chan.add(vt);
           r.ids = [];
         }
       });
@@ -193,11 +217,6 @@
         }
       });
     });
-    var reDu = /(?<![\p{L}\p{N}_\/])(\p{Nd}{1,4})\/(\p{Nd}{4})\/\p{L}/gu, m3, c3 = chuan(cm, cau);
-    while ((m3 = reDu.exec(c3)) !== null) {
-      var so3 = String(parseInt(m3[1], 10)) + '/' + m3[2];
-      if (!coSoHieu(cm, so3 + '/')) soNgoai.add(so3);
-    }
     var nhan = [];
     ra.forEach(function (r) {
       if (!r.ids.length) return;
@@ -221,7 +240,8 @@
       var pa = a.split('/').map(Number), pb = b.split('/').map(Number);
       return pa[1] - pb[1] || pa[0] - pb[0];
     });
-    return { nhan: nhan, conLai: conLai, soNgoai: soNgoaiDs };
+    return { nhan: nhan, conLai: conLai, soNgoai: soNgoaiDs,
+             chan: Array.from(chan).sort(function (a, b) { return a - b; }) };
   }
 
   function nhanVb(cm, did) { var v = cm.vb.get(did); return v ? v.nhan : did; }
@@ -278,7 +298,8 @@
     return ra;
   }
 
-  function dieuChiDinh(cm, bang, conLai, nhan, canhBao, ngay) {
+  function dieuChiDinh(cm, bang, conLai, nhan, canhBao, ngay, chan) {
+    chan = chan || [];
     var trongKho = nhan.filter(function (x) { return x.trong_kho; });
     var ra = [];
     var re = /(?:điểm ([\p{L}\p{N}_]) )?(?:khoản (\p{Nd}+) )?điều (\p{Nd}+[a-zđ]?)(?![\p{L}\p{N}_])/gu, m;
@@ -286,10 +307,16 @@
       var het = m.index + m[0].length;
       var sau = trongKho.filter(function (x) { return x.vi_tri !== null && x.vi_tri >= het; })
         .sort(function (a, b) { return a.vi_tri - b.vi_tri; });
+      var chanSau = chan.filter(function (p) { return p >= het; });
+      if (chanSau.length && (!sau.length || Math.min.apply(null, chanSau) < sau[0].vi_tri)) {
+        // văn bản nêu ngay sau «Điều N» là số hiệu ngoài danh mục (câu 57): không ghép sang văn bản nêu sau nữa
+        canhBao.push('"' + m[0] + '" thuộc văn bản ngoài danh mục — chưa chỉ định được.');
+        continue;
+      }
       var cung = [];
       if (sau.length) {
         cung = sau.filter(function (x) { return x.vi_tri === sau[0].vi_tri; });
-      } else if (trongKho.length && new Set(trongKho.map(function (x) { return x.vi_tri; })).size === 1) {
+      } else if (!chan.length && trongKho.length && new Set(trongKho.map(function (x) { return x.vi_tri; })).size === 1) {
         cung = trongKho;
       }
       if (!cung.length) {
@@ -410,7 +437,7 @@
                      'này; phần hỏi về văn bản này: ' + CHUA_DU + '.');
       }
     });
-    var cd = dieuChiDinh(cm, bang, nv.conLai, nhan, canhBao, ngay), chiDinh = cd.ra;
+    var cd = dieuChiDinh(cm, bang, nv.conLai, nhan, canhBao, ngay, nv.chan), chiDinh = cd.ra;
 
     var tu = tachTu(cm, cd.conLai);
     var them = [];

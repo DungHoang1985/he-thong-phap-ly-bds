@@ -234,8 +234,11 @@ DOT_BIEN = {
                               "return { ids: [cung[0].doc_id], canhBao: null };"),
     # câu 57 (17/12/2026): số hiệu qua bí danh, số hiệu ngoài danh mục, không bản nào / nhiều bản có hiệu lực
     "bo_la_so_hieu_bi_danh": ("return chu.indexOf('/') !== -1 || /^", "return chu.indexOf('/') !== -1 || false && /^"),
-    "bo_canh_bao_so_hieu_du": ("if (!coSoHieu(cm, so3 + '/')) soNgoai.add(so3);", "void so3;"),
-    "giu_ten_lien_so_ngoai": ("          soNgoai.add(so0);\n          r.ids = [];", "          soNgoai.add(so0);"),
+    "bo_canh_bao_so_hieu_du": ("if (soDu.has(x[1]) && !soDu.get(x[1])[1]) { soNgoai.add(x[0]); chan.add(x[1]); }",
+                               "void x;"),
+    "giu_ten_lien_so_ngoai": ("          chan.add(vt);\n          r.ids = [];", "          chan.add(vt);"),
+    "bo_chan_dieu": ("if (chanSau.length && (", "if (false && chanSau.length && ("),
+    "bo_sai_ky_hieu": ("if (soDu.has(a2) && !soDu.get(a2)[1]) ids2 = [];", "void a2;"),
     "khong_ban_nao_chi_ban_dau": ("return { ids: tatCa, canhBao:", "return { ids: tatCa.slice(0, 1), canhBao:"),
     "bo_cung_ten_khong_sau": ("new Set(trongKho.map(function (x) { return x.vi_tri; })).size === 1",
                               "trongKho.length === 1"),
@@ -306,6 +309,12 @@ HOI_57 = [
     ["Hợp đồng ký ngày 15/6/2024 về ký quỹ", "2026-11-08"],
     ["Điều 1 Luật Đầu tư", "2020-06-01"],
     ["khoản 1 Điều 18 Luật Đầu tư công", "2019-06-01"],
+    # Codex vòng 1 PR #23
+    ["Điều 1 Luật Đầu tư 67/2014 so với Điều 18 Luật Đầu tư công 39/2019/QH14", "2026-11-08"],
+    ["Theo 67/2014/QH13, Điều 1 Luật Đầu tư 67/2014 quy định gì", "2026-11-08"],
+    ["Điều 1 Luật Đầu tư 143/2025/QH99", "2026-11-08"],
+    ["_67/2014/QH13_ quy định", "2026-11-08"],
+    ["Điều 30 Nghị định 31/2021/ND-CP", "2025-06-01"],
 ]
 # Nhiều bản cùng có hiệu lực (dữ liệu thật không có): bảng tình trạng sửa để Luật Đầu tư 61/2020 còn hiệu lực mọi ngày.
 HOI_57_NHIEU_BAN = [["Điều 1 Luật Đầu tư", "2026-11-08"], ["khoản 2 Điều 30 Luật Đầu tư quy định gì", "2026-11-08"],
@@ -429,7 +438,8 @@ def test_dot_bien_loi_tim_bi_ngang_hang_bat(ten, kho, tmp_path):
     if ten in ("chon_cung_ten_ban_dau", "bo_cung_ten_khong_sau", "uu_tien_ca_ban_het_hieu_luc",
                "uu_tien_chi_lan_neu_dau"):
         them = HOI_CUNG_TEN
-    if ten in ("bo_la_so_hieu_bi_danh", "bo_canh_bao_so_hieu_du", "giu_ten_lien_so_ngoai", "khong_ban_nao_chi_ban_dau"):
+    if ten in ("bo_la_so_hieu_bi_danh", "bo_canh_bao_so_hieu_du", "giu_ten_lien_so_ngoai", "khong_ban_nao_chi_ban_dau",
+               "bo_chan_dieu", "bo_sai_ky_hieu"):
         them = HOI_57
     if ten.startswith("bo_chuyen_tiep") or ten.startswith("chuyen_tiep"):
         them = HOI_CHUYEN_TIEP

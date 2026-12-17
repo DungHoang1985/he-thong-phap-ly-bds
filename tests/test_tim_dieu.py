@@ -517,9 +517,31 @@ def test_that_57_so_hieu_ngoai_danh_muc_canh_bao_khong_chon_ban_khac(kho_that):
     assert _chi_dinh(kho_that.tim("Điều 1 Luật Đầu tư 61/2020", NGAY)) == ["L61-2020-QH14::D1"]
 
 
+def test_that_57_codex_v1_so_hieu_ngoai_chan_dieu_va_sai_ky_hieu(kho_that):
+    # Codex vòng 1 PR #23: (NẶNG) «Điều 1» không ghép sang văn bản nêu sau số hiệu ngoài danh mục; (VỪA) xét mọi lần
+    # nêu số hiệu ngoài danh mục; (VỪA) số hiệu đầy đủ sai ký hiệu là ngoài danh mục; (NHẸ) «_» trước số hiệu.
+    kq = kho_that.tim("Điều 1 Luật Đầu tư 67/2014 so với Điều 18 Luật Đầu tư công 39/2019/QH14", NGAY)
+    assert _chi_dinh(kq) == ["L39-2019-QH14::D18"]
+    assert '"điều 1" thuộc văn bản ngoài danh mục — chưa chỉ định được.' in kq["canh_bao"]
+    kq = kho_that.tim("Theo 67/2014/QH13, Điều 1 Luật Đầu tư 67/2014 quy định gì", NGAY)
+    assert _chi_dinh(kq) == [] and kq["van_ban_nhan_ra"] == []
+    kq = kho_that.tim("Điều 1 Luật Đầu tư 143/2025/QH99", NGAY)
+    assert _chi_dinh(kq) == [] and any(c.startswith(SO_NGOAI.format("143/2025")) for c in kq["canh_bao"])
+    assert _chi_dinh(kho_that.tim("Điều 30 Nghị định 31/2021/ND-CP", date(2025, 6, 1))) == ["ND31-2021-CP::D30"]
+    assert not any(c.startswith("Câu hỏi nêu văn bản số") for c in kho_that.tim("_67/2014/QH13_ quy định", NGAY)["canh_bao"])
+
+
+def test_dot_bien_57_khong_chan_thi_dieu_ghep_sai_van_ban(kho_that, monkeypatch):
+    # Ca cố ý sai: bỏ vị trí chặn → «Điều 1» lại ghép sang Luật Đầu tư công 39/2019 (lỗi NẶNG Codex vòng 1).
+    goc = kho_that._nhan_van_ban
+    monkeypatch.setattr(kho_that, "_nhan_van_ban", lambda cau: goc(cau)[:3] + ([],))
+    kq = kho_that.tim("Điều 1 Luật Đầu tư 67/2014 so với Điều 18 Luật Đầu tư công 39/2019/QH14", NGAY)
+    assert _chi_dinh(kq) != ["L39-2019-QH14::D18"]
+
+
 def test_dot_bien_57_so_hieu_ngoai_danh_muc_coi_nhu_co_thi_mat_canh_bao(kho_that, monkeypatch):
     # Ca cố ý sai: coi mọi số hiệu đầy đủ là có trong danh mục → mất cảnh báo cho «Luật số 67/2014/QH13».
-    monkeypatch.setattr(kho_that, "_co_so_hieu", lambda so: True)
+    monkeypatch.setattr(kho_that, "_co_so_hieu_du", lambda so: True)
     assert not any(c.startswith(SO_NGOAI.format("67/2014"))
                    for c in kho_that.tim("Luật số 67/2014/QH13 quy định gì về ký quỹ", NGAY)["canh_bao"])
 
