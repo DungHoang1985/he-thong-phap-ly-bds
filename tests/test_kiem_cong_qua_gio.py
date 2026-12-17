@@ -369,7 +369,7 @@ def test_dot_bien_khong_cho_ong_sau_khi_con_thoat_bi_bat(monkeypatch, tmp_path):
 # (2) Job Object quản lý cả cây từ lúc khởi chạy + quét lại có giới hạn bắt tiến trình sinh trong lúc diệt;
 # (3) giữ tay nắm trước khi diệt, PID không còn trong cây thì không diệt; (4) chờ ống có hạn ngắn sau khi lệnh thoát.
 
-chi_windows = pytest.mark.skipif(os.name != "nt", reason="Job Object, Toolhelp32, tay nắm chỉ có trên Windows")
+CHI_WINDOWS = "Job Object, Toolhelp32, tay nắm chỉ có trên Windows; nơi khác giet_cay dùng killpg (ca ở trên)"
 
 GHI_CHU_GIA = "[kiem_cong] dọn cây tiến trình chưa hết (giả)"
 
@@ -430,19 +430,22 @@ def test_ghi_chu_goc_chua_thoat_va_ong_con_mo_vao_bao_cao_c6(monkeypatch, tmp_pa
     assert _loc_cu(subprocess.TimeoutExpired(["x"], 1, output=goc + "\n" + ong + "\n")) == []  # bản cũ bỏ cả hai
 
 
-@chi_windows
 def test_khong_co_job_va_taskkill_loi_thi_tay_nam_van_diet_ca_cay(monkeypatch, tmp_path):
+    if os.name != "nt":
+        return  # CHI_WINDOWS
     monkeypatch.setattr(kc, "_tao_job", lambda p: (None, "giả không có Job Object"))
     monkeypatch.setattr(kc, "_chay_taskkill", _taskkill_tu_choi)
     monkeypatch.setattr(kc, "CHO_ONG_SAU_KHI_DIET_GIAY", 2)
     kq = _thu_qua_gio(kc.chay, tmp_path)
     assert "qua_gio" in kq and not kq["chau_con_song"]
-    assert "dọn cây tiến trình chưa hết" not in kq["qua_gio"].output
+    assert "còn sống PID" not in kq["qua_gio"].output
+    assert "không có Job Object" in kq["qua_gio"].output  # không job: luôn báo chưa xác minh hết cây
 
 
-@chi_windows
 def test_chi_con_job_cung_diet_ca_cay(monkeypatch, tmp_path):
     """taskkill lỗi, bỏ diệt theo tay nắm: Job Object gán lúc khởi chạy vẫn diệt cháu."""
+    if os.name != "nt":
+        return  # CHI_WINDOWS
     monkeypatch.setattr(kc, "_chay_taskkill", _taskkill_tu_choi)
     monkeypatch.setattr(kc, "_diet", lambda h: None)
     monkeypatch.setattr(kc, "CHO_ONG_SAU_KHI_DIET_GIAY", 2)
@@ -451,65 +454,214 @@ def test_chi_con_job_cung_diet_ca_cay(monkeypatch, tmp_path):
     assert "dọn cây tiến trình chưa hết" not in kq["qua_gio"].output
 
 
+class _JobThu:
+    """Job Object riêng của kiểm thử: gán gốc vào trước (job lồng nhau, Windows 8+) để đếm và dọn mọi tiến trình thử
+    bằng job — không kiểm, không diệt theo số PID (Codex PR #19 vòng 1: PID có thể đã bị cấp lại)."""
+
+    def __init__(self):
+        self.k = kc._k32()
+        self.h = self.k.CreateJobObjectW(None, None)
+        assert self.h
+
+    def gan(self, p) -> None:
+        assert self.k.AssignProcessToJobObject(self.h, int(p._handle))
+
+    def con_chay(self) -> int:
+        return kc._job_con_chay(self.h, 3.0)
+
+    def don(self) -> None:
+        try:
+            kc._diet_job(self.h)
+        finally:
+            kc._dong_tay_nam(self.h)
+
+
+def _gia_lap_job(monkeypatch, jt: _JobThu, co_job: bool) -> None:
+    that = kc._tao_job
+
+    def tao(p):
+        jt.gan(p)
+        return that(p) if co_job else (None, "giả không có Job Object")
+
+    monkeypatch.setattr(kc, "_tao_job", tao)
+
+
+def _taskkill_cham(co: Path):
+    """taskkill giả: đặt cờ, chờ 2 giây (gốc còn sống, sinh thêm tiến trình), rồi trả mã 1."""
+    def tk(pid):
+        co.write_text("1")
+        time.sleep(2)
+        return 1
+    return tk
+
+
 GOC_SINH_MAI = """
-import subprocess, sys, time
+import os, subprocess, sys, time
 while True:
     g = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(40)"],
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     with open(sys.argv[1], "a") as f:
-        f.write(f"{g.pid}\\n")
+        f.write("trong\\n" if os.path.exists(sys.argv[2]) else "truoc\\n")
     time.sleep(0.3)
 """
 
 
-def _thu_goc_sinh_mai(monkeypatch, tmp_path) -> tuple[subprocess.TimeoutExpired, list[int]]:
-    """Gốc sinh tiến trình mới mỗi 0,3 giây; taskkill giả chậm 2 giây rồi trả mã 1 (gốc vẫn sinh trong lúc đó)."""
-    def taskkill_cham(pid):
-        time.sleep(2)
-        return 1
-
-    monkeypatch.setattr(kc, "_chay_taskkill", taskkill_cham)
+def _thu_goc_sinh_mai(monkeypatch, tmp_path, co_job: bool) -> tuple[subprocess.TimeoutExpired, list[str], int]:
+    """Gốc sinh tiến trình mới mỗi 0,3 giây, kể cả trong lúc taskkill giả đang chờ. Trả (lỗi quá giờ, các dòng gốc
+    ghi, số tiến trình thử còn chạy)."""
+    co = tmp_path / "taskkill.co"
+    monkeypatch.setattr(kc, "_chay_taskkill", _taskkill_cham(co))
     monkeypatch.setattr(kc, "CHO_ONG_SAU_KHI_DIET_GIAY", 2)
+    jt = _JobThu()
+    _gia_lap_job(monkeypatch, jt, co_job)
     goc = tmp_path / "goc.py"
     goc.write_text(GOC_SINH_MAI, encoding="utf-8")
     ds = tmp_path / "con.txt"
-    with pytest.raises(subprocess.TimeoutExpired) as ei:
-        kc.chay([sys.executable, str(goc), str(ds)], timeout=2)
-    time.sleep(0.5)
-    pids = [int(x) for x in ds.read_text().split()] if ds.exists() else []
-    song = [x for x in pids if _con_song(x)]
-    for x in pids:
-        _diet(x)
-    return ei.value, song
+    try:
+        with pytest.raises(subprocess.TimeoutExpired) as ei:
+            kc.chay([sys.executable, str(goc), str(ds), str(co)], timeout=2)
+        return ei.value, ds.read_text().split() if ds.exists() else [], jt.con_chay()
+    finally:
+        jt.don()
 
 
-@chi_windows
 @pytest.mark.parametrize("co_job", [True, False], ids=["co_job", "khong_job"])
 def test_tien_trinh_sinh_trong_luc_taskkill_cham_van_bi_diet(monkeypatch, tmp_path, co_job):
     """Codex PR #17 vòng 3: gốc mở thêm cháu trong lúc taskkill đang chờ rồi lỗi — không cháu nào được sống sót."""
-    if not co_job:
-        monkeypatch.setattr(kc, "_tao_job", lambda p: (None, "giả không có Job Object"))
-    exc, song = _thu_goc_sinh_mai(monkeypatch, tmp_path)
-    assert song == [], f"còn sống {song}"
+    if os.name != "nt":
+        return  # CHI_WINDOWS
+    exc, dong, con = _thu_goc_sinh_mai(monkeypatch, tmp_path, co_job)
+    assert "truoc" in dong, dong  # có tiến trình thật
+    if not co_job:  # có job thì cả cây chết trước taskkill; không job thì gốc còn sinh trong lúc taskkill chờ
+        assert "trong" in dong, dong
+    assert con == 0, f"còn {con} tiến trình thử chạy"
+    assert "còn sống PID" not in exc.output
+    assert ("dọn cây tiến trình chưa hết" in exc.output) == (not co_job)  # không job: luôn báo chưa xác minh
+
+
+def test_dot_bien_khong_job_khong_quet_lai_thi_chau_sinh_muon_song(monkeypatch, tmp_path):
+    """Ca cố ý sai: không Job Object, không quét lại (bản a8504d8) thì cháu sinh trong lúc taskkill chờ còn sống."""
+    if os.name != "nt":
+        return  # CHI_WINDOWS
+    monkeypatch.setattr(kc, "SO_LUOT_QUET_LAI", 0)
+    _, dong, con = _thu_goc_sinh_mai(monkeypatch, tmp_path, co_job=False)
+    assert "trong" in dong and con > 0
+
+
+def test_quet_lai_het_luot_van_co_tien_trinh_moi_thi_bao_chua_xac_minh(monkeypatch, tmp_path):
+    if os.name != "nt":
+        return  # CHI_WINDOWS
+    monkeypatch.setattr(kc, "SO_LUOT_QUET_LAI", 1)
+    exc, dong, _ = _thu_goc_sinh_mai(monkeypatch, tmp_path, co_job=False)
+    assert "trong" in dong
+    assert "vẫn có tiến trình mới sinh" in exc.output
+    assert any("vẫn có tiến trình mới sinh" in d for d in kc.ghi_chu_qua_gio(exc))
+
+
+def test_dot_bien_bo_canh_bao_het_luot_bi_bat(monkeypatch, tmp_path):
+    """Ca cố ý sai: bỏ cảnh báo hết lượt quét thì ca trên trượt."""
+    if os.name != "nt":
+        return  # CHI_WINDOWS
+    monkeypatch.setattr(kc, "SO_LUOT_QUET_LAI", 1)
+    monkeypatch.setattr(kc, "_canh_bao_het_luot", lambda: "")
+    exc, dong, _ = _thu_goc_sinh_mai(monkeypatch, tmp_path, co_job=False)
+    assert "trong" in dong and "vẫn có tiến trình mới sinh" not in exc.output
+
+
+GOC_CON_CHAU = """
+import os, subprocess, sys, time
+while sys.argv[3] == "cho" and not os.path.exists(sys.argv[2]):
+    time.sleep(0.05)
+# ngay, hoặc (cho) trong lúc taskkill chờ: mở A, A mở B (đầu ra bỏ đi) rồi A thoát ngay — B mồ côi, PID cha là A đã chết
+a = subprocess.Popen([sys.executable, "-c",
+    "import subprocess, sys; b = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(40)'], "
+    "stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); open(sys.argv[1], 'w').write(str(b.pid))", sys.argv[1]],
+    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+a.wait()
+time.sleep(40)
+"""
+
+
+def _thu_con_chau_mo_coi(monkeypatch, tmp_path, co_job: bool, cho: bool = False
+                         ) -> tuple[subprocess.TimeoutExpired, bool, int]:
+    co = tmp_path / "taskkill.co"
+    monkeypatch.setattr(kc, "_chay_taskkill", _taskkill_cham(co))
+    monkeypatch.setattr(kc, "CHO_ONG_SAU_KHI_DIET_GIAY", 2)
+    jt = _JobThu()
+    _gia_lap_job(monkeypatch, jt, co_job)
+    goc = tmp_path / "goc2.py"
+    goc.write_text(GOC_CON_CHAU, encoding="utf-8")
+    b = tmp_path / "b.pid"
+    try:
+        with pytest.raises(subprocess.TimeoutExpired) as ei:
+            kc.chay([sys.executable, str(goc), str(b), str(co), "cho" if cho else "ngay"], timeout=2)
+        return ei.value, b.exists(), jt.con_chay()
+    finally:
+        jt.don()
+
+
+def test_chau_mo_coi_sinh_trong_luc_taskkill_bi_job_diet(monkeypatch, tmp_path):
+    """Codex PR #19 vòng 1: gốc → A → B, A thoát (B mồ côi, ảnh chụp không lần ra); Job Object vẫn diệt B."""
+    if os.name != "nt":
+        return  # CHI_WINDOWS
+    exc, co_b, con = _thu_con_chau_mo_coi(monkeypatch, tmp_path, co_job=True)
+    assert co_b and con == 0
     assert "dọn cây tiến trình chưa hết" not in exc.output
 
 
-@chi_windows
-def test_dot_bien_khong_job_khong_quet_lai_thi_chau_sinh_muon_song(monkeypatch, tmp_path):
-    """Ca cố ý sai: không Job Object, không quét lại (bản a8504d8) thì cháu sinh trong lúc taskkill chờ còn sống."""
-    monkeypatch.setattr(kc, "_tao_job", lambda p: (None, "giả không có Job Object"))
-    monkeypatch.setattr(kc, "SO_LUOT_QUET_LAI", 0)
-    _, song = _thu_goc_sinh_mai(monkeypatch, tmp_path)
-    assert song
+@pytest.mark.parametrize("cho", [False, True], ids=["ngay", "trong_luc_taskkill"])
+def test_chau_mo_coi_khong_job_thi_bao_chua_xac_minh(monkeypatch, tmp_path, cho):
+    """Không Job Object: B mồ côi không lần ra được — phải có ghi chú «dọn cây chưa hết», không trả chuỗi rỗng."""
+    if os.name != "nt":
+        return  # CHI_WINDOWS
+    exc, co_b, con = _thu_con_chau_mo_coi(monkeypatch, tmp_path, co_job=False, cho=cho)
+    assert co_b and con > 0  # đúng tình huống: B sống sót đường ảnh chụp
+    assert "dọn cây tiến trình chưa hết" in exc.output and "không có Job Object" in exc.output
 
 
-@chi_windows
-def test_quet_lai_het_luot_van_co_tien_trinh_moi_thi_bao_chua_xac_minh(monkeypatch, tmp_path):
-    monkeypatch.setattr(kc, "_tao_job", lambda p: (None, "giả không có Job Object"))
-    monkeypatch.setattr(kc, "SO_LUOT_QUET_LAI", 1)
-    exc, _ = _thu_goc_sinh_mai(monkeypatch, tmp_path)
-    assert "vẫn có tiến trình mới sinh" in exc.output
-    assert any("vẫn có tiến trình mới sinh" in d for d in kc.ghi_chu_qua_gio(exc))
+def test_dot_bien_bo_canh_bao_khong_job_thi_mat_ghi_chu(monkeypatch, tmp_path):
+    """Ca cố ý sai: bỏ cảnh báo thiếu Job Object thì B còn sống mà không có ghi chú — ca trên trượt."""
+    if os.name != "nt":
+        return  # CHI_WINDOWS
+    monkeypatch.setattr(kc, "_canh_bao_khong_job", lambda p: "")
+    exc, co_b, con = _thu_con_chau_mo_coi(monkeypatch, tmp_path, co_job=False, cho=True)
+    assert co_b and con > 0 and "dọn cây tiến trình chưa hết" not in exc.output
+
+
+def test_chup_xac_minh_loi_thi_dong_het_tay_nam(monkeypatch, tmp_path):
+    """Codex PR #19 vòng 1 (NHẸ): lần chụp xác minh ném lỗi thì các tay nắm vừa mở vẫn được đóng."""
+    if os.name != "nt":
+        return  # CHI_WINDOWS
+    la = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(40)"])
+    mo, dong = [], []
+    that_mo, that_dong = kc._mo_tien_trinh, kc._dong_tay_nam
+    lan = {"n": 0}
+
+    def chup(goc, them=()):
+        lan["n"] += 1
+        if lan["n"] == 1:
+            return [la.pid]
+        raise OSError(5, "giả lỗi chụp xác minh")
+
+    def mo_dem(pid):
+        h, tc = that_mo(pid)
+        if h:
+            mo.append(h)
+        return h, tc
+
+    monkeypatch.setattr(kc, "_hau_due_windows", chup)
+    monkeypatch.setattr(kc, "_mo_tien_trinh", mo_dem)
+    monkeypatch.setattr(kc, "_dong_tay_nam", lambda h: (dong.append(h), that_dong(h)))
+    monkeypatch.setattr(kc, "CHO_ONG_SAU_KHI_DIET_GIAY", 2)
+    try:
+        with pytest.raises(subprocess.TimeoutExpired) as ei:
+            kc.chay([sys.executable, "-c", "import time; time.sleep(30)"], timeout=2)
+        assert mo and all(h in dong for h in mo), (mo, dong)
+        assert "không liệt kê được cây" in ei.value.output
+        assert la.poll() is None  # chưa xác minh được thì không diệt
+    finally:
+        la.kill()
+        la.wait()
 
 
 def _thu_pid_ngoai_cay(monkeypatch, tmp_path, luon_trong_cay: bool) -> bool:
@@ -532,15 +684,17 @@ def _thu_pid_ngoai_cay(monkeypatch, tmp_path, luon_trong_cay: bool) -> bool:
         la.wait()
 
 
-@chi_windows
 def test_pid_khong_con_trong_cay_khi_da_giu_tay_nam_thi_khong_diet(monkeypatch, tmp_path):
     """Duet vòng 2, Codex vòng 3 (NHẸ): giữ tay nắm rồi chụp lại cây; PID không còn trong cây thì không diệt nhầm."""
+    if os.name != "nt":
+        return  # CHI_WINDOWS
     assert _thu_pid_ngoai_cay(monkeypatch, tmp_path, luon_trong_cay=False)
 
 
-@chi_windows
 def test_dot_bien_bo_chup_lai_thi_diet_nham(monkeypatch, tmp_path):
     """Ca cố ý sai: bỏ bước chụp lại (PID luôn coi là trong cây) thì tiến trình ngoài cây bị diệt."""
+    if os.name != "nt":
+        return  # CHI_WINDOWS
     assert not _thu_pid_ngoai_cay(monkeypatch, tmp_path, luon_trong_cay=True)
 
 

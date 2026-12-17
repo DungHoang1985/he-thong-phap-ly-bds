@@ -219,22 +219,50 @@ def _giet_cay_windows(p: subprocess.Popen, loi: list[str]) -> list[str]:
         """Mở tay nắm cho các PID mới, rồi chụp lại cây khi đã giữ tay nắm: PID không còn trong cây (đã thoát
         và bị cấp lại cho tiến trình khác giữa lúc chụp và lúc mở) thì bỏ, không diệt nhầm."""
         moi: dict[int, int] = {}
-        for pid in pids:
-            if pid in tay or pid in tu_choi:
-                continue
-            h, bi_tu_choi = _mo_tien_trinh(pid)
-            if h:
-                moi[pid] = h
-            elif bi_tu_choi:
-                tu_choi.append(pid)
-        if moi:
-            trong_cay = set(_hau_due_windows(p.pid, list(tay)))
-            for pid in list(moi):
-                if pid not in trong_cay:
-                    _dong_tay_nam(moi.pop(pid))
-            tay.update(moi)
-        return list(moi)
+        try:
+            for pid in pids:
+                if pid in tay or pid in tu_choi:
+                    continue
+                h, bi_tu_choi = _mo_tien_trinh(pid)
+                if h:
+                    moi[pid] = h
+                elif bi_tu_choi:
+                    tu_choi.append(pid)
+            if moi:
+                trong_cay = set(_hau_due_windows(p.pid, list(tay)))
+                for pid in list(moi):
+                    if pid not in trong_cay:
+                        _dong_tay_nam(moi.pop(pid))
+                tay.update(moi)
+                da_giao = list(moi)
+                moi = {}
+                return da_giao
+            return []
+        finally:  # chụp xác minh lỗi: đóng các tay nắm chưa giao cho `tay` (Codex PR #19 vòng 1)
+            for h in moi.values():
+                _dong_tay_nam(h)
 
+    try:
+        return _giet_cay_windows_trong(p, loi, job, tay, nhan, tu_choi, chua_xac_minh)
+    finally:
+        for h in tay.values():
+            _dong_tay_nam(h)
+
+
+def _canh_bao_khong_job(p) -> str:
+    """Không có Job Object: cháu của một tiến trình đã thoát (PID cha không còn trong cây) không lần ra được bằng
+    ảnh chụp hay taskkill /T — không xác minh được cả cây (Codex PR #19 vòng 1)."""
+    return (f"không có Job Object ({getattr(p, '_kc_job_loi', '') or 'không rõ lý do'}): "
+            "chỉ kiểm được cây theo ảnh chụp, cháu của tiến trình đã thoát có thể sót")
+
+
+def _canh_bao_het_luot() -> str:
+    return f"sau {SO_LUOT_QUET_LAI} lượt quét lại vẫn có tiến trình mới sinh"
+
+
+def _giet_cay_windows_trong(p, loi, job, tay, nhan, tu_choi, chua_xac_minh) -> list[str]:
+    if not job and _canh_bao_khong_job(p):
+        chua_xac_minh.append(_canh_bao_khong_job(p))
     try:
         nhan(_hau_due_windows(p.pid))
     except Exception as exc:  # ghi vào ghi chú, không che quá giờ
@@ -278,8 +306,8 @@ def _giet_cay_windows(p: subprocess.Popen, loi: list[str]) -> list[str]:
                 _diet(tay[pid])
             except Exception as exc:
                 loi.append(f"không diệt được PID {pid}: {type(exc).__name__}: {exc}")
-    if con_moi:
-        chua_xac_minh.append(f"sau {SO_LUOT_QUET_LAI} lượt quét lại vẫn có tiến trình mới sinh")
+    if con_moi and _canh_bao_het_luot():
+        chua_xac_minh.append(_canh_bao_het_luot())
     try:
         con_song = [pid for pid, h in tay.items() if _con_song(h)]
     except Exception as exc:
@@ -296,8 +324,6 @@ def _giet_cay_windows(p: subprocess.Popen, loi: list[str]) -> list[str]:
                 chua_xac_minh.append(f"Job Object còn {n} tiến trình chạy")
         except Exception as exc:
             chua_xac_minh.append(f"không kiểm được Job Object: {type(exc).__name__}: {exc}")
-    for h in tay.values():
-        _dong_tay_nam(h)
     return chua_xac_minh
 
 
@@ -409,8 +435,6 @@ def chay(cmd: list[str], timeout: int = 1800, env: dict | None = None, cwd: Path
             if _cho_luong(luong, CHO_ONG_SAU_KHI_DIET_GIAY):
                 ghi_chu += (f"[kiem_cong] ống ra vẫn mở {CHO_ONG_SAU_KHI_DIET_GIAY} giây sau khi diệt cây; "
                             "bỏ phần ra sau đó\n")
-            if ghi_chu and getattr(p, "_kc_job_loi", ""):
-                ghi_chu += f"[kiem_cong] {p._kc_job_loi}\n"
             out = phan_ra()
             if ghi_chu and out and not out.endswith("\n"):
                 out += "\n"  # pytest bị cắt giữa dòng: ghi chú vẫn đứng đầu dòng riêng (Codex PR #17 vòng 3)
