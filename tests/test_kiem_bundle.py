@@ -191,3 +191,18 @@ def test_dot_bien_cay_o_nhanh_viec_ma_kiem_voi_main_thi_khong_khop(kho):
     shutil.copy2(kho["repo"] / "scripts" / "c.py", kho["cay"] / "scripts" / "c.py")
     bc = kiem_bundle.kiem(b2, kho["cay"], MOC, "main")
     assert bc["khop"] is False and bc["tep_thua"] == ["scripts/c.py"]
+
+
+def test_dong_lenh_in_dung_ten_nhanh_da_kiem(kho, capsys):
+    """D4: kiểm nhánh việc thì dòng in ra ghi tên nhánh đó, không in cứng «main =»."""
+    _g(kho["repo"], "checkout", "-q", "-b", "g3a/nhap")
+    (kho["repo"] / "scripts" / "c.py").write_text("print('c')\n", encoding="utf-8")
+    _g(kho["repo"], "add", "-A")
+    _g(kho["repo"], "commit", "-q", "-m", "ba")
+    b2 = kho["tmp"] / "nhanh-viec.bundle"
+    _g(kho["repo"], "bundle", "create", str(b2), "HEAD", "main", "g3a/nhap", "--tags")
+    shutil.copy2(kho["repo"] / "scripts" / "c.py", kho["cay"] / "scripts" / "c.py")
+    sha = _g(kho["repo"], "rev-parse", "HEAD").strip()
+    assert kiem_bundle.main([str(b2), "--cay", str(kho["cay"]), "--moc", "goc-project7", "--nhanh", "g3a/nhap"]) == 0
+    out = capsys.readouterr().out
+    assert f"g3a/nhap = {sha[:7]}" in out and "main = " not in out
