@@ -211,7 +211,13 @@ TT_WORKTREE = {"ProcessId": 43, "ParentProcessId": 1, "Name": "node.exe",
                "CommandLine": r"node C:\Users\Admin\orca\workspaces\ma-nguon\d12-d13\tests\test_search_stress.js"}
 
 
-def _lay_mau_voi(monkeypatch, ds: list[dict]) -> cmr.Mau:
+THU_MUC_KHAC = r"D:\ky-mon-don-giap"
+
+
+def _lay_mau_voi(monkeypatch, ds: list[dict], thu_muc: dict | None = None) -> cmr.Mau:
+    """`thu_muc`: pid → thư mục làm việc giả (mặc định mọi pid ở THU_MUC_KHAC; None = không đọc được)."""
+    tm = thu_muc or {}
+    monkeypatch.setattr(cmr, "thu_muc_lam_viec", lambda pid: tm.get(pid, THU_MUC_KHAC))
     monkeypatch.setattr(cmr, "cpu_trung_binh", lambda giay: 5.0)
     monkeypatch.setattr(cmr, "bo_nho_ao_trong_gb", lambda: 12.0)
     monkeypatch.setattr(cmr, "liet_ke_tien_trinh", lambda: ds)
@@ -225,6 +231,9 @@ def _lay_mau_voi(monkeypatch, ds: list[dict]) -> cmr.Mau:
     (TT_DU_AN_KHAC["CommandLine"], False),
     (r"C:\Users\Admin\orca\workspaces\ky-mon\x\.venv\Scripts\python.exe -m pytest", False),
     ("python -m pytest tests", False),
+    ("D:/he-thong-phap-ly-bds-demo/.venv/Scripts/python.exe -m pytest", False),  # Codex PR #20: ranh giới thư mục
+    (r"C:\Users\Admin\orca\workspaces\ma-nguon-khac\x\python.exe -m pytest", False),
+    (r'"D:\he-thong-phap-ly-bds\ma-nguon\.venv\Scripts\python.exe" -m pytest', True),
 ])
 def test_nhan_tien_trinh_cua_du_an(dong_lenh, cua_du_an):
     assert cmr.la_cua_du_an(dong_lenh) is cua_du_an
@@ -271,3 +280,67 @@ def test_bao_cao_ghi_kiem_thu_du_an_khac_luc_bat_dau(monkeypatch, tmp_path):
     assert cmr.main(["--ra", str(ra), "--nhip-giay", "0"]) == cmr.MA_RANH
     bc = json.loads(ra.read_text(encoding="utf-8"))
     assert bc["kiem_thu_du_an_khac_luc_bat_dau"] == ["python.exe 41: ky-mon pytest"]
+
+
+# Codex PR #20 vòng 1: lệnh tương đối (vd `node tests/test_search_stress.js` chạy trong worktree) nhận theo thư mục
+# làm việc; dấu dự án so theo ranh giới thư mục.
+TT_TUONG_DOI = {"ProcessId": 44, "ParentProcessId": 1, "Name": "node.exe", "CommandLine": "node tests/test_search_stress.js"}
+WT = r"C:\Users\Admin\orca\workspaces\ma-nguon\d12-d13" + "\\"
+
+
+def test_lenh_tuong_doi_trong_worktree_lam_cong_cho(monkeypatch):
+    m = _lay_mau_voi(monkeypatch, [TT_TUONG_DOI], {44: WT})
+    assert len(m.kiem_thu_khac) == 1 and cmr.ly_do_ban(m)
+
+
+def test_cung_lenh_tuong_doi_o_thu_muc_khac_khong_lam_cong_cho(monkeypatch):
+    m = _lay_mau_voi(monkeypatch, [TT_TUONG_DOI], {44: r"D:\ky-mon-don-giap\web" + "\\"})
+    assert m.kiem_thu_khac == [] and len(m.kiem_thu_du_an_khac) == 1 and cmr.ly_do_ban(m) == []
+
+
+def test_khong_doc_duoc_thu_muc_lam_viec_thi_van_cho(monkeypatch):
+    """Không xác định được (dòng lệnh không có dấu, không đọc được thư mục) → an toàn: vẫn làm cổng chờ."""
+    m = _lay_mau_voi(monkeypatch, [TT_TUONG_DOI], {44: None})
+    assert len(m.kiem_thu_khac) == 1 and "không đọc được thư mục làm việc" in m.kiem_thu_khac[0]
+
+
+def test_thu_muc_hau_to_demo_khong_lam_cong_cho(monkeypatch):
+    tt = {**TT_DU_AN_KHAC, "CommandLine": "D:/he-thong-phap-ly-bds-demo/.venv/Scripts/python.exe -m pytest"}
+    m = _lay_mau_voi(monkeypatch, [tt], {41: "D:/he-thong-phap-ly-bds-demo/"})
+    assert m.kiem_thu_khac == [] and cmr.ly_do_ban(m) == []
+
+
+def test_dot_bien_so_chuoi_con_thi_hau_to_demo_lam_cong_cho(monkeypatch):
+    """Ca cố ý sai: so chuỗi con (bản f0dbd26) thì thư mục «…-demo» bị coi là dự án — ca trên trượt."""
+    monkeypatch.setattr(cmr, "la_cua_du_an", lambda chu: any(d in (chu or "").replace("\\", "/").lower()
+                                                              for d in cmr.DAU_DU_AN))
+    tt = {**TT_DU_AN_KHAC, "CommandLine": "D:/he-thong-phap-ly-bds-demo/.venv/Scripts/python.exe -m pytest"}
+    m = _lay_mau_voi(monkeypatch, [tt], {41: "D:/he-thong-phap-ly-bds-demo/"})
+    assert m.kiem_thu_khac
+
+
+def test_dot_bien_bo_qua_thu_muc_lam_viec_thi_lenh_tuong_doi_lot(monkeypatch):
+    """Ca cố ý sai: chỉ xét dòng lệnh (bản f0dbd26) thì kiểm thử chạy tương đối trong worktree lọt — ca trên trượt."""
+    m = _lay_mau_voi(monkeypatch, [TT_TUONG_DOI], {44: THU_MUC_KHAC})  # như thể không xét thư mục làm việc
+    assert m.kiem_thu_khac == []
+
+
+if os.name == "nt":  # chỉ Windows: đọc thư mục làm việc thật qua PEB
+    def test_doc_thu_muc_lam_viec_that(tmp_path):
+        import subprocess
+        tm = tmp_path / "he-thong-phap-ly-bds" / "con"
+        tm.mkdir(parents=True)
+        p = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(20)"], cwd=str(tm))
+        try:
+            doc = None
+            for _ in range(50):  # tiến trình vừa mở: chờ khởi tạo xong
+                doc = cmr.thu_muc_lam_viec(p.pid)
+                if doc:
+                    break
+                import time
+                time.sleep(0.1)
+            assert doc and Path(doc).resolve() == tm.resolve()
+            assert cmr.la_cua_du_an(doc)
+        finally:
+            p.kill()
+            p.wait()

@@ -50,9 +50,11 @@ RE_KIEM_THU_NODE = re.compile(r"([\\/\s\"']test[_\-.][^\\/\s\"']*\.[cm]?js\b|\.(
                               r"\bjest\b|\bvitest\b|\bmocha\b|playwright(\.cmd)?\"?\s+test\b)", re.I)
 TEN_PYTHON = {"python.exe", "pythonw.exe", "python3.exe", "py.exe", "pytest.exe"}
 TEN_NODE = {"node.exe", "npx.exe", "npm.exe"}
-# Dấu nhận dòng lệnh thuộc dự án này (chữ thường, «\\» đổi thành «/»): thư mục dự án (môi trường .venv, mã nguồn)
-# và các worktree Orca của kho mã nguồn.
-DAU_DU_AN = ("he-thong-phap-ly-bds", "orca/workspaces/ma-nguon/")
+# Dấu nhận dòng lệnh, thư mục làm việc thuộc dự án này (chữ thường, «\\» đổi thành «/»), so theo RANH GIỚI thư mục
+# (Codex PR #20: «he-thong-phap-ly-bds-demo» không phải dự án này): thư mục dự án (môi trường .venv, mã nguồn) và các
+# worktree Orca của kho mã nguồn.
+DAU_DU_AN = ("he-thong-phap-ly-bds", "orca/workspaces/ma-nguon")
+_RE_DAU_DU_AN = re.compile(r"(?:^|[\s\"'=;:/])(?:he-thong-phap-ly-bds|[^\s\"'=;]*/orca/workspaces/ma-nguon)(?=/|[\s\"';]|$)")
 
 
 @dataclass
@@ -90,16 +92,77 @@ def la_kiem_thu(ten: str, dong_lenh: str) -> bool:
     return False
 
 
-def la_cua_du_an(dong_lenh: str) -> bool:
-    """Dòng lệnh thuộc dự án này (D13)."""
-    d = (dong_lenh or "").replace("\\", "/").lower()
-    return any(dau in d for dau in DAU_DU_AN)
+def la_cua_du_an(chu: str) -> bool:
+    """Dòng lệnh hoặc thư mục làm việc thuộc dự án này (D13): có một dấu DAU_DU_AN đứng trọn một tên thư mục."""
+    return bool(_RE_DAU_DU_AN.search((chu or "").replace("\\", "/").lower()))
 
 
-def chia_theo_du_an(tien_trinh: list[dict], bo_qua: set[int]) -> tuple[list[str], list[str]]:
-    """(kiểm thử của dự án này — làm cổng chờ, kiểm thử của dự án khác — chỉ ghi lại)."""
-    cua_du_an = [p for p in tien_trinh if la_cua_du_an(p.get("CommandLine") or "")]
-    khac = [p for p in tien_trinh if not la_cua_du_an(p.get("CommandLine") or "")]
+def thu_muc_lam_viec(pid: int) -> str | None:
+    """Windows: thư mục làm việc hiện tại của tiến trình `pid` (đọc PEB, tiến trình 64 bit cùng người dùng); không
+    đọc được thì None. Cần cho lệnh tương đối (vd `node tests/test_x.js` chạy trong worktree — Codex PR #20)."""
+    try:
+        from ctypes import wintypes
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        ntdll = ctypes.WinDLL("ntdll")
+        k32.OpenProcess.restype = wintypes.HANDLE
+        k32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        k32.ReadProcessMemory.argtypes = [wintypes.HANDLE, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t,
+                                          ctypes.POINTER(ctypes.c_size_t)]
+        k32.CloseHandle.argtypes = [wintypes.HANDLE]
+        ntdll.NtQueryInformationProcess.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.ULONG,
+                                                    ctypes.POINTER(wintypes.ULONG)]
+        if ctypes.sizeof(ctypes.c_void_p) != 8:
+            return None
+        h = k32.OpenProcess(0x0400 | 0x0010, False, pid)  # QUERY_INFORMATION | VM_READ
+        if not h:
+            return None
+        try:
+            pbi = (ctypes.c_void_p * 6)()  # PROCESS_BASIC_INFORMATION: [1] = PebBaseAddress
+            if ntdll.NtQueryInformationProcess(h, 0, pbi, ctypes.sizeof(pbi), None) != 0 or not pbi[1]:
+                return None
+
+            def doc(dia_chi: int, co: int) -> bytes | None:
+                buf = ctypes.create_string_buffer(co)
+                da = ctypes.c_size_t()
+                ok = k32.ReadProcessMemory(h, ctypes.c_void_p(dia_chi), buf, co, ctypes.byref(da))
+                return buf.raw[:da.value] if ok and da.value == co else None
+
+            b = doc(pbi[1] + 0x20, 8)  # PEB.ProcessParameters
+            tham_so = int.from_bytes(b, "little") if b else 0
+            b = doc(tham_so + 0x38, 16) if tham_so else None  # CurrentDirectory.DosPath (UNICODE_STRING)
+            if not b:
+                return None
+            dai, dia_chi = int.from_bytes(b[0:2], "little"), int.from_bytes(b[8:16], "little")
+            if not dai or not dia_chi or dai > 4096:
+                return None
+            chu = doc(dia_chi, dai)
+            return chu.decode("utf-16-le", errors="replace") if chu else None
+        finally:
+            k32.CloseHandle(h)
+    except (OSError, AttributeError, ValueError):
+        return None
+
+
+def chia_theo_du_an(tien_trinh: list[dict], bo_qua: set[int],
+                    doc_thu_muc: Callable[[int], str | None] | None = None) -> tuple[list[str], list[str]]:
+    """(kiểm thử của dự án này — làm cổng chờ, kiểm thử của dự án khác — chỉ ghi lại). Thuộc dự án khi dòng lệnh
+    hoặc thư mục làm việc có dấu dự án; không đọc được thư mục làm việc mà dòng lệnh không có dấu thì KHÔNG xác định
+    được → coi là của dự án (an toàn: vẫn chờ như trước D13)."""
+    doc_thu_muc = doc_thu_muc or thu_muc_lam_viec
+    cua_du_an, khac = [], []
+    for p in tien_trinh:
+        if p.get("ProcessId") in bo_qua or not la_kiem_thu(p.get("Name", ""), p.get("CommandLine") or ""):
+            continue
+        if la_cua_du_an(p.get("CommandLine") or ""):
+            cua_du_an.append(p)
+            continue
+        tm = doc_thu_muc(p.get("ProcessId"))
+        if tm is None:
+            cua_du_an.append({**p, "CommandLine": "(không đọc được thư mục làm việc) " + (p.get("CommandLine") or "")})
+        elif la_cua_du_an(tm.rstrip("\\/") + "/"):
+            cua_du_an.append(p)
+        else:
+            khac.append(p)
     return loc_kiem_thu(cua_du_an, bo_qua), loc_kiem_thu(khac, bo_qua)
 
 
