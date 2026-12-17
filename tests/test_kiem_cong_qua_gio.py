@@ -257,10 +257,11 @@ def test_taskkill_loi_van_bao_qua_gio_va_dua_phong_diet_ca_cay(monkeypatch, tmp_
 
 
 def test_dot_bien_bo_du_phong_diet_cay_thi_chau_song_va_co_ghi_chu(monkeypatch, tmp_path):
-    """Ca cố ý sai: taskkill lỗi và bỏ bước dự phòng (diệt từng PID) thì cháu còn sống — ca trên trượt; khi đó ghi chú
-    «dọn cây chưa hết» phải có, nêu PID còn sống."""
+    """Ca cố ý sai: taskkill lỗi và bỏ bước dự phòng (diệt Job Object, diệt từng tay nắm — D10c) thì cháu còn sống —
+    ca trên trượt; khi đó ghi chú «dọn cây chưa hết» phải có, nêu PID còn sống."""
     monkeypatch.setattr(kc, "_chay_taskkill", _taskkill_tu_choi)
-    monkeypatch.setattr(kc, "_diet_pid", lambda pid: None)
+    monkeypatch.setattr(kc, "_diet", lambda h: None)
+    monkeypatch.setattr(kc, "_diet_job", lambda job: None)
     monkeypatch.setattr(kc, "CHO_ONG_SAU_KHI_DIET_GIAY", 2)
     if os.name != "nt":
         monkeypatch.setattr(kc.os, "killpg", lambda *a: _taskkill_tu_choi(0), raising=False)
@@ -276,7 +277,7 @@ def test_khong_liet_ke_duoc_cay_thi_ghi_chu_du_taskkill_dat(monkeypatch, tmp_pat
     """Không chụp được danh sách con cháu thì không kiểm được cả cây: phải có ghi chú dù taskkill báo đạt."""
     if os.name != "nt":
         return  # chỉ Windows có bước chụp danh sách; nơi khác killpg diệt cả nhóm
-    def loi(goc):
+    def loi(goc, them=()):
         raise OSError(5, "giả lỗi chụp danh sách")
     monkeypatch.setattr(kc, "_hau_due_windows", loi)
     monkeypatch.setattr(kc, "CHO_ONG_SAU_KHI_DIET_GIAY", 2)
@@ -361,3 +362,198 @@ def test_dot_bien_khong_cho_ong_sau_khi_con_thoat_bi_bat(monkeypatch, tmp_path):
     monkeypatch.setattr(kc, "_cho_luong", lambda luong, han: any(t.is_alive() for t in luong))
     rc, out, _ = _chay_con_thoat_som(tmp_path, ngu=1, tran=30)
     assert "chau-in-sau" not in out
+
+
+# ------------------------------------------------------------------ D10c: nợ Codex PR #17 vòng 3, Duet vòng 2
+# (1) ghi chú của chay vào lý do C6 cả khi pytest bị cắt giữa dòng, và cả ghi chú gốc chưa thoát, ống còn mở;
+# (2) Job Object quản lý cả cây từ lúc khởi chạy + quét lại có giới hạn bắt tiến trình sinh trong lúc diệt;
+# (3) giữ tay nắm trước khi diệt, PID không còn trong cây thì không diệt; (4) chờ ống có hạn ngắn sau khi lệnh thoát.
+
+chi_windows = pytest.mark.skipif(os.name != "nt", reason="Job Object, Toolhelp32, tay nắm chỉ có trên Windows")
+
+GHI_CHU_GIA = "[kiem_cong] dọn cây tiến trình chưa hết (giả)"
+
+
+def _loc_cu(exc) -> list[str]:
+    """Bộ lọc ghi chú của chay_pytest trước D10c (a8504d8), giữ để làm ca cố ý sai."""
+    return [d.strip() for d in str(exc.output or "").splitlines() if d.startswith("[kiem_cong] dọn cây")]
+
+
+def test_ghi_chu_giua_dong_van_vao_bao_cao_c6(monkeypatch, tmp_path):
+    """Chạy `chay` thật: lệnh in «...» không xuống dòng rồi treo; quá giờ có ghi chú dọn cây → ghi chú đứng đầu dòng
+    riêng trong phần ra, gắn riêng ở exc.ghi_chu_kiem_cong, và vào lý do C6."""
+    that_chay, that_giet = kc.chay, kc.giet_cay
+    monkeypatch.setattr(kc, "giet_cay", lambda p: (that_giet(p) or "") + GHI_CHU_GIA + "\n")
+    bat: dict = {}
+
+    def chay_cham(cmd, timeout=1800, env=None, cwd=None):
+        try:
+            return that_chay([sys.executable, "-c", "import sys, time; sys.stdout.write('...'); sys.stdout.flush(); "
+                                                    "time.sleep(30)"], timeout=2)
+        except subprocess.TimeoutExpired as exc:
+            bat["exc"] = exc
+            raise
+
+    monkeypatch.setattr(kc, "chay", chay_cham)
+    r = kc.chay_pytest(1, tmp_path)
+    assert "...\n" + GHI_CHU_GIA in bat["exc"].output
+    assert GHI_CHU_GIA in bat["exc"].ghi_chu_kiem_cong
+    assert GHI_CHU_GIA in r["qua_gio"]
+    tc = kc.danh_gia_c6(r, [], ["test_td.py"], nhanh=True)
+    assert tc["ket_qua"] == kc.KHONG_DAT and GHI_CHU_GIA in tc["bang_chung"]["ly_do"]
+
+
+def test_ghi_chu_dinh_sau_dau_cham_khong_co_truong_rieng_van_tim_duoc():
+    exc = subprocess.TimeoutExpired(["pytest"], 1, output="..." + GHI_CHU_GIA + "\n")
+    assert kc.ghi_chu_qua_gio(exc) == [GHI_CHU_GIA]
+
+
+def test_dot_bien_loc_cu_bo_mat_ghi_chu_giua_dong():
+    """Ca cố ý sai: bộ lọc cũ (đầu dòng, chỉ «dọn cây») mất ghi chú dính sau «...» — ca trên phải bắt được."""
+    exc = subprocess.TimeoutExpired(["pytest"], 1, output="..." + GHI_CHU_GIA + "\n")
+    assert _loc_cu(exc) == []
+
+
+def test_ghi_chu_goc_chua_thoat_va_ong_con_mo_vao_bao_cao_c6(monkeypatch, tmp_path):
+    goc = "[kiem_cong] tiến trình gốc chưa thoát sau khi diệt"
+    ong = "[kiem_cong] ống ra vẫn mở 30 giây sau khi diệt cây; bỏ phần ra sau đó"
+
+    def gia(cmd, timeout=1800, env=None, cwd=None):
+        exc = subprocess.TimeoutExpired(cmd, timeout, output="..\n" + goc + "\n" + ong + "\n")
+        exc.ghi_chu_kiem_cong = goc + "\n" + ong + "\n"
+        raise exc
+
+    monkeypatch.setattr(kc, "chay", gia)
+    r = kc.chay_pytest(1, tmp_path)
+    ly_do = kc.danh_gia_c6(r, [], ["test_td.py"], nhanh=True)["bang_chung"]["ly_do"]
+    assert goc in ly_do and ong in ly_do
+    assert _loc_cu(subprocess.TimeoutExpired(["x"], 1, output=goc + "\n" + ong + "\n")) == []  # bản cũ bỏ cả hai
+
+
+@chi_windows
+def test_khong_co_job_va_taskkill_loi_thi_tay_nam_van_diet_ca_cay(monkeypatch, tmp_path):
+    monkeypatch.setattr(kc, "_tao_job", lambda p: (None, "giả không có Job Object"))
+    monkeypatch.setattr(kc, "_chay_taskkill", _taskkill_tu_choi)
+    monkeypatch.setattr(kc, "CHO_ONG_SAU_KHI_DIET_GIAY", 2)
+    kq = _thu_qua_gio(kc.chay, tmp_path)
+    assert "qua_gio" in kq and not kq["chau_con_song"]
+    assert "dọn cây tiến trình chưa hết" not in kq["qua_gio"].output
+
+
+@chi_windows
+def test_chi_con_job_cung_diet_ca_cay(monkeypatch, tmp_path):
+    """taskkill lỗi, bỏ diệt theo tay nắm: Job Object gán lúc khởi chạy vẫn diệt cháu."""
+    monkeypatch.setattr(kc, "_chay_taskkill", _taskkill_tu_choi)
+    monkeypatch.setattr(kc, "_diet", lambda h: None)
+    monkeypatch.setattr(kc, "CHO_ONG_SAU_KHI_DIET_GIAY", 2)
+    kq = _thu_qua_gio(kc.chay, tmp_path)
+    assert "qua_gio" in kq and not kq["chau_con_song"]
+    assert "dọn cây tiến trình chưa hết" not in kq["qua_gio"].output
+
+
+GOC_SINH_MAI = """
+import subprocess, sys, time
+while True:
+    g = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(40)"],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    with open(sys.argv[1], "a") as f:
+        f.write(f"{g.pid}\\n")
+    time.sleep(0.3)
+"""
+
+
+def _thu_goc_sinh_mai(monkeypatch, tmp_path) -> tuple[subprocess.TimeoutExpired, list[int]]:
+    """Gốc sinh tiến trình mới mỗi 0,3 giây; taskkill giả chậm 2 giây rồi trả mã 1 (gốc vẫn sinh trong lúc đó)."""
+    def taskkill_cham(pid):
+        time.sleep(2)
+        return 1
+
+    monkeypatch.setattr(kc, "_chay_taskkill", taskkill_cham)
+    monkeypatch.setattr(kc, "CHO_ONG_SAU_KHI_DIET_GIAY", 2)
+    goc = tmp_path / "goc.py"
+    goc.write_text(GOC_SINH_MAI, encoding="utf-8")
+    ds = tmp_path / "con.txt"
+    with pytest.raises(subprocess.TimeoutExpired) as ei:
+        kc.chay([sys.executable, str(goc), str(ds)], timeout=2)
+    time.sleep(0.5)
+    pids = [int(x) for x in ds.read_text().split()] if ds.exists() else []
+    song = [x for x in pids if _con_song(x)]
+    for x in pids:
+        _diet(x)
+    return ei.value, song
+
+
+@chi_windows
+@pytest.mark.parametrize("co_job", [True, False], ids=["co_job", "khong_job"])
+def test_tien_trinh_sinh_trong_luc_taskkill_cham_van_bi_diet(monkeypatch, tmp_path, co_job):
+    """Codex PR #17 vòng 3: gốc mở thêm cháu trong lúc taskkill đang chờ rồi lỗi — không cháu nào được sống sót."""
+    if not co_job:
+        monkeypatch.setattr(kc, "_tao_job", lambda p: (None, "giả không có Job Object"))
+    exc, song = _thu_goc_sinh_mai(monkeypatch, tmp_path)
+    assert song == [], f"còn sống {song}"
+    assert "dọn cây tiến trình chưa hết" not in exc.output
+
+
+@chi_windows
+def test_dot_bien_khong_job_khong_quet_lai_thi_chau_sinh_muon_song(monkeypatch, tmp_path):
+    """Ca cố ý sai: không Job Object, không quét lại (bản a8504d8) thì cháu sinh trong lúc taskkill chờ còn sống."""
+    monkeypatch.setattr(kc, "_tao_job", lambda p: (None, "giả không có Job Object"))
+    monkeypatch.setattr(kc, "SO_LUOT_QUET_LAI", 0)
+    _, song = _thu_goc_sinh_mai(monkeypatch, tmp_path)
+    assert song
+
+
+@chi_windows
+def test_quet_lai_het_luot_van_co_tien_trinh_moi_thi_bao_chua_xac_minh(monkeypatch, tmp_path):
+    monkeypatch.setattr(kc, "_tao_job", lambda p: (None, "giả không có Job Object"))
+    monkeypatch.setattr(kc, "SO_LUOT_QUET_LAI", 1)
+    exc, _ = _thu_goc_sinh_mai(monkeypatch, tmp_path)
+    assert "vẫn có tiến trình mới sinh" in exc.output
+    assert any("vẫn có tiến trình mới sinh" in d for d in kc.ghi_chu_qua_gio(exc))
+
+
+def _thu_pid_ngoai_cay(monkeypatch, tmp_path, luon_trong_cay: bool) -> bool:
+    """Ảnh chụp đầu (giả) nêu một tiến trình NGOÀI cây — như PID vừa thoát và bị cấp lại. Trả tiến trình đó còn sống."""
+    la = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(40)"])
+    try:
+        lan = {"n": 0}
+
+        def chup(goc, them=()):
+            lan["n"] += 1
+            return [la.pid] if (lan["n"] == 1 or luon_trong_cay) else []
+
+        monkeypatch.setattr(kc, "_hau_due_windows", chup)
+        monkeypatch.setattr(kc, "CHO_ONG_SAU_KHI_DIET_GIAY", 2)
+        with pytest.raises(subprocess.TimeoutExpired):
+            kc.chay([sys.executable, "-c", "import time; time.sleep(30)"], timeout=2)
+        return la.poll() is None
+    finally:
+        la.kill()
+        la.wait()
+
+
+@chi_windows
+def test_pid_khong_con_trong_cay_khi_da_giu_tay_nam_thi_khong_diet(monkeypatch, tmp_path):
+    """Duet vòng 2, Codex vòng 3 (NHẸ): giữ tay nắm rồi chụp lại cây; PID không còn trong cây thì không diệt nhầm."""
+    assert _thu_pid_ngoai_cay(monkeypatch, tmp_path, luon_trong_cay=False)
+
+
+@chi_windows
+def test_dot_bien_bo_chup_lai_thi_diet_nham(monkeypatch, tmp_path):
+    """Ca cố ý sai: bỏ bước chụp lại (PID luôn coi là trong cây) thì tiến trình ngoài cây bị diệt."""
+    assert not _thu_pid_ngoai_cay(monkeypatch, tmp_path, luon_trong_cay=True)
+
+
+def test_chau_giu_ong_sau_khi_con_thoat_chi_cho_han_ngan(monkeypatch, tmp_path):
+    """Duet PR #17 vòng 2 (NHẸ): lệnh đã thoát mà cháu giữ ống thì chỉ chờ CHO_ONG_SAU_KHI_THOAT_GIAY, không chờ tới trần."""
+    monkeypatch.setattr(kc, "CHO_ONG_SAU_KHI_THOAT_GIAY", 2)
+    rc, out, giay = _chay_con_thoat_som(tmp_path, ngu=CHAU_NGU_GIAY, tran=12)
+    assert rc == 0 and "con-xong" in out and "vẫn mở 2 giây sau đó" in out
+    assert giay < 9
+
+
+def test_dot_bien_cho_ong_toi_het_tran_bi_bat(monkeypatch, tmp_path):
+    """Ca cố ý sai: bỏ hạn ngắn (chờ tới hết trần như a8504d8) thì mất ít nhất trọn trần — ca trên trượt."""
+    monkeypatch.setattr(kc, "CHO_ONG_SAU_KHI_THOAT_GIAY", 10 ** 6)
+    _, out, giay = _chay_con_thoat_som(tmp_path, ngu=CHAU_NGU_GIAY, tran=12)
+    assert giay >= 9 and "tới hết trần" in out

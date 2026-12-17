@@ -58,6 +58,8 @@ class KhongChayDuoc(Exception):
 # ------------------------------------------------------------------ tiện ích
 
 CHO_ONG_SAU_KHI_DIET_GIAY = 30  # quá giờ, đã diệt cây: chờ ống ra đóng tối đa chừng này rồi lấy phần đã đọc
+CHO_ONG_SAU_KHI_THOAT_GIAY = 60  # lệnh thoát trong hạn: chờ cháu in nốt tối đa chừng này (Duet PR #17 vòng 2)
+SO_LUOT_QUET_LAI = 3  # sau khi diệt: quét lại cây tối đa chừng này lượt để bắt tiến trình sinh muộn (Codex PR #17 vòng 3)
 
 
 def _chay_taskkill(pid: int) -> int:
@@ -65,8 +67,10 @@ def _chay_taskkill(pid: int) -> int:
                           stderr=subprocess.DEVNULL, timeout=120).returncode
 
 
-def _hau_due_windows(goc: int) -> list[int]:
-    """Mọi tiến trình con cháu của `goc` (Windows, ảnh chụp Toolhelp32; không cần lệnh ngoài)."""
+def _hau_due_windows(goc: int, them: tuple | list | dict | set = ()) -> list[int]:
+    """Mọi tiến trình con cháu của `goc` và của các PID trong `them` (Windows, ảnh chụp Toolhelp32; không cần lệnh
+    ngoài). `them`: PID đã biết trong cây — tiến trình đã thoát không còn trong ảnh chụp nhưng con của nó vẫn ghi
+    PID cha cũ, nên quét lại phải đi từ cả các PID này."""
     import ctypes
     from ctypes import wintypes
 
@@ -96,104 +100,242 @@ def _hau_due_windows(goc: int) -> list[int]:
             ok = k32.Process32NextW(snap, ctypes.byref(pe))
     finally:
         k32.CloseHandle(snap)
-    da, hang = {goc}, [goc]
+    goc_quet = {goc, *them}
+    da, hang = set(goc_quet), list(goc_quet)
     while hang:
         for c in con.get(hang.pop(), []):
             if c not in da:
                 da.add(c)
                 hang.append(c)
-    return sorted(da - {goc})
+    return sorted(da - goc_quet)
 
 
-def _diet_pid(pid: int) -> None:
-    """Windows: TerminateProcess một tiến trình theo PID rồi chờ nó thoát tối đa 5 giây."""
+def _k32():
+    """kernel32 đã khai kiểu cho các hàm quản lý tiến trình, Job Object (Windows)."""
     import ctypes
     from ctypes import wintypes
-    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
-    k32.OpenProcess.restype = wintypes.HANDLE
-    k32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
-    k32.TerminateProcess.argtypes = [wintypes.HANDLE, wintypes.UINT]
-    k32.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
-    k32.CloseHandle.argtypes = [wintypes.HANDLE]
-    h = k32.OpenProcess(0x0001 | 0x00100000, False, pid)  # PROCESS_TERMINATE | SYNCHRONIZE
-    if not h:
-        return  # đã thoát (hoặc không mở được: _pid_con_song sẽ báo)
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.OpenProcess.restype = wintypes.HANDLE
+    k.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    k.TerminateProcess.argtypes = [wintypes.HANDLE, wintypes.UINT]
+    k.WaitForSingleObject.restype = wintypes.DWORD
+    k.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+    k.CloseHandle.argtypes = [wintypes.HANDLE]
+    k.CreateJobObjectW.restype = wintypes.HANDLE
+    k.CreateJobObjectW.argtypes = [ctypes.c_void_p, wintypes.LPCWSTR]
+    k.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+    k.TerminateJobObject.argtypes = [wintypes.HANDLE, wintypes.UINT]
+    k.QueryInformationJobObject.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD,
+                                            ctypes.POINTER(wintypes.DWORD)]
+    return k
+
+
+def _tao_job(p: subprocess.Popen) -> tuple[int | None, str]:
+    """Windows: tạo Job Object và gán tiến trình gốc vào ngay sau khi khởi chạy (Codex PR #17 vòng 3). Mọi tiến
+    trình con cháu sinh sau đó tự vào job, kể cả khi cha đã thoát, nên diệt job là diệt cả cây — không phụ thuộc
+    ảnh chụp danh sách. Con sinh trước khi gán (khoảng rất ngắn) vẫn do ảnh chụp và quét lại của giet_cay lo.
+    Trả (job, "") hoặc (None, lý do) — không ném lỗi: thiếu job thì giet_cay vẫn còn đường diệt theo danh sách."""
+    import ctypes
     try:
-        k32.TerminateProcess(h, 1)
-        k32.WaitForSingleObject(h, 5000)
-    finally:
-        k32.CloseHandle(h)
+        k = _k32()
+        job = k.CreateJobObjectW(None, None)
+        if not job:
+            return None, f"không tạo được Job Object (lỗi {ctypes.get_last_error()})"
+        if not k.AssignProcessToJobObject(job, int(p._handle)):
+            ma = ctypes.get_last_error()
+            k.CloseHandle(job)
+            return None, f"không gán được tiến trình vào Job Object (lỗi {ma})"
+        return job, ""
+    except Exception as exc:
+        return None, f"không tạo được Job Object: {type(exc).__name__}: {exc}"
 
 
-def _pid_con_song(pid: int) -> bool:
-    """Windows: tiến trình `pid` còn chạy không (mã thoát STILL_ACTIVE)."""
+def _dong_tay_nam(h) -> None:
+    try:
+        _k32().CloseHandle(h)
+    except Exception:  # đóng tay nắm là bước dọn cuối: lỗi không làm đổi kết quả
+        pass
+
+
+def _diet_job(job) -> None:
+    """Windows: TerminateJobObject — diệt mọi tiến trình trong job cùng lúc."""
+    import ctypes
+    if not _k32().TerminateJobObject(job, 1):
+        raise OSError(ctypes.get_last_error(), "TerminateJobObject lỗi")
+
+
+def _job_con_chay(job, cho_giay: float = 5.0) -> int:
+    """Windows: số tiến trình còn chạy trong job, chờ tối đa `cho_giay` giây cho về 0."""
     import ctypes
     from ctypes import wintypes
-    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
-    k32.OpenProcess.restype = wintypes.HANDLE
-    k32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
-    k32.GetExitCodeProcess.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
-    k32.CloseHandle.argtypes = [wintypes.HANDLE]
-    h = k32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
-    if not h:
-        return ctypes.get_last_error() == 5  # bị từ chối quyền: coi là còn sống; không có tiến trình: đã thoát
+
+    class BAI(ctypes.Structure):  # JOBOBJECT_BASIC_ACCOUNTING_INFORMATION
+        _fields_ = [("TotalUserTime", ctypes.c_int64), ("TotalKernelTime", ctypes.c_int64),
+                    ("ThisPeriodTotalUserTime", ctypes.c_int64), ("ThisPeriodTotalKernelTime", ctypes.c_int64),
+                    ("TotalPageFaultCount", wintypes.DWORD), ("TotalProcesses", wintypes.DWORD),
+                    ("ActiveProcesses", wintypes.DWORD), ("TotalTerminatedProcesses", wintypes.DWORD)]
+
+    k = _k32()
+    het = time.monotonic() + cho_giay
+    while True:
+        tt = BAI()
+        if not k.QueryInformationJobObject(job, 1, ctypes.byref(tt), ctypes.sizeof(tt), None):
+            raise OSError(ctypes.get_last_error(), "QueryInformationJobObject lỗi")
+        if tt.ActiveProcesses == 0 or time.monotonic() >= het:
+            return int(tt.ActiveProcesses)
+        time.sleep(0.1)
+
+
+def _mo_tien_trinh(pid: int) -> tuple[int | None, bool]:
+    """Windows: mở tay nắm (diệt, chờ, hỏi trạng thái) cho `pid`. Trả (tay nắm, bị từ chối quyền).
+    Giữ tay nắm thì Windows không cấp lại PID đó cho tiến trình khác (Duet PR #17 vòng 2, Codex vòng 3)."""
+    import ctypes
+    h = _k32().OpenProcess(0x0001 | 0x00100000 | 0x1000, False, pid)  # TERMINATE | SYNCHRONIZE | QUERY_LIMITED
+    if h:
+        return h, False
+    return None, ctypes.get_last_error() == 5  # 5: bị từ chối; khác: tiến trình đã thoát
+
+
+def _diet(h) -> None:
+    """Windows: TerminateProcess theo tay nắm rồi chờ thoát tối đa 5 giây."""
+    k = _k32()
+    k.TerminateProcess(h, 1)
+    k.WaitForSingleObject(h, 5000)
+
+
+def _con_song(h) -> bool:
+    """Windows: tiến trình của tay nắm `h` còn chạy không."""
+    return _k32().WaitForSingleObject(h, 0) == 0x102  # WAIT_TIMEOUT
+
+
+def _giet_cay_windows(p: subprocess.Popen, loi: list[str]) -> list[str]:
+    """Phần Windows của giet_cay. Trả danh sách điều chưa xác minh được (rỗng: đã dọn hết)."""
+    job = getattr(p, "_kc_job", None)
+    tay: dict[int, int] = {}  # PID → tay nắm, giữ tới cuối hàm
+    tu_choi: list[int] = []
+    chua_xac_minh: list[str] = []
+
+    def nhan(pids: list[int]) -> list[int]:
+        """Mở tay nắm cho các PID mới, rồi chụp lại cây khi đã giữ tay nắm: PID không còn trong cây (đã thoát
+        và bị cấp lại cho tiến trình khác giữa lúc chụp và lúc mở) thì bỏ, không diệt nhầm."""
+        moi: dict[int, int] = {}
+        for pid in pids:
+            if pid in tay or pid in tu_choi:
+                continue
+            h, bi_tu_choi = _mo_tien_trinh(pid)
+            if h:
+                moi[pid] = h
+            elif bi_tu_choi:
+                tu_choi.append(pid)
+        if moi:
+            trong_cay = set(_hau_due_windows(p.pid, list(tay)))
+            for pid in list(moi):
+                if pid not in trong_cay:
+                    _dong_tay_nam(moi.pop(pid))
+            tay.update(moi)
+        return list(moi)
+
     try:
-        ma = wintypes.DWORD()
-        return bool(k32.GetExitCodeProcess(h, ctypes.byref(ma))) and ma.value == 259
-    finally:
-        k32.CloseHandle(h)
+        nhan(_hau_due_windows(p.pid))
+    except Exception as exc:  # ghi vào ghi chú, không che quá giờ
+        loi.append(f"không liệt kê được cây: {type(exc).__name__}: {exc}")
+        chua_xac_minh.append("không liệt kê được cây")
+    if job:
+        try:
+            _diet_job(job)
+        except Exception as exc:
+            loi.append(f"không diệt được Job Object: {type(exc).__name__}: {exc}")
+    try:
+        rc = _chay_taskkill(p.pid)
+        if rc != 0:
+            loi.append(f"taskkill trả mã {rc}")
+    except Exception as exc:
+        loi.append(f"không chạy được taskkill: {type(exc).__name__}: {exc}")
+    for pid, h in list(tay.items()):
+        try:
+            _diet(h)
+        except Exception as exc:
+            loi.append(f"không diệt được PID {pid}: {type(exc).__name__}: {exc}")
+    try:
+        p.kill()
+    except OSError:
+        pass
+    # Quét lại có giới hạn: tiến trình sinh ra trong lúc taskkill chạy (gốc còn sống) — Codex PR #17 vòng 3.
+    # Popen còn giữ tay nắm gốc và hàm này giữ tay nắm các PID đã biết, nên các PID đó không bị cấp lại.
+    con_moi = False
+    for _ in range(SO_LUOT_QUET_LAI):
+        try:
+            moi = nhan([x for x in _hau_due_windows(p.pid, list(tay)) if x not in tay])
+        except Exception as exc:
+            loi.append(f"không quét lại được cây: {type(exc).__name__}: {exc}")
+            chua_xac_minh.append("không quét lại được cây")
+            break
+        con_moi = bool(moi)
+        if not con_moi:
+            break
+        for pid in moi:
+            try:
+                _diet(tay[pid])
+            except Exception as exc:
+                loi.append(f"không diệt được PID {pid}: {type(exc).__name__}: {exc}")
+    if con_moi:
+        chua_xac_minh.append(f"sau {SO_LUOT_QUET_LAI} lượt quét lại vẫn có tiến trình mới sinh")
+    try:
+        con_song = [pid for pid, h in tay.items() if _con_song(h)]
+    except Exception as exc:
+        con_song = []
+        chua_xac_minh.append(f"không kiểm được tiến trình còn sống: {type(exc).__name__}: {exc}")
+    if con_song:
+        chua_xac_minh.insert(0, f"còn sống PID {con_song}")
+    if tu_choi:
+        chua_xac_minh.append(f"không mở được PID {tu_choi} (bị từ chối quyền)")
+    if job:
+        try:
+            n = _job_con_chay(job)
+            if n:
+                chua_xac_minh.append(f"Job Object còn {n} tiến trình chạy")
+        except Exception as exc:
+            chua_xac_minh.append(f"không kiểm được Job Object: {type(exc).__name__}: {exc}")
+    for h in tay.values():
+        _dong_tay_nam(h)
+    return chua_xac_minh
 
 
 def giet_cay(p: subprocess.Popen) -> str:
     """Diệt tiến trình `p` cùng mọi tiến trình con cháu của nó (D10b, Duet PR #15 vòng 1). Không ném lỗi.
 
-    Windows: chụp danh sách con cháu (Toolhelp32) trước khi diệt, chạy `taskkill /T /F`, rồi tự TerminateProcess
-    từng tiến trình trong danh sách còn sống — dọn được cả khi taskkill bị từ chối, quá hạn hay trả mã lỗi (Codex
-    PR #17 vòng 2). Nơi khác: diệt cả nhóm phiên (start_new_session). Luôn `p.kill()` tiến trình gốc.
-    Trả "" khi đã dọn hết; ngược lại một dòng «[kiem_cong] dọn cây tiến trình chưa hết (…)» để chay_pytest đưa vào
-    báo cáo C6. Mỗi bước bọc riêng và ghi lỗi vào ghi chú: đây là bước dọn sau quá giờ, lỗi của nó không được che
-    TimeoutExpired của lệnh gốc."""
+    Windows (D10c, Codex PR #17 vòng 3): chụp danh sách con cháu (Toolhelp32) và giữ tay nắm từng tiến trình trước
+    khi diệt (không diệt nhầm PID bị cấp lại); diệt Job Object gán lúc khởi chạy (chay) — cả cây, kể cả tiến trình
+    sinh muộn; chạy `taskkill /T /F`; TerminateProcess từng tay nắm; sau đó quét lại tối đa SO_LUOT_QUET_LAI lượt để
+    bắt tiến trình sinh trong lúc đang diệt. Mỗi bước dự phòng cho bước kia: job hỏng, taskkill bị từ chối, quá hạn
+    hay trả mã lỗi thì các bước còn lại vẫn dọn. Nơi khác: diệt cả nhóm phiên (start_new_session). Luôn `p.kill()`.
+    Trả "" khi đã xác minh dọn hết; ngược lại một dòng «[kiem_cong] dọn cây tiến trình chưa hết (…)» để chay_pytest
+    đưa vào báo cáo C6. Mỗi bước bọc riêng và ghi lỗi vào ghi chú: đây là bước dọn sau quá giờ, lỗi của nó không
+    được che TimeoutExpired của lệnh gốc."""
     loi: list[str] = []
-    hau_due: list[int] = []
     if os.name == "nt":
         try:
-            hau_due = _hau_due_windows(p.pid)
-        except Exception as exc:  # ghi vào ghi chú, không che quá giờ
-            loi.append(f"không liệt kê được cây: {type(exc).__name__}: {exc}")
-        try:
-            rc = _chay_taskkill(p.pid)
-            if rc != 0:
-                loi.append(f"taskkill trả mã {rc}")
-        except Exception as exc:
-            loi.append(f"không chạy được taskkill: {type(exc).__name__}: {exc}")
-        for pid in hau_due:
+            chua = _giet_cay_windows(p, loi)
+        except Exception as exc:  # lưới cuối: không để lỗi bước dọn thoát ra
+            chua = [f"lỗi khi dọn cây: {type(exc).__name__}: {exc}"]
             try:
-                _diet_pid(pid)
-            except Exception as exc:
-                loi.append(f"không diệt được PID {pid}: {type(exc).__name__}: {exc}")
-    else:
-        import signal
-        try:
-            os.killpg(p.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-        except Exception as exc:
-            loi.append(f"không diệt được nhóm tiến trình: {type(exc).__name__}: {exc}")
+                p.kill()
+            except OSError:
+                pass
+        if chua:
+            return f"[kiem_cong] dọn cây tiến trình chưa hết ({'; '.join(chua + loi)})\n"
+        return ""
+    import signal
+    try:
+        os.killpg(p.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    except Exception as exc:
+        loi.append(f"không diệt được nhóm tiến trình: {type(exc).__name__}: {exc}")
     try:
         p.kill()
     except OSError:
         pass
-    if os.name == "nt":
-        try:
-            con_song = [pid for pid in hau_due if _pid_con_song(pid)]
-        except Exception as exc:
-            con_song = []
-            loi.append(f"không kiểm được tiến trình còn sống: {type(exc).__name__}: {exc}")
-        if con_song:
-            return f"[kiem_cong] dọn cây tiến trình chưa hết (còn sống PID {con_song}; {'; '.join(loi)})\n"
-        if any(x.startswith(("không liệt kê", "không kiểm được")) for x in loi):
-            return f"[kiem_cong] dọn cây tiến trình chưa hết (không kiểm được cả cây; {'; '.join(loi)})\n"
-        return ""
     return f"[kiem_cong] dọn cây tiến trình chưa hết ({'; '.join(loi)})\n" if loi else ""
 
 
@@ -231,7 +373,10 @@ def chay(cmd: list[str], timeout: int = 1800, env: dict | None = None, cwd: Path
     do kiểm thử mở) còn giữ ống thì máy kiểm treo, không ra báo cáo «quá giờ». Nay ống ra đọc bằng luồng riêng;
     quá giờ thì diệt cả cây rồi chờ ống đóng tối đa CHO_ONG_SAU_KHI_DIET_GIAY giây. Lệnh thoát trong hạn thì vẫn
     chờ ống đóng như run() cũ (cháu in sau khi con thoát vẫn được lấy, Codex PR #17 vòng 1) nhưng không quá hạn
-    `timeout` tính từ lúc bắt đầu. Hết hạn mà ống còn mở thì trả phần đã đọc kèm một dòng ghi chú.
+    `timeout` tính từ lúc bắt đầu và không quá CHO_ONG_SAU_KHI_THOAT_GIAY giây sau khi lệnh thoát (Duet PR #17
+    vòng 2). Hết hạn mà ống còn mở thì trả phần đã đọc kèm một dòng ghi chú.
+    D10c: Windows gán tiến trình gốc vào một Job Object ngay khi khởi chạy để giet_cay diệt được cả cây; quá giờ thì
+    các ghi chú «[kiem_cong] …» vừa nối vào phần ra (luôn đứng đầu dòng), vừa gắn riêng ở `ghi_chu_kiem_cong`.
     Kiểm thử: tests/test_kiem_cong_qua_gio.py."""
     e = {**os.environ, "PYTHONUTF8": "1", **(env or {})}
     kw: dict = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt"
@@ -240,6 +385,8 @@ def chay(cmd: list[str], timeout: int = 1800, env: dict | None = None, cwd: Path
     bat_dau = time.monotonic()
     p = subprocess.Popen(cmd, cwd=str(cwd or ROOT), env=e, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                          stderr=subprocess.PIPE, **kw)
+    if os.name == "nt":
+        p._kc_job, p._kc_job_loi = _tao_job(p)  # D10c: quản lý cả cây từ lúc khởi chạy
     ra: list[bytes] = []
     loi: list[bytes] = []
     luong = [threading.Thread(target=_doc_ong, args=(p.stdout, ra), daemon=True),
@@ -251,26 +398,43 @@ def chay(cmd: list[str], timeout: int = 1800, env: dict | None = None, cwd: Path
         return _giai_ma(b"".join(list(ra))) + _giai_ma(b"".join(list(loi)))
 
     try:
-        rc = p.wait(timeout=timeout)
-    except subprocess.TimeoutExpired:
-        ghi_chu = giet_cay(p) or ""
         try:
-            p.wait(timeout=60)
+            rc = p.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
-            ghi_chu += "[kiem_cong] tiến trình gốc chưa thoát sau khi diệt\n"
-        if _cho_luong(luong, CHO_ONG_SAU_KHI_DIET_GIAY):
-            ghi_chu += (f"[kiem_cong] ống ra vẫn mở {CHO_ONG_SAU_KHI_DIET_GIAY} giây sau khi diệt cây; "
-                        "bỏ phần ra sau đó\n")
-        raise subprocess.TimeoutExpired(cmd, timeout, output=phan_ra() + ghi_chu) from None
-    except BaseException:  # Ctrl+C, lỗi khác: không để cây tiến trình mồ côi chạy tiếp
-        giet_cay(p)
-        raise
-    con_mo = _cho_luong(luong, timeout - (time.monotonic() - bat_dau))
-    out = phan_ra()
-    if con_mo:
-        out += ("[kiem_cong] lệnh đã thoát nhưng ống ra vẫn mở tới hết trần (tiến trình cháu còn giữ); "
-                "bỏ phần ra sau đó\n")
-    return rc, out, round(time.time() - t0, 2)
+            ghi_chu = giet_cay(p) or ""
+            try:
+                p.wait(timeout=60)
+            except subprocess.TimeoutExpired:
+                ghi_chu += "[kiem_cong] tiến trình gốc chưa thoát sau khi diệt\n"
+            if _cho_luong(luong, CHO_ONG_SAU_KHI_DIET_GIAY):
+                ghi_chu += (f"[kiem_cong] ống ra vẫn mở {CHO_ONG_SAU_KHI_DIET_GIAY} giây sau khi diệt cây; "
+                            "bỏ phần ra sau đó\n")
+            if ghi_chu and getattr(p, "_kc_job_loi", ""):
+                ghi_chu += f"[kiem_cong] {p._kc_job_loi}\n"
+            out = phan_ra()
+            if ghi_chu and out and not out.endswith("\n"):
+                out += "\n"  # pytest bị cắt giữa dòng: ghi chú vẫn đứng đầu dòng riêng (Codex PR #17 vòng 3)
+            exc = subprocess.TimeoutExpired(cmd, timeout, output=out + ghi_chu)
+            exc.ghi_chu_kiem_cong = ghi_chu  # chay_pytest đọc thẳng, không lọc lại từ phần ra
+            raise exc from None
+        except BaseException:  # Ctrl+C, lỗi khác: không để cây tiến trình mồ côi chạy tiếp
+            giet_cay(p)
+            raise
+        con_lai = timeout - (time.monotonic() - bat_dau)
+        han = min(con_lai, CHO_ONG_SAU_KHI_THOAT_GIAY)
+        con_mo = _cho_luong(luong, han)
+        out = phan_ra()
+        if con_mo:
+            if out and not out.endswith("\n"):
+                out += "\n"
+            out += ("[kiem_cong] lệnh đã thoát nhưng ống ra vẫn mở tới hết trần (tiến trình cháu còn giữ); "
+                    "bỏ phần ra sau đó\n" if han >= con_lai else
+                    f"[kiem_cong] lệnh đã thoát nhưng ống ra vẫn mở {CHO_ONG_SAU_KHI_THOAT_GIAY} giây sau đó "
+                    "(tiến trình cháu còn giữ); bỏ phần ra sau đó\n")
+        return rc, out, round(time.time() - t0, 2)
+    finally:
+        if getattr(p, "_kc_job", None):
+            _dong_tay_nam(p._kc_job)
 
 
 def doc_json(p: Path):
@@ -422,6 +586,14 @@ TRAN_PYTEST_GIAY = 5400  # C6 (E-D10-01): trần thời gian của một lượt
 LOC_PYTEST = {"ca_bo": [], "trinh_duyet": ["-m", "trinh_duyet"], "khong_trinh_duyet": ["-m", "not trinh_duyet"]}
 
 
+def ghi_chu_qua_gio(exc: subprocess.TimeoutExpired) -> list[str]:
+    """Các ghi chú «[kiem_cong] …» của chay khi quá giờ. Đọc trường `ghi_chu_kiem_cong` chay gắn riêng; không có
+    (lỗi giả trong kiểm thử, bản chay khác) thì tìm trong phần ra ở bất kỳ vị trí nào của dòng."""
+    rieng = getattr(exc, "ghi_chu_kiem_cong", None)
+    chu = rieng if rieng is not None else str(exc.output or "")
+    return [m.strip() for m in re.findall(r"\[kiem_cong\][^\n]*", chu)]
+
+
 def chay_pytest(lan: int, thu_muc_tam: Path, giu_lai: Path | None = None, loc: str = "ca_bo") -> dict:
     """Một lần pytest. `giu_lai`: thư mục chép junit-c6-<lần>.xml để còn bằng chứng khi hỏng (L5 lần 8).
     `loc`: ca_bo (cả bộ), trinh_duyet (chỉ nhóm mở trình duyệt), khong_trinh_duyet (cổng nhanh).
@@ -434,7 +606,9 @@ def chay_pytest(lan: int, thu_muc_tam: Path, giu_lai: Path | None = None, loc: s
     except subprocess.TimeoutExpired as exc:
         # D10 (E-D10-01): quá trần là C6 không đạt, có báo cáo — không để máy kiểm ngã. Lượt bị cắt không có kết quả ca nào.
         # D10b (Codex PR #17 vòng 2): ghi chú «dọn cây chưa hết» của chay đưa vào lý do C6 để người vận hành biết.
-        don = [d.strip() for d in str(exc.output or "").splitlines() if d.startswith("[kiem_cong] dọn cây")]
+        # D10c (Codex PR #17 vòng 3): mọi ghi chú của chay (dọn cây, gốc chưa thoát, ống còn mở), kể cả khi pytest
+        # bị cắt giữa dòng.
+        don = ghi_chu_qua_gio(exc)
         return {"lan": lan, "loc": loc, "ma_thoat": None, "giay": round(time.time() - t0, 2),
                 "qua_gio": f"pytest lần {lan} ({loc}) vượt trần {TRAN_PYTEST_GIAY} giây, bị cắt"
                            + "".join(f"; {d}" for d in don),
