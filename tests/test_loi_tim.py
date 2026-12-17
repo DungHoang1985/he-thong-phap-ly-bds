@@ -230,7 +230,16 @@ def test_ngang_hang_dau_vao_sinh_tu_dong(kho, tmp_path):
 DOT_BIEN = {
     "bo_gan_so_hieu": ("if (chung.length) { r.ids = chung; }", "if (false) { r.ids = chung; }"),
     "bo_dieu_kien_chung": ("if (chung.length) { r.ids = chung;", "if (true) { r.ids = chung;"),
-    "chon_cung_ten_ban_dau": ("return dung.length === 1 ? dung[0].doc_id : cung[0].doc_id;", "return cung[0].doc_id;"),
+    "chon_cung_ten_ban_dau": ("if (dung.length === 1) return { ids: dung, canhBao: null };",
+                              "return { ids: [cung[0].doc_id], canhBao: null };"),
+    # câu 57 (17/12/2026): số hiệu qua bí danh, số hiệu ngoài danh mục, không bản nào / nhiều bản có hiệu lực
+    "bo_la_so_hieu_bi_danh": ("return chu.indexOf('/') !== -1 || /^", "return chu.indexOf('/') !== -1 || false && /^"),
+    "bo_canh_bao_so_hieu_du": ("if (soDu.has(x[1]) && !soDu.get(x[1])[1]) { soNgoai.add(x[0]); chan.add(x[1]); }",
+                               "void x;"),
+    "giu_ten_lien_so_ngoai": ("          chan.add(vt);\n          r.ids = [];", "          chan.add(vt);"),
+    "bo_chan_dieu": ("if (chanSau.length && (", "if (false && chanSau.length && ("),
+    "bo_sai_ky_hieu": ("if (soDu.has(a2) && !soDu.get(a2)[1]) ids2 = [];", "void a2;"),
+    "khong_ban_nao_chi_ban_dau": ("return { ids: tatCa, canhBao:", "return { ids: tatCa.slice(0, 1), canhBao:"),
     "bo_cung_ten_khong_sau": ("new Set(trongKho.map(function (x) { return x.vi_tri; })).size === 1",
                               "trongKho.length === 1"),
     "uu_tien_ca_ban_het_hieu_luc": ("(dung.length === 1 ? dung : cung).forEach", "cung.forEach"),
@@ -290,6 +299,94 @@ HOI_CUNG_TEN = [
 ]
 
 
+# Câu 57 (17/12/2026): số hiệu liền tên qua bí danh, số hiệu ngoài danh mục, không bản nào có hiệu lực.
+HOI_57 = [
+    ["Điều 1 Luật Đầu tư 143/2025/QH15", "2025-06-01"],
+    ["Điều 18 Luật Đầu tư công 39/2019/QH14 quy định gì", "2026-11-08"],
+    ["Điều 1 Luật Đầu tư 67/2014", "2026-11-08"],
+    ["Luật Đầu tư số 67/2014/QH13 quy định ký quỹ thế nào", "2026-11-08"],
+    ["Luật số 67/2014/QH13 quy định gì về ký quỹ", "2026-11-08"],
+    ["Hợp đồng ký ngày 15/6/2024 về ký quỹ", "2026-11-08"],
+    ["Điều 1 Luật Đầu tư", "2020-06-01"],
+    ["khoản 1 Điều 18 Luật Đầu tư công", "2019-06-01"],
+    # Codex vòng 1 PR #23
+    ["Điều 1 Luật Đầu tư 67/2014 so với Điều 18 Luật Đầu tư công 39/2019/QH14", "2026-11-08"],
+    ["Theo 67/2014/QH13, Điều 1 Luật Đầu tư 67/2014 quy định gì", "2026-11-08"],
+    ["Điều 1 Luật Đầu tư 143/2025/QH99", "2026-11-08"],
+    ["_67/2014/QH13_ quy định", "2026-11-08"],
+    ["Điều 30 Nghị định 31/2021/ND-CP", "2025-06-01"],
+]
+# Nhiều bản cùng có hiệu lực (dữ liệu thật không có): bảng tình trạng sửa để Luật Đầu tư 61/2020 còn hiệu lực mọi ngày.
+HOI_57_NHIEU_BAN = [["Điều 1 Luật Đầu tư", "2026-11-08"], ["khoản 2 Điều 30 Luật Đầu tư quy định gì", "2026-11-08"],
+                    ["Theo Luật Đầu tư thì ký quỹ bảo đảm thực hiện dự án thế nào", "2026-11-08"]]
+
+
+def test_ngang_hang_57(kho, tmp_path):
+    py = [rut_gon_py(kho, c, n) for c, n in HOI_57]
+    assert any("Câu hỏi nêu văn bản số 67/2014" in c for c in py[2]["canh_bao"])
+    assert any("không bản nào có hiệu lực" in c for c in py[6]["canh_bao"])
+    assert so_sanh(HOI_57, py, chay_js(HOI_57, tmp_path)) == []
+
+
+def _doc_bang() -> tuple[str, dict]:
+    dau, than = (JS / "tinh_trang.js").read_text(encoding="utf-8").split("=", 1)
+    return dau, json.loads(than.strip().rstrip(";"))
+
+
+def _bang_61_con_hieu_luc(tmp_path: Path) -> Path:
+    dau, bang = _doc_bang()
+    bang["van_ban"]["L61-2020-QH14"]["doan"] = [["", "còn hiệu lực", ""]]
+    p = tmp_path / "tinh_trang_57.js"
+    p.write_text(dau + "= " + json.dumps(bang, ensure_ascii=False) + ";\n", encoding="utf-8")
+    return p
+
+
+def _py_61_con_hieu_luc(kho, monkeypatch):
+    """Như _bang_61_con_hieu_luc ở phía Python: văn bản còn hiệu lực; nút không có đoạn riêng trong bảng lấy tình trạng
+    suy từ văn bản (bảng: anh_xa_van_ban_sang_nut["còn hiệu lực"]), nút có đoạn riêng giữ nguyên."""
+    goc = kho._tinh_trang
+    bang = _doc_bang()[1]
+    co_doan, nut_vb = set(bang["nut"]), bang["anh_xa_van_ban_sang_nut"]["còn hiệu lực"]
+
+    def tt(ma, ngay, hom_nay):
+        r = dict(goc(ma, ngay, hom_nay))
+        if ma.split("::")[0] == "L61-2020-QH14":
+            r["tinh_trang_van_ban"] = "còn hiệu lực"
+            if ma not in co_doan:
+                r["tinh_trang_nut"] = nut_vb
+        return r
+    monkeypatch.setattr(kho, "_tinh_trang", tt)
+    monkeypatch.setattr(kho, "_het", {})
+
+
+def test_ngang_hang_57_nhieu_ban_cung_hieu_luc(kho, tmp_path, monkeypatch):
+    bang = _bang_61_con_hieu_luc(tmp_path)
+    _py_61_con_hieu_luc(kho, monkeypatch)
+    py = [rut_gon_py(kho, c, n) for c, n in HOI_57_NHIEU_BAN]
+    assert any("cùng có hiệu lực tại ngày tra" in c for c in py[0]["canh_bao"])
+    assert so_sanh(HOI_57_NHIEU_BAN, py, chay_js(HOI_57_NHIEU_BAN, tmp_path, bang=bang)) == []
+
+
+# Đột biến nhánh «nhiều bản cùng có hiệu lực»: chỉ lộ với bảng tình trạng sửa (_bang_61_con_hieu_luc).
+DOT_BIEN_57_NHIEU_BAN = {
+    "nhieu_ban_chon_som_nhat": ("(nb > na || (nb === na && b > a)) ? b : a", "(nb < na || (nb === na && b < a)) ? b : a"),
+    "nhieu_ban_bo_canh_bao": ("return { ids: [chon], canhBao:", "return { ids: [chon], canhBao: null && "),
+}
+
+
+@pytest.mark.parametrize("ten", sorted(DOT_BIEN_57_NHIEU_BAN))
+def test_dot_bien_57_nhieu_ban_bi_ngang_hang_bat(ten, kho, tmp_path, monkeypatch):
+    cu, moi = DOT_BIEN_57_NHIEU_BAN[ten]
+    goc = LOI.read_text(encoding="utf-8")
+    assert goc.count(cu) == 1
+    hong = tmp_path / f"loi_tim_{ten}.js"
+    hong.write_text(goc.replace(cu, moi), encoding="utf-8")
+    bang = _bang_61_con_hieu_luc(tmp_path)
+    _py_61_con_hieu_luc(kho, monkeypatch)
+    py = [rut_gon_py(kho, c, n) for c, n in HOI_57_NHIEU_BAN]
+    assert so_sanh(HOI_57_NHIEU_BAN, py, chay_js(HOI_57_NHIEU_BAN, tmp_path, hong, bang=bang)), ten
+
+
 def test_ngang_hang_cung_ten_chon_ban_hieu_luc(kho, tmp_path):
     py = [rut_gon_py(kho, c, n) for c, n in HOI_CUNG_TEN]
     assert so_sanh(HOI_CUNG_TEN, py, chay_js(HOI_CUNG_TEN, tmp_path)) == []
@@ -341,6 +438,9 @@ def test_dot_bien_loi_tim_bi_ngang_hang_bat(ten, kho, tmp_path):
     if ten in ("chon_cung_ten_ban_dau", "bo_cung_ten_khong_sau", "uu_tien_ca_ban_het_hieu_luc",
                "uu_tien_chi_lan_neu_dau"):
         them = HOI_CUNG_TEN
+    if ten in ("bo_la_so_hieu_bi_danh", "bo_canh_bao_so_hieu_du", "giu_ten_lien_so_ngoai", "khong_ban_nao_chi_ban_dau",
+               "bo_chan_dieu", "bo_sai_ky_hieu"):
+        them = HOI_57
     if ten.startswith("bo_chuyen_tiep") or ten.startswith("chuyen_tiep"):
         them = HOI_CHUYEN_TIEP
     if ten == "doan_ngat":

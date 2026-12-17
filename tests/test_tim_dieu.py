@@ -478,6 +478,115 @@ def test_that_uu_tien_chi_lan_neu_dau_thi_sai(kho_that):
         x["lan_nhac"] = x["lan_nhac"][:1]
     assert kho_that._van_ban_uu_tien(nhan, NGAY, None) != UU_TIEN_MOI_LAN_NEU[0][2]
 
+# ------------------------------------------------------------------ câu 57 (nợ E-N3-03, E-N3-04; Thủy Còi chốt 17/12/2026)
+
+def _chi_dinh(kq):
+    return [r["ma"] for r in kq["ket_qua"] if r["ly_do_chon"] == td.LY_DO_CHI_DINH]
+
+
+def test_that_57_so_hieu_qua_bi_danh_khong_chu_so_thu_hep_ten_chung(kho_that):
+    # (1) kiểm toán 16b: số hiệu đầy đủ liền tên chung, không có «số», nhận qua bí danh («143 2025 qh15», không có «/»)
+    assert _nhan(kho_that, "Điều 1 Luật Đầu tư 143/2025/QH15") == ["L143-2025-QH15"]
+    assert _nhan(kho_that, "Điều 18 Luật Đầu tư công 39/2019/QH14 quy định gì") == ["L39-2019-QH14"]
+    assert _chi_dinh(kho_that.tim("Điều 1 Luật Đầu tư 143/2025/QH15", date(2025, 6, 1))) == ["L143-2025-QH15::D1"]
+    assert td.la_so_hieu("143 2025 qh15") and td.la_so_hieu("61/2020") and not td.la_so_hieu("luật đầu tư")
+
+
+def test_dot_bien_57_so_hieu_chi_xet_dau_gach_thi_khong_thu_hep(kho_that, monkeypatch):
+    # Ca cố ý sai: chỉ coi chữ có «/» là số hiệu (lỗi 16b) → tên chung giữ cả hai bản, phép kiểm trên trượt.
+    monkeypatch.setattr(td, "la_so_hieu", lambda chu: "/" in chu)
+    assert _nhan(kho_that, "Điều 1 Luật Đầu tư 143/2025/QH15") != ["L143-2025-QH15"]
+
+
+SO_NGOAI = "Câu hỏi nêu văn bản số {} — không có trong danh mục"
+
+
+def test_that_57_so_hieu_ngoai_danh_muc_canh_bao_khong_chon_ban_khac(kho_that):
+    # (2) số hiệu không có trong danh mục liền sau tên chung: không chọn Điều của bản khác, cảnh báo thiếu văn bản
+    kq = kho_that.tim("Điều 1 Luật Đầu tư 67/2014", NGAY)
+    assert _chi_dinh(kq) == [] and kq["van_ban_nhan_ra"] == []
+    assert any(c.startswith(SO_NGOAI.format("67/2014")) and tc.CHUA_DU in c for c in kq["canh_bao"])
+    kq = kho_that.tim("Luật Đầu tư số 67/2014/QH13 quy định ký quỹ thế nào", NGAY)
+    assert kq["van_ban_nhan_ra"] == [] and any(c.startswith(SO_NGOAI.format("67/2014")) for c in kq["canh_bao"])
+    # số hiệu đầy đủ đứng một mình (không liền tên) cũng cảnh báo; số hiệu có trong danh mục, ngày tháng thì không
+    assert any(c.startswith(SO_NGOAI.format("67/2014"))
+               for c in kho_that.tim("Luật số 67/2014/QH13 quy định gì về ký quỹ", NGAY)["canh_bao"])
+    for cau in ("Luật số 61/2020/QH14 quy định gì về ký quỹ", "Hợp đồng ký ngày 15/6/2024 về ký quỹ",
+                "Điều 1 Luật Đầu tư 61/2020"):
+        assert not any(c.startswith("Câu hỏi nêu văn bản số") for c in kho_that.tim(cau, NGAY)["canh_bao"]), cau
+    assert _chi_dinh(kho_that.tim("Điều 1 Luật Đầu tư 61/2020", NGAY)) == ["L61-2020-QH14::D1"]
+
+
+def test_that_57_codex_v1_so_hieu_ngoai_chan_dieu_va_sai_ky_hieu(kho_that):
+    # Codex vòng 1 PR #23: (NẶNG) «Điều 1» không ghép sang văn bản nêu sau số hiệu ngoài danh mục; (VỪA) xét mọi lần
+    # nêu số hiệu ngoài danh mục; (VỪA) số hiệu đầy đủ sai ký hiệu là ngoài danh mục; (NHẸ) «_» trước số hiệu.
+    kq = kho_that.tim("Điều 1 Luật Đầu tư 67/2014 so với Điều 18 Luật Đầu tư công 39/2019/QH14", NGAY)
+    assert _chi_dinh(kq) == ["L39-2019-QH14::D18"]
+    assert '"điều 1" thuộc văn bản ngoài danh mục — chưa chỉ định được.' in kq["canh_bao"]
+    kq = kho_that.tim("Theo 67/2014/QH13, Điều 1 Luật Đầu tư 67/2014 quy định gì", NGAY)
+    assert _chi_dinh(kq) == [] and kq["van_ban_nhan_ra"] == []
+    kq = kho_that.tim("Điều 1 Luật Đầu tư 143/2025/QH99", NGAY)
+    assert _chi_dinh(kq) == [] and any(c.startswith(SO_NGOAI.format("143/2025")) for c in kq["canh_bao"])
+    assert _chi_dinh(kho_that.tim("Điều 30 Nghị định 31/2021/ND-CP", date(2025, 6, 1))) == ["ND31-2021-CP::D30"]
+    assert not any(c.startswith("Câu hỏi nêu văn bản số") for c in kho_that.tim("_67/2014/QH13_ quy định", NGAY)["canh_bao"])
+
+
+def test_dot_bien_57_khong_chan_thi_dieu_ghep_sai_van_ban(kho_that, monkeypatch):
+    # Ca cố ý sai: bỏ vị trí chặn → «Điều 1» lại ghép sang Luật Đầu tư công 39/2019 (lỗi NẶNG Codex vòng 1).
+    goc = kho_that._nhan_van_ban
+    monkeypatch.setattr(kho_that, "_nhan_van_ban", lambda cau: goc(cau)[:3] + ([],))
+    kq = kho_that.tim("Điều 1 Luật Đầu tư 67/2014 so với Điều 18 Luật Đầu tư công 39/2019/QH14", NGAY)
+    assert _chi_dinh(kq) != ["L39-2019-QH14::D18"]
+
+
+def test_dot_bien_57_so_hieu_ngoai_danh_muc_coi_nhu_co_thi_mat_canh_bao(kho_that, monkeypatch):
+    # Ca cố ý sai: coi mọi số hiệu đầy đủ là có trong danh mục → mất cảnh báo cho «Luật số 67/2014/QH13».
+    monkeypatch.setattr(kho_that, "_co_so_hieu_du", lambda so: True)
+    assert not any(c.startswith(SO_NGOAI.format("67/2014"))
+                   for c in kho_that.tim("Luật số 67/2014/QH13 quy định gì về ký quỹ", NGAY)["canh_bao"])
+
+
+def test_that_57_khong_ban_nao_hieu_luc_tra_moi_ban_kem_canh_bao(kho_that):
+    # (3) 01/6/2020: Luật Đầu tư 61/2020 (hiệu lực 01/01/2021) và 143/2025 đều chưa có hiệu lực → không tự chọn
+    kq = kho_that.tim("Điều 1 Luật Đầu tư", date(2020, 6, 1))
+    assert _chi_dinh(kq) == ["L143-2025-QH15::D1", "L61-2020-QH14::D1"]
+    assert any("không bản nào có hiệu lực tại ngày tra" in c and "143/2025/QH15" in c and "61/2020/QH14" in c
+               and tc.CHUA_DU in c for c in kq["canh_bao"])
+    # đúng một bản có hiệu lực: chọn bản đó, không cảnh báo chọn thay
+    kq = kho_that.tim("Điều 1 Luật Đầu tư", NGAY)
+    assert _chi_dinh(kq) == ["L143-2025-QH15::D1"]
+    assert not any("cùng tên" in c for c in kq["canh_bao"])
+
+
+def _ca_hai_con_hieu_luc(kho, monkeypatch, cu="L61-2020-QH14"):
+    """Giả định ca nhiều bản cùng có hiệu lực (dữ liệu thật không có): bản cũ coi như còn hiệu lực ở mọi ngày."""
+    goc = kho._tinh_trang
+
+    def tt(ma, ngay, hom_nay):
+        r = dict(goc(ma, ngay, hom_nay))
+        if ma.split("::")[0] == cu:
+            r["tinh_trang_van_ban"] = "còn hiệu lực"
+        return r
+    monkeypatch.setattr(kho, "_tinh_trang", tt)
+    monkeypatch.setattr(kho, "_het", {})
+
+
+def test_that_57_nhieu_ban_cung_hieu_luc_chon_muon_nhat_kem_canh_bao(kho_that, monkeypatch):
+    _ca_hai_con_hieu_luc(kho_that, monkeypatch)
+    kq = kho_that.tim("Điều 1 Luật Đầu tư", NGAY)
+    assert _chi_dinh(kq) == ["L143-2025-QH15::D1"]  # hiệu lực 01/3/2026, muộn hơn 01/01/2021
+    assert any("cùng có hiệu lực tại ngày tra" in c and "muộn nhất Luật Đầu tư (143/2025/QH15)" in c
+               and "bản khác cũng còn hiệu lực: Luật Đầu tư (61/2020/QH14)" in c for c in kq["canh_bao"])
+
+
+def test_dot_bien_57_nhieu_ban_chon_som_nhat_thi_sai(kho_that, monkeypatch):
+    # Ca cố ý sai: đảo ngày hiệu lực (chọn bản sớm nhất) → chọn 61/2020, phép kiểm trên trượt.
+    _ca_hai_con_hieu_luc(kho_that, monkeypatch)
+    goc = kho_that.ngay_hieu_luc_vb
+    monkeypatch.setattr(kho_that, "ngay_hieu_luc_vb", lambda d: "".join(chr(0x7f - ord(c) + 0x20) for c in goc(d)))
+    assert _chi_dinh(kho_that.tim("Điều 1 Luật Đầu tư", NGAY)) != ["L143-2025-QH15::D1"]
+
+
 def test_that_luat_dat_dai_dieu_250_sua_luat_dau_tu_cu(kho_that):
     v = kho_that.van_ban_bi_sua("L31-2024-QH15::D250")
     assert [(x["doc_id"], x["trong_kho"]) for x in v] == [("L61-2020-QH14", True)]  # N3: 61/2020 đã nạp (E-N3-03)
