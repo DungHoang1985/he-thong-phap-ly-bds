@@ -40,7 +40,7 @@ Căn cứ: `D:\orca-migration\PHAN-VIEC-DIEU-PHOI-PHAP-LY.md`; quy trình soát 
 - Hết hạn mức: đổi tài khoản cùng loại trước (`orca account select`), rồi chuyển việc sang tác tử còn hạn mức theo bảng của Thủy Còi, vẫn giữ người viết khác người soát. Cảnh báo sớm (5 giờ ≥ 80 %, tuần ≥ 60 %): không giao thêm phiên của loại đó.
 - Báo Thủy Còi, không tự làm, khi việc: đưa dữ liệu ra ngoài máy, tốn tiền, cấp quyền mới, xóa hoặc khó đảo ngược, phát hành hay công khai; hoặc khi các bên soát vênh nhau.
 - Không chép khóa, token vào PR, bình luận, báo cáo.
-- Nền kiểm thử: `tests/nen/kiem-thu-windows-ci.txt`. Nhóm 1 (139 ca) là nền của máy dựng (bản lấy sạch từ Git); cả tệp (141 ca, thêm nhóm 3 cần hồ sơ nền Dự án H, cố ý không đưa lên GitHub) là nền của Actions; Actions lấy bản chụp thư viện văn bản ghim ở `tests/nen/thu-vien.lock`. Kiểm thử chỉ tính là hỏng MỚI khi so với nền. Tệp `tests/nen-154-ca-loi-20261214.txt` là nền cũ đo 14/12/2026, chỉ để tra lại, không dùng để so.
+- Nền kiểm thử: `tests/nen/kiem-thu-windows-ci.txt`. Nhóm 1 (139 ca đọc dữ liệu dựng ra) đã bớt 17/12/2026 (O1: Actions dựng `build_all.py --clean` trước pytest; bản lấy sạch từ Git ở máy dựng cũng phải dựng trước khi chạy kiểm thử); còn nhóm 3 (2 ca cần hồ sơ nền Dự án H, cố ý không đưa lên GitHub) là nền của Actions; Actions lấy bản chụp thư viện văn bản ghim ở `tests/nen/thu-vien.lock`. Kiểm thử chỉ tính là hỏng MỚI khi so với nền. Tệp `tests/nen-154-ca-loi-20261214.txt` là nền cũ đo 14/12/2026, chỉ để tra lại, không dùng để so.
 
 **Vòng việc** (cùng một vòng cho mọi người viết)
 1. Người viết tạo worktree và nhánh riêng, làm việc, chạy kiểm thử và cổng nhanh. Đẩy nhánh, mở PR nháp dùng mẫu `.github/pull_request_template.md`.
