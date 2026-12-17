@@ -133,6 +133,12 @@
 
   // ------------------------------------------------------------------ tên văn bản (KhoTim.nhan_van_ban)
 
+  /** tim_dieu.la_so_hieu: mục nhận tên là số hiệu («143/2025», bí danh «143 2025 qh15») (câu 57, kiểm toán 16b). */
+  function laSoHieu(chu) { return chu.indexOf('/') !== -1 || /^\p{Nd}{1,4} \p{Nd}{4}(?: |$)/u.test(chu); }
+
+  function coSoHieu(cm, so) { return cm.van_ban.some(function (v) { return v.so_bo_0.indexOf(so) === 0; }); }
+
+  /** KhoTim._nhan_van_ban: thêm soNgoai — số hiệu nêu trong câu mà không có trong danh mục (câu 57). */
   function nhanVanBan(cm, cau) {
     var s = ' ' + tachTu(cm, cau).join(' ') + ' ';
     var dung = new Array(s.length).fill(false);
@@ -149,6 +155,7 @@
         ra.push({ ids: ids.slice().sort(), vi_tri: a, chu: k });
       }
     });
+    var ngoai = new Map();  // số hiệu ngoài danh mục «N/YYYY» → vị trí trong s
     var re = /(?<= )(\p{Nd}{1,4}) (\p{Nd}{4})(?= )/gu, m;
     while ((m = re.exec(s)) !== null) {
       var a2 = m.index, b2 = m.index + m[0].length;
@@ -158,24 +165,42 @@
       if (ids2.length && !trong(a2, b2)) {
         danh(a2, b2);
         ra.push({ ids: ids2, vi_tri: a2, chu: m[0].replace(' ', '/') });
+      } else if (!ids2.length && !trong(a2, b2)) {
+        var k0 = so.slice(0, -1);
+        if (!ngoai.has(k0)) ngoai.set(k0, a2);
       }
     }
     // Tên chung nhiều bản đi liền số hiệu («… 143/2025», «… số 143/2025») → tên chỉ còn bản có số hiệu đó
     // (như tim_dieu.py, N3 kiểm toán 13); số hiệu của văn bản khác thì giữ nguyên cả hai.
+    // Số hiệu nhận qua bí danh không có «/» cũng là số hiệu; tên đi liền số hiệu ngoài danh mục thì bỏ tên (câu 57).
+    var soNgoai = new Set();
     ra.forEach(function (r) {
-      if (r.ids.length < 2 || r.chu.indexOf('/') !== -1) return;
+      if (laSoHieu(r.chu)) return;
       var sau = r.vi_tri + r.chu.length + 1;
       if (s.slice(sau - 1, sau) !== ' ') return;
+      ngoai.forEach(function (vt, so0) {
+        if ((vt === sau || vt === sau + 'số '.length) && ['', 'số '].indexOf(s.slice(sau, vt)) !== -1) {
+          soNgoai.add(so0);
+          r.ids = [];
+        }
+      });
+      if (r.ids.length < 2) return;
       ra.forEach(function (r2) {
-        if (r2.chu.indexOf('/') !== -1 && (r2.vi_tri === sau || r2.vi_tri === sau + 'số '.length) &&
+        if (laSoHieu(r2.chu) && (r2.vi_tri === sau || r2.vi_tri === sau + 'số '.length) &&
             ['', 'số '].indexOf(s.slice(sau, r2.vi_tri)) !== -1) {
           var chung = r.ids.filter(function (i) { return r2.ids.indexOf(i) !== -1; });
           if (chung.length) { r.ids = chung; }
         }
       });
     });
+    var reDu = /(?<![\p{L}\p{N}_\/])(\p{Nd}{1,4})\/(\p{Nd}{4})\/\p{L}/gu, m3, c3 = chuan(cm, cau);
+    while ((m3 = reDu.exec(c3)) !== null) {
+      var so3 = String(parseInt(m3[1], 10)) + '/' + m3[2];
+      if (!coSoHieu(cm, so3 + '/')) soNgoai.add(so3);
+    }
     var nhan = [];
     ra.forEach(function (r) {
+      if (!r.ids.length) return;
       var trongKho = r.ids.filter(function (i) { return cm.vb.get(i) && cm.vb.get(i).trong_kho; });
       (trongKho.length ? trongKho : r.ids).forEach(function (did) {
         var x = nhan.find(function (y) { return y.doc_id === did; });
@@ -192,7 +217,11 @@
     });
     var conLai = '';
     for (var i = 0; i < s.length; i++) conLai += dung[i] ? ' ' : s[i];
-    return { nhan: nhan, conLai: conLai };
+    var soNgoaiDs = Array.from(soNgoai).sort(function (a, b) {
+      var pa = a.split('/').map(Number), pb = b.split('/').map(Number);
+      return pa[1] - pb[1] || pa[0] - pb[0];
+    });
+    return { nhan: nhan, conLai: conLai, soNgoai: soNgoaiDs };
   }
 
   function nhanVb(cm, did) { var v = cm.vb.get(did); return v ? v.nhan : did; }
@@ -206,12 +235,30 @@
     return p[0] + '::' + p[1];
   }
 
-  /** KhoTim._chon_cung_ten: một tên nhiều văn bản trong kho → bản duy nhất đã có hiệu lực tại ngày tra, không thì bản đầu. */
-  function chonCungTen(cm, bang, cung, ngay) {
+  /** KhoTim._chon_cung_ten → {ids, canhBao}: đúng một bản có hiệu lực tại ngày tra → bản đó; nhiều bản → bản có ngày
+   *  hiệu lực muộn nhất (bằng nhau: mã lớn hơn) kèm cảnh báo nêu bản khác; không bản nào → mọi bản kèm cảnh báo (câu 57). */
+  function chonCungTen(cm, bang, cung, ngay, dieu) {
+    if (cung.length === 1) return { ids: [cung[0].doc_id], canhBao: null };
     var dung = cung.filter(function (x) {
       return cm.tinh_trang_da_co_hieu_luc.indexOf(tinhTrangNut(bang, x.doc_id + '::', ngay).tinh_trang_van_ban) !== -1;
-    });
-    return dung.length === 1 ? dung[0].doc_id : cung[0].doc_id;
+    }).map(function (x) { return x.doc_id; });
+    if (dung.length === 1) return { ids: dung, canhBao: null };
+    function ngayHl(d) { var v = cm.vb.get(d); return (v && v.ngay_hieu_luc) || ''; }
+    if (dung.length) {
+      var chon = dung.reduce(function (a, b) {
+        var na = ngayHl(a), nb = ngayHl(b);
+        return (nb > na || (nb === na && b > a)) ? b : a;
+      });
+      var khac = dung.slice().sort().filter(function (d) { return d !== chon; })
+        .map(function (d) { return nhanVb(cm, d); }).join('; ');
+      return { ids: [chon], canhBao: '«' + dieu + '»: nhiều văn bản cùng tên cùng có hiệu lực tại ngày tra — lấy bản có ' +
+        'hiệu lực muộn nhất ' + nhanVb(cm, chon) + '; bản khác cũng còn hiệu lực: ' + khac + '. Xác định văn bản áp ' +
+        'dụng trước khi kết luận.' };
+    }
+    var tatCa = cung.map(function (x) { return x.doc_id; }).sort();
+    return { ids: tatCa, canhBao: '«' + dieu + '»: không bản nào có hiệu lực tại ngày tra trong các văn bản cùng tên (' +
+      tatCa.map(function (d) { return nhanVb(cm, d); }).join('; ') + ') — trả Điều của mọi bản; ' + cm.chua_du +
+      ' cho tới khi xác định được văn bản áp dụng.' };
   }
 
   /** KhoTim._van_ban_uu_tien: xét từng lần nêu — nêu đích danh một bản thì bản đó luôn được ưu tiên; một tên nhiều bản
@@ -239,28 +286,32 @@
       var het = m.index + m[0].length;
       var sau = trongKho.filter(function (x) { return x.vi_tri !== null && x.vi_tri >= het; })
         .sort(function (a, b) { return a.vi_tri - b.vi_tri; });
-      var did = null;
+      var cung = [];
       if (sau.length) {
-        did = chonCungTen(cm, bang, sau.filter(function (x) { return x.vi_tri === sau[0].vi_tri; }), ngay);
+        cung = sau.filter(function (x) { return x.vi_tri === sau[0].vi_tri; });
       } else if (trongKho.length && new Set(trongKho.map(function (x) { return x.vi_tri; })).size === 1) {
-        did = chonCungTen(cm, bang, trongKho, ngay);
+        cung = trongKho;
       }
-      if (did === null) {
+      if (!cung.length) {
         if (!nhan.some(function (x) { return !x.trong_kho; })) {
           canhBao.push('"' + m[0] + '" không nêu văn bản nào trong kho ngữ liệu — chưa chỉ định được.');
         }
         continue;
       }
-      var ma = did + '::D' + m[3];
-      if (!cm.nutDieu.has(ma)) {
-        canhBao.push(nhanVb(cm, did) + ' không có Điều ' + m[3] + ' trong kho ngữ liệu.');
-        continue;
-      }
-      if (m[2] && cm.nutDieu.has(ma + '::K' + m[2])) {
-        ma = ma + '::K' + m[2];
-        if (m[1] && cm.nutDieu.has(ma + '::P-' + m[1])) ma = ma + '::P-' + m[1];
-      }
-      ra.push(ma);
+      var ch = chonCungTen(cm, bang, cung, ngay, m[0]);
+      if (ch.canhBao && canhBao.indexOf(ch.canhBao) === -1) canhBao.push(ch.canhBao);
+      ch.ids.forEach(function (did) {
+        var ma = did + '::D' + m[3];
+        if (!cm.nutDieu.has(ma)) {
+          canhBao.push(nhanVb(cm, did) + ' không có Điều ' + m[3] + ' trong kho ngữ liệu.');
+          return;
+        }
+        if (m[2] && cm.nutDieu.has(ma + '::K' + m[2])) {
+          ma = ma + '::K' + m[2];
+          if (m[1] && cm.nutDieu.has(ma + '::P-' + m[1])) ma = ma + '::P-' + m[1];
+        }
+        ra.push(ma);
+      });
     }
     return { ra: Array.from(new Set(ra)), conLai: conLai.replace(re, ' ') };
   }
@@ -349,7 +400,10 @@
     var tran = tranCung ? opts.toi_da_moi_van_ban : hs.TOI_DA_MOI_VAN_BAN;
     if (!String(cau || '').trim()) throw new Error('câu hỏi rỗng');
     var nv = nhanVanBan(cm, cau), nhan = nv.nhan;
-    var canhBao = [];
+    var canhBao = nv.soNgoai.map(function (so) {
+      return 'Câu hỏi nêu văn bản số ' + so + ' — không có trong danh mục văn bản của thư viện; phần hỏi về văn bản ' +
+        'này: ' + CHUA_DU + '.';
+    });
     nhan.forEach(function (x) {
       if (!x.trong_kho) {
         canhBao.push(x.nhan + ' có trong danh mục nhưng chưa nạp vào kho ngữ liệu — không tìm được Điều của văn bản ' +

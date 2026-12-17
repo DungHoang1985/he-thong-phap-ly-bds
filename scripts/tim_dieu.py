@@ -103,6 +103,8 @@ _RE_CAU_SUA = re.compile(r"^\s*(?:điều\s+\d+[a-zđ]?\.\s*|\d+[a-zđ]?\.\s*|[a
                          r"(?:sửa đổi|bổ sung|bãi bỏ|thay thế|thay cụm từ|thay từ|bỏ cụm từ|bỏ từ)(?!\w)", re.I)
 _RE_NEU_VB = re.compile(r"(?<!\w)(?:bộ luật|luật|pháp lệnh|nghị định|nghị quyết|thông tư)\s+(số\s+\d|[^\W\d_])", re.I)
 # Sau tên văn bản: hết câu, dấu câu hoặc từ nối — "Luật Đầu tư" không được khớp vào "Luật Đầu tư công".
+# Số hiệu đầy đủ trong câu hỏi («67/2014/QH13», «143/2025/NĐ-CP»): số/năm/ký hiệu bắt đầu bằng chữ (câu 57).
+_RE_SO_HIEU_DU = re.compile(r"(?<![^\W_]|/)(\d{1,4})/(\d{4})/[^\W\d_]")
 _SAU_TEN = r"(?=\s*(?:$|[,.;:)(“”\"]|(?:số|năm|ngày|đã|như|và|tại|được|về)(?!\w)))"
 
 
@@ -128,6 +130,11 @@ def cap_tu(tu: list[str]) -> list[str]:
 def so_hieu_chuan(s: str) -> str:
     """"03/2022/QH15" → "3/2022/qh15" (bỏ số 0 đầu, chữ thường) để so số hiệu."""
     return re.sub(r"^0+(?=\d)", "", chuan(s).replace("ð", "đ").strip())
+
+
+def la_so_hieu(chu: str) -> bool:
+    """Mục nhận tên là số hiệu («143/2025», bí danh «143 2025 qh15»), không phải tên văn bản (câu 57, kiểm toán 16b)."""
+    return "/" in chu or re.match(r"\d{1,4} \d{4}(?: |$)", chu) is not None
 
 
 def cau_sua_doi(chu: str) -> list[tuple[str, str]]:
@@ -286,6 +293,17 @@ class KhoTim:
 
     def nhan_van_ban(self, cau: str) -> tuple[list[dict[str, Any]], str]:
         """Tên văn bản trong câu hỏi (dài trước, không chồng nhau) → [{doc_id…, vi_tri}], câu đã bỏ phần tên."""
+        nhan, con_lai, _ = self._nhan_van_ban(cau)
+        return nhan, con_lai
+
+    def _co_so_hieu(self, so: str) -> bool:
+        """«67/2014/» (bỏ số 0 đầu) có trong danh mục không."""
+        return any(re.sub(r"^0+(?=\d)", "", str(d.get("number") or "")).startswith(so) for d in self.van_ban.values())
+
+    def _nhan_van_ban(self, cau: str) -> tuple[list[dict[str, Any]], str, list[str]]:
+        """Như nhan_van_ban, thêm số hiệu nêu trong câu mà không có trong danh mục («67/2014»; câu 57): số hiệu đầy đủ
+        (số/năm/ký hiệu) hoặc «N/YYYY» đi liền một tên văn bản (có hoặc không có «số»). Tên chung đi liền số hiệu ngoài
+        danh mục thì bỏ tên đó — không ưu tiên, không chọn Điều của bản khác."""
         s = " " + " ".join(tach_tu(cau)) + " "
         dung = [False] * len(s)
         ra: list[dict[str, Any]] = []
@@ -296,6 +314,7 @@ class KhoTim:
                     continue
                 dung[a:b] = [True] * (b - a)
                 ra.append({"ids": sorted(ids), "vi_tri": a, "chu": k})
+        ngoai: dict[str, int] = {}  # số hiệu ngoài danh mục «N/YYYY» → vị trí trong s
         for m in re.finditer(r"(?<= )(\d{1,4}) (\d{4})(?= )", s):
             a, b = m.start(), m.end()
             so = f"{int(m.group(1))}/{m.group(2)}/"
@@ -304,21 +323,37 @@ class KhoTim:
             if ids and not any(dung[a:b]):
                 dung[a:b] = [True] * (b - a)
                 ra.append({"ids": ids, "vi_tri": a, "chu": m.group(0).replace(" ", "/")})
+            elif not ids and not any(dung[a:b]):
+                ngoai.setdefault(so[:-1], a)
         # Tên chung nhiều bản (vd «Luật Đầu tư» → 61/2020, 143/2025) đi liền số hiệu («… 143/2025», «… số 143/2025»)
         # → tên chỉ còn bản có số hiệu đó (N3, kiểm toán 13); số hiệu của văn bản khác thì giữ nguyên cả hai.
+        # Số hiệu nhận qua bí danh không có «/» («143 2025 qh15») cũng là số hiệu (câu 57, kiểm toán 16b).
+        so_ngoai = set()
         for r in ra:
-            if len(r["ids"]) < 2 or "/" in r["chu"]:
+            if la_so_hieu(r["chu"]):
                 continue
             sau = r["vi_tri"] + len(r["chu"]) + 1
             if s[sau - 1:sau] != " ":
                 continue
+            for so, vt in ngoai.items():
+                if vt in (sau, sau + len("số ")) and s[sau:vt] in ("", "số "):
+                    so_ngoai.add(so)
+                    r["ids"] = []
+            if len(r["ids"]) < 2:
+                continue
             for r2 in ra:
-                if "/" in r2["chu"] and r2["vi_tri"] in (sau, sau + len("số ")) and s[sau:r2["vi_tri"]] in ("", "số "):
+                if la_so_hieu(r2["chu"]) and r2["vi_tri"] in (sau, sau + len("số ")) and s[sau:r2["vi_tri"]] in ("", "số "):
                     chung = [i for i in r["ids"] if i in r2["ids"]]
                     if chung:
                         r["ids"] = chung
+        for m in _RE_SO_HIEU_DU.finditer(chuan(cau)):
+            so = f"{int(m.group(1))}/{m.group(2)}"
+            if not self._co_so_hieu(so + "/"):
+                so_ngoai.add(so)
         nhan: list[dict[str, Any]] = []
         for r in ra:
+            if not r["ids"]:
+                continue
             ids = [i for i in r["ids"] if self.trong_kho(i)] or r["ids"]
             for did in ids:
                 if did not in {x["doc_id"] for x in nhan}:
@@ -331,7 +366,7 @@ class KhoTim:
                 # Mọi lần nêu (kể cả lần sau của cùng văn bản) giữ nhóm bản ở đúng chỗ đó — _van_ban_uu_tien (kiểm toán 16).
                 next(x for x in nhan if x["doc_id"] == did)["lan_nhac"].append(ids)
         con_lai = "".join(" " if d else c for c, d in zip(s, dung))
-        return nhan, con_lai
+        return nhan, con_lai, sorted(so_ngoai, key=lambda x: (int(x.split("/")[1]), int(x.split("/")[0])))
 
     def nhan_vb(self, did: str) -> str:
         d = self.van_ban.get(did) or {}
@@ -371,8 +406,9 @@ class KhoTim:
         tran = toi_da_moi_van_ban if toi_da_moi_van_ban is not None else TOI_DA_MOI_VAN_BAN
         if not cau.strip():
             raise LoiTimDieu("câu hỏi rỗng")
-        nhan, con_lai = self.nhan_van_ban(cau)
-        canh_bao: list[str] = []
+        nhan, con_lai, so_ngoai = self._nhan_van_ban(cau)
+        canh_bao: list[str] = [f"Câu hỏi nêu văn bản số {so} — không có trong danh mục văn bản của thư viện; phần hỏi về "
+                               f"văn bản này: {CHUA_DU}." for so in so_ngoai]
         for x in nhan:
             if not x["trong_kho"]:
                 canh_bao.append(f"{x['nhan']} có trong danh mục nhưng chưa nạp vào kho ngữ liệu — không tìm được "
@@ -529,12 +565,33 @@ class KhoTim:
                         them.append((m, None, LY_DO_CHUYEN_TIEP))
         return them
 
-    def _chon_cung_ten(self, cung: list[dict[str, Any]], ngay: date, hom_nay: date | None) -> str:
-        """Một tên ứng với nhiều văn bản trong kho (vd «Luật Đầu tư công» → 39/2019, 58/2024): lấy bản đã có hiệu lực tại
-        ngày tra (QUY-TAC mục 1, nhắc cả văn bản); không có hoặc nhiều hơn một bản như vậy thì giữ bản đầu (N3)."""
+    def ngay_hieu_luc_vb(self, did: str) -> str:
+        """Ngày có hiệu lực của văn bản theo thẻ (YYYY-MM-DD; thiếu hoặc sai dạng → "")."""
+        v = str(((self.cac_the or {}).get(did) or {}).get("ngay_hieu_luc") or "").strip()
+        return v if re.fullmatch(r"\d{4}-\d{2}-\d{2}", v) else ""
+
+    def _chon_cung_ten(self, cung: list[dict[str, Any]], ngay: date, hom_nay: date | None,
+                       dieu: str = "") -> tuple[list[str], str | None]:
+        """Một tên ứng với nhiều văn bản trong kho (vd «Luật Đầu tư công» → 39/2019, 58/2024) → (văn bản chọn, cảnh báo).
+        Đúng một bản đã có hiệu lực tại ngày tra → bản đó (N3). Nhiều bản cùng có hiệu lực → bản có ngày hiệu lực muộn
+        nhất (bằng nhau: mã lớn hơn), kèm cảnh báo nêu các bản khác; không bản nào → mọi bản, kèm cảnh báo (câu 57,
+        Thủy Còi chốt 17/12/2026: người tra không bị chọn thay lặng lẽ)."""
+        if len(cung) == 1:
+            return [cung[0]["doc_id"]], None
         dung = [x["doc_id"] for x in cung if self._tinh_trang(f"{x['doc_id']}::", ngay, hom_nay)["tinh_trang_van_ban"]
                 in TINH_TRANG_DA_CO_HIEU_LUC]
-        return dung[0] if len(dung) == 1 else cung[0]["doc_id"]
+        if len(dung) == 1:
+            return dung, None
+        if dung:
+            chon = max(dung, key=lambda d: (self.ngay_hieu_luc_vb(d), d))
+            khac = "; ".join(self.nhan_vb(d) for d in sorted(dung) if d != chon)
+            return [chon], (f"«{dieu}»: nhiều văn bản cùng tên cùng có hiệu lực tại ngày tra — lấy bản có hiệu lực muộn "
+                            f"nhất {self.nhan_vb(chon)}; bản khác cũng còn hiệu lực: {khac}. Xác định văn bản áp dụng "
+                            "trước khi kết luận.")
+        tat_ca = sorted(x["doc_id"] for x in cung)
+        return tat_ca, (f"«{dieu}»: không bản nào có hiệu lực tại ngày tra trong các văn bản cùng tên ("
+                        + "; ".join(self.nhan_vb(d) for d in tat_ca) + f") — trả Điều của mọi bản; {CHUA_DU} cho tới "
+                        "khi xác định được văn bản áp dụng.")
 
     def _van_ban_uu_tien(self, nhan: list[dict[str, Any]], ngay: date, hom_nay: date | None) -> set[str]:
         """Văn bản được nêu tên (trong kho) hưởng HE_SO_VAN_BAN_NHAN_RA và không bị hạ vì hết hiệu lực. Xét từng lần nêu
@@ -562,24 +619,28 @@ class KhoTim:
             sau = sorted((x for x in trong_kho if x["vi_tri"] is not None and x["vi_tri"] >= m.end()),
                          key=lambda x: x["vi_tri"])
             if sau:
-                did = self._chon_cung_ten([x for x in sau if x["vi_tri"] == sau[0]["vi_tri"]], ngay, hom_nay)
+                cung = [x for x in sau if x["vi_tri"] == sau[0]["vi_tri"]]
             elif trong_kho and len({x["vi_tri"] for x in trong_kho}) == 1:
-                did = self._chon_cung_ten(trong_kho, ngay, hom_nay)
+                cung = trong_kho
             else:
-                did = None
-            if did is None:
+                cung = []
+            if not cung:
                 if not any(not x["trong_kho"] for x in nhan):
                     canh_bao.append(f"\"{m.group(0)}\" không nêu văn bản nào trong kho ngữ liệu — chưa chỉ định được.")
                 continue
-            ma = f"{did}::D{m.group(3)}"
-            if not self.cay.co(ma):
-                canh_bao.append(f"{self.nhan_vb(did)} không có Điều {m.group(3)} trong kho ngữ liệu.")
-                continue
-            if m.group(2) and self.cay.co(f"{ma}::K{m.group(2)}"):
-                ma = f"{ma}::K{m.group(2)}"
-                if m.group(1) and self.cay.co(f"{ma}::P-{m.group(1)}"):
-                    ma = f"{ma}::P-{m.group(1)}"
-            ra.append(ma)
+            dids, cb = self._chon_cung_ten(cung, ngay, hom_nay, m.group(0))
+            if cb and cb not in canh_bao:
+                canh_bao.append(cb)
+            for did in dids:
+                ma = f"{did}::D{m.group(3)}"
+                if not self.cay.co(ma):
+                    canh_bao.append(f"{self.nhan_vb(did)} không có Điều {m.group(3)} trong kho ngữ liệu.")
+                    continue
+                if m.group(2) and self.cay.co(f"{ma}::K{m.group(2)}"):
+                    ma = f"{ma}::K{m.group(2)}"
+                    if m.group(1) and self.cay.co(f"{ma}::P-{m.group(1)}"):
+                        ma = f"{ma}::P-{m.group(1)}"
+                ra.append(ma)
         return list(dict.fromkeys(ra)), re_ref.sub(" ", con_lai)
 
     @staticmethod
@@ -781,7 +842,8 @@ def xuat_chi_muc(kho: KhoTim, bang: dict[str, Any], trang: dict[str, str]) -> di
     for did, d in kho.van_ban.items():
         van_ban.append({"doc_id": did, "nhan": kho.nhan_vb(did), "trong_kho": kho.trong_kho(did),
                         "so_bo_0": re.sub(r"^0+(?=\d)", "", str(d.get("number") or "")),
-                        "dieu_hieu_luc": kho._dieu_hieu_luc(did), "huong_dan": list(d.get("guided_by") or []),
+                        "dieu_hieu_luc": kho._dieu_hieu_luc(did), "ngay_hieu_luc": kho.ngay_hieu_luc_vb(did),
+                        "huong_dan": list(d.get("guided_by") or []),
                         "thay_the": kho._thay_the(did), "chuyen_tiep": kho.chuyen_tiep.get(did, []),
                         "trang": trang.get(did, "")})
     goc = {
