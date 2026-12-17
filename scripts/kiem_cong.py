@@ -203,9 +203,10 @@ def _diet(h) -> None:
     k.WaitForSingleObject(h, 5000)
 
 
-def _con_song(h) -> bool:
-    """Windows: tiến trình của tay nắm `h` còn chạy không."""
-    return _k32().WaitForSingleObject(h, 0) == 0x102  # WAIT_TIMEOUT
+def _con_song(h, cho_ms: int = 3000) -> bool:
+    """Windows: tiến trình của tay nắm `h` còn chạy sau khi chờ tối đa `cho_ms` — TerminateProcess,
+    TerminateJobObject là bất đồng bộ, máy chậm (runner Actions) cần chờ tiến trình chết hẳn."""
+    return _k32().WaitForSingleObject(h, cho_ms) == 0x102  # WAIT_TIMEOUT
 
 
 def _giet_cay_windows(p: subprocess.Popen, loi: list[str]) -> list[str]:
@@ -271,6 +272,7 @@ def _giet_cay_windows_trong(p, loi, job, tay, nhan, tu_choi, chua_xac_minh) -> l
     if job:
         try:
             _diet_job(job)
+            _job_con_chay(job, 5.0)  # TerminateJobObject bất đồng bộ: chờ các tiến trình trong job chết hẳn
         except Exception as exc:
             loi.append(f"không diệt được Job Object: {type(exc).__name__}: {exc}")
     try:
