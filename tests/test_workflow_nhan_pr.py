@@ -47,11 +47,16 @@ def loi_nhan_pr(chu: str) -> list[str]:
         loi.append(f"ghép chuỗi do PR kiểm soát: {m.group(0)}")
     gan = (wf.get("jobs") or {}).get("gan-nhan") or {}
     lenh = " ".join(str(b.get("run", "")) for b in gan.get("steps") or [])
-    for can in ("chon_nhan.py", "so_ca_voi_main.py", "previous_filename", "--so-tep-pr", ".head.sha == $s", "d: .patch"):
+    for can in ("chon_nhan.py", "so_ca_voi_main.py", "previous_filename", "--so-tep-pr", ".head.sha == $s", "d: .patch",
+                "--nhanh-tep", "labels/kiem-thu-xanh"):
         if can not in lenh:
             loi.append(f"gan-nhan thiếu {can}")
     if "checkout" in str((wf.get("jobs") or {}).get("go-nhan")):
         loi.append("go-nhan không được checkout")
+    go = " ".join(str(b.get("run", "")) for b in ((wf.get("jobs") or {}).get("go-nhan") or {}).get("steps") or [])
+    for nhan in ("labels/cho-duet", "labels/kiem-thu-xanh"):  # D12: commit mới gỡ cả hai nhãn báo kiểm thử xanh
+        if nhan not in go:
+            loi.append(f"go-nhan không gỡ {nhan}")
     return loi
 
 
@@ -99,6 +104,11 @@ def test_dot_bien_nhan_pr():
         "bỏ kiểm đầu PR": goc.replace(".head.sha == $s", "true"),
         "giữ credential": goc.replace("persist-credentials: false", "persist-credentials: true"),
         "bỏ diff khỏi đầu vào chọn nhãn": goc.replace(", s: .status, d: .patch", ""),
+        "bỏ tên nhánh khỏi chọn nhãn (D12)": goc.replace(' --nhanh-tep "$T/nhanh-$PR.txt"', ""),
+        "go-nhan không gỡ kiem-thu-xanh (D12)": goc.replace(
+            '          gh api -X DELETE "repos/$GH_REPO/issues/$PR/labels/kiem-thu-xanh" > /dev/null 2>&1 || echo "PR chưa có nhãn kiem-thu-xanh."\n', ""),
+        "ghép tên nhánh vào lệnh (D12)": goc.replace("RUN_ID: ${{ github.event.workflow_run.id }}",
+                                                     "RUN_ID: ${{ github.event.workflow_run.head_branch }}"),
     }
     for ten, chu in dot_bien.items():
         assert chu != goc, f"đột biến không áp được: {ten}"

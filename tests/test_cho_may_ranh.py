@@ -198,3 +198,76 @@ def test_dot_bien_dau_ra_khong_phai_utf8_khong_lam_hong(tmp_path: Path):
                        capture_output=True, env={**os.environ, "PYTHONIOENCODING": "cp1252"}, timeout=120, check=False)
     assert b"Traceback" not in r.stderr, r.stderr.decode("utf-8", "replace")[-600:]
     assert r.returncode in (cmr.MA_RANH, cmr.MA_BAN), r.returncode
+
+
+# ------------------------------------------------------------------ D13: chỉ kiểm thử của dự án này làm cổng chờ
+# (17/12/2026, Thủy Còi chọn A): cổng `main-d10c` quá trần 60 phút vì kiểm thử dự án Kỳ Môn chạy liên tục.
+
+TT_DU_AN_KHAC = {"ProcessId": 41, "ParentProcessId": 1, "Name": "python.exe",
+                 "CommandLine": r"D:\ky-mon-don-giap\.venv312\Scripts\python.exe -m pytest -q -p no:cacheprovider"}
+TT_DU_AN_NAY = {"ProcessId": 42, "ParentProcessId": 1, "Name": "python.exe",
+                "CommandLine": r"D:\he-thong-phap-ly-bds\ma-nguon\.venv\Scripts\python.exe -m pytest tests -q"}
+TT_WORKTREE = {"ProcessId": 43, "ParentProcessId": 1, "Name": "node.exe",
+               "CommandLine": r"node C:\Users\Admin\orca\workspaces\ma-nguon\d12-d13\tests\test_search_stress.js"}
+
+
+def _lay_mau_voi(monkeypatch, ds: list[dict]) -> cmr.Mau:
+    monkeypatch.setattr(cmr, "cpu_trung_binh", lambda giay: 5.0)
+    monkeypatch.setattr(cmr, "bo_nho_ao_trong_gb", lambda: 12.0)
+    monkeypatch.setattr(cmr, "liet_ke_tien_trinh", lambda: ds)
+    return cmr.lay_mau_that()
+
+
+@pytest.mark.parametrize("dong_lenh, cua_du_an", [
+    (TT_DU_AN_NAY["CommandLine"], True),
+    (TT_WORKTREE["CommandLine"], True),
+    ("D:/He-Thong-Phap-Ly-BDS/ma-nguon/.venv/Scripts/python.exe scripts/kiem_cong.py", True),
+    (TT_DU_AN_KHAC["CommandLine"], False),
+    (r"C:\Users\Admin\orca\workspaces\ky-mon\x\.venv\Scripts\python.exe -m pytest", False),
+    ("python -m pytest tests", False),
+])
+def test_nhan_tien_trinh_cua_du_an(dong_lenh, cua_du_an):
+    assert cmr.la_cua_du_an(dong_lenh) is cua_du_an
+
+
+def test_kiem_thu_du_an_khac_khong_lam_cong_cho_nhung_duoc_ghi(monkeypatch):
+    m = _lay_mau_voi(monkeypatch, [TT_DU_AN_KHAC])
+    assert m.kiem_thu_khac == [] and cmr.ly_do_ban(m) == []
+    assert len(m.kiem_thu_du_an_khac) == 1 and "ky-mon-don-giap" in m.kiem_thu_du_an_khac[0]
+    ranh, lich_su, in_ra, _ = chay_cho([m])
+    assert ranh and any(s.startswith("[GHI]") and "ky-mon-don-giap" in s for s in in_ra)
+    assert lich_su[0]["kiem_thu_du_an_khac"] == m.kiem_thu_du_an_khac
+
+
+@pytest.mark.parametrize("tt", [TT_DU_AN_NAY, TT_WORKTREE], ids=["thu_muc_du_an", "worktree_orca"])
+def test_dot_bien_kiem_thu_cua_du_an_van_lam_cong_cho(monkeypatch, tt):
+    """Ca cố ý sai về phía lỏng: kiểm thử của chính dự án (kể cả trong worktree Orca) vẫn phải làm cổng chờ."""
+    m = _lay_mau_voi(monkeypatch, [TT_DU_AN_KHAC, tt])
+    assert len(m.kiem_thu_khac) == 1 and str(tt["ProcessId"]) in m.kiem_thu_khac[0]
+    assert any("kiểm thử khác" in x for x in cmr.ly_do_ban(m))
+    ranh, _, _, _ = chay_cho([m], tran_giay=60)
+    assert not ranh
+
+
+def test_dot_bien_dem_moi_du_an_thi_du_an_khac_lam_cong_cho(monkeypatch):
+    """Ca cố ý sai: coi mọi kiểm thử là của dự án (bản trước D13) thì kiểm thử Kỳ Môn làm cổng chờ — ca trên trượt."""
+    monkeypatch.setattr(cmr, "la_cua_du_an", lambda dong_lenh: True)
+    m = _lay_mau_voi(monkeypatch, [TT_DU_AN_KHAC])
+    assert m.kiem_thu_khac and cmr.ly_do_ban(m)
+
+
+def test_dot_bien_khong_nhan_du_an_nao_thi_kiem_thu_cua_du_an_lot(monkeypatch):
+    """Ca cố ý sai: không nhận được tiến trình nào của dự án thì kiểm thử của chính dự án lọt — ca trên trượt."""
+    monkeypatch.setattr(cmr, "la_cua_du_an", lambda dong_lenh: False)
+    m = _lay_mau_voi(monkeypatch, [TT_DU_AN_NAY])
+    assert m.kiem_thu_khac == [] and cmr.ly_do_ban(m) == []
+
+
+def test_bao_cao_ghi_kiem_thu_du_an_khac_luc_bat_dau(monkeypatch, tmp_path):
+    monkeypatch.setattr(cmr, "lay_mau_that", lambda: cmr.Mau(5.0, 12.0, [], "", "", ["python.exe 41: ky-mon pytest"]))
+    monkeypatch.setattr(cmr.time, "sleep", lambda s: None)
+    monkeypatch.setattr(cmr.os, "name", "nt")
+    ra = tmp_path / "cho.json"
+    assert cmr.main(["--ra", str(ra), "--nhip-giay", "0"]) == cmr.MA_RANH
+    bc = json.loads(ra.read_text(encoding="utf-8"))
+    assert bc["kiem_thu_du_an_khac_luc_bat_dau"] == ["python.exe 41: ky-mon pytest"]

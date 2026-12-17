@@ -1,5 +1,5 @@
 # Nhãn PR (QUY-TAC mục 2 điều 11, 12) — chạy bằng MÃ CỦA main, không chạy mã của PR.
-# - go-nhan (pull_request_target): PR có commit mới → gỡ cho-duet. Không checkout gì.
+# - go-nhan (pull_request_target): PR có commit mới → gỡ cho-duet, kiem-thu-xanh. Không checkout gì.
 # - gan-nhan (workflow_run, sau khi kiem-thu-windows xong): checkout main (chỉ .github/scripts), lấy danh sách tệp
 #   PR đổi qua API, so tập ca junit của lượt PR với lượt main gần nhất, chọn nhãn bằng chon_nhan.py CỦA main.
 # Chuỗi do PR kiểm soát (tên nhánh, tiêu đề, tên tệp) không bao giờ ghép vào lệnh bằng ${{ }}; chỉ qua tệp hoặc biến môi trường.
@@ -23,12 +23,14 @@ jobs:
     permissions:
       pull-requests: write
     steps:
-      - name: Gỡ cho-duet khi có lượt mới (Duet chỉ kiểm commit đã qua Actions)
+      - name: Gỡ cho-duet, kiem-thu-xanh khi có lượt mới (Duet chỉ kiểm commit đã qua Actions)
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
-        run: gh api -X DELETE "repos/$GH_REPO/issues/$PR/labels/cho-duet" > /dev/null 2>&1 || echo "PR chưa có nhãn cho-duet."
+        run: |
+          gh api -X DELETE "repos/$GH_REPO/issues/$PR/labels/cho-duet" > /dev/null 2>&1 || echo "PR chưa có nhãn cho-duet."
+          gh api -X DELETE "repos/$GH_REPO/issues/$PR/labels/kiem-thu-xanh" > /dev/null 2>&1 || echo "PR chưa có nhãn kiem-thu-xanh."
 
   gan-nhan:
     if: >-
@@ -76,7 +78,9 @@ jobs:
           while read -r PR; do
             SO_TEP=$(gh api "repos/$GH_REPO/pulls/$PR" --jq '.changed_files')
             gh api --paginate "repos/$GH_REPO/pulls/$PR/files?per_page=100" | jq -c '.[] | {f: .filename, p: .previous_filename, s: .status, d: .patch}' > "$T/tep-$PR.jsonl"
-            python3 .github/scripts/chon_nhan.py --ket-qua "$KQ" --so-tep-pr "$SO_TEP" --so-ca "$T/so-ca.json" < "$T/tep-$PR.jsonl" > "$T/nhan-$PR.json"
+            # Tên nhánh đầu PR (do người mở PR đặt) chỉ đi qua tệp, không vào lệnh (D12: tách nhãn theo người viết).
+            gh api "repos/$GH_REPO/pulls/$PR" --jq '.head.ref' > "$T/nhanh-$PR.txt"
+            python3 .github/scripts/chon_nhan.py --ket-qua "$KQ" --so-tep-pr "$SO_TEP" --so-ca "$T/so-ca.json" --nhanh-tep "$T/nhanh-$PR.txt" < "$T/tep-$PR.jsonl" > "$T/nhan-$PR.json"
             cat "$T/nhan-$PR.json"
             for n in $(jq -r '.go[]' "$T/nhan-$PR.json"); do
               gh api -X DELETE "repos/$GH_REPO/issues/$PR/labels/$n" > /dev/null 2>&1 || true
@@ -87,7 +91,8 @@ jobs:
             # Có commit mới trong lúc gắn → gỡ cho-duet (go-nhan của commit mới có thể đã chạy trước).
             DAU=$(gh api "repos/$GH_REPO/pulls/$PR" --jq '.head.sha')
             if [ "$DAU" != "$RUN_SHA" ]; then
-              echo "PR #$PR đã có commit mới ($DAU): gỡ cho-duet."
+              echo "PR #$PR đã có commit mới ($DAU): gỡ cho-duet, kiem-thu-xanh."
               gh api -X DELETE "repos/$GH_REPO/issues/$PR/labels/cho-duet" > /dev/null 2>&1 || true
+              gh api -X DELETE "repos/$GH_REPO/issues/$PR/labels/kiem-thu-xanh" > /dev/null 2>&1 || true
             fi
           done < "$T/pr.txt"
