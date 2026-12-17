@@ -232,6 +232,10 @@ def _lay_mau_voi(monkeypatch, ds: list[dict], thu_muc: dict | None = None) -> cm
     (r"C:\Users\Admin\orca\workspaces\ky-mon\x\.venv\Scripts\python.exe -m pytest", False),
     ("python -m pytest tests", False),
     ("D:/he-thong-phap-ly-bds-demo/.venv/Scripts/python.exe -m pytest", False),  # Codex PR #20: ranh giới thư mục
+    ('"D:/he-thong-phap-ly-bds demo/.venv/Scripts/python.exe" -m pytest', False),  # xác nhận hẹp: khoảng trắng
+    ("D:/x he-thong-phap-ly-bds/.venv/Scripts/python.exe -m pytest", False),
+    ("D:/he-thong-phap-ly-bds demo/", False),
+    ("D:/he-thong-phap-ly-bds", True),
     (r"C:\Users\Admin\orca\workspaces\ma-nguon-khac\x\python.exe -m pytest", False),
     (r'"D:\he-thong-phap-ly-bds\ma-nguon\.venv\Scripts\python.exe" -m pytest', True),
 ])
@@ -344,3 +348,18 @@ if os.name == "nt":  # chỉ Windows: đọc thư mục làm việc thật qua P
         finally:
             p.kill()
             p.wait()
+
+
+def test_thu_muc_co_khoang_trang_sau_dau_khong_lam_cong_cho(monkeypatch):
+    """Codex PR #20 xác nhận hẹp: «he-thong-phap-ly-bds demo» (khoảng trắng) là dự án khác."""
+    tt = {**TT_DU_AN_KHAC, "CommandLine": '"D:\\he-thong-phap-ly-bds demo\\.venv\\Scripts\\python.exe" -m pytest'}
+    m = _lay_mau_voi(monkeypatch, [tt], {41: "D:\\he-thong-phap-ly-bds demo\\"})
+    assert m.kiem_thu_khac == [] and cmr.ly_do_ban(m) == []
+
+
+def test_dot_bien_khoang_trang_la_ranh_gioi_thi_nhan_nham(monkeypatch):
+    """Ca cố ý sai: coi khoảng trắng là ranh giới (bản f1c5a49) thì «… demo» bị coi là dự án — ca trên trượt."""
+    import re
+    monkeypatch.setattr(cmr, "_RE_DAU_DU_AN", re.compile(
+        r"(?:^|[\s\"'=;:/])(?:he-thong-phap-ly-bds|[^\s\"'=;]*/orca/workspaces/ma-nguon)(?=/|[\s\"';]|$)"))
+    assert cmr.la_cua_du_an("D:/he-thong-phap-ly-bds demo/")

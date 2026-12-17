@@ -54,7 +54,10 @@ TEN_NODE = {"node.exe", "npx.exe", "npm.exe"}
 # (Codex PR #20: «he-thong-phap-ly-bds-demo» không phải dự án này): thư mục dự án (môi trường .venv, mã nguồn) và các
 # worktree Orca của kho mã nguồn.
 DAU_DU_AN = ("he-thong-phap-ly-bds", "orca/workspaces/ma-nguon")
-_RE_DAU_DU_AN = re.compile(r"(?:^|[\s\"'=;:/])(?:he-thong-phap-ly-bds|[^\s\"'=;]*/orca/workspaces/ma-nguon)(?=/|[\s\"';]|$)")
+# Ranh giới là «/», dấu nháy, «=», «;» hoặc đầu/cuối chuỗi — KHÔNG phải khoảng trắng: tên thư mục có thể chứa khoảng
+# trắng («he-thong-phap-ly-bds demo», Codex PR #20 xác nhận hẹp). Đường dẫn trần không nháy trong dòng lệnh chỉ nhận khi
+# có «/» ngay sau dấu; còn lại do thư mục làm việc quyết.
+_RE_DAU_DU_AN = re.compile(r"(?:^|[\"'=;:/])(?:he-thong-phap-ly-bds|[^\s\"'=;]*/orca/workspaces/ma-nguon)(?=/|[\"';]|$)")
 
 
 @dataclass
