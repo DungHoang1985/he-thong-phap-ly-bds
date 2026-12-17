@@ -69,6 +69,48 @@ def test_chup_lai_bao_tep_thua_trong_ban_sao(tmp_path):
     assert kq["tep_thua"] == ["dat-dai/1-qppl/vb/ban.md"]
 
 
+def test_chup_bao_tep_thua_ngoai_7_chu_de_nhu_may_kiem_actions(tmp_path):
+    # Codex vòng 1 PR #21 (VỪA): tệp thừa ngoài 7 chủ đề («nhap-cu/ban.md») phải được liệt kê — máy kiểm Actions quét
+    # cả bản chụp (trừ README.md, .gitattributes, danh sách, .git) và sẽ báo thừa chính tệp đó.
+    kho = _kho_gia(tmp_path)
+    ra = tmp_path / "ban-chup"
+    (ra / "nhap-cu").mkdir(parents=True)
+    (ra / "nhap-cu" / "ban.md").write_text("cũ", encoding="utf-8")
+    for t in ("README.md", ".gitattributes"):
+        (ra / t).write_text("x", encoding="utf-8")
+    (ra / ".git").mkdir()
+    (ra / ".git" / "HEAD").write_text("ref", encoding="utf-8")
+    kq = bc.chup(kho, ra)
+    assert kq["tep_thua"] == ["nhap-cu/ban.md"]
+    khoa = tmp_path / "khoa.lock"
+    khoa.write_text(f"danh_sach_sha256={kq['danh_sach_sha256']}\nso_tep={kq['so_tep']}\n", encoding="utf-8")
+    assert any("nhap-cu/ban.md" in x for x in kbc.kiem(ra, kbc.doc_khoa(khoa)))  # Actions cũng báo đúng tệp đó
+
+
+def test_dot_bien_chup_chi_quet_7_chu_de_thi_bo_lot_tep_thua(tmp_path, monkeypatch):
+    # Ca cố ý sai: chỉ quét 7 thư mục chủ đề (lỗi trước Codex vòng 1) → tệp thừa ngoài chủ đề không được liệt kê.
+    kho = _kho_gia(tmp_path)
+    ra = tmp_path / "ban-chup"
+    (ra / "nhap-cu").mkdir(parents=True)
+    (ra / "nhap-cu" / "ban.md").write_text("cũ", encoding="utf-8")
+    monkeypatch.setattr(bc, "BO_QUA", bc.BO_QUA | {"nhap-cu/ban.md"})
+    assert bc.chup(kho, ra)["tep_thua"] != ["nhap-cu/ban.md"]
+
+
+def test_chup_chu_de_rong_la_dau_vao_hong(tmp_path, capsys):
+    # Codex vòng 1 PR #21 (NHẸ): chủ đề có thư mục mà không có tệp → chup báo đầu vào hỏng (Git không giữ thư mục rỗng).
+    kho = _kho_gia(tmp_path)
+    (kho / "xay-dung" / "1-qppl" / "vb" / "the.yaml").unlink()
+    ra = tmp_path / "ban-chup"
+    try:
+        bc.chup(kho, ra)
+        assert False, "chup phải báo đầu vào hỏng"
+    except bc.DauVaoHong as e:
+        assert "xay-dung" in str(e)
+    assert bc.main(["chup", "--kho", str(kho), "--ra", str(ra)]) == 2
+    assert not (ra / bc.DANH_SACH).exists()
+
+
 def test_thieu_thu_muc_chu_de_la_dau_vao_hong(tmp_path):
     kho = _kho_gia(tmp_path)
     (kho / "xay-dung" / "1-qppl" / "vb" / "the.yaml").unlink()

@@ -25,6 +25,8 @@ from pathlib import Path
 
 THU_MUC_CHU_DE = ("dat-dai", "dau-tu", "kinh-doanh-bds", "lien-linh-vuc", "nha-o", "quy-hoach", "xay-dung")
 DANH_SACH = "DANH-SACH-SHA256.txt"
+# Như .github/scripts/kiem_ban_chup.py: tệp của repo bản chụp không thuộc thư viện (cùng thư mục .git)
+BO_QUA = {DANH_SACH, "README.md", ".gitattributes"}
 ROOT = Path(__file__).resolve().parent.parent
 KHOA_MAC_DINH = ROOT / "tests" / "nen" / "thu-vien.lock"
 
@@ -88,8 +90,14 @@ def kiem(kho: Path, khoa: dict[str, str]) -> list[str]:
 
 
 def chup(kho: Path, ra: Path) -> dict:
-    """Chép 7 thư mục chủ đề vào `ra`, ghi DANH-SACH-SHA256.txt. Trả {so_tep, danh_sach_sha256, tep_thua}."""
+    """Chép 7 thư mục chủ đề vào `ra`, ghi DANH-SACH-SHA256.txt. Trả {so_tep, danh_sach_sha256, tep_thua}.
+    Tệp thừa: mọi tệp trong `ra` (cả ngoài 7 chủ đề) không có ở thư viện, trừ BO_QUA và .git — đúng phạm vi máy kiểm
+    của Actions. Thư mục chủ đề không có tệp nào → đầu vào hỏng (Git không giữ thư mục rỗng: bản chụp sẽ thiếu thư
+    mục, `kiem` trên bản chụp trả 2)."""
     ds = danh_sach(kho)
+    rong = [c for c in THU_MUC_CHU_DE if not any(r.startswith(c + "/") for _, r in ds)]
+    if rong:
+        raise DauVaoHong(f"thư mục chủ đề không có tệp nào: {', '.join(rong)} — bản chụp Git sẽ thiếu thư mục")
     ra.mkdir(parents=True, exist_ok=True)
     co = {r for _, r in ds}
     for _, r in ds:
@@ -98,8 +106,9 @@ def chup(kho: Path, ra: Path) -> dict:
         shutil.copyfile(kho / r, dich)
     b = chu_danh_sach(ds)
     (ra / DANH_SACH).write_bytes(b)
-    thua = sorted(p.relative_to(ra).as_posix() for c in THU_MUC_CHU_DE if (ra / c).is_dir()
-                  for p in (ra / c).rglob("*") if p.is_file() and p.relative_to(ra).as_posix() not in co)
+    thua = sorted(r for r in (p.relative_to(ra).as_posix() for p in ra.rglob("*")
+                              if p.is_file() and ".git" not in p.relative_to(ra).parts)
+                  if r not in co and r not in BO_QUA)
     return {"so_tep": len(ds), "danh_sach_sha256": sha256(b), "tep_thua": thua}
 
 
