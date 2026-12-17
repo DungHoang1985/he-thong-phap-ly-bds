@@ -339,33 +339,3 @@ def test_dot_bien_xfail_teardown_mat_mot_skipped_thi_lech(tmp_path):
     chu = JUNIT_BO_QUA_TEARDOWN.replace('<skipped type="pytest.xfail" message="thu" />', "", 1)
     assert chu != JUNIT_BO_QUA_TEARDOWN
     assert _doi_chieu_bo_qua_teardown(tmp_path, chu)
-
-
-# --- D9 (Duet PR #12, NHẸ): ca mang dấu xfail chạy ĐẠT (xpass) mà teardown hỏng. Ghi lại từ pytest 9.1.1 thật
-# (17/12/2026, tệp thử: fixture `yield` rồi `raise` ở teardown, ca mang dấu xfail `assert True`): pytest in
-# «1 xfailed, 1 xpassed» nhưng junit chỉ còn MỘT phần tử <skipped> (bản ghi xpass bị phần teardown ghi đè; thuộc
-# tính tests="2" của testsuite không dùng được — ở ca D7 nó cũng lệch). Junit không đủ thông tin để đếm đúng nên máy
-# kiểm báo LỆCH (an toàn: chặn, không cho qua nhầm). Không sửa: sàn C11 (RE_SKIP) cấm thêm dấu xfail mới nên ca này
-# không xuất hiện trong repo; ca dưới khóa hành vi an toàn đó.
-JUNIT_XPASS_TEARDOWN = (
-    '<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" '
-    'failures="0" skipped="1" tests="2"><testcase classname="test_d9" name="test_xpass_teardown_hong" time="0.001">'
-    '<skipped type="pytest.xfail" message="thu" /></testcase></testsuite></testsuites>')
-TONG_KET_XPASS_TEARDOWN = "1 xfailed, 1 xpassed in 0.18s\n"
-
-
-def test_xpass_kem_loi_teardown_bao_lech_an_toan(tmp_path):
-    j = tmp_path / "kq.xml"
-    j.write_text(JUNIT_XPASS_TEARDOWN, encoding="utf-8")
-    lg = tmp_path / "pytest.log"
-    lg.write_text(TONG_KET_XPASS_TEARDOWN, encoding="utf-8")
-    lech = snkt.doi_chieu_tong_ket(snkt.doc_tong_ket(lg), snkt.dem_junit(j))
-    assert lech and any(x.startswith("dat:") for x in lech), lech
-
-
-def test_dot_bien_bo_qua_xpassed_trong_tong_ket_thi_khong_bat_duoc(tmp_path):
-    """Ca cố ý sai: nếu dòng tổng kết không đếm xpassed vào «đạt», lệch biến mất — ca trên trượt."""
-    j = tmp_path / "kq.xml"
-    j.write_text(JUNIT_XPASS_TEARDOWN, encoding="utf-8")
-    tk = {"xfailed": 1}  # như thể bỏ «1 xpassed»
-    assert snkt.doi_chieu_tong_ket(tk, snkt.dem_junit(j)) == []

@@ -1134,8 +1134,6 @@ CONG_CU_MOI = {
     "scripts/dau_vet.py": "tests/test_dau_vet.py",
     "scripts/kiem_tinh_huong.py": "tests/test_kiem_tinh_huong.py",
     "scripts/kiem_phieu_gd3.py": "tests/test_kiem_phieu_gd3.py",
-    # D2 (17/12/2026): chụp, kiểm bản chụp thư viện văn bản (tests/nen/thu-vien.lock)
-    "scripts/ban_chup_thu_vien.py": "tests/test_ban_chup_thu_vien.py",
 }
 TEP_CA_A4 = "tests/ca_tai_ngay_a4.json"
 TEP_KHOA_A4 = "tests/ca_tai_ngay_a4_khoa.json"

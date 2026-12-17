@@ -162,7 +162,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Bundle: {bc['bundle']}")
     print(f"Cây làm việc: {bc['cay']}")
     if bc.get("commit_main"):
-        print(f"{bc['nhanh']} = {bc['commit_main'][:7]}; {bc.get('so_tep_trong_bundle', 0)} tệp trong bundle")
+        print(f"main = {bc['commit_main'][:7]}; {bc.get('so_tep_trong_bundle', 0)} tệp trong bundle")
     for k, nhan in (("tep_sua", "khác"), ("tep_thieu", "thiếu"), ("tep_thua", "thừa")):
         for t in bc.get(k, [])[:20]:
             print(f"  {nhan}: {t}")
