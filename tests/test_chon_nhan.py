@@ -9,6 +9,8 @@ import io
 import json
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 _spec = importlib.util.spec_from_file_location("chon_nhan", ROOT / ".github" / "scripts" / "chon_nhan.py")
 cn = importlib.util.module_from_spec(_spec)
@@ -133,3 +135,60 @@ def test_pr_sach_van_cho_duet_khi_khong_co_dau_hieu():
     kq = cn.chon("success", ["scripts/ingest.py"], 1, 1, {"mat": [], "bo_qua_moi": [], "loi": None},
                  cn.dau_hieu_ghi_de(dong))
     assert kq["them"] == ["cho-duet"]
+
+
+# ------------------------------------------------------------------ D12 (Duet PR #18 điểm 5): tách nhãn theo người viết
+# PR do Claude viết (nhánh dieu-phoi/…, claude/…) do Codex soát → xanh thì gắn kiem-thu-xanh, không gắn cho-duet
+# (cho-duet là «chờ Duet», chỉ cho PR do Codex hoặc Antigravity viết).
+
+SACH = {"mat": [], "bo_qua_moi": [], "loi": None}
+
+
+@pytest.mark.parametrize("nhanh", ["dieu-phoi/d12-d13", "claude/x", "Dieu-Phoi/X"])
+def test_pr_claude_xanh_thi_gan_kiem_thu_xanh_khong_cho_duet(nhanh):
+    kq = cn.chon("success", ["scripts/a.py"], 1, 1, SACH, [], nhanh)
+    assert kq["them"] == ["kiem-thu-xanh"] and "cho-duet" in kq["go"]
+
+
+@pytest.mark.parametrize("nhanh", ["codex/viec", "antigravity/tiep-noi", "", "nhanh-dieu-phoi/x"])
+def test_pr_codex_antigravity_xanh_van_gan_cho_duet(nhanh):
+    kq = cn.chon("success", ["scripts/a.py"], 1, 1, SACH, [], nhanh)
+    assert kq["them"] == ["cho-duet"] and "kiem-thu-xanh" in kq["go"]
+
+
+@pytest.mark.parametrize("ca", ["do", "thuoc_do", "mat_ca"])
+def test_dot_bien_nhanh_claude_khong_bo_duoc_can_anh_duyet_hay_gan_nhan_khi_do(ca):
+    """Tên nhánh do người mở PR đặt: chỉ đổi nhãn báo hiệu, không làm mất can-anh-duyet, không gắn gì khi Actions đỏ."""
+    nhanh = "dieu-phoi/x"
+    if ca == "do":
+        kq = cn.chon("failure", ["scripts/a.py"], 1, 1, SACH, [], nhanh)
+        assert kq["them"] == [] and {"cho-duet", "kiem-thu-xanh"} <= set(kq["go"])
+    elif ca == "thuoc_do":
+        kq = cn.chon("success", [".github/workflows/nhan-pr.yml"], 1, 1, SACH, [], nhanh)
+        assert kq["them"] == ["can-anh-duyet"] and {"cho-duet", "kiem-thu-xanh"} <= set(kq["go"])
+    else:
+        kq = cn.chon("success", ["scripts/a.py"], 1, 1, {"mat": ["t::a"], "bo_qua_moi": [], "loi": None}, [], nhanh)
+        assert kq["them"] == ["can-anh-duyet"]
+
+
+def test_khong_co_ten_nhanh_thi_giu_cach_cu():
+    assert cn.chon("success", ["scripts/a.py"], 1, 1, SACH, [])["them"] == ["cho-duet"]
+    assert "kiem-thu-xanh" not in cn.chon("success", ["scripts/a.py"], 1, 1, SACH, [])["go"]
+
+
+def test_dot_bien_bo_nhan_nhanh_claude_thi_pr_claude_bi_giao_duet(monkeypatch):
+    """Ca cố ý sai: không nhận nhánh Claude (bản trước D12) thì PR Claude viết bị gắn cho-duet — ca trên trượt."""
+    monkeypatch.setattr(cn, "la_nhanh_claude", lambda nhanh: False)
+    assert cn.chon("success", ["scripts/a.py"], 1, 1, SACH, [], "dieu-phoi/x")["them"] == ["cho-duet"]
+
+
+def test_main_doc_ten_nhanh_tu_tep(tmp_path, monkeypatch, capsys):
+    nhanh = tmp_path / "nhanh.txt"
+    nhanh.write_text("dieu-phoi/d12-d13\n", encoding="utf-8")
+    so_ca = tmp_path / "so-ca.json"
+    so_ca.write_text(json.dumps(SACH), encoding="utf-8")
+    monkeypatch.setattr("sys.stdin", io.TextIOWrapper(io.BytesIO(b'{"f": "scripts/a.py", "p": null}\n'),
+                                                      encoding="utf-8"))
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    assert cn.main(["--ket-qua", "success", "--so-tep-pr", "1", "--so-ca", str(so_ca), "--nhanh-tep", str(nhanh)]) == 0
+    assert json.loads(capsys.readouterr().out)["them"] == ["kiem-thu-xanh"]

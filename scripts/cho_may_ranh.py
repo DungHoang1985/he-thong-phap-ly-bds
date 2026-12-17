@@ -9,6 +9,11 @@ Mỗi mẫu: tải CPU trung bình trong một cửa sổ đo, bộ nhớ ảo t
 cạn khi gặp WinError 1455), và các tiến trình kiểm thử khác đang chạy (pytest, kiem_cong.py, build_all.py, kiểm thử
 node). Máy rảnh khi đủ SO_MAU_LIEN mẫu liền đạt cả ba. Quá trần thời gian thì dừng, in lý do, mã thoát 4.
 
+D13 (17/12/2026, Thủy Còi chọn A theo ủy quyền anh Dũng): chỉ tiến trình kiểm thử CỦA DỰ ÁN NÀY (dòng lệnh chứa
+một dấu trong DAU_DU_AN) làm cổng chờ; kiểm thử của dự án khác (vd Kỳ Môn chạy liên tục) không chặn — trước đây làm
+cổng quá trần 60 phút (mã 4). CPU, bộ nhớ ảo vẫn xét chung cả máy. Kiểm thử dự án khác đang chạy lúc bắt đầu được in
+ra và ghi vào báo cáo (`kiem_thu_du_an_khac_luc_bat_dau` trong tệp --ra, nằm cạnh báo cáo cổng).
+
 Ngưỡng là hằng số, không có tham số dòng lệnh để hạ (quy tắc: không hạ ngưỡng). Chỉ trần thời gian và nhịp đo chỉnh
 được.
 
@@ -45,6 +50,14 @@ RE_KIEM_THU_NODE = re.compile(r"([\\/\s\"']test[_\-.][^\\/\s\"']*\.[cm]?js\b|\.(
                               r"\bjest\b|\bvitest\b|\bmocha\b|playwright(\.cmd)?\"?\s+test\b)", re.I)
 TEN_PYTHON = {"python.exe", "pythonw.exe", "python3.exe", "py.exe", "pytest.exe"}
 TEN_NODE = {"node.exe", "npx.exe", "npm.exe"}
+# Dấu nhận dòng lệnh, thư mục làm việc thuộc dự án này (chữ thường, «\\» đổi thành «/»), so theo RANH GIỚI thư mục
+# (Codex PR #20: «he-thong-phap-ly-bds-demo» không phải dự án này): thư mục dự án (môi trường .venv, mã nguồn) và các
+# worktree Orca của kho mã nguồn.
+DAU_DU_AN = ("he-thong-phap-ly-bds", "orca/workspaces/ma-nguon")
+# Ranh giới là «/», dấu nháy, «=», «;» hoặc đầu/cuối chuỗi — KHÔNG phải khoảng trắng: tên thư mục có thể chứa khoảng
+# trắng («he-thong-phap-ly-bds demo», Codex PR #20 xác nhận hẹp). Đường dẫn trần không nháy trong dòng lệnh chỉ nhận khi
+# có «/» ngay sau dấu; còn lại do thư mục làm việc quyết.
+_RE_DAU_DU_AN = re.compile(r"(?:^|[\"'=;:/])(?:he-thong-phap-ly-bds|[^\s\"'=;]*/orca/workspaces/ma-nguon)(?=/|[\"';]|$)")
 
 
 @dataclass
@@ -56,6 +69,7 @@ class Mau:
     kiem_thu_khac: list[str] = field(default_factory=list)
     loi_tien_trinh: str = ""
     luc: str = ""
+    kiem_thu_du_an_khac: list[str] = field(default_factory=list)  # chỉ ghi lại, không làm cổng chờ (D13)
 
 
 def ly_do_ban(m: Mau) -> list[str]:
@@ -66,7 +80,8 @@ def ly_do_ban(m: Mau) -> list[str]:
     if not m.bo_nho_ao_trong_gb > NGUONG_BO_NHO_AO_GB:
         ly_do.append(f"bộ nhớ ảo trống {m.bo_nho_ao_trong_gb:.1f} GB (cần > {NGUONG_BO_NHO_AO_GB:.0f} GB)")
     if m.kiem_thu_khac:
-        ly_do.append(f"{len(m.kiem_thu_khac)} tiến trình kiểm thử khác đang chạy: " + " | ".join(m.kiem_thu_khac[:3]))
+        ly_do.append(f"{len(m.kiem_thu_khac)} tiến trình kiểm thử khác của dự án đang chạy: "
+                     + " | ".join(m.kiem_thu_khac[:3]))
     return ly_do
 
 
@@ -78,6 +93,80 @@ def la_kiem_thu(ten: str, dong_lenh: str) -> bool:
     if ten in TEN_NODE:
         return bool(RE_KIEM_THU_NODE.search(dong_lenh))
     return False
+
+
+def la_cua_du_an(chu: str) -> bool:
+    """Dòng lệnh hoặc thư mục làm việc thuộc dự án này (D13): có một dấu DAU_DU_AN đứng trọn một tên thư mục."""
+    return bool(_RE_DAU_DU_AN.search((chu or "").replace("\\", "/").lower()))
+
+
+def thu_muc_lam_viec(pid: int) -> str | None:
+    """Windows: thư mục làm việc hiện tại của tiến trình `pid` (đọc PEB, tiến trình 64 bit cùng người dùng); không
+    đọc được thì None. Cần cho lệnh tương đối (vd `node tests/test_x.js` chạy trong worktree — Codex PR #20)."""
+    try:
+        from ctypes import wintypes
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        ntdll = ctypes.WinDLL("ntdll")
+        k32.OpenProcess.restype = wintypes.HANDLE
+        k32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        k32.ReadProcessMemory.argtypes = [wintypes.HANDLE, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t,
+                                          ctypes.POINTER(ctypes.c_size_t)]
+        k32.CloseHandle.argtypes = [wintypes.HANDLE]
+        ntdll.NtQueryInformationProcess.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.ULONG,
+                                                    ctypes.POINTER(wintypes.ULONG)]
+        if ctypes.sizeof(ctypes.c_void_p) != 8:
+            return None
+        h = k32.OpenProcess(0x0400 | 0x0010, False, pid)  # QUERY_INFORMATION | VM_READ
+        if not h:
+            return None
+        try:
+            pbi = (ctypes.c_void_p * 6)()  # PROCESS_BASIC_INFORMATION: [1] = PebBaseAddress
+            if ntdll.NtQueryInformationProcess(h, 0, pbi, ctypes.sizeof(pbi), None) != 0 or not pbi[1]:
+                return None
+
+            def doc(dia_chi: int, co: int) -> bytes | None:
+                buf = ctypes.create_string_buffer(co)
+                da = ctypes.c_size_t()
+                ok = k32.ReadProcessMemory(h, ctypes.c_void_p(dia_chi), buf, co, ctypes.byref(da))
+                return buf.raw[:da.value] if ok and da.value == co else None
+
+            b = doc(pbi[1] + 0x20, 8)  # PEB.ProcessParameters
+            tham_so = int.from_bytes(b, "little") if b else 0
+            b = doc(tham_so + 0x38, 16) if tham_so else None  # CurrentDirectory.DosPath (UNICODE_STRING)
+            if not b:
+                return None
+            dai, dia_chi = int.from_bytes(b[0:2], "little"), int.from_bytes(b[8:16], "little")
+            if not dai or not dia_chi or dai > 4096:
+                return None
+            chu = doc(dia_chi, dai)
+            return chu.decode("utf-16-le", errors="replace") if chu else None
+        finally:
+            k32.CloseHandle(h)
+    except (OSError, AttributeError, ValueError):
+        return None
+
+
+def chia_theo_du_an(tien_trinh: list[dict], bo_qua: set[int],
+                    doc_thu_muc: Callable[[int], str | None] | None = None) -> tuple[list[str], list[str]]:
+    """(kiểm thử của dự án này — làm cổng chờ, kiểm thử của dự án khác — chỉ ghi lại). Thuộc dự án khi dòng lệnh
+    hoặc thư mục làm việc có dấu dự án; không đọc được thư mục làm việc mà dòng lệnh không có dấu thì KHÔNG xác định
+    được → coi là của dự án (an toàn: vẫn chờ như trước D13)."""
+    doc_thu_muc = doc_thu_muc or thu_muc_lam_viec
+    cua_du_an, khac = [], []
+    for p in tien_trinh:
+        if p.get("ProcessId") in bo_qua or not la_kiem_thu(p.get("Name", ""), p.get("CommandLine") or ""):
+            continue
+        if la_cua_du_an(p.get("CommandLine") or ""):
+            cua_du_an.append(p)
+            continue
+        tm = doc_thu_muc(p.get("ProcessId"))
+        if tm is None:
+            cua_du_an.append({**p, "CommandLine": "(không đọc được thư mục làm việc) " + (p.get("CommandLine") or "")})
+        elif la_cua_du_an(tm.rstrip("\\/") + "/"):
+            cua_du_an.append(p)
+        else:
+            khac.append(p)
+    return loc_kiem_thu(cua_du_an, bo_qua), loc_kiem_thu(khac, bo_qua)
 
 
 def loc_kiem_thu(tien_trinh: list[dict], bo_qua: set[int]) -> list[str]:
@@ -150,13 +239,14 @@ def to_tien(tien_trinh: list[dict], pid: int) -> set[int]:
 def lay_mau_that() -> Mau:
     cpu = cpu_trung_binh(CUA_SO_CPU_GIAY)
     bo_nho = bo_nho_ao_trong_gb()
-    kiem_thu, loi = [], ""
+    kiem_thu, du_an_khac, loi = [], [], ""
     try:
         ds = liet_ke_tien_trinh()
-        kiem_thu = loc_kiem_thu(ds, to_tien(ds, os.getpid()))
+        kiem_thu, du_an_khac = chia_theo_du_an(ds, to_tien(ds, os.getpid()))
     except (OSError, ValueError, subprocess.SubprocessError) as e:
         loi = str(e)[:200]
-    return Mau(round(cpu, 1), round(bo_nho, 2), kiem_thu, loi, datetime.now().isoformat(timespec="seconds"))
+    return Mau(round(cpu, 1), round(bo_nho, 2), kiem_thu, loi, datetime.now().isoformat(timespec="seconds"),
+               du_an_khac)
 
 
 # ------------------------------------------------------------------ vòng đợi
@@ -172,6 +262,9 @@ def cho(lay_mau: Callable[[], Mau], ngu: Callable[[float], None], dong_ho: Calla
         m = lay_mau()
         ly_do = ly_do_ban(m)
         lich_su.append({**asdict(m), "ly_do_ban": ly_do})
+        if len(lich_su) == 1 and m.kiem_thu_du_an_khac:
+            in_ra(f"[GHI] {len(m.kiem_thu_du_an_khac)} tiến trình kiểm thử của dự án khác đang chạy (không làm cổng "
+                  "chờ; CPU, bộ nhớ vẫn xét chung): " + " | ".join(m.kiem_thu_du_an_khac[:3]))
         if m.loi_tien_trinh:
             in_ra(f"[CHU Y] Không liệt kê được tiến trình ({m.loi_tien_trinh}); vẫn kiểm CPU và bộ nhớ.")
         if ly_do:
@@ -210,7 +303,7 @@ def main(argv: list[str] | None = None) -> int:
         print("[LOI] Công cụ đo bằng API Windows; tệp cổng chỉ chạy trên Windows.")
         return MA_THAM_SO
     print(f"Kiểm máy rảnh: CPU < {NGUONG_CPU:.0f}%, bộ nhớ ảo trống > {NGUONG_BO_NHO_AO_GB:.0f} GB, không có kiểm thử "
-          f"khác; {SO_MAU_LIEN} mẫu liền; trần {a.tran_phut:g} phút.")
+          f"khác của dự án này; {SO_MAU_LIEN} mẫu liền; trần {a.tran_phut:g} phút.")
     sys.stdout.flush()
 
     def in_ra(s: str) -> None:
@@ -222,7 +315,8 @@ def main(argv: list[str] | None = None) -> int:
         a.ra.parent.mkdir(parents=True, exist_ok=True)
         bao_cao = {"ranh": ranh, "nguong": {"cpu_nho_hon": NGUONG_CPU, "bo_nho_ao_trong_lon_hon_gb": NGUONG_BO_NHO_AO_GB,
                                            "so_mau_lien": SO_MAU_LIEN}, "tran_phut": a.tran_phut,
-                   "so_mau": len(lich_su), "mau": lich_su[-60:]}
+                   "so_mau": len(lich_su), "mau": lich_su[-60:],
+                   "kiem_thu_du_an_khac_luc_bat_dau": lich_su[0]["kiem_thu_du_an_khac"] if lich_su else []}
         a.ra.write_bytes(json.dumps(bao_cao, ensure_ascii=False, indent=1).encode("utf-8"))
     if ranh:
         print("Máy rảnh: bắt đầu chạy cổng.")

@@ -5,7 +5,8 @@ Chạy bằng MÃ CỦA main trong workflow `nhan-pr` (sự kiện workflow_run,
 PR sửa tệp này không đổi được nhãn của chính nó.
 
     gh api --paginate repos/<repo>/pulls/<số>/files | jq -c '.[] | {f: .filename, p: .previous_filename}' \
-      | python .github/scripts/chon_nhan.py --ket-qua <success|failure|...> [--so-tep-pr <changed_files>] [--so-ca so-ca.json]
+      | python .github/scripts/chon_nhan.py --ket-qua <success|failure|...> [--so-tep-pr <changed_files>] [--so-ca so-ca.json] \
+        [--nhanh-tep <tệp chứa tên nhánh đầu PR>]
 
 Đầu vào stdin: mỗi dòng một tệp PR đổi — dạng JSON `{"f": tên mới, "p": tên cũ hoặc null}` (đổi tên: xét cả hai
 tên) hoặc một đường dẫn trần. `--so-tep-pr`: số tệp đổi GitHub báo (`changed_files`); lệch số dòng đọc được hoặc
@@ -15,7 +16,10 @@ In JSON {"them": [...], "go": [...], "thuoc_do": [...], "ly_do": "..."} và ghi 
 - kiểm thử không xanh → gỡ cho-duet, không gắn gì;
 - chưa so được tập ca với main (thiếu junit) → gỡ cho-duet, không gắn gì (chạy lại sau);
 - PR đổi tệp thước đo, hoặc làm mất ca / thêm ca bỏ qua so với main → gắn can-anh-duyet, gỡ cho-duet;
-- còn lại → gắn cho-duet.
+- còn lại → gắn cho-duet; riêng PR do Claude viết (nhánh `dieu-phoi/…`, `claude/…`, đọc từ `--nhanh-tep`) → gắn
+  kiem-thu-xanh thay cho-duet (D12, Duet PR #18 điểm 5: Claude viết thì Codex soát, không giao Duet). Có
+  `--nhanh-tep` thì mọi lựa chọn khác cũng gỡ kiem-thu-xanh. Tên nhánh do người mở PR đặt: chỉ quyết nhãn báo hiệu,
+  không bỏ được can-anh-duyet.
 So đường dẫn KHÔNG phân biệt hoa thường (Actions chạy Windows, NTFS). Chỉ đọc; gắn, gỡ nhãn do workflow làm.
 """
 from __future__ import annotations
@@ -35,6 +39,13 @@ THUOC_DO_TEP = (".github/codeowners", "scripts/chay-cong.bat", "scripts/chay-con
 THUOC_DO_TEN = ("conftest.py", "pytest.ini", ".pytest.ini", "pytest.toml", ".pytest.toml", "pyproject.toml",
                 "setup.cfg", "tox.ini", "sitecustomize.py", "usercustomize.py")
 TRAN_API = 3000
+# D12: nhánh của Claude (người viết Claude → người soát Codex, không giao Duet) — tiền tố, chữ thường.
+TIEN_TO_NHANH_CLAUDE = ("dieu-phoi/", "claude/")
+NHAN_XANH_CLAUDE = "kiem-thu-xanh"
+
+
+def la_nhanh_claude(nhanh: str) -> bool:
+    return (nhanh or "").strip().lower().startswith(TIEN_TO_NHANH_CLAUDE)
 
 
 def la_thuoc_do(tep: str) -> bool:
@@ -98,7 +109,20 @@ def dau_hieu_ghi_de(dong: list[str]) -> list[str]:
 
 
 def chon(ket_qua: str, tep: list[str], so_tep: int | None = None, so_tep_pr: int | None = None,
-         so_ca: dict | None = None, dau_hieu: list[str] | None = None) -> dict:
+         so_ca: dict | None = None, dau_hieu: list[str] | None = None, nhanh: str | None = None) -> dict:
+    """`nhanh`: tên nhánh đầu PR; None = cách cũ (chỉ cho-duet). Có tên nhánh: tách nhãn theo người viết (D12)."""
+    kq = _chon(ket_qua, tep, so_tep, so_tep_pr, so_ca, dau_hieu)
+    if nhanh is None:
+        return kq
+    if kq["them"] == ["cho-duet"] and la_nhanh_claude(nhanh):
+        return {"them": [NHAN_XANH_CLAUDE], "go": ["cho-duet"], "thuoc_do": [],
+                "ly_do": "Kiểm thử Windows xanh, không sửa tệp thước đo, tập ca không kém main; PR do Claude viết "
+                         f"(nhánh {nhanh.strip()[:80]!r}): gắn {NHAN_XANH_CLAUDE}, không giao Duet — Codex soát."}
+    return {**kq, "go": kq["go"] + [NHAN_XANH_CLAUDE]}
+
+
+def _chon(ket_qua: str, tep: list[str], so_tep: int | None = None, so_tep_pr: int | None = None,
+          so_ca: dict | None = None, dau_hieu: list[str] | None = None) -> dict:
     td = tep_thuoc_do(tep)
     if ket_qua != "success":
         return {"them": [], "go": ["cho-duet"], "thuoc_do": td,
@@ -130,6 +154,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--ket-qua", required=True)
     ap.add_argument("--so-tep-pr", type=int, default=None)
     ap.add_argument("--so-ca", default=None, help="tệp JSON của so_ca_voi_main.py")
+    ap.add_argument("--nhanh-tep", default=None, help="tệp chứa tên nhánh đầu PR (D12, tách nhãn theo người viết)")
     a = ap.parse_args(argv)
     if hasattr(sys.stdin, "reconfigure"):
         sys.stdin.reconfigure(encoding="utf-8")
@@ -143,7 +168,14 @@ def main(argv: list[str] | None = None) -> int:
                 so_ca = json.load(f)
         except (OSError, ValueError) as e:
             so_ca = {"loi": f"không đọc được {a.so_ca}: {e}"}
-    kq = chon(a.ket_qua, tep, so_tep, a.so_tep_pr, so_ca, dh)
+    nhanh = None
+    if a.nhanh_tep is not None:
+        try:
+            with open(a.nhanh_tep, encoding="utf-8") as f:
+                nhanh = f.read().strip()
+        except OSError:
+            nhanh = ""  # không đọc được: không coi là nhánh Claude → cho-duet như cũ, vẫn gỡ kiem-thu-xanh
+    kq = chon(a.ket_qua, tep, so_tep, a.so_tep_pr, so_ca, dh, nhanh)
     md = ["## Nhãn PR", "", kq["ly_do"], ""] + [f"- `{t}`" for t in kq["thuoc_do"]]
     if dh:
         md += ["", "Dấu hiệu ghi đè kết quả kiểm thử (Codex, Duet soi diff):", ""] + [f"- `{t}`" for t in dh]
