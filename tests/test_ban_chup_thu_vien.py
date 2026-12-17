@@ -2,16 +2,18 @@
 
 Kho giả trong thư mục tạm: chụp rồi kiểm phải khớp; sửa một byte, thêm, bớt tệp phải lệch (ca cố ý sai). Bản chụp
 do công cụ tạo phải qua được máy kiểm của Actions (.github/scripts/kiem_ban_chup.py) — cùng định dạng danh sách.
-Ca thật: thư viện của lượt chạy (biến THU_VIEN_VBPL — trên máy dựng là kho D:\\CLAUDE, trên Actions là bản chụp)
-phải khớp tests/nen/thu-vien.lock; quên chụp lại sau đợt nhập thư viện thì ca này hỏng.
+Ca thật: thư viện của lượt chạy phải khớp tests/nen/thu-vien.lock; quên chụp lại sau đợt nhập thư viện thì ca này hỏng.
+Gốc thư viện lấy đúng như đường ống (scripts/thu_vien.goc_thu_vien: biến THU_VIEN_VBPL, rồi ingest_rules.json) — trên
+máy dựng là kho D:\\CLAUDE (chay-cong.bat KHÔNG đặt biến, cổng đầy đủ main-d2 18/12/2026 hỏng vì ca đòi biến), trên
+Actions là bản chụp (biến có đặt).
 """
 from __future__ import annotations
 
 import importlib.util
-import os
 from pathlib import Path
 
 import ban_chup_thu_vien as bc  # scripts/ đã vào sys.path ở tests/conftest.py
+import thu_vien
 
 ROOT = Path(__file__).resolve().parent.parent
 _spec = importlib.util.spec_from_file_location("kiem_ban_chup", ROOT / ".github" / "scripts" / "kiem_ban_chup.py")
@@ -134,7 +136,18 @@ def test_dong_lenh_ma_thoat(tmp_path, capsys):
 
 def test_thu_vien_that_khop_ban_chup_da_ghim():
     """Phép kiểm «bản chụp khớp kho» (D2): thư viện của lượt chạy khớp tests/nen/thu-vien.lock."""
-    goc = os.environ.get("THU_VIEN_VBPL")
-    assert goc, "chưa đặt THU_VIEN_VBPL — cổng và Actions luôn đặt biến này"
-    loi = bc.kiem(Path(goc), bc.doc_khoa(bc.KHOA_MAC_DINH))
+    goc = thu_vien.goc_thu_vien()
+    loi = bc.kiem(goc, bc.doc_khoa(bc.KHOA_MAC_DINH))
     assert loi == [], "; ".join(loi)
+
+
+def test_goc_thu_vien_khong_can_bien_moi_truong(tmp_path):
+    """Cố ý sai (main-d2, 18/12/2026): cách cũ chỉ đọc biến THU_VIEN_VBPL nên hỏng khi chay-cong.bat không đặt biến;
+    gốc phải lấy như đường ống — không có biến thì theo ingest_rules.json, có biến thì theo biến."""
+    rules = {"thu_vien": {"duong_dan": str(tmp_path)}}
+    cach_cu = {}.get("THU_VIEN_VBPL")
+    assert cach_cu is None
+    assert thu_vien.goc_thu_vien(rules, env={}) == tmp_path
+    khac = tmp_path / "khac"
+    khac.mkdir()
+    assert thu_vien.goc_thu_vien(rules, env={"THU_VIEN_VBPL": str(khac)}) == khac
