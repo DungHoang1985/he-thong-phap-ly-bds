@@ -297,6 +297,58 @@ def test_bundle_khong_khop_hien_tren_trang(nguon, tmp_path):
     assert "| Bundle Git | KHÔNG KHỚP" in stt.sinh(nguon["kho"], nguon["so"], cay, bundle=b, ngay=NGAY)
 
 
+def test_bundle_so_voi_nhanh_cua_head_khi_main_cu(nguon, tmp_path):
+    """Lỗi 18/12/2026: cổng chạy trên nhánh g3a-nhap, main cục bộ cũ; bundle chứa HEAD, main, g3a-nhap và khớp
+    g3a-nhap, nhưng trang so với main nên báo KHÔNG KHỚP và ghi commit main cũ. Trang phải so với nhánh của HEAD
+    và nhắc main trong bundle cũ."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    for lenh in (["init", "-q", "-b", "main"], ["config", "user.email", "kiem-thu@example.invalid"],
+                 ["config", "user.name", "kiem thu"], ["config", "core.autocrlf", "false"]):
+        subprocess.run(["git", *lenh], cwd=repo, check=True, capture_output=True)
+    (repo / "a.txt").write_bytes(b"a\n")
+    subprocess.run(["git", "add", "-A"], cwd=repo, check=True, capture_output=True)
+    subprocess.run(["git", "commit", "-q", "-m", "a"], cwd=repo, check=True, capture_output=True)
+    sha_main = subprocess.run(["git", "rev-parse", "--short=7", "HEAD"], cwd=repo, capture_output=True,
+                              text=True).stdout.strip()
+    for m in ("goc-project7", "quy-tac-gd1", "cong-gd1-dat"):
+        subprocess.run(["git", "tag", m], cwd=repo, check=True, capture_output=True)
+    subprocess.run(["git", "checkout", "-q", "-b", "g3a-nhap"], cwd=repo, check=True, capture_output=True)
+    (repo / "a.txt").write_bytes(b"b\n")
+    subprocess.run(["git", "commit", "-q", "-am", "b"], cwd=repo, check=True, capture_output=True)
+    sha = subprocess.run(["git", "rev-parse", "--short=7", "HEAD"], cwd=repo, capture_output=True,
+                         text=True).stdout.strip()
+    b = tmp_path / "ma-nguon-git.bundle"
+    subprocess.run(["git", "bundle", "create", str(b), "HEAD", "main", "g3a-nhap", "--tags"], cwd=repo,
+                   check=True, capture_output=True)
+    cay = tmp_path / "cay"
+    shutil.copytree(repo, cay, ignore=shutil.ignore_patterns(".git"))
+    t = stt.sinh(nguon["kho"], nguon["so"], cay, bundle=b, ngay=NGAY)
+    assert "| Bundle Git | KHỚP (so với nhánh g3a-nhap); ⚠ main trong bundle là " + sha_main in t
+    assert f"| Mã nguồn | g3a-nhap {sha} (theo bundle) |" in t
+    assert "KHÔNG KHỚP" not in t
+    # ca cố ý sai: so cố định với main (hành vi cũ) thì cùng bundle, cùng cây phải KHÔNG KHỚP
+    import kiem_bundle
+    assert not kiem_bundle.kiem(b, cay, nhanh="main")["khop"]
+    # Codex PR #26 vòng 1 (VỪA): bundle thiếu main vẫn phải KHÔNG KHỚP dù cây khớp nhánh của HEAD
+    b2 = tmp_path / "thieu-main.bundle"
+    subprocess.run(["git", "bundle", "create", str(b2), "HEAD", "g3a-nhap", "--tags"], cwd=repo, check=True,
+                   capture_output=True)
+    t2 = stt.sinh(nguon["kho"], nguon["so"], cay, bundle=b2, ngay=NGAY)
+    assert "| Bundle Git | KHÔNG KHỚP — bundle không có nhánh main (so với nhánh g3a-nhap) |" in t2
+    # cây sửa sau bundle vẫn bị bắt khi so với nhánh của HEAD
+    (cay / "a.txt").write_bytes(b"c\n")
+    assert "| Bundle Git | KHÔNG KHỚP" in stt.sinh(nguon["kho"], nguon["so"], cay, bundle=b, ngay=NGAY)
+
+
+def test_chon_nhanh_bundle():
+    assert stt.chon_nhanh_bundle({}) == "main"
+    assert stt.chon_nhanh_bundle({"HEAD": "a", "refs/heads/main": "a", "refs/heads/x": "a"}) == "main"
+    assert stt.chon_nhanh_bundle({"HEAD": "b", "refs/heads/main": "a", "refs/heads/y": "b",
+                                  "refs/heads/x": "b"}) == "x"
+    assert stt.chon_nhanh_bundle({"HEAD": "c", "refs/heads/main": "a"}) == "main"
+
+
 def test_dong_lenh_kiem_bat_trang_cu(nguon):
     ra = nguon["tmp"] / "TINH-TRANG.md"
     goc = [sys.executable, str(ROOT / "scripts" / "sinh_tinh_trang.py"), "--kho", str(nguon["kho"]),

@@ -275,15 +275,41 @@ def doc_commit(ma_nguon: Path) -> str:
     return p.stdout.strip() if p.returncode == 0 else ""
 
 
+def chon_nhanh_bundle(dau: dict[str, str]) -> str:
+    """Nhánh để so cây làm việc: nhánh mà HEAD của bundle trỏ tới (tệp cổng tạo bundle bằng
+    `git bundle create … HEAD main <nhánh đang chạy cổng>` và kiểm cây với chính nhánh đó).
+    Cố định `main` thì khi cổng chạy trên nhánh khác (vd g3a-nhap) mà main cục bộ cũ, trang báo
+    KHÔNG KHỚP sai và ghi commit của main cũ (lỗi 18/12/2026: main a8504d8, cây c13a8fc).
+    HEAD trùng main thì giữ main; HEAD trùng nhiều nhánh khác thì lấy tên đầu theo thứ tự chữ."""
+    sha_head = dau.get("HEAD")
+    if not sha_head or dau.get("refs/heads/main") == sha_head:
+        return "main"
+    trung = sorted(r[len("refs/heads/"):] for r, s in dau.items() if r.startswith("refs/heads/") and s == sha_head)
+    return trung[0] if trung else "main"
+
+
 def doc_bundle(bundle: Path, ma_nguon: Path) -> dict:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     kb = __import__("kiem_bundle")
     try:
-        bc = kb.kiem(bundle, ma_nguon)
+        rc, out = kb._git("bundle", "list-heads", str(Path(bundle).resolve()))
+        dau = {p[1]: p[0] for p in (d.split() for d in out.splitlines()) if len(p) == 2} if rc == 0 else {}
+        nhanh = chon_nhanh_bundle(dau)
+        bc = kb.kiem(bundle, ma_nguon, nhanh=nhanh)
     except kb.KhongChayDuoc as exc:
         return {"ket_luan": f"không kiểm được: {exc}"}
-    return {"ket_luan": "KHỚP" if bc["khop"] else "KHÔNG KHỚP — " + "; ".join(bc["loi"]),
-            "commit": (bc.get("commit_main") or "")[:7], "ten": bundle.name}
+    loi = list(bc["loi"])
+    # Bundle phải luôn có main (tệp cổng gốc lấy mã máy mới từ main của bundle), kể cả khi so cây với nhánh khác.
+    if "refs/heads/main" not in dau and "bundle không có nhánh main" not in loi:
+        loi.insert(0, "bundle không có nhánh main")
+    ket_luan = "KHỚP" if not loi else "KHÔNG KHỚP — " + "; ".join(loi)
+    if nhanh != "main":
+        ket_luan += f" (so với nhánh {nhanh})"
+        sha_main = dau.get("refs/heads/main")
+        if sha_main and sha_main != dau.get("HEAD"):
+            ket_luan += (f"; ⚠ main trong bundle là {sha_main[:7]}, khác nhánh đã kiểm — kiểm main cục bộ đã cập "
+                         "nhật chưa (git fetch origin main:main) trước khi lấy mã máy mới từ bundle (lấy theo main)")
+    return {"ket_luan": ket_luan, "commit": (bc.get("commit_main") or "")[:7], "nhanh": nhanh, "ten": bundle.name}
 
 
 # ------------------------------------------------------------------ viết trang
@@ -333,7 +359,7 @@ def viet(du_lieu: dict, ngay: dt.date) -> str:
     a("")
     a("| Sản phẩm | Đường dẫn (từ thư mục Project) | Phiên bản | Trạng thái | Ngày kiểm |")
     a("|---|---|---|---|---|")
-    cmt = du_lieu.get("commit") or (("main " + bun["commit"]) if bun.get("commit") else "không rõ")
+    cmt = du_lieu.get("commit") or ((bun.get("nhanh", "main") + " " + bun["commit"]) if bun.get("commit") else "không rõ")
     c_moi = max(cong, key=lambda c: c.get("thoi_diem", "")) if cong else {}
     a(f"| Mã nguồn cổng tra cứu | `ma-nguon\\` | {_o(cmt)} | "
       f"{_o(('cổng ' + c_moi['cong'] + ' ' + c_moi['ket_luan']) if c_moi else 'chưa chạy cổng')} | "
@@ -342,7 +368,7 @@ def viet(du_lieu: dict, ngay: dt.date) -> str:
         a(f"| Báo cáo cổng {_o(c['cong'])} | `{_o(c['tep'])}` | commit {_o(c.get('commit'))} | {_o(c['ket_luan'])} | "
           f"{_o(c.get('thoi_diem', '')[:10])} |")
     if bun:
-        a(f"| Bundle Git | `00-ban-giao\\{_o(bun.get('ten', ''))}` | main {_o(bun.get('commit'))} | "
+        a(f"| Bundle Git | `00-ban-giao\\{_o(bun.get('ten', ''))}` | {_o(bun.get('nhanh', 'main'))} {_o(bun.get('commit'))} | "
           f"{_o(bun.get('ket_luan'))} | {ngay.isoformat()} |")
     a("")
     a("Tài liệu trong kho (cột \"Cập nhật\" là ngày cập nhật bản trong kho theo thẻ):")
@@ -411,7 +437,7 @@ def sinh(kho: Path, so_theo_doi: Path, ma_nguon: Path = ROOT, cong: list[Path] |
     ngay = ngay or dt.date.today()
     bun = doc_bundle(Path(bundle), Path(ma_nguon)) if bundle else {}
     # Có bundle thì lấy commit theo bundle (giống nhau trên máy có hay không có .git); không có thì hỏi git.
-    commit = f"main {bun['commit']} (theo bundle)" if bun.get("commit") else doc_commit(Path(ma_nguon))
+    commit = f"{bun.get('nhanh', 'main')} {bun['commit']} (theo bundle)" if bun.get("commit") else doc_commit(Path(ma_nguon))
     du_lieu = {"kho": doc_kho(kho, ngay),
                "cong": doc_cong(list(cong) if cong else thu_muc_cong_mac_dinh(Path(ma_nguon).resolve().parent)),
                "hang_doi": doc_hang_doi(Path(ma_nguon)), "so_theo_doi": doc_so_theo_doi(so_theo_doi),
