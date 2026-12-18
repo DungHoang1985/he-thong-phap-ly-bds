@@ -48,6 +48,7 @@ import time
 from typing import Any, Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kiem_tra_loi
 import thu_vien
 import tim_dieu
 import tra_cuu
@@ -99,7 +100,8 @@ def nhat_ky(*phan: Any) -> None:
 def tep_ma() -> list[Path]:
     """Các tệp mã mà kết quả phụ thuộc — đổi sau khi máy chủ khởi động thì máy chủ vẫn chạy mã cũ (phải khởi động lại)."""
     thu_muc = Path(__file__).resolve().parent
-    return [thu_muc / t for t in ("may_chu_mcp.py", "tim_dieu.py", "tra_cuu.py", "hieu_luc.py", "thu_vien.py", "ids.py")]
+    return [thu_muc / t for t in ("may_chu_mcp.py", "tim_dieu.py", "tra_cuu.py", "hieu_luc.py", "thu_vien.py", "ids.py",
+                                  "kiem_phieu.py", "kiem_tra_loi.py")]
 
 
 def _dau_vet(cac_tep: list[Path]) -> list[tuple[str, int | None, int | None]]:
@@ -537,6 +539,27 @@ def cong_cu_tra_cuu(kho: Any, doi_so: dict[str, Any], hom_nay: date | None = Non
         tran -= len(chu) - TRAN_TONG + 200
 
 
+def cong_cu_kiem_tra_loi(kho: Any, doi_so: dict[str, Any], hom_nay: date | None = None) -> str:
+    """Kết quả chính của công cụ kiem_tra_loi: JSON của `kiem_tra_loi.kiem` (cùng kết quả với dòng lệnh)."""
+    _chi_khoa(doi_so, ("cau_tra_loi", "tai_ngay"))
+    cau_tra_loi = doi_so.get("cau_tra_loi")
+    if not isinstance(cau_tra_loi, str) or not cau_tra_loi.strip():
+        raise LoiCongCu("Thiếu hoặc sai `cau_tra_loi`: cần chuỗi câu trả lời pháp lý viết theo khuôn cố định.")
+    ngay = _ngay(doi_so) if doi_so.get("tai_ngay") is not None else None
+    if kho.hang is None or kho.cac_the is None:
+        raise LoiCongCu(f"Không kiểm được hiệu lực vì thư viện (thẻ văn bản, bảng sửa đổi) không nạp được: "
+                        f"{kho.loi_hieu_luc}. {KHONG_PHAI_KHONG_TIM_THAY}")
+    try:
+        kq = kiem_tra_loi.kiem(cau_tra_loi, kho.cay, kho.hang, kho.cac_the, hom_nay, kho.rieng, tai_ngay=ngay)
+    except kiem_tra_loi.LoiKhuon as exc:
+        raise LoiCongCu(str(exc)) from None
+    chu = _json_gon(kq)
+    if len(chu) > TRAN_TONG:
+        raise LoiCongCu(f"Kết quả kiểm dài {len(chu)} ký tự, quá trần {TRAN_TONG} của một lượt — rút gọn số lỗi hoặc "
+                        "kiểm lại từng phần.")
+    return chu
+
+
 MO_TA_TIM_DIEU = (
     "Tìm Điều luật theo câu hỏi trong thư viện văn bản pháp luật trên máy (đất đai, đầu tư, nhà ở, kinh doanh bất động "
     "sản, xây dựng, quy hoạch, doanh nghiệp…): trả các Điều liên quan kèm tình trạng hiệu lực TẠI NGÀY `tai_ngay`, hàng "
@@ -567,11 +590,25 @@ MO_TA_TRA_CUU = (
     "các hàng đó hiện thành mục `hang_nut_con_bi_luoc` (số hàng theo từng nút con) — tra từng nút con để đọc đủ. Mã sai chỉ làm hỏng mục của mã đó (trường `loi`). co_nut=false hoặc CHƯA ĐỦ CƠ SỞ "
     "→ «Chưa đủ cơ sở» cho phần đó."
 )
+MO_TA_KIEM_TRA_LOI = (
+    "Kiểm câu trả lời pháp lý viết theo khuôn Markdown cố định (### Trả lời pháp lý … #### Căn cứ … #### Còn thiếu … "
+    "#### Người quyết định) đối chiếu trực tiếp với kho ngữ liệu và tình trạng hiệu lực trên máy, thay cho lệnh "
+    "scripts/kiem_tra_loi.py (cùng kết quả). GỌI TRƯỚC KHI GỬI MỌI CÂU TRẢ LỜI PHÁP LÝ cho người dùng; nếu `hop_le` "
+    "là false (`so_loi > 0`), PHẢI sửa hết mọi lỗi rồi gọi kiểm lại cho tới khi `hop_le: true` mới được gửi.\n"
+    "- `cau_tra_loi` (bắt buộc): toàn bộ câu trả lời pháp lý theo khuôn cố định.\n"
+    "- `tai_ngay` (tùy chọn, YYYY-MM-DD): ghi đè ngày kiểm hiệu lực; mặc định lấy theo dòng `**Tại ngày:** dd/mm/yyyy` "
+    "trong câu trả lời.\n"
+    "Kiểm 6 phép: K1 cấu trúc/thứ tự/ngày/thang giá trị; K2 mã nút có thật; K3 nhãn hiệu lực tại ngày khớp tra_cuu và "
+    "chặn «Đủ cơ sở» chỉ dựa trên căn cứ hết/chưa hiệu lực hay bãi bỏ; K4 câu trích nguyên văn khớp nguyên văn hoặc "
+    "nội dung sửa đổi đang hiệu lực; K5 không lấp khoảng trống; K6 mục Người quyết định để trống; kèm cảnh báo K22 "
+    "khi thẻ văn bản quá 30 ngày chưa kiểm hiệu lực."
+)
 HUONG_DAN = (
-    "Tra cứu văn bản pháp luật trong thư viện trên máy (không gọi mạng, chỉ đọc). Hai công cụ: tim_dieu (tìm Điều theo "
-    "câu hỏi) rồi tra_cuu (đọc nguyên văn và tình trạng hiệu lực từng nút). Cả hai BẮT BUỘC có `tai_ngay` (YYYY-MM-DD) "
-    "— ngày cần biết quy định; máy chủ không tự lấy ngày hôm nay. Công cụ chỉ tìm theo chữ, không kết luận pháp lý: mọi "
-    "kết luận phải dựa trên nguyên văn đọc bằng tra_cuu, kèm tình trạng hiệu lực tại ngày hỏi. Đọc hết các dòng ⚠ và "
+    "Tra cứu văn bản pháp luật trong thư viện trên máy (không gọi mạng, chỉ đọc). Ba công cụ: tim_dieu (tìm Điều theo "
+    "câu hỏi), tra_cuu (đọc nguyên văn và tình trạng hiệu lực từng nút), và kiem_tra_loi (kiểm câu trả lời theo khuôn "
+    "cố định trước khi gửi — sửa hết lỗi rồi mới gửi). tim_dieu và tra_cuu BẮT BUỘC có `tai_ngay` (YYYY-MM-DD) — ngày "
+    "cần biết quy định; máy chủ không tự lấy ngày hôm nay. Công cụ chỉ tìm theo chữ, không kết luận pháp lý: mọi kết "
+    "luận phải dựa trên nguyên văn đọc bằng tra_cuu, kèm tình trạng hiệu lực tại ngày hỏi. Đọc hết các dòng ⚠ và "
     "«Ghi chú của máy chủ». Kết quả lỗi không phải là «không tìm thấy»."
 )
 CONG_CU: dict[str, dict[str, Any]] = {
@@ -617,6 +654,22 @@ CONG_CU: dict[str, dict[str, Any]] = {
                              "description": 'Dạng kết quả: "json" (mặc định) hoặc "bang" (bảng căn cứ, không có chữ).'},
                 },
                 "required": ["ma_nut", "tai_ngay"], "additionalProperties": False},
+        },
+    },
+    "kiem_tra_loi": {
+        "ham": cong_cu_kiem_tra_loi,
+        "khai": {
+            "name": "kiem_tra_loi", "title": "Kiểm câu trả lời pháp lý theo khuôn cố định",
+            "description": MO_TA_KIEM_TRA_LOI,
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "cau_tra_loi": {"type": "string", "minLength": 1,
+                                    "description": "Toàn bộ câu trả lời pháp lý theo khuôn Markdown cố định."},
+                    "tai_ngay": {"type": "string", "pattern": r"^\d{4}-\d{2}-\d{2}$",
+                                 "description": "Tùy chọn ghi đè ngày tra (YYYY-MM-DD); mặc định lấy «Tại ngày» trong khuôn."},
+                },
+                "required": ["cau_tra_loi"], "additionalProperties": False},
         },
     },
 }
