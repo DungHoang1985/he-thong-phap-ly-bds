@@ -40,7 +40,7 @@ import may_chu_mcp as mc
 import tim_dieu
 import tra_cuu
 
-from tests.test_loi_tim import hoi_bo_kiem, hoi_bo_sau, hoi_sinh, rut_gon_py, so_sanh
+from tests.test_loi_tim import HOI_DOAN, hoi_bo_kiem, hoi_bo_sau, hoi_sinh, rut_gon_py, so_sanh
 
 SCRIPTS = ROOT / "scripts"
 A, B, C = "L1-2024-QH15", "L2-2025-QH15", "ND3-2025-CP"
@@ -827,6 +827,15 @@ def rut_gon_mcp(khach: Khach, cau: str, ngay: str, qua_tran: list | None = None)
                          "nut_chi_dinh": r["nut_chi_dinh"]} for r in k["ket_qua"]],
             "tu_tim": k["tu_tim"], "tu_thong_dung_them": k["tu_thong_dung_them"],
             "van_ban_nhan_ra": k["van_ban_nhan_ra"], "canh_bao": k["canh_bao"], "cac_ma": tim_dieu.KhoTim.cac_ma(None, k)}
+
+
+@pytest.mark.parametrize("cau, dich", HOI_DOAN)
+def test_tim_va_tra_nguyen_van_doan_qua_may_chu(khach, kho_that, cau, dich):
+    kq = rut_gon_mcp(khach, cau, NGAY)
+    assert dich in [r["ma"] for r in kq["ket_qua"][:10]]
+    assert kq == rut_gon_py(kho_that, cau, NGAY)
+    tra = json.loads(chinh(khach.goi("tra_cuu", ma_nut=[dich], tai_ngay=NGAY)))
+    assert tra["ket_qua"][0]["ban_ghep"]["nguyen_van"] == kho_that.cay.chu(dich)
 
 
 def test_ngang_hang_62_cau_cua_5_bo_qua_may_chu(khach, kho_that):

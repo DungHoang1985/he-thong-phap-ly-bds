@@ -258,7 +258,7 @@ class KhoSong:
         self.dv_hong, self.ly_do_hong = None, ""
         self.luc_nap = self._dong_ho().strftime("%H:%M:%S ngày %d/%m/%Y")
         self.so_lan_nap += 1
-        nhat_ky(f"nạp dữ liệu lần {self.so_lan_nap} lúc {self.luc_nap}: {len(getattr(kho, 'don_vi', ()))} Điều, Phụ lục")
+        nhat_ky(f"nạp dữ liệu lần {self.so_lan_nap} lúc {self.luc_nap}: {len(getattr(kho, 'don_vi_cham', ()))} Điều, Phụ lục, đoạn")
         return ""
 
 
@@ -539,7 +539,8 @@ def cong_cu_tra_cuu(kho: Any, doi_so: dict[str, Any], hom_nay: date | None = Non
 
 MO_TA_TIM_DIEU = (
     "Tìm Điều luật theo câu hỏi trong thư viện văn bản pháp luật trên máy (đất đai, đầu tư, nhà ở, kinh doanh bất động "
-    "sản, xây dựng, quy hoạch, doanh nghiệp…): trả các Điều liên quan kèm tình trạng hiệu lực TẠI NGÀY `tai_ngay`, hàng "
+    "sản, xây dựng, quy hoạch, doanh nghiệp…): trả Điều, Phụ lục và đoạn của văn bản không chia Điều "
+    "kèm tình trạng hiệu lực TẠI NGÀY `tai_ngay`, hàng "
     "sửa đổi (kể cả chưa có hiệu lực), Điều dẫn chiếu tới và được dẫn chiếu, văn bản hướng dẫn, cảnh báo văn bản chưa "
     "nạp. Dùng TRƯỚC khi trả lời mọi câu hỏi pháp lý, thay cho lệnh scripts/tim_dieu.py (cùng kết quả).\n"
     "- `tai_ngay` bắt buộc (YYYY-MM-DD): ngày cần biết quy định; hỏi về hiện nay thì ghi ngày hôm nay.\n"
@@ -547,14 +548,15 @@ MO_TA_TIM_DIEU = (
     "trực tiếp thì gọi lại với câu gốc cộng ít nhất hai cách hỏi nữa: đổi lời thường sang thuật ngữ của văn bản, tách "
     "từng ý kèm tên luật của ý đó.\n"
     "Công cụ chỉ tìm theo chữ và xếp hạng, KHÔNG kết luận: đọc hết cảnh báo (dòng ⚠) và phần mở rộng, rồi đọc nguyên "
-    "văn từng Điều dùng làm căn cứ bằng công cụ tra_cuu trước khi kết luận. Văn bản «chưa nạp vào kho ngữ liệu» → phần "
+    "văn từng kết quả dùng làm căn cứ bằng công cụ tra_cuu trước khi kết luận. Văn bản «chưa nạp vào kho ngữ liệu» → phần "
     "đó «Chưa đủ cơ sở». Kết quả LỖI (isError) không phải là «không tìm thấy»."
 )
 MO_TA_TRA_CUU = (
-    "Đọc nguyên văn và tình trạng hiệu lực của một hoặc nhiều nút (Điều, khoản, điểm, Chương, Mục, Phụ lục) của văn "
+    "Đọc nguyên văn và tình trạng hiệu lực của một hoặc nhiều nút (Điều, khoản, điểm, Chương, Mục, Phụ lục, đoạn) của văn "
     "bản pháp luật TẠI NGÀY `tai_ngay`, thay cho lệnh scripts/tra_cuu.py --chu (cùng kết quả), nhiều mã một lượt.\n"
     "- `ma_nut`: danh sách mã dạng <mã văn bản>::D<Điều>[::K<khoản>[::P-<điểm>]], ví dụ L31-2024-QH15::D252, "
-    "L31-2024-QH15::D79::K1, ND96-2026-CP::D5::K2::P-a (lấy mã từ kết quả tim_dieu); tối đa 30 mã.\n"
+    "L31-2024-QH15::D79::K1, ND96-2026-CP::D5::K2::P-a hoặc mã đoạn như NQ17-2026-CP::PA-12 "
+    "(lấy mã từ kết quả tim_dieu); tối đa 30 mã.\n"
     "- `tai_ngay` bắt buộc (YYYY-MM-DD).\n"
     "- `kem_chu` (mặc định true): kèm nguyên văn và chữ của các nút sửa đổi đã có hiệu lực (bản ghép khi tra).\n"
     "- `dang`: \"json\" (mặc định) hoặc \"bang\" — bảng căn cứ mỗi mã một dòng, không có chữ, cột «Vai trò» trống.\n"

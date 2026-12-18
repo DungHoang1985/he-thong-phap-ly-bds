@@ -106,6 +106,34 @@ def kho(tmp_path):
     return kho_gia(tmp_path)
 
 
+def test_doan_chi_duoc_cham_khi_van_ban_khong_co_dieu(tmp_path):
+    # Đoạn đứng trước Điều nằm sâu trong Chương. Văn bản chỉ chia đoạn vẫn có thể có Phụ lục.
+    k = kho_gia(tmp_path, hang=[], dan_chieu=[], them_vb={
+        A: [nut(f"{A}::PA-1", "DOAN", "phong lan"),
+            nut(f"{A}::CH-I", "CHAPTER", con=[nut(f"{A}::D1", "ARTICLE", "phong lan")])],
+        C: [nut(f"{C}::PA-1", "DOAN", "phong lan"), nut(f"{C}::PL-I", "APPENDIX", "phong lan")],
+    })
+    assert set(ma(k.tim("phong lan", NGAY))) == {f"{A}::D1", f"{C}::PA-1", f"{C}::PL-I"}
+    assert f"{A}::PA-1" not in k.don_vi_cham
+    assert set(k.don_vi_cham) - set(k.don_vi) == {f"{C}::PA-1"}
+    assert f"{C}::PA-1" not in ma(k.tim("đoạn", NGAY))  # không chấm nhãn tự sinh
+    cm = td.xuat_chi_muc(k, {"hang": [], "nguon": "thử"}, {})
+    assert f"{A}::PA-1" not in cm["nut_dieu"] and f"{C}::PA-1" in cm["nut_dieu"]
+    assert [dv[3] for dv in cm["don_vi"] if dv[0] == f"{C}::PA-1"] == [""]
+
+
+def test_them_doan_khong_doi_diem_dieu_va_cham_doan_theo_thong_ke_rieng(tmp_path):
+    truoc = kho_gia(tmp_path)
+    vb = "CV7-2026-BTC"
+    m = f"{vb}::PA-1"
+    sau = kho_gia(tmp_path, them_vb={vb: [nut(m, "DOAN", "rừng thiêng")]})
+    assert sau.don_vi == truoc.don_vi
+    assert sau.chi_muc.cham(["rừng"]) == truoc.chi_muc.cham(["rừng"])
+    rieng = td.ChiMuc({m: "rừng thiêng"}, {})
+    kq = sau.tim("rừng", NGAY)
+    assert next(r["diem_tho"] for r in kq["ket_qua"] if r["ma"] == m) == rieng.cham(["rừng"])[m]
+
+
 # ------------------------------------------------------------------ nhận tên văn bản, Điều chỉ định
 
 def test_ten_dai_truoc_khong_nham_luat_cong_cong(kho):

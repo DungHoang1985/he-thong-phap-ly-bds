@@ -62,6 +62,14 @@
     var boTk = new Set(cm.bo_thong_ke || []);
     cm.ngoaiTk = new Uint8Array(cm.dv.length);
     cm.dv.forEach(function (d, i) { if (boTk.has(d.ma.split('::')[0])) cm.ngoaiTk[i] = 1; });
+    // Python xuất Điều, Phụ lục trước, các đoạn sau. Hai nhóm dùng chung từ điển, thống kê BM25 riêng.
+    function nhom(tu, den, tk) {
+      return { dv: cm.dv.slice(tu, den), ngoaiTk: cm.ngoaiTk.subarray(tu, den),
+               idf: tk.idf, dai_tb: tk.dai_tb, maTu: cm.maTu, hang_so: cm.hang_so };
+    }
+    var moc = cm.doan ? cm.doan.bat_dau : cm.dv.length;
+    cm.nhom = [nhom(0, moc, cm)];
+    if (moc < cm.dv.length) cm.nhom.push(nhom(moc, cm.dv.length, cm.doan));
     cm.nutDieu = new Set(cm.nut_dieu);
     cm.coTuDon = new Uint8Array(cm.tu_dien.length);  // từ có trong chữ của ít nhất một đơn vị (KhoTim.chi_muc.co_tu)
     cm.dv.forEach(function (d) { for (var j = 0; j < d.tu.length; j++) cm.coTuDon[d.tu[j]] = 1; });
@@ -449,7 +457,10 @@
     them.forEach(function (t) {
       tuCauHoi(cm, tachTu(cm, t)).forEach(function (x) { if (cauTim.indexOf(x) === -1) cauTim.push(x); });
     });
-    var diem = cauTim.length ? cham(cm, cauTim) : new Map();
+    var diem = new Map();
+    if (cauTim.length) cm.nhom.forEach(function (nhom) {
+      cham(nhom, cauTim).forEach(function (d, m) { diem.set(m, d); });
+    });
     var vbNhan = new Set(nhan.filter(function (x) { return x.trong_kho; }).map(function (x) { return x.doc_id; }));
     var vbUuTien = vanBanUuTien(cm, bang, nhan, ngay);
     if (vbUuTien.size) {
@@ -504,6 +515,7 @@
 
   function moRong(cm, bang, m, diem, lyDo, ngay, nutChiDinh) {
     var did = m.split('::')[0], v = cm.vb.get(did) || {};
+    if (m.indexOf('::PA-') !== -1) lyDo = lyDo.replace('Điều', 'Đoạn');
     var mr = cm.mo_rong[m] || {};
     var tt = tinhTrangNut(bang, m, ngay);
     var sua = (mr.sua || []).map(function (h) {

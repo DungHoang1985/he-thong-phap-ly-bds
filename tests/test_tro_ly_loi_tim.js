@@ -102,6 +102,16 @@ runTest('mã hiện tại: «Điều N» và văn bản được gọi tên đ�
   const loi = kiemThuTu(LOI_SRC);
   assert.deepStrictEqual(loi, [], loi.join('; '));
 });
+runTest('trợ lý lấy đúng nguyên văn và liên kết của đoạn CV 1153 và NQ 17', () => {
+  const ai = nap(LOI_SRC);
+  for (const [cau, neo] of [
+    ['Ghi diện tích của thửa đất bằng số Ả Rập, được làm tròn số đến một chữ số thập phân', 'CV1153-2026-BNNMT-QLDD-PA-892'],
+    ['không để lãng phí tài sản của nhà nước, người dân, doanh nghiệp kéo dài', 'NQ17-2026-CP-PA-12']
+  ]) {
+    const hit = ai.retrieveLoiTim(cau, NGAY, 8).find(r => r.location.endsWith('#' + neo));
+    assert.ok(hit && hit.text.includes(cau), neo);
+  }
+});
 runTest('thiếu lõi chung: retrieveLoiTim trả null; không còn bộ tìm cũ', () => {
   const ai = nap(null);
   assert.strictEqual(ai.retrieveLoiTim('Điều 34 Luật Đầu tư', NGAY, 8), null);

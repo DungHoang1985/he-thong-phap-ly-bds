@@ -1,7 +1,7 @@
 """scripts/tim_dieu.py
 Tìm Điều theo câu hỏi cho Claude (đề xuất Đ4, rà soát 08/11/2026 — đường trả lời chính của phương án 1.3).
 
-Câu hỏi → các Điều (và Phụ lục) liên quan trong kho ngữ liệu, mỗi Điều kèm:
+Câu hỏi → các Điều, Phụ lục và đoạn của văn bản không chia Điều trong kho ngữ liệu, mỗi kết quả kèm:
   - tình trạng tại ngày tra (gọi tra_cuu.tai_ngay: tình trạng văn bản, tình trạng Điều, hàng sửa đổi đã/chưa hiệu lực);
   - Điều của văn bản sửa đổi và Điều quy định ngày hiệu lực của văn bản sửa đó;
   - Điều mà Điều này dẫn chiếu tới (VALIDATED) và Điều của văn bản khác dẫn chiếu riêng tới Điều này (thường là văn
@@ -58,6 +58,7 @@ import unicodedata
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hieu_luc_rieng
+import ids
 import tra_cuu
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -218,13 +219,21 @@ class KhoTim:
         self.hang, self.cac_the, self.loi_hieu_luc = hang, cac_the, loi_hieu_luc
         self.rieng = rieng or {}  # bảng hiệu lực riêng từng điều, khoản (L7, hieu_luc_rieng.doc_bang)
         self.van_ban = {d["doc_id"]: d for d in registry.get("documents") or []}
+        # Giữ tập Điều và Phụ lục cho các nơi lấy mẫu theo mã (hoi_sinh). Chỉ Tìm Điều chấm thêm đoạn.
         self.don_vi = {m: n for m, n in cay.nut.items() if n.get("type") in LOAI_DON_VI}
-        self.tieu_de = {m: str(n.get("title") or re.sub(r"^PL-", "Phụ lục ", m.split("::")[-1]))
-                        for m, n in self.don_vi.items()}
+        co_dieu = {tra_cuu.doc_id_cua(m) for m, n in self.don_vi.items() if n["type"] == "ARTICLE"}
+        doan = {m: n for m, n in cay.nut.items() if n.get("type") == "DOAN" and tra_cuu.doc_id_cua(m) not in co_dieu}
+        self.don_vi_cham = self.don_vi | doan
+        # «Đoạn N» là nhãn vị trí tự sinh, không phải tiêu đề để cộng điểm.
+        self.tieu_de_cham = {m: str(n.get("title") or re.sub(r"^PL-", "Phụ lục ", m.split("::")[-1]))
+                             for m, n in self.don_vi.items()}
+        self.tieu_de = self.tieu_de_cham | {m: ids.nhan_nut(m) for m in doan}
         # văn bản có ngày hết hiệu lực trong thẻ: không tính vào trọng số BM25 (không phụ thuộc ngày tra)
         self.bo_thong_ke = frozenset(d for d, t in (cac_the or {}).items() if (t or {}).get("ngay_het_hieu_luc"))
         self._het: dict[tuple[str, date, date | None], bool] = {}
-        self.chi_muc = ChiMuc({m: cay.chu(m) for m in self.don_vi}, self.tieu_de, self.bo_thong_ke)
+        # Đoạn thường ngắn hơn Điều. Tính IDF và độ dài trung bình riêng để giữ nguyên điểm Điều, Phụ lục.
+        self.chi_muc = ChiMuc({m: cay.chu(m) for m in self.don_vi}, self.tieu_de_cham, self.bo_thong_ke)
+        self.chi_muc_doan = ChiMuc({m: cay.chu(m) for m in doan}, {}, self.bo_thong_ke)
         self.chuyen_tiep = self._dieu_chuyen_tiep()
         self.tu_thong_dung = [(chuan(r["thong_dung"]), [chuan(t) for t in r["thuat_ngu"]]) for r in tu_thong_dung]
         self._bang_ten()
@@ -394,7 +403,7 @@ class KhoTim:
     # -- đồ thị dẫn chiếu theo đơn vị
     def don_vi_cua(self, ma: str) -> str | None:
         for m in [ma, *self.cay.to_tien(ma)]:
-            if m in self.don_vi:
+            if m in self.don_vi_cham:
                 return m
         return None
 
@@ -444,6 +453,8 @@ class KhoTim:
         for t in them:
             cau_tim += [x for x in tu_cau_hoi(tach_tu(t)) if x not in cau_tim]
         diem = self.chi_muc.cham(cau_tim) if cau_tim else {}
+        if cau_tim:
+            diem.update(self.chi_muc_doan.cham(cau_tim))
         vb_nhan = {x["doc_id"] for x in nhan if x["trong_kho"]}
         vb_uu_tien = self._van_ban_uu_tien(nhan, ngay, hom_nay)
         if vb_uu_tien:
@@ -467,7 +478,8 @@ class KhoTim:
         chon += self._them_ngoai_danh_sach(xep, {c[0] for c in chon}, so, tran_cung, vb_nhan)
         chon += self._them_chuyen_tiep(nhan, diem, ngay, hom_nay, {c[0] for c in chon}, canh_bao)
 
-        tu_thieu = sorted({t for t in tu if t not in TU_DUNG and not t.isdigit() and not self.chi_muc.co_tu(t)})
+        tu_thieu = sorted({t for t in tu if t not in TU_DUNG and not t.isdigit()
+                           and not self.chi_muc.co_tu(t) and not self.chi_muc_doan.co_tu(t)})
         if tu_thieu:
             canh_bao.append("Từ trong câu hỏi không có ở văn bản nào của kho ngữ liệu: " + ", ".join(tu_thieu) + ".")
         if not chon:
@@ -698,13 +710,19 @@ class KhoTim:
         return self._het[k]
 
     def _dieu_hieu_luc(self, did: str) -> str | None:
-        n = (((self.metadata.get(did) or {}).get("dates") or {}).get("effective") or {}).get("evidence_node")
+        moc = ((self.metadata.get(did) or {}).get("dates") or {}).get("effective") or {}
+        n = moc.get("evidence_node")
+        # Công văn có thể ghi nút căn cứ nhưng để trống ngày hiệu lực (CV 1153).
+        if n and "::PA-" in n and not moc.get("value"):
+            return None
         return self.don_vi_cua(n) if n else None
 
     def _mo_rong(self, m: str, diem: float | None, ly_do: str, ngay: date, hom_nay: date | None,
                  nut_chi_dinh: list[str]) -> dict[str, Any]:
         did = tra_cuu.doc_id_cua(m)
         tt = self._tinh_trang(m, ngay, hom_nay)
+        if self.don_vi_cham[m]["type"] == "DOAN":
+            ly_do = ly_do.replace("Điều", "Đoạn")
         sua = []
         for h in tt.get("chi_tiet_hang") or []:
             r = {k: h[k] for k in ("nut", "hanh_dong", "nut_moi", "ngay_hieu_luc", "co_hieu_luc", "quan_he")}
@@ -799,7 +817,7 @@ def gop(lan: list[dict[str, Any]]) -> dict[str, Any]:
 # ------------------------------------------------------------------ xuất chỉ mục cho web (N2, K3b 13/11/2026)
 
 PHIEN_BAN_CHI_MUC = 1
-_RE_NUT_DIEU = re.compile(r"^[^:]+::D\d+[a-zđ]?(?:::K\d+(?:::P-[^:]+)?)?$")
+_RE_NUT_DIEU = re.compile(r"^[^:]+::(?:D\d+[a-zđ]?(?:::K\d+(?:::P-[^:]+)?)?|PA-\d+)$")
 
 
 def _b36(so: int) -> str:
@@ -822,26 +840,31 @@ def xuat_chi_muc(kho: KhoTim, bang: dict[str, Any], trang: dict[str, str]) -> di
     import bang_tinh_trang
     if kho.hang is None or kho.cac_the is None:
         raise LoiTimDieu(f"xuất chỉ mục cần thư viện (thẻ, bảng sửa đổi): {kho.loi_hieu_luc}")
-    cm = kho.chi_muc
-    tu_don_vi = [tach_tu(kho.cay.chu(m)) for m in cm.ma]
-    tu_tieu_de = [tach_tu(kho.tieu_de[m]) for m in cm.ma]
+    cm, doan = kho.chi_muc, kho.chi_muc_doan
+    ma = cm.ma + doan.ma
+    dai = cm.dai + doan.dai
+    tu_don_vi = [tach_tu(kho.cay.chu(m)) for m in ma]
+    tu_tieu_de = [tach_tu(kho.tieu_de_cham.get(m, "")) for m in ma]
     for i, tu in enumerate(tu_don_vi):
-        if len(tu) != cm.dai[i]:
-            raise LoiTimDieu(f"độ dài {cm.ma[i]} lệch chỉ mục")
+        if len(tu) != dai[i]:
+            raise LoiTimDieu(f"độ dài {ma[i]} lệch chỉ mục")
     tu_dien = sorted({t for tu in tu_don_vi + tu_tieu_de for t in tu})
     so_tu = {t: i for i, t in enumerate(tu_dien)}
 
     def ma_hoa(tu: list[str]) -> str:
         return " ".join(_b36(so_tu[t]) for t in tu)
 
-    nut_dieu = sorted(m for m in kho.cay.nut if _RE_NUT_DIEU.match(m))
+    def bang_idf(n: int) -> list[float]:
+        return [math.log(1 + (n - df + 0.5) / (df + 0.5)) for df in range(n + 1)]
+
+    nut_dieu = sorted(m for m in kho.cay.nut if _RE_NUT_DIEU.match(m) and ("::PA-" not in m or m in kho.don_vi_cham))
     for m in nut_dieu:
         if kho.don_vi_cua(m) != "::".join(m.split("::")[:2]):
             raise LoiTimDieu(f"đơn vị của {m} không phải {'::'.join(m.split('::')[:2])} — lõi JS sẽ chọn sai")
     chi_so_hang = {bang_tinh_trang.khoa_hien_thi(h): i for i, h in enumerate(bang["hang"])}
     mo_rong: dict[str, Any] = {}
     x = date(2100, 1, 1)  # phạm vi hàng không phụ thuộc ngày; co_hieu_luc tra theo bảng ở JS
-    for m in cm.ma:
+    for m in ma:
         r: dict[str, Any] = {}
         if kho.di.get(m):
             r["di"] = sorted(kho.di[m])
@@ -884,9 +907,10 @@ def xuat_chi_muc(kho: KhoTim, bang: dict[str, Any], trang: dict[str, str]) -> di
         "tu_dung": sorted(TU_DUNG),
         "dau_cu": _DAU_CU,
         "tu_dien": tu_dien,
-        "don_vi": [[m, kho.tieu_de[m], ma_hoa(tu_don_vi[i]), ma_hoa(tu_tieu_de[i])] for i, m in enumerate(cm.ma)],
-        "idf": [math.log(1 + (cm.n - df + 0.5) / (df + 0.5)) for df in range(cm.n + 1)],
+        "don_vi": [[m, kho.tieu_de[m], ma_hoa(tu_don_vi[i]), ma_hoa(tu_tieu_de[i])] for i, m in enumerate(ma)],
+        "idf": bang_idf(cm.n),
         "dai_tb": cm.dai_tb,
+        "doan": {"bat_dau": len(cm.ma), "idf": bang_idf(doan.n), "dai_tb": doan.dai_tb},
         "van_ban": van_ban,
         "ten": [[k, sorted(ids)] for k, ids in kho.ten],
         "tu_thong_dung": [[k, list(tns)] for k, tns in kho.tu_thong_dung],
@@ -937,7 +961,8 @@ def nap(goc: Path = ROOT, kho_vbpl: Path | None = None) -> KhoTim:
 def in_chu(kq: dict[str, Any]) -> str:
     d = [f"Câu hỏi: {kq['cau_hoi']}"]
     for x in kq.get("theo_cach_hoi") or []:
-        d.append(f"Cách hỏi {x['cach_hoi']}: {x['cau']} — {len(x['ma'])} Điều")
+        don_vi = "kết quả" if any("::PA-" in m for m in x["ma"]) else "Điều"
+        d.append(f"Cách hỏi {x['cach_hoi']}: {x['cau']} — {len(x['ma'])} {don_vi}")
     d.append(f"Ngày tra: {kq['ngay_tra']}")
     if kq["van_ban_nhan_ra"]:
         d.append("Văn bản nêu trong câu hỏi: " + "; ".join(
@@ -953,7 +978,8 @@ def in_chu(kq: dict[str, Any]) -> str:
                  + (f"  [{r['ly_do_chon']}]" if r["ly_do_chon"] != LY_DO_TRUNG_CHU else "")
                  + ("  [cách hỏi " + ", ".join(f"{b['cach_hoi']} (hạng {b['hang']})" for b in r["tim_boi"]) + "]"
                     if r.get("tim_boi") else ""))
-        d.append(f"   Tình trạng tại {kq['ngay_tra']}: văn bản {r['tinh_trang_van_ban']}; Điều: {r['tinh_trang_dieu']}")
+        loai = "Đoạn" if "::PA-" in r["ma"] else "Điều"
+        d.append(f"   Tình trạng tại {kq['ngay_tra']}: văn bản {r['tinh_trang_van_ban']}; {loai}: {r['tinh_trang_dieu']}")
         for n in r["nut_chi_dinh"]:
             d.append(f"   Nút nêu trong câu hỏi {n['nut']}: {n['tinh_trang_nut']}")
         for s in r["sua_doi"]:
@@ -962,7 +988,7 @@ def in_chu(kq: dict[str, Any]) -> str:
                 "dieu_hieu_luc_van_ban_sua") else "") + ")" if s.get("dieu_sua") else ""
             d.append(f"   Sửa đổi: {s['nut']} {s['hanh_dong']} bởi {s['nut_moi'] or '—'} từ {s['ngay_hieu_luc']} — {hl}{them}")
         if r["van_ban_bi_sua"]:
-            d.append("   Điều này sửa văn bản: " + "; ".join(
+            d.append(f"   {loai} này sửa văn bản: " + "; ".join(
                 (x["nhan"] + ("" if x["trong_kho"] else " — CHƯA NẠP")) if x["nhan"]
                 else f"không nhận ra («{x['cau'][:80]}») — CHƯA NẠP" for x in r["van_ban_bi_sua"]))
         if r["dan_chieu_di"]:

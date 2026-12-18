@@ -73,7 +73,7 @@
   function veKetQua(doc, kq, bang, base) {
     var hop = el(doc, 'div', { class: 'td-ket-qua' });
     hop.appendChild(el(doc, 'p', { class: 'td-tom-tat',
-      text: kq.ket_qua.length + ' Điều — tình trạng tại ngày ' + ngayVn(kq.ngay_tra) + '. Công cụ chỉ tìm theo chữ, ' +
+      text: kq.ket_qua.length + ' kết quả — tình trạng tại ngày ' + ngayVn(kq.ngay_tra) + '. Công cụ chỉ tìm theo chữ, ' +
             'không kết luận: đọc nguyên văn trước khi dùng.' }));
     kq.canh_bao.forEach(function (c) { hop.appendChild(el(doc, 'p', { class: 'td-canh-bao', role: 'note', text: '⚠ ' + c })); });
     var ds = el(doc, 'ol', { class: 'td-danh-sach' });
@@ -84,9 +84,10 @@
                           : el(doc, 'span', { text: r.tieu_de }));
       li.appendChild(el(doc, 'span', { class: 'td-van-ban', text: ' — ' + r.van_ban }));
       var tt = r.tinh_trang_dieu === CHUA_DU || r.tinh_trang_van_ban === CHUA_DU ? ' td-tt--chua-du' : '';
+      var loai = r.ma.indexOf('::PA-') !== -1 ? 'Đoạn' : 'Điều';
       li.appendChild(el(doc, 'div', { class: 'td-tinh-trang' + tt,
         text: 'Tại ' + ngayVn(kq.ngay_tra) + ': văn bản ' + nhanTinhTrang(bang, 'van_ban', r.tinh_trang_van_ban) +
-              '; Điều: ' + nhanTinhTrang(bang, 'nut', r.tinh_trang_dieu) }));
+              '; ' + loai + ': ' + nhanTinhTrang(bang, 'nut', r.tinh_trang_dieu) }));
       r.nut_chi_dinh.forEach(function (n) {
         li.appendChild(el(doc, 'div', { class: 'td-chi-dinh',
           text: 'Nút nêu trong câu hỏi ' + n.nut + ': ' + nhanTinhTrang(bang, 'nut', n.tinh_trang_nut) }));

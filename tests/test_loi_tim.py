@@ -187,6 +187,31 @@ def test_tep_chi_muc_da_dung_khop_ban_vua_xuat(kho):
 
 # ------------------------------------------------------------------ ngang hàng
 
+HOI_DOAN = [
+    ("Ghi diện tích của thửa đất bằng số Ả Rập, được làm tròn số đến một chữ số thập phân",
+     "CV1153-2026-BNNMT-QLDD::PA-892"),
+    ("không để lãng phí tài sản của nhà nước, người dân, doanh nghiệp kéo dài", "NQ17-2026-CP::PA-12"),
+]
+
+
+@pytest.mark.parametrize("cau, dich", HOI_DOAN)
+def test_ngang_hang_doan_trong_muoi_ket_qua_dau(kho, tmp_path, cau, dich):
+    ngay = date(2026, 12, 18)
+    assert cau in kho.cay.chu(dich)
+    kq = kho.tim(cau, ngay, ngay)
+    assert dich in [r["ma"] for r in kq["ket_qua"][:10]]
+    r = next(r for r in kq["ket_qua"] if r["ma"] == dich)
+    assert r["tieu_de"] == "Đoạn " + dich.split("::PA-")[1]
+    chu = tim_dieu.in_chu(kq)
+    assert r["tieu_de"] in chu and "; Đoạn: " in chu
+    tra = tra_cuu.tai_ngay(dich, ngay, kho.cay, kho.hang, kho.cac_the, ngay, kem_chu=True, rieng=kho.rieng)
+    assert tra["ban_ghep"]["nguyen_van"] == kho.cay.chu(dich)
+    assert r["tinh_trang_van_ban"] == tra["tinh_trang_van_ban"]
+    js, = chay_js([[cau, ngay.isoformat()]], tmp_path)
+    assert dich in [r["ma"] for r in js["ket_qua"][:10]]
+    assert js == rut_gon_py(kho, cau, ngay.isoformat())
+
+
 @pytest.fixture(scope="module")
 def bo_kiem(kho):
     hoi = hoi_bo_kiem()
@@ -465,13 +490,28 @@ const ctx = { console, Date, Math, String, Set, Map, Promise, Array, Number, Obj
 vm.createContext(ctx);
 for (const t of [bang, chiMuc, loi, web]) vm.runInContext(fs.readFileSync(t, 'utf8'), ctx, { filename: t });
 const kq = win.LoiTim.tim(win.__CHI_MUC_TIM__, win.__TINH_TRANG__,
-  'Thu hồi đất để thực hiện dự án đầu tư thì cơ quan nào quyết định?', '2026-11-13');
+  process.argv[5] || 'Thu hồi đất để thực hiện dự án đầu tư thì cơ quan nào quyết định?', '2026-11-13');
 const hop = win.TimDieuWeb.veKetQua(doc, kq, win.__TINH_TRANG__, '..');
 const di = (e, f) => { f(e); e.children.forEach(c => di(c, f)); };
-const lk = [], tt = [];
-di(hop, e => { if (e.tag === 'a') lk.push(e.a.href); if (e.className.indexOf('td-tinh-trang') === 0) tt.push(e.textContent); });
-process.stdout.write(JSON.stringify({ so: kq.ket_qua.length, ma: kq.ket_qua.map(r => r.ma), lk, tt }));
+const lk = [], tt = [], nhan = [];
+di(hop, e => {
+  if (e.tag === 'a') { lk.push(e.a.href); nhan.push(e.textContent); }
+  if (e.className.indexOf('td-tinh-trang') === 0) tt.push(e.textContent);
+});
+process.stdout.write(JSON.stringify({ so: kq.ket_qua.length, ma: kq.ket_qua.map(r => r.ma), lk, tt, nhan }));
 """
+
+
+@pytest.mark.parametrize("cau, dich", HOI_DOAN)
+def test_o_tim_dieu_ve_nhan_va_lien_ket_doan(cau, dich):
+    r = subprocess.run([NODE, "-e", HARNESS_UI, str(JS / "tim_dieu_web.js"), str(LOI), str(JS / "chi_muc_tim.js"),
+                        str(JS / "tinh_trang.js"), cau], capture_output=True, timeout=300, check=True)
+    kq = json.loads(r.stdout.decode("utf-8"))
+    i = kq["ma"][:10].index(dich)
+    assert kq["nhan"][i] == "Đoạn " + dich.split("::PA-")[1]
+    assert "; Đoạn: " in kq["tt"][i]
+    trang = tim_dieu.trang_van_ban()[tra_cuu.doc_id_cua(dich)]
+    assert kq["lk"][i] == f"../{trang}#{dich.replace('::', '-')}"
 
 
 def test_o_tim_dieu_ve_lien_ket_dung_cho_va_tinh_trang_tai_ngay(kho):
