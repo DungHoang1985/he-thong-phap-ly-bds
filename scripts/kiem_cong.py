@@ -1224,6 +1224,17 @@ def tong_hop(tc: list[dict], gd: str, nhanh: bool) -> dict:
             "ket_luan_chung": chung, "ma_thoat": 0 if may else 1}
 
 
+DONG_THIEU_TU_CAM = ("[LỖI] A5 CHƯA KIỂM vì thiếu --tu-cam: lệnh chạy cổng không truyền đường dẫn danh sách từ cấm "
+                     "(chay-cong.bat và tam-cong\\mot-cong-nhanh-hang-doi.sh truyền sẵn). Chạy lại bằng một trong hai "
+                     "lệnh đó; kết quả cổng nhanh không đạt chỉ vì A5 thì không phải lỗi của thay đổi.")
+
+
+def thieu_tu_cam(tc: list[dict]) -> bool:
+    """A5 CHƯA KIỂM do không nạp danh sách từ cấm (lặp 3 lần ở lệnh hàng đợi 17–18/12/2026: #21, câu 57, #26)."""
+    return any(x["ma"] == "A5" and x["ket_qua"] == CHUA_KIEM and x.get("bang_chung", {}).get("tu_cam_da_nap") is False
+               for x in tc)
+
+
 def dong_ket_luan(th: dict, tc: list[dict], gd: str) -> list[str]:
     """Các dòng kết luận in cuối báo cáo. Cổng nhanh không in kết luận phần máy hay kết luận giai đoạn."""
     nk_chua = [f"{x['ma']} {x['ket_qua']}" for x in tc if x["ma"] in NGUOI_KIEM and x["ket_qua"] != DAT]
@@ -1231,6 +1242,7 @@ def dong_ket_luan(th: dict, tc: list[dict], gd: str) -> list[str]:
         return [LOI_NHAN_CONG_NHANH,
                 "Không chạy ở cổng nhanh: " + "; ".join(f"{m} ({l})" for m, l in KHONG_CHAY_NHANH.items())
                 + "; C6 chỉ phần không mở trình duyệt.",
+                *([DONG_THIEU_TU_CAM] if thieu_tu_cam(tc) else []),
                 f"Kết quả cổng nhanh: {th['ket_luan_nhanh']}"]
     return [f"Kết luận phần máy: {th['ket_luan_may']}",
             f"Phần người kiểm ({', '.join(NGUOI_KIEM)}): {th['ket_luan_nguoi_kiem']}"

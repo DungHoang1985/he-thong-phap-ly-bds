@@ -167,6 +167,26 @@ def _nhanh(**doi):
     return _gd2b(**{"C10": CHUA_KIEM, "B5": CHUA_KIEM, "B4": CHUA_KIEM, **doi})
 
 
+def test_cong_nhanh_thieu_tu_cam_in_loi_ro():
+    """Lặp 3 lần (lệnh hàng đợi không truyền --tu-cam): dòng lỗi phải nói rõ «thiếu --tu-cam»."""
+    tc = _nhanh()
+    a5 = next(x for x in tc if x["ma"] == "A5")
+    a5.update(ket_qua=CHUA_KIEM, bang_chung={"tu_cam_da_nap": False, "so_vi_pham": 0, "so_tep_da_quet": 9})
+    th = kc.tong_hop(tc, "2b", True)
+    dong = kc.dong_ket_luan(th, tc, "2b")
+    assert th["ket_luan_nhanh"] == KHONG_DAT and th["ma_thoat"] == 1
+    assert kc.DONG_THIEU_TU_CAM in dong and "thiếu --tu-cam" in kc.DONG_THIEU_TU_CAM
+    # dòng kết luận giữ nguyên chữ (máy xét Actions đọc JSON, người đọc dòng này)
+    assert dong[-1] == f"Kết quả cổng nhanh: {KHONG_DAT}" and dong.index(kc.DONG_THIEU_TU_CAM) == len(dong) - 2
+
+
+@pytest.mark.parametrize("kq,da_nap", [(DAT, True), (KHONG_DAT, True), (CHUA_KIEM, None)])
+def test_cong_nhanh_khong_bao_thieu_tu_cam_khi_da_nap_hoac_ly_do_khac(kq, da_nap):
+    tc = _nhanh(A5=kq)
+    next(x for x in tc if x["ma"] == "A5")["bang_chung"] = {} if da_nap is None else {"tu_cam_da_nap": da_nap}
+    assert kc.DONG_THIEU_TU_CAM not in kc.dong_ket_luan(kc.tong_hop(tc, "2b", True), tc, "2b")
+
+
 def test_cong_nhanh_dat_khong_in_ket_luan_dong_giai_doan():
     tc = _nhanh()
     th = kc.tong_hop(tc, "2b", True)
