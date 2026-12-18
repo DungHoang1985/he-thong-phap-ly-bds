@@ -48,10 +48,16 @@
     return ok ? saved : OR_DEFAULT_MODEL;
   }
 
-  // Đ1: trợ lý chỉ đọc nguyên văn ban hành; dòng này do mã gắn vào mọi câu trả lời, không phụ thuộc mô hình.
+  // Câu trả lời đã lưu từ trước khi gửi nhãn không có ngày tra. Giữ cảnh báo cũ cho các câu đó.
   const GIOI_HAN_HIEU_LUC =
     'ℹ Trợ lý không kiểm tình trạng hiệu lực, sửa đổi, bãi bỏ: đoạn trích là nguyên văn khi ban hành. ' +
     'Cần kiểm tra hiệu lực tại ngày áp dụng (hỏi Claude theo Sổ tay) trước khi dùng.';
+
+  function canhBaoHieuLuc(ngay) {
+    if (typeof ngay !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(ngay)) return GIOI_HAN_HIEU_LUC;
+    return 'ℹ Đoạn trích là nguyên văn khi ban hành. AI nhận nhãn hiệu lực tại ngày ' + ngayVn(ngay) +
+      ' theo dữ liệu của cổng. Trước khi dùng, hãy hỏi Claude theo Sổ tay để kiểm tra hiệu lực tại ngày áp dụng.';
+  }
 
   const TOP_K = 8;
   const BAO_CHUA_NAP_BO_TIM = 'Chưa nạp được bộ tìm của trang nên chưa gửi câu hỏi cho AI. Hãy tải lại trang rồi hỏi lại.';
@@ -168,7 +174,9 @@
       'Nếu ngữ cảnh không đủ để trả lời, hãy nói rõ là chưa tìm thấy quy định trong các văn bản hiện có và gợi ý người dùng đặt câu hỏi cụ thể hơn.',
       'Mỗi ý quan trọng phải kèm trích dẫn dưới dạng hyperlink Markdown [Điều X Khoản Y — tên văn bản](LINK), trong đó LINK phải COPY NGUYÊN VĂN từ dòng "LINK:" của nguồn tương ứng. Không tự chế hay sửa đường dẫn.',
       'Chỉ trích Khoản/Điểm khi thấy rõ trong nội dung nguồn; nếu không chắc, chỉ trích đến cấp Điều.',
-      'Nguồn là nguyên văn khi ban hành, không kèm tình trạng hiệu lực hay sửa đổi: không khẳng định một quy định đang có hiệu lực; nếu các nguồn mâu thuẫn hoặc có văn bản sửa đổi, nêu rõ và để người dùng kiểm tra.',
+      'Khi dẫn quy định nào, phải nêu ngày tra và nhãn hiệu lực trên dòng "Tình trạng tại" của chính nguồn đó, kể cả Điều sửa và ngày có hiệu lực nếu có.',
+      'Không khẳng định quy định đã bãi bỏ, hết hiệu lực hoặc chưa có hiệu lực là đang áp dụng. Nếu nhãn ghi "Chưa đủ cơ sở xác định hiệu lực", nói rõ điều đó. Không suy diễn hiệu lực sang ngày khác.',
+      'Đoạn trích là nguyên văn khi ban hành. Nếu có sửa đổi hoặc các nguồn mâu thuẫn, nêu rõ và đối chiếu Điều sửa trước khi dùng. Nếu thiếu nội dung sửa đổi, nói rõ giới hạn này.',
       'Trình bày ngắn gọn, ưu tiên danh sách gạch đầu dòng. Khi các văn bản liên quan (Luật, Nghị định hướng dẫn, Thông tư biểu mẫu), nêu rõ mối liên hệ.',
       'Kết thúc bằng một dòng nhắc ngắn: đây là thông tin tra cứu tham khảo, cần đối chiếu văn bản gốc.'
     ]).join('\n');
@@ -320,15 +328,65 @@
     const coDiem = kq.ket_qua.filter(r => r.ly_do_chon !== ly.CHI_DINH && r.diem_tho !== null && r.diem_tho !== undefined)
       .map((r, i) => [r, i]).sort((a, b) => (b[0].diem_tho - a[0].diem_tho) || (a[1] - b[1])).map(x => x[0]);
     const conLai = kq.ket_qua.filter(r => chiDinh.indexOf(r) === -1 && coDiem.indexOf(r) === -1);
-    const neo = [];
+    const theoKetQua = new Map(kq.ket_qua.map(r => [r.neo, r]));
+    const neo = new Map();
     chiDinh.concat(coDiem, conLai).forEach(r => {
-      neo.push(r.neo);
-      (r.sua_doi || []).forEach(s => { if (s.co_hieu_luc && s.dieu_sua) neo.push(s.dieu_sua.replace(/::/g, '-')); });
+      neo.set(r.neo, r.ma);
+      (r.sua_doi || []).forEach(s => {
+        if (s.co_hieu_luc && s.dieu_sua) neo.set(s.dieu_sua.replace(/::/g, '-'), s.dieu_sua);
+      });
     });
-    return Array.from(new Set(neo)).map(n => {
+    return Array.from(neo.keys()).filter(n => theoNeo.has(n)).slice(0, limit || TOP_K).map(n => {
       const d = theoNeo.get(n);
-      return d ? { doc_id: d.doc_id, location: d.location, title: d.title, text: excerpt(d, q) } : null;
-    }).filter(Boolean).slice(0, limit || TOP_K);
+      return { doc_id: d.doc_id, location: d.location, title: d.title, text: excerpt(d, q), ngay,
+        tinhTrang: nhanHieuLuc(g, d.doc_id, neo.get(n), theoKetQua.get(n), ngay) };
+    });
+  }
+
+  function ngayVn(iso) {
+    return iso.split('-').reverse().join('/');
+  }
+
+  const CHUA_DU = 'Chưa đủ cơ sở xác định hiệu lực';
+
+  function nhanHieuLuc(g, docId, ma, r, ngay) {
+    const bang = g.__TINH_TRANG__;
+    const vb = (bang.van_ban || {})[docId];
+    // Điều sửa chèn thêm có thể nằm ngoài kết quả chính. Tra chính nó trên cùng bảng N1.
+    if (!r && vb && g.LoiTim.tinhTrangNut) {
+      const tt = g.LoiTim.tinhTrangNut(bang, ma, ngay);
+      r = { tinh_trang_dieu: tt.tinh_trang_nut, tinh_trang_van_ban: tt.tinh_trang_van_ban,
+        sua_doi: Array.from(tt.ap_dung, i => ({ ...bang.hang[i], co_hieu_luc: true })) };
+    }
+    if (!r || !r.tinh_trang_dieu || !r.tinh_trang_van_ban ||
+        r.tinh_trang_dieu === 'CHƯA ĐỦ CƠ SỞ' || r.tinh_trang_van_ban === 'CHƯA ĐỦ CƠ SỞ') return CHUA_DU;
+
+    const tt = r.tinh_trang_dieu;
+    const nut = (bang.nut || {})[ma];
+    const rieng = nut && nut.rieng && (bang.hieu_luc_rieng || {})[nut.rieng];
+    const moc = rieng || vb || {};
+    const tu = iso => iso ? ' từ ' + ngayVn(iso) : '';
+    const chua = iso => 'chưa có hiệu lực' + (iso ? ' (ngày có hiệu lực ' + ngayVn(iso) + ')' : '');
+    if (tt === 'văn bản hết hiệu lực') return 'hết hiệu lực' + tu(vb && vb.ngay_het_hieu_luc);
+    if (tt === 'văn bản chưa hiệu lực') return chua(vb && vb.ngay_hieu_luc);
+    if (tt === 'điều khoản hết hiệu lực') return tt + tu(rieng && rieng.ngay_het_hieu_luc);
+    if (tt === 'điều khoản chưa hiệu lực') return 'điều khoản ' + chua(rieng && rieng.ngay_hieu_luc);
+    if (tt === 'nguyên văn') {
+      const phan = r.tinh_trang_van_ban === 'hết hiệu lực một phần' ? ' (văn bản hết hiệu lực một phần)' : '';
+      return 'còn hiệu lực' + tu(moc.ngay_hieu_luc) + phan;
+    }
+    const sua = new Set();
+    (r.sua_doi || []).forEach(s => {
+      if (!s.co_hieu_luc) return;
+      const nguon = s.dieu_sua || s.nut_moi || '';
+      const dieu = nguon.match(/::D(\d+[a-z]?)(?:::|$)/i);
+      const nhan = dieu ? 'Điều ' + dieu[1] + ' (' + nguon + ')' : nguon;
+      const dich = s.nut && s.nut !== ma ? ' ' + s.nut : '';
+      const tacDong = s.hanh_dong && (dich || tt !== 'đã ' + s.hanh_dong) ? s.hanh_dong + dich : '';
+      const chiTiet = tacDong + (nhan ? ' theo ' + nhan : '') + tu(s.ngay_hieu_luc);
+      if (chiTiet) sua.add(chiTiet.trim());
+    });
+    return tt + (sua.size ? ' — ' + Array.from(sua).join(', ') : '');
   }
 
   function ngayHomNay() {
@@ -363,6 +421,7 @@
       const block =
         '### NGUỒN ' + (i + 1) + ': ' + label + ' — ' + h.title + '\n' +
         'LINK: ' + buildUrl(base, h.location) + '\n' +
+        'Tình trạng tại ' + ngayVn(h.ngay || ngayHomNay()) + ': ' + (h.tinhTrang || CHUA_DU) + '\n' +
         h.text;
       if (total + block.length > MAX_CONTEXT_CHARS && parts.length) return;
       parts.push(block);
@@ -615,7 +674,7 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
       else div.innerHTML = m.error ? '<p>' + escapeHtml(m.text) + '</p>' : renderMarkdown(m.text);
 
       if (m.role === 'ai' && !m.error && m.sources && m.sources.length) {
-        div.appendChild(el('div', { class: 'lai-gioi-han', role: 'note', text: GIOI_HAN_HIEU_LUC }));
+        div.appendChild(el('div', { class: 'lai-gioi-han', role: 'note', text: canhBaoHieuLuc(m.ngayTra) }));
       }
 
       if (m.role === 'ai' && m.sources && m.sources.length) {
@@ -717,6 +776,7 @@ async function askOpenRouter(apiKey, modelId, history, userText) {
         messages.push({
           role: 'ai',
           text: answer,
+          ngayTra: hits[0].ngay,
           sources: hits.map(h => ({
             url: buildUrl(base, h.location),
             label: shortLabel(h.doc_id, h.title),
