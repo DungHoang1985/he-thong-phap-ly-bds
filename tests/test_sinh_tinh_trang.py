@@ -330,6 +330,12 @@ def test_bundle_so_voi_nhanh_cua_head_khi_main_cu(nguon, tmp_path):
     # ca cố ý sai: so cố định với main (hành vi cũ) thì cùng bundle, cùng cây phải KHÔNG KHỚP
     import kiem_bundle
     assert not kiem_bundle.kiem(b, cay, nhanh="main")["khop"]
+    # Codex PR #26 vòng 1 (VỪA): bundle thiếu main vẫn phải KHÔNG KHỚP dù cây khớp nhánh của HEAD
+    b2 = tmp_path / "thieu-main.bundle"
+    subprocess.run(["git", "bundle", "create", str(b2), "HEAD", "g3a-nhap", "--tags"], cwd=repo, check=True,
+                   capture_output=True)
+    t2 = stt.sinh(nguon["kho"], nguon["so"], cay, bundle=b2, ngay=NGAY)
+    assert "| Bundle Git | KHÔNG KHỚP — bundle không có nhánh main (so với nhánh g3a-nhap) |" in t2
     # cây sửa sau bundle vẫn bị bắt khi so với nhánh của HEAD
     (cay / "a.txt").write_bytes(b"c\n")
     assert "| Bundle Git | KHÔNG KHỚP" in stt.sinh(nguon["kho"], nguon["so"], cay, bundle=b, ngay=NGAY)

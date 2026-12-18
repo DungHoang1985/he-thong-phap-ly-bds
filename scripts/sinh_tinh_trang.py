@@ -298,13 +298,17 @@ def doc_bundle(bundle: Path, ma_nguon: Path) -> dict:
         bc = kb.kiem(bundle, ma_nguon, nhanh=nhanh)
     except kb.KhongChayDuoc as exc:
         return {"ket_luan": f"không kiểm được: {exc}"}
-    ket_luan = "KHỚP" if bc["khop"] else "KHÔNG KHỚP — " + "; ".join(bc["loi"])
+    loi = list(bc["loi"])
+    # Bundle phải luôn có main (tệp cổng gốc lấy mã máy mới từ main của bundle), kể cả khi so cây với nhánh khác.
+    if "refs/heads/main" not in dau and "bundle không có nhánh main" not in loi:
+        loi.insert(0, "bundle không có nhánh main")
+    ket_luan = "KHỚP" if not loi else "KHÔNG KHỚP — " + "; ".join(loi)
     if nhanh != "main":
         ket_luan += f" (so với nhánh {nhanh})"
         sha_main = dau.get("refs/heads/main")
         if sha_main and sha_main != dau.get("HEAD"):
-            ket_luan += (f"; ⚠ main trong bundle là {sha_main[:7]}, khác nhánh đã kiểm — main cục bộ có thể cũ "
-                         "(cập nhật: git fetch origin main:main); máy mới lấy mã từ bundle sẽ nhận main cũ đó")
+            ket_luan += (f"; ⚠ main trong bundle là {sha_main[:7]}, khác nhánh đã kiểm — kiểm main cục bộ đã cập "
+                         "nhật chưa (git fetch origin main:main) trước khi lấy mã máy mới từ bundle (lấy theo main)")
     return {"ket_luan": ket_luan, "commit": (bc.get("commit_main") or "")[:7], "nhanh": nhanh, "ten": bundle.name}
 
 
