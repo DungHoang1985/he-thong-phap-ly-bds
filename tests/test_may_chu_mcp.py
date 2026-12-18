@@ -246,10 +246,11 @@ def test_dong_trong_bom_va_crlf_duoc_chiu(may):
 
 def test_danh_sach_cong_cu_ngay_bat_buoc_chi_doc_mo_ta_vua_tran(may):
     cc = hoi(may, "tools/list", {"cursor": None})["result"]
-    assert set(cc) == {"tools"} and [c["name"] for c in cc["tools"]] == ["tim_dieu", "tra_cuu"]
+    assert set(cc) == {"tools"} and [c["name"] for c in cc["tools"]] == ["tim_dieu", "tra_cuu", "kiem_tra_loi"]
     for c in cc["tools"]:
         s = c["inputSchema"]
-        assert s["type"] == "object" and "tai_ngay" in s["required"] and s["additionalProperties"] is False
+        bat_buoc = "cau_tra_loi" if c["name"] == "kiem_tra_loi" else "tai_ngay"
+        assert s["type"] == "object" and bat_buoc in s["required"] and s["additionalProperties"] is False
         assert set(s["required"]) <= set(s["properties"])
         assert c["annotations"]["readOnlyHint"] is True and c["annotations"]["openWorldHint"] is False
         assert 200 < len(c["description"]) <= mc.TRAN_MO_TA and "tai_ngay" in c["description"]
@@ -1199,8 +1200,8 @@ def test_may_chu_da_dang_ky_kiem_thu_dot_bien_va_chi_dung_thu_vien_chuan():
     assert kiem_cong.CONG_CU_MOI["scripts/may_chu_mcp.py"] == "tests/test_may_chu_mcp.py"
     ma = (SCRIPTS / "may_chu_mcp.py").read_text(encoding="utf-8")
     nhap = sorted({d.split()[1].split(".")[0] for d in ma.splitlines() if d.startswith(("import ", "from "))})
-    assert nhap == ["__future__", "argparse", "datetime", "json", "os", "pathlib", "re", "sys", "threading", "thu_vien",
-                    "tim_dieu", "time", "tra_cuu", "typing"]
+    assert nhap == ["__future__", "argparse", "datetime", "json", "kiem_tra_loi", "os", "pathlib", "re", "sys",
+                    "threading", "thu_vien", "tim_dieu", "time", "tra_cuu", "typing"]
 
 
 # ------------------------------------------------------------------ rà soát mã K4 (15/11/2026): P1, P2, P8
